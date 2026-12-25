@@ -45,5 +45,5 @@ function quetHinh(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [quetHinh()],
-  build: { target: 'es2020', assetsInlineLimit: 0 },
+  build: { target: 'es2020', assetsInlineLimit: 0, chunkSizeWarningLimit: 900, rollupOptions: { input: { index: join(__dirname, 'index.html'), theGioi: join(__dirname, 'the-gioi.html') } } },
 });

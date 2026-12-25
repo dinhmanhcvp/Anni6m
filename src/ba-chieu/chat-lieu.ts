@@ -22,10 +22,10 @@ const vanGo = () => anh(512, 256, (g, w, h) => {
 const vanVai = () => anh(128, 128, (g, w) => { g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, w, w); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const n = (x + y) % 2; g.fillStyle = xam(n ? 255 : 214); g.fillRect(x * 4 + .4, y * 4 + .4, 3.2, 3.2); g.fillStyle = xam(255, .5); if (n) g.fillRect(x * 4 + 1, y * 4 + .8, 2, 1.2); } });
 const vanLen = () => anh(128, 128, (g, w) => { g.fillStyle = xam(178); g.fillRect(0, 0, w, w); g.lineCap = 'round'; for (let y = -1; y < 9; y++) for (let x = 0; x < 8; x++) { const X = x * 16 + 8, Y = y * 16 + 8; for (const s of [-1, 1]) { g.strokeStyle = xam(222); g.lineWidth = 7.5; g.beginPath(); g.moveTo(X + s * 5.5, Y - 6); g.lineTo(X + s * 1.6, Y + 7); g.stroke(); g.strokeStyle = xam(255); g.lineWidth = 3; g.beginPath(); g.moveTo(X + s * 5.2, Y - 5); g.lineTo(X + s * 2, Y + 5); g.stroke(); } } });
 const vanMay = () => anh(256, 256, (g, w) => { g.fillStyle = xam(92); g.fillRect(0, 0, w, w); const n = 8, o = w / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const ng = (x + y) % 2 === 0; g.save(); g.translate(x * o + o / 2, y * o + o / 2); if (!ng) g.rotate(Math.PI / 2); for (const s of [-1, 0, 1]) { const q = g.createLinearGradient(0, s * 9 - 5, 0, s * 9 + 5); q.addColorStop(0, xam(170)); q.addColorStop(.4, xam(255)); q.addColorStop(1, xam(140)); g.fillStyle = q; g.beginPath(); g.roundRect(-o / 2 - 1, s * 9 - 4.3, o + 2, 8.6, 4); g.fill(); } g.restore(); } });
-const vanVua = () => anh(256, 256, (g, w) => { const r = ngau(9); g.fillStyle = '#f3f3f3'; g.fillRect(0, 0, w, w); for (let i = 0; i < 900; i++) { const x = r() * w, y = r() * w, R = 2 + r() * 9; quaMep(g, w, w, x, y, R, () => { g.fillStyle = xam(r() < .5 ? 255 : 212, .16); g.beginPath(); g.ellipse(0, 0, R, R * .6, r() * 3, 0, 7); g.fill(); }); } });
+const vanVua = () => anh(256, 256, (g, w) => { const r = ngau(9); g.fillStyle = '#f3f3f3'; g.fillRect(0, 0, w, w); for (let i = 0; i < 900; i++) { const x = r() * w, y = r() * w, R = 2 + r() * 9; quaMep(g, w, w, x, y, R, () => { g.fillStyle = xam(r() < .5 ? 255 : 224, .13); g.beginPath(); g.ellipse(0, 0, R, R * .6, r() * 3, 0, 7); g.fill(); }); } });
 const vanSan = () => anh(1024, 1024, (g, w) => {
   const r = ngau(21), hang = 8, H = w / hang; for (let y = 0; y < hang; y++) { let x = -r() * 300; const bat = x; const doan: number[] = []; while (x < w + bat) { const d = 330 + r() * 260; doan.push(x); x += d; } doan.push(w + bat);
-    for (let i = 0; i < doan.length - 1; i++) { const a = doan[i], b = doan[i + 1] - a, v = 205 + r() * 50, h = r(); g.save(); g.beginPath(); g.rect(a, y * H, b, H); g.clip(); g.fillStyle = `rgb(${v},${v - 4 - h * 10},${v - 8 - h * 18})`; g.fillRect(a, y * H, b, H);
+    for (let i = 0; i < doan.length - 1; i++) for (const qua of i ? [0] : [0, w]) { const a = doan[i] + qua, b = doan[i + 1] - doan[i], v = 205 + r() * 50, h = r(); g.save(); g.beginPath(); g.rect(a, y * H, b, H); g.clip(); g.fillStyle = `rgb(${v | 0},${v - 4 - h * 10 | 0},${v - 8 - h * 18 | 0})`; g.fillRect(a, y * H, b, H);
       for (let k = 0; k < 26; k++) { const yy = y * H + r() * H, p = r() * 7, A = 1 + r() * 5; g.strokeStyle = r() < .75 ? `rgba(120,82,58,${.06 + r() * .16})` : 'rgba(255,255,255,.12)'; g.lineWidth = .8 + r() * 2.4; g.beginPath(); for (let xx = 0; xx <= b; xx += 20) g.lineTo(a + xx, yy + Math.sin(xx / 130 + p) * A); g.stroke(); }
       if (r() < .4) { const kx = a + b * (.2 + r() * .6), ky = y * H + H * (.3 + r() * .4); for (let k = 4; k > 0; k--) { g.strokeStyle = 'rgba(110,72,50,.3)'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(kx, ky, k * 5, k * 2.4, 0, 0, 7); g.stroke(); } }
       g.restore(); g.fillStyle = 'rgba(80,48,34,.55)'; g.fillRect(a - 1.2, y * H, 2.4, H); for (const q of [12, H - 12]) for (const s of [9, b - 9]) { g.beginPath(); g.arc(a + s, y * H + q, 2.4, 0, 7); g.fill(); } }
@@ -71,6 +71,9 @@ export function layGio(m: T.Material, luc = .06, goc = 0) {
   m.customProgramCacheKey = () => ck + 'gio' + luc + goc; return m;
 }
 
+/** Hai mặt lá cùng nhận sáng như nhau, cho cỏ không bị mặt tối. */
+export function haiMat(m: T.Material) { const cu = m.onBeforeCompile, ck = m.customProgramCacheKey?.() ?? ''; m.onBeforeCompile = (s, r) => { cu.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal); nonPerturbedNormal = normal;'); }; m.customProgramCacheKey = () => ck + 'hai'; return m; }
+
 export function chatLieu(vl: Vl): T.Material {
   let m = kho.get(vl); if (m) return m;
   const S = (p: T.MeshStandardMaterialParameters) => new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, ...p });
@@ -80,7 +83,7 @@ export function chatLieu(vl: Vl): T.Material {
     case 'vai': { const t = lap(vanVai(), 7); m = vienMem(S({ map: t, bumpMap: t, bumpScale: 1, roughness: .95 }), .42); break; }
     case 'len': { const t = lap(vanLen(), 5); m = vienMem(S({ map: t, bumpMap: t, bumpScale: 3, roughness: 1 }), .4); break; }
     case 'may': { const t = lap(vanMay(), 2.4); m = S({ map: t, bumpMap: t, bumpScale: 4, roughness: .7, side: T.DoubleSide }); break; }
-    case 'vua': { const t = lap(vanVua(), .7); m = S({ map: t, bumpMap: t, bumpScale: 1.6, roughness: .95 }); break; }
+    case 'vua': { const t = lap(vanVua(), .7); m = S({ map: t, bumpMap: t, bumpScale: .7, roughness: .95 }); break; }
     case 'san': { const t = lap(vanSan(), 1 / 2.2); m = S({ map: t, bumpMap: t, bumpScale: .9, roughness: .5 }); break; }
     case 'giay': m = S({ map: lap(giayHoa('#f7cfae', '#ea9a92', '#93ab7d'), 1.25), roughness: .95 }); break;
     case 'tham': m = S({ map: veTham('#cc5f6b'), roughness: 1 }); break;

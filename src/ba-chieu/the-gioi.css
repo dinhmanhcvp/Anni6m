@@ -1,0 +1,6 @@
+#canh { display: block; width: 100%; height: 100%; touch-action: none; }
+.can { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 3; }
+.can::before { content: ''; position: absolute; left: -54px; top: -54px; width: 108px; height: 108px; border-radius: 50%; background: rgba(255, 253, 248, .22); box-shadow: inset 0 0 0 2px rgba(255, 253, 248, .65), 0 4px 18px rgba(90, 55, 40, .15); }
+.can i { position: absolute; left: -25px; top: -25px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 253, 248, .9); box-shadow: 0 4px 12px rgba(90, 55, 40, .28); }
+.cho-nut { position: absolute; left: 0; right: 0; bottom: calc(var(--duoi, 0px) + 118px); display: grid; place-items: center; pointer-events: none; z-index: 4; }
+.cho-nut .nut { pointer-events: auto; animation: hien .3s; padding-inline: 18px; }

@@ -11,7 +11,9 @@ Game web chơi trên điện thoại: trang trí nhà, trồng vườn hoa, thay
 - Vườn: gieo, tưới, hoa lớn bốn chặng, dời chỗ. Hoa tự lớn cả khi đã tắt game.
 - Tự lưu sau mỗi thao tác, và mã lưu nhà để mang sang máy khác.
 
-Chưa có: các phòng khác, 6 kỷ niệm và lá thư, scrapbook, phòng lưu hoa, thú cưng, nhạc thật.
+- Scrapbook dán ảnh, viết, sticker, băng giấy, bút màu; phòng lưu chín bó hoa.
+
+Bản 3D đang làm ở `the-gioi.html`. Tiến độ xem `HANDOFF.md` và `SPEC.md`.
 
 ## Chạy trên máy
 

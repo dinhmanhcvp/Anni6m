@@ -74,15 +74,15 @@ export class Khoi {
   }
 
   // ---------- Các khối hay dùng ----------
-  hop(w: number, h: number, d: number, tt: Tt & { bo?: number; seg?: number } = {}) { return this.them(new RoundedBoxGeometry(w, h, d, tt.seg ?? 2, Math.min(tt.bo ?? .02, w * .499, h * .499, d * .499)), tt); }
-  cau(r: number, tt: Tt & { seg?: number } = {}) { const s = tt.seg ?? 16; return this.them(new T.SphereGeometry(r, s, Math.ceil(s * .7)), tt); }
+  hop(w: number, h: number, d: number, tt: Tt & { bo?: number; seg?: number } = {}) { const nho = Math.min(w, h, d), bo = tt.bo ?? .02; return this.them(bo <= .004 || nho < .013 ? new T.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, tt.seg ?? (nho < .045 || bo < .013 ? 1 : 2), Math.min(tt.bo ?? .02, w * .499, h * .499, d * .499)), tt); }
+  cau(r: number, tt: Tt & { seg?: number } = {}) { const s = tt.seg ?? (r < .012 ? 8 : 16); return this.them(new T.SphereGeometry(r, s, Math.ceil(s * .7)), tt); }
   /** Tiện tròn: mỗi điểm là [bán kính, độ cao], từ dưới lên. */
   tien(ds: V2[], tt: Tt & { seg?: number } = {}) { return this.them(new T.LatheGeometry(ds.map(([r, y]) => new T.Vector2(Math.max(r, .0001), y)), tt.seg ?? 24), tt); }
   tru(r: number, h: number, tt: Tt & { seg?: number; bo?: number; dinh?: number } = {}) { const R = tt.dinh ?? r, b = Math.min(tt.bo ?? .01, r * .9, R * .9, h * .45); return this.tien([[0, 0], [r - b, 0], [r - b * .3, b * .3], [r, b], [R, h - b], [R - b * .3, h - b * .3], [R - b, h], [0, h]], tt); }
   /** Ống cong đi qua các điểm; r có thể là một số hoặc hàm theo 0..1. */
   ong(ds: V3[], r: number | ((t: number) => number), tt: Tt & { seg?: number; doan?: number; dep?: number; kin?: boolean } = {}) { return this.them(ongCong(ds, r, tt.doan ?? Math.max(6, ds.length * 4), tt.seg ?? 8, tt.dep ?? 1, tt.kin), tt); }
   goi(w: number, h: number, d: number, tt: Tt & { phong?: number; bo?: number } = {}) { return this.them(goi(w, h, d, tt.phong ?? .5, tt.bo), tt); }
-  tam(hinh: T.Shape, day: number, tt: Tt & { vat?: number; cong?: number } = {}) { const v = tt.vat ?? .008; const g = new T.ExtrudeGeometry(hinh, { depth: Math.max(.001, day - v * 2), bevelEnabled: v > 0, bevelSize: v, bevelThickness: v, bevelSegments: 2, curveSegments: tt.cong ?? 12 }); g.translate(0, 0, v); return this.them(g, tt); }
+  tam(hinh: T.Shape, day: number, tt: Tt & { vat?: number; cong?: number } = {}) { const v = tt.vat ?? .008; const g = new T.ExtrudeGeometry(hinh, { depth: Math.max(.001, day - v * 2), bevelEnabled: v > 0, bevelSize: v, bevelThickness: v, bevelSegments: v < .013 ? 1 : 2, curveSegments: tt.cong ?? 12 }); g.translate(0, 0, v); return this.them(g, tt); }
 
   luoi(vl: Vl): T.BufferGeometry | null {
     const x = this.xo.get(vl); if (!x) return null; const g = new T.BufferGeometry();
@@ -134,7 +134,7 @@ export function matCong(f: (u: number, v: number) => V3, nu: number, nv: number,
 /** Phiến lá hoặc cánh hoa: dài theo +Y, cong về +Z. */
 export function phien(dai: number, rong: number, cong = .3, gap = .25, tt: { mui?: number; nu?: number; nv?: number; bung?: number } = {}): T.BufferGeometry {
   const mui = tt.mui ?? 1, bung = tt.bung ?? .45;
-  return matCong((u, v) => { const s = u * 2 - 1, be = Math.pow(Math.sin(Math.PI * Math.pow(v, Math.log(.5) / Math.log(bung))), .8 * mui + (v > bung ? .15 : 0)) * rong / 2; const x = s * be; return [x, v * dai * Math.cos(cong * v), dai * Math.sin(cong * v) * v * .8 + Math.abs(s) * be * gap]; }, tt.nu ?? 4, tt.nv ?? 6, false, (u, v) => { const k = .82 + .18 * v + (Math.abs(u - .5) < .1 ? .1 : 0); return [k, k, k]; });
+  return matCong((u, v) => { const s = u * 2 - 1, be = Math.pow(Math.sin(Math.PI * Math.pow(v, Math.log(.5) / Math.log(bung))), .8 * mui + (v > bung ? .15 : 0)) * rong / 2; const x = s * be; return [x, v * dai * Math.cos(cong * v), dai * Math.sin(cong * v) * v * .8 + Math.abs(s) * be * gap]; }, tt.nu ?? 2, tt.nv ?? 4, false, (u, v) => { const k = .82 + .18 * v + (Math.abs(u - .5) < .1 ? .1 : 0); return [k, k, k]; });
 }
 /** Khối bồng như tán lá, đám mây: cầu lồi lõm, trên sáng dưới tối. */
 export function bong(r: number, hat: number, lom = .22, chiTiet = 3, det = 1): T.BufferGeometry {

@@ -1,0 +1,1 @@
+import {createCanvas,loadImage} from '@napi-rs/canvas';import fs from 'fs';const[,,ra,...f]=process.argv;const im=await Promise.all(f.map(x=>loadImage(x)));const c=createCanvas(im.reduce((a,i)=>a+i.width+6,0),Math.max(...im.map(i=>i.height)));const g=c.getContext('2d');let x=0;for(const i of im){g.drawImage(i,x,0);x+=i.width+6}fs.writeFileSync(ra,c.toBuffer('image/jpeg',85));
