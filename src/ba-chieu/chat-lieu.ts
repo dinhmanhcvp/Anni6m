@@ -1,0 +1,97 @@
+// Chất liệu và hoa văn. Mọi hoa văn tự vẽ bằng canvas lúc mở game nên không tốn tải.
+import * as T from 'three';
+import { ngau } from './khoi';
+
+export type Vl = 'mo' | 'go' | 'vai' | 'len' | 'bong' | 'kim' | 'la' | 'kinh' | 'den' | 'may' | 'vua' | 'san' | 'giay' | 'tham' | 'da' | 'rem';
+export const dongHo = { value: 0 }; // giây, cho gió
+export const gio = { value: 1 };
+
+function anh(w: number, h: number, ve: (g: CanvasRenderingContext2D, w: number, h: number) => void, tt: { mau?: boolean; lap?: boolean } = {}): T.CanvasTexture {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; ve(c.getContext('2d')!, w, h);
+  const t = new T.CanvasTexture(c); if (tt.lap !== false) t.wrapS = t.wrapT = T.RepeatWrapping; if (tt.mau !== false) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const xam = (v: number, a = 1) => `rgba(${v | 0},${v | 0},${v | 0},${a})`;
+/** Vẽ một hình lặp lại qua mép để hoa văn liền nhau. */
+const quaMep = (g: CanvasRenderingContext2D, w: number, h: number, x: number, y: number, r: number, f: () => void) => { for (const a of [-w, 0, w]) for (const b of [-h, 0, h]) if (x + a > -r && x + a < w + r && y + b > -r && y + b < h + r) { g.save(); g.translate(x + a, y + b); f(); g.restore(); } };
+
+const vanGo = () => anh(512, 256, (g, w, h) => {
+  const r = ngau(5); g.fillStyle = '#efefef'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 150; i++) { const y = r() * h, d = .6 + r() * 2.6, a = 3 + r() * 5, f = Math.floor(1 + r() * 2), p = r() * 6.28; g.strokeStyle = xam(r() < .7 ? 165 + r() * 40 : 255, .12 + r() * .3); g.lineWidth = d; for (const o of [-h, 0, h]) { g.beginPath(); for (let x = 0; x <= w; x += 16) g.lineTo(x, y + o + Math.sin(x / w * 6.283 * f + p) * a); g.stroke(); } }
+  for (let i = 0; i < 3; i++) quaMep(g, w, h, r() * w, r() * h, 40, () => { for (let k = 5; k > 0; k--) { g.strokeStyle = xam(130, .26); g.lineWidth = 1.5; g.beginPath(); g.ellipse(0, 0, k * 5, k * 2.2, 0, 0, 7); g.stroke(); } });
+});
+const vanVai = () => anh(128, 128, (g, w) => { g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, w, w); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const n = (x + y) % 2; g.fillStyle = xam(n ? 255 : 214); g.fillRect(x * 4 + .4, y * 4 + .4, 3.2, 3.2); g.fillStyle = xam(255, .5); if (n) g.fillRect(x * 4 + 1, y * 4 + .8, 2, 1.2); } });
+const vanLen = () => anh(128, 128, (g, w) => { g.fillStyle = xam(178); g.fillRect(0, 0, w, w); g.lineCap = 'round'; for (let y = -1; y < 9; y++) for (let x = 0; x < 8; x++) { const X = x * 16 + 8, Y = y * 16 + 8; for (const s of [-1, 1]) { g.strokeStyle = xam(222); g.lineWidth = 7.5; g.beginPath(); g.moveTo(X + s * 5.5, Y - 6); g.lineTo(X + s * 1.6, Y + 7); g.stroke(); g.strokeStyle = xam(255); g.lineWidth = 3; g.beginPath(); g.moveTo(X + s * 5.2, Y - 5); g.lineTo(X + s * 2, Y + 5); g.stroke(); } } });
+const vanMay = () => anh(256, 256, (g, w) => { g.fillStyle = xam(92); g.fillRect(0, 0, w, w); const n = 8, o = w / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const ng = (x + y) % 2 === 0; g.save(); g.translate(x * o + o / 2, y * o + o / 2); if (!ng) g.rotate(Math.PI / 2); for (const s of [-1, 0, 1]) { const q = g.createLinearGradient(0, s * 9 - 5, 0, s * 9 + 5); q.addColorStop(0, xam(170)); q.addColorStop(.4, xam(255)); q.addColorStop(1, xam(140)); g.fillStyle = q; g.beginPath(); g.roundRect(-o / 2 - 1, s * 9 - 4.3, o + 2, 8.6, 4); g.fill(); } g.restore(); } });
+const vanVua = () => anh(256, 256, (g, w) => { const r = ngau(9); g.fillStyle = '#f3f3f3'; g.fillRect(0, 0, w, w); for (let i = 0; i < 900; i++) { const x = r() * w, y = r() * w, R = 2 + r() * 9; quaMep(g, w, w, x, y, R, () => { g.fillStyle = xam(r() < .5 ? 255 : 212, .16); g.beginPath(); g.ellipse(0, 0, R, R * .6, r() * 3, 0, 7); g.fill(); }); } });
+const vanSan = () => anh(1024, 1024, (g, w) => {
+  const r = ngau(21), hang = 8, H = w / hang; for (let y = 0; y < hang; y++) { let x = -r() * 300; const bat = x; const doan: number[] = []; while (x < w + bat) { const d = 330 + r() * 260; doan.push(x); x += d; } doan.push(w + bat);
+    for (let i = 0; i < doan.length - 1; i++) { const a = doan[i], b = doan[i + 1] - a, v = 205 + r() * 50, h = r(); g.save(); g.beginPath(); g.rect(a, y * H, b, H); g.clip(); g.fillStyle = `rgb(${v},${v - 4 - h * 10},${v - 8 - h * 18})`; g.fillRect(a, y * H, b, H);
+      for (let k = 0; k < 26; k++) { const yy = y * H + r() * H, p = r() * 7, A = 1 + r() * 5; g.strokeStyle = r() < .75 ? `rgba(120,82,58,${.06 + r() * .16})` : 'rgba(255,255,255,.12)'; g.lineWidth = .8 + r() * 2.4; g.beginPath(); for (let xx = 0; xx <= b; xx += 20) g.lineTo(a + xx, yy + Math.sin(xx / 130 + p) * A); g.stroke(); }
+      if (r() < .4) { const kx = a + b * (.2 + r() * .6), ky = y * H + H * (.3 + r() * .4); for (let k = 4; k > 0; k--) { g.strokeStyle = 'rgba(110,72,50,.3)'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(kx, ky, k * 5, k * 2.4, 0, 0, 7); g.stroke(); } }
+      g.restore(); g.fillStyle = 'rgba(80,48,34,.55)'; g.fillRect(a - 1.2, y * H, 2.4, H); for (const q of [12, H - 12]) for (const s of [9, b - 9]) { g.beginPath(); g.arc(a + s, y * H + q, 2.4, 0, 7); g.fill(); } }
+    g.fillStyle = 'rgba(80,48,34,.6)'; g.fillRect(0, y * H - 1.4, w, 2.8); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(0, y * H + 2, w, 1.6); }
+});
+/** Giấy dán tường hoa: cành hồng nhỏ trên nền trơn. */
+export const giayHoa = (nen: string, hoa: string, la: string) => anh(512, 512, (g, w) => {
+  g.fillStyle = nen; g.fillRect(0, 0, w, w); const r = ngau(3); for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(255,255,255,${r() * .05})`; g.fillRect(r() * w, 0, 1 + r() * 2, w); }
+  const canh = (s: number) => { g.scale(s, s); g.strokeStyle = la; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(3, 30, 0, 58); g.moveTo(1, 34); g.quadraticCurveTo(-14, 28, -20, 14); g.moveTo(1, 34); g.quadraticCurveTo(14, 28, 20, 14); g.stroke(); g.fillStyle = la; for (const q of [-1, 1]) { g.beginPath(); g.ellipse(q * 13, 48, 12, 5, q * -.5, 0, 7); g.fill(); g.beginPath(); g.ellipse(q * 10, 36, 7, 3, q * -.8, 0, 7); g.fill(); }
+    g.fillStyle = hoa; for (const q of [-20, 20]) { g.beginPath(); g.ellipse(q, 9, 5.5, 7, 0, 0, 7); g.fill(); } for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 - 1.57; g.beginPath(); g.ellipse(Math.cos(a) * 11, -8 + Math.sin(a) * 11, 10, 8.5, a, 0, 7); g.fill(); } g.fillStyle = 'rgba(255,255,255,.4)'; for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 - 1.57; g.beginPath(); g.ellipse(Math.cos(a) * 14, -9 + Math.sin(a) * 14, 4, 3, a, 0, 7); g.fill(); } g.fillStyle = '#eab45c'; g.beginPath(); g.arc(0, -8, 5.5, 0, 7); g.fill(); };
+  for (const [x, y] of [[128, 118], [384, 118], [0, 374], [256, 374]]) quaMep(g, w, w, x, y, 90, () => canh(1.18)); g.fillStyle = la; for (const [x, y] of [[0, 110], [256, 110], [128, 366], [384, 366]]) quaMep(g, w, w, x, y, 20, () => { g.globalAlpha = .45; g.beginPath(); g.arc(0, 0, 4, 0, 7); g.arc(0, 18, 2.6, 0, 7); g.arc(0, -18, 2.6, 0, 7); g.fill(); });
+});
+/** Thảm tròn dệt hoa, vẽ một lần cho cả tấm. */
+export const veTham = (chinh: string) => anh(1024, 1024, (g, w) => {
+  const c = w / 2, R = c - 6; const dia = (r: number, m: string) => { g.fillStyle = m; g.beginPath(); g.arc(c, c, r, 0, 7); g.fill(); }; const vong = (r: number, m: string, d: number, gach?: number[]) => { g.strokeStyle = m; g.lineWidth = d; g.setLineDash(gach ?? []); g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke(); g.setLineDash([]); };
+  dia(R, chinh); vong(R - 16, '#fbeedd', 7, [3, 15]); dia(R - 38, '#fbeedd'); vong(R - 50, chinh, 5); vong(R - 178, '#7fa9ad', 5); vong(R - 194, '#d9a45c', 4, [16, 12]);
+  const hoa = (x: number, y: number, r: number, m: string, a0 = 0) => { for (let i = 0; i < 5; i++) { const a = a0 + i / 5 * 6.283; g.fillStyle = m; g.beginPath(); g.ellipse(x + Math.cos(a) * r * .62, y + Math.sin(a) * r * .62, r * .55, r * .45, a, 0, 7); g.fill(); } g.fillStyle = '#eec069'; g.beginPath(); g.arc(x, y, r * .3, 0, 7); g.fill(); };
+  const la = (x: number, y: number, a: number, l: number, m = '#7d9c74') => { g.fillStyle = m; g.beginPath(); g.ellipse(x + Math.cos(a) * l * .5, y + Math.sin(a) * l * .5, l * .5, l * .2, a, 0, 7); g.fill(); };
+  for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, r = R - 112 + (i % 2 ? 12 : -12), x = c + Math.cos(a) * r, y = c + Math.sin(a) * r; la(x, y, a + 1.1, 46); la(x, y, a - 1.9, 46, '#93b088'); hoa(x, y, 25, i % 2 ? chinh : '#e8a091', a); const b = a + .175; la(c + Math.cos(b) * (R - 112), c + Math.sin(b) * (R - 112), b + 1.57 + (i % 2 ? .6 : -.6), 30); }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.save(); g.translate(c, c); g.rotate(a); g.fillStyle = i % 2 ? '#eab98a' : chinh; g.globalAlpha = .92; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(60, -52, 160, -40, i % 2 ? 180 : 236, 0); g.bezierCurveTo(160, 40, 60, 52, 0, 0); g.fill(); g.strokeStyle = '#fbeedd'; g.lineWidth = 4; g.beginPath(); g.moveTo(44, 0); g.lineTo(i % 2 ? 140 : 196, 0); g.stroke(); g.restore(); } hoa(c, c, 54, '#fbeedd');
+  g.globalAlpha = 1; const r = ngau(4); for (let q = 4; q < R; q += 7) { g.strokeStyle = r() < .5 ? 'rgba(90,50,40,.09)' : 'rgba(255,255,255,.12)'; g.lineWidth = 2.4; g.beginPath(); g.arc(c, c, q, 0, 7); g.stroke(); }
+}, { lap: false });
+
+const kho = new Map<Vl, T.Material>();
+/** Viền sáng mềm quanh khối, cho cảm giác nhung và nắng hắt. */
+export function vienMem(m: T.Material, luc: number, mau = '#ffe9d6') {
+  const c = new T.Color(mau).multiplyScalar(luc), cu = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => { cu.call(m, s, r); s.uniforms.uVien = { value: c }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uVien;').replace('#include <opaque_fragment>', 'outgoingLight += uVien * diffuseColor.rgb * pow(1. - clamp(dot(normalize(vViewPosition), normal), 0., 1.), 2.6);\n#include <opaque_fragment>'); };
+  m.customProgramCacheKey = () => 'vien' + luc; return m;
+}
+/** Lay theo gió: đỉnh càng cao càng đưa. */
+export function layGio(m: T.Material, luc = .06, goc = 0) {
+  const cu = m.onBeforeCompile, ck = m.customProgramCacheKey?.() ?? '';
+  m.onBeforeCompile = (s, r) => { cu.call(m, s, r); s.uniforms.uGio = dongHo; s.uniforms.uLucGio = gio; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uGio; uniform float uLucGio;').replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+ vec3 gocG = instanceMatrix[3].xyz;
+#else
+ vec3 gocG = vec3(position.x, 0., position.z) * .3;
+#endif
+ float caoG = max(0., position.y - ${goc.toFixed(3)});
+ float songG = sin(uGio * 1.5 + gocG.x * .55 + gocG.z * .38) + .5 * sin(uGio * 3.1 + gocG.x * 1.7 + gocG.z * 1.1 + position.x * 2.);
+ transformed.x += songG * caoG * ${luc.toFixed(3)} * uLucGio; transformed.z += songG * caoG * ${(luc * .5).toFixed(3)} * uLucGio;`); };
+  m.customProgramCacheKey = () => ck + 'gio' + luc + goc; return m;
+}
+
+export function chatLieu(vl: Vl): T.Material {
+  let m = kho.get(vl); if (m) return m;
+  const S = (p: T.MeshStandardMaterialParameters) => new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, ...p });
+  const lap = (t: T.Texture, x: number, y = x) => { t.repeat.set(x, y); return t; };
+  switch (vl) {
+    case 'go': { const t = lap(vanGo(), 1.1, 2.6); m = S({ map: t, bumpMap: t, bumpScale: .6, roughness: .62 }); break; }
+    case 'vai': { const t = lap(vanVai(), 7); m = vienMem(S({ map: t, bumpMap: t, bumpScale: 1, roughness: .95 }), .42); break; }
+    case 'len': { const t = lap(vanLen(), 5); m = vienMem(S({ map: t, bumpMap: t, bumpScale: 3, roughness: 1 }), .4); break; }
+    case 'may': { const t = lap(vanMay(), 2.4); m = S({ map: t, bumpMap: t, bumpScale: 4, roughness: .7, side: T.DoubleSide }); break; }
+    case 'vua': { const t = lap(vanVua(), .7); m = S({ map: t, bumpMap: t, bumpScale: 1.6, roughness: .95 }); break; }
+    case 'san': { const t = lap(vanSan(), 1 / 2.2); m = S({ map: t, bumpMap: t, bumpScale: .9, roughness: .5 }); break; }
+    case 'giay': m = S({ map: lap(giayHoa('#f7cfae', '#ea9a92', '#93ab7d'), 1.25), roughness: .95 }); break;
+    case 'tham': m = S({ map: veTham('#cc5f6b'), roughness: 1 }); break;
+    case 'bong': m = S({ roughness: .22 }); break;
+    case 'kim': m = S({ roughness: .3, metalness: .75 }); break;
+    case 'da': m = vienMem(S({ roughness: .62 }), .35, '#ffb8a0'); break;
+    case 'la': m = vienMem(S({ side: T.DoubleSide, roughness: .6 }), .3, '#e9f5b0'); break;
+    case 'rem': m = vienMem(S({ side: T.DoubleSide, roughness: .95 }), .35, '#fff0dc'); break;
+    case 'kinh': m = S({ transparent: true, opacity: .22, roughness: .05, metalness: 0, depthWrite: false, side: T.DoubleSide }); break;
+    case 'den': m = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); break;
+    default: m = vienMem(S({}), .16);
+  }
+  kho.set(vl, m); return m;
+}
