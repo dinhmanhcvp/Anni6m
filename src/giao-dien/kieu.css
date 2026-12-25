@@ -135,3 +135,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2.5
 @keyframes tho { 50% { transform: translateY(-9px); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 @media (max-height: 700px) { .khay .than { min-height: 172px; } .o, .o-hinh { width: 74px; } .o-hinh { height: 70px; border-radius: 20px; } .o-hinh canvas { max-width: 60px; max-height: 58px; } }
+
+.man-che { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: radial-gradient(90% 60% at 50% 38%, #fffdf8, #f8ecdf); color: var(--muc-nhat); font: 500 17px var(--tay); pointer-events: none; }
+.tam { scrollbar-width: none; }
+.tam::-webkit-scrollbar, .tam textarea::-webkit-scrollbar { display: none; }
+.tam textarea { scrollbar-width: none; }

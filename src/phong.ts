@@ -26,6 +26,8 @@ export class Phong implements Canh {
   readonly rong: number; readonly cao = CAO;
   readonly hat = new DamHat();
   chon: number | null = null;
+  /** Xong khi cửa sổ, cửa ra vườn và cảnh bên ngoài đã về. */
+  readonly sanSang: Promise<unknown>;
   private than = new Map<number, Than>();
   private keo_: DangKeo | null = null;
   private nen: { tuong?: CanvasPattern; san?: CanvasPattern; khoa: string } = { khoa: '' };
@@ -37,8 +39,9 @@ export class Phong implements Canh {
 
   constructor(private noi: NoiPhong, readonly loai: LoaiPhong) {
     this.rong = loai.rong;
-    void taiHinh('nha_khung-cua-so_net').then((h) => (this.vo.cuaSo = h));
-    void ghep([{ k: 'nha_cua-ra-vuon_mau', mau: '#a5bb9f' }, { k: 'nha_cua-ra-vuon_net' }], [300, 730], 1.6, { mem: laHinhTam('nha_cua-ra-vuon_mau') }).then((c) => (this.vo.cua = c));
+    this.sanSang = Promise.all([taiHinh('nha_khung-cua-so_net').then((h) => (this.vo.cuaSo = h)),
+    ghep([{ k: 'nha_cua-ra-vuon_mau', mau: '#a5bb9f' }, { k: 'nha_cua-ra-vuon_net' }], [300, 730], 1.6, { mem: laHinhTam('nha_cua-ra-vuon_mau') }).then((c) => (this.vo.cua = c)),
+    taiHinh(`canh_${noi.buoi()}_net`)]);
   }
 
   // ---------- Đồng bộ với tiến trình ----------

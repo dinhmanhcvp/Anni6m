@@ -140,8 +140,8 @@ async function batDau() {
     veTren(); veNav(); canLe();
     if (c === 'bay') goiY('bay', 'Kéo một món từ khay lên phòng, hoặc chạm để đặt');
   };
-  const man = h('div', { style: 'position:absolute;inset:0;z-index:4;background:#f8ecdf;pointer-events:none;opacity:0;transition:opacity .6s' });
-  const mo = () => { man.style.transition = 'none'; man.style.opacity = '1'; void man.offsetWidth; man.style.transition = 'opacity .7s'; man.style.opacity = '0'; };
+  const man = h('div', { class: 'man-che' }, 'Đang mở cửa'); let daNap = false;
+  const mo = () => { if (!daNap) return; man.textContent = ''; man.style.transition = 'none'; man.style.opacity = '1'; void man.offsetWidth; man.style.transition = 'opacity .7s'; man.style.opacity = '0'; };
 
   // thớ giấy phủ nhẹ
   const [giay, gg] = giayVe(90, 90); { const d = gg.createImageData(90, 90); for (let i = 0; i < d.data.length; i += 4) { const v = 118 + Math.random() * 60; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 120; } gg.putImageData(d, 0, 0); }
@@ -167,6 +167,8 @@ async function batDau() {
   if (!tt.daMoThu) goc.append(phongBi(() => { tt.daMoThu = true; ghi(); xinLuuLau(); setTimeout(() => goiY('nha', `Chạm vào sàn, vào ${loi.nhanVat}, vào đèn thử xem`), 900); }));
   else setTimeout(() => bao(chaoTheoGio(new Date().getHours()), 3200), 700);
   if (/FBAN|FBAV|Messenger|Zalo|Instagram|Line\//i.test(navigator.userAgent)) setTimeout(() => bao('Mở bằng Safari hoặc Chrome để căn nhà được lưu lâu nhé.', 7000), 4200);
-  await Promise.all([phong.capNhat(), trongNha.thayDo(tt.nhanVat), ngoaiVuon.thayDo(tt.nhanVat)]);
+  // chờ hình về đủ rồi mới mở màn, mạng quá chậm thì vẫn mở sau 8 giây
+  await Promise.race([Promise.all([phong.capNhat(), phong.sanSang, trongNha.thayDo(tt.nhanVat), document.fonts?.ready]), new Promise((x) => setTimeout(x, 8000))]);
+  daNap = true; mo(); void ngoaiVuon.thayDo(tt.nhanVat);
 }
 void batDau();
