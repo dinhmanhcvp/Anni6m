@@ -114,14 +114,14 @@ export class Vuon implements Canh {
 
   // ---------- Vẽ ----------
   ve(g: CanvasRenderingContext2D, t: number, dt: number) {
-    const v = this.noi.sanKhau.vung(), buoi = this.noi.buoi(), as = anhSang[buoi], X = v.x - 4, W = v.w + 8;
+    const v = this.noi.sanKhau.vung(), buoi = this.noi.buoi(), as = anhSang[buoi], X = v.x - 4, W = v.w + 8, day = Math.max(CAO, v.y + v.h) + 20;
     const tr = g.createLinearGradient(0, Math.min(v.y, -100), 0, 760); as.troi.forEach((m, i) => tr.addColorStop(i / (as.troi.length - 1), m));
     g.fillStyle = tr; g.fillRect(X, v.y - 4, W, 780 - v.y);
     this.veTroi(g, v, buoi, t);
     const ve = (k: string, x: number, y: number, w: number, h: number) => { const im = this.canh[k]; if (im) g.drawImage(im, x, y, w, h); };
-    g.save(); if (buoi === 'dem') g.globalAlpha = .55; ve('doi-xa', v.x * .3 - 60, 330, 2400, 520); g.restore();
+    g.save(); if (buoi === 'dem') g.globalAlpha = .55; ve('doi-xa', v.x * .3 - 60, 300, 2640, 572); g.restore();
     const d = g.createLinearGradient(0, 740, 0, CAO); d.addColorStop(0, mauDat.xa); d.addColorStop(1, mauDat.gan); g.fillStyle = d;
-    g.beginPath(); g.moveTo(X, CAO + 900); g.lineTo(X, 770); for (let x = X; x <= X + W + 40; x += 40) g.lineTo(x, 768 + Math.sin(x * .004) * 16); g.lineTo(X + W + 40, CAO + 900); g.fill();
+    g.beginPath(); g.moveTo(X, day); g.lineTo(X, 770); for (let x = X; x <= X + W + 40; x += 40) g.lineTo(x, 768 + Math.sin(x * .004) * 16); g.lineTo(X + W + 40, day); g.fill();
     for (let x = 960; x < RONG + 100; x += 330) ve('hang-rao', x, 700, 332, 94);
     ve('hang-rao', -60, 700, 332, 94);
     ve('nha-mai-ngoi', 220, 330, 760, 560);

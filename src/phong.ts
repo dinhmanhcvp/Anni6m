@@ -292,7 +292,7 @@ export class Phong implements Canh {
       g.restore();
     }
     // mép sàn và đất dưới nhà
-    g.fillStyle = voPhong.mepSan; g.fillRect(X, CAO, W, 18); g.fillStyle = voPhong.dat; g.fillRect(X, CAO + 18, W, 900); g.fillStyle = voPhong.datDam; g.fillRect(X, CAO + 18, W, 12);
+    g.fillStyle = voPhong.mepSan; g.fillRect(X, CAO, W, 18); g.fillStyle = voPhong.dat; g.fillRect(X, CAO + 18, W, Math.max(0, v.y + v.h - CAO)); g.fillStyle = voPhong.datDam; g.fillRect(X, CAO + 18, W, 12);
   }
   private veNgoai(g: CanvasRenderingContext2D, buoi: Buoi, x: number, y: number, w: number, h: number, vom: number, t: number) {
     if (!this.canhNgoai.has(buoi)) { this.canhNgoai.set(buoi, null); void taiHinh(`canh_${buoi}_net`).then((i) => this.canhNgoai.set(buoi, i)); }
