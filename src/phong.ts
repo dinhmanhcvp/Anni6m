@@ -19,7 +19,7 @@ export interface NoiPhong {
   bayDo: () => boolean;                          // đang ở chế độ bày đồ?
   chon(m: Mon | null): void; daDoi(): void; truocKhiDoi(): void;
   trenKhay(man: Diem): boolean; baoKeo(tt: 'khong' | 'keo' | 'tren-khay'): void;
-  chamMon(m: Mon, d: LoaiDo): void; chamCua(): void; chamCuaSo(): void; chamSan(p: Diem): void; chamNguoi(): void; tiengDat(): void;
+  chamMon(m: Mon, d: LoaiDo): void; chamCua(c: LoaiPhong['cua'][number]): void; chamCuaSo(): void; chamSan(p: Diem): void; chamNguoi(): void; tiengDat(): void;
 }
 
 export class Phong implements Canh {
@@ -31,7 +31,7 @@ export class Phong implements Canh {
   private than = new Map<number, Than>();
   private keo_: DangKeo | null = null;
   private nen: { tuong?: CanvasPattern; san?: CanvasPattern; khoa: string } = { khoa: '' };
-  private vo: { cuaSo?: HTMLImageElement | null; cua?: HTMLCanvasElement } = {};
+  private vo: { cuaSo?: HTMLImageElement | null; cua: Record<string, HTMLCanvasElement> } = { cua: {} };
   private canhNgoai = new Map<Buoi, HTMLImageElement | null>();
   private sang = giayVe(8, 8);
   private thu = giayVe(1, 1);
@@ -40,7 +40,7 @@ export class Phong implements Canh {
   constructor(private noi: NoiPhong, readonly loai: LoaiPhong) {
     this.rong = loai.rong;
     this.sanSang = Promise.all([taiHinh('nha_khung-cua-so_net').then((h) => (this.vo.cuaSo = h)),
-    ghep([{ k: 'nha_cua-ra-vuon_mau', mau: '#a5bb9f' }, { k: 'nha_cua-ra-vuon_net' }], [300, 730], 1.6, { mem: laHinhTam('nha_cua-ra-vuon_mau') }).then((c) => (this.vo.cua = c)),
+    ...loai.cua.map((c) => ghep([{ k: `nha_${c.hinh}_mau`, mau: c.toi === 'vuon' ? '#a5bb9f' : '#dba39b' }, { k: `nha_${c.hinh}_net` }], [300, 730], 1.6, { mem: laHinhTam(`nha_${c.hinh}_mau`) }).then((h) => { this.vo.cua[c.hinh] = h; })),
     taiHinh(`canh_${noi.buoi()}_net`)]);
   }
 
@@ -225,7 +225,7 @@ export class Phong implements Canh {
     const t = this.trung(p);
     if (t && t.loai.be !== 'tham') { t.nay = .6; return this.noi.chamMon(t.mon, t.loai); }
     const trong = (o?: Khung) => !!o && p.x > o.x && p.x < o.x + o.w && p.y > o.y && p.y < o.y + o.h;
-    if (trong(this.loai.cua)) return this.noi.chamCua();
+    for (const c of this.loai.cua) if (trong(c)) return this.noi.chamCua(c);
     if (trong(this.loai.cuaSo)) return this.noi.chamCuaSo();
     if (p.y > CHAN_TUONG - 20) this.noi.chamSan({ x: p.x, y: Math.min(1322, Math.max(1070, p.y)) });
   }
@@ -250,6 +250,8 @@ export class Phong implements Canh {
     if (keo?.daDi) this.veKeo(g, keo, t, dt);
     if (this.chon !== null && !keo?.daDi && this.noi.bayDo()) this.veVien(g, t);
     if (!itChuyenDong() && buoi !== 'dem' && this.loai.cuaSo && (this.demHat -= dt) < 0) { this.demHat = .9; this.hat.them('bui', this.loai.cuaSo.x + Math.random() * 420, 700 + Math.random() * 400, 1, '#fff3cf'); }
+    const ph = this.loai.cua.find((c) => c.toi === 'phong-hoa'); // vài cánh hồng bay ra qua khe cửa
+    if (ph && !itChuyenDong() && Math.random() < dt * .55) this.hat.them('canh', ph.x + Math.random() * 60, 900 - Math.random() * 200, 1, ['#eba9a2', '#f3c6c0', '#d98f86'][Math.floor(Math.random() * 3)]);
     this.hat.ve(g, dt);
   }
   private gocCua(t: Than): Than { let c = t; for (let i = 0; i < 9; i++) { const m = c.loai.be === 'nho' ? this.cua(c.mon.tren) : undefined; if (!m) break; c = m; } return c; }
@@ -259,26 +261,30 @@ export class Phong implements Canh {
     const X = v.x - 4, W = v.w + 8;
     // trần
     g.fillStyle = voPhong.tran; g.fillRect(X, v.y - 4, W, -v.y);
-    if (v.y < -60) { g.fillStyle = voPhong.xaGo; for (let i = 0; i <= 7; i++) g.fillRect(i * 270 - 20, v.y - 4, 34, -v.y - 40); g.fillStyle = 'rgba(120,80,50,.10)'; for (let i = 0; i <= 7; i++) g.fillRect(i * 270 + 14, v.y - 4, 12, -v.y - 40); }
+    if (v.y < -60) { g.fillStyle = voPhong.xaGo; for (let i = 0; i <= 9; i++) g.fillRect(i * 270 - 20, v.y - 4, 34, -v.y - 40); g.fillStyle = 'rgba(120,80,50,.10)'; for (let i = 0; i <= 9; i++) g.fillRect(i * 270 + 14, v.y - 4, 12, -v.y - 40); }
     // tường
     g.fillStyle = this.nen.tuong ?? tuong.mau; g.fillRect(X, 0, W, CHAN_TUONG);
     const bt = g.createLinearGradient(0, 0, 0, CHAN_TUONG); bt.addColorStop(0, 'rgba(120,80,60,.13)'); bt.addColorStop(.16, 'rgba(120,80,60,.02)'); bt.addColorStop(.7, 'rgba(255,248,235,.10)'); bt.addColorStop(1, 'rgba(120,80,60,.09)');
     g.fillStyle = bt; g.fillRect(X, 0, W, CHAN_TUONG);
     g.fillStyle = voPhong.xaGo; g.fillRect(X, -44, W, 30); g.fillStyle = voPhong.xaGoDam; g.fillRect(X, -20, W, 8); g.fillStyle = voPhong.len; g.fillRect(X, -12, W, 14); g.fillStyle = 'rgba(120,80,60,.10)'; g.fillRect(X, 2, W, 9);
     // cửa sổ và cảnh ngoài vườn
-    const { cuaSo: CS, cua: CUA } = this.loai;
+    const { cuaSo: CS, cua } = this.loai;
     if (CS) this.veNgoai(g, buoi, CS.x + 14, CS.y + 14, CS.w - 28, CS.h - 52, 178, t);
     if (CS && this.vo.cuaSo) { g.save(); g.shadowColor = 'rgba(105,65,45,.22)'; g.shadowBlur = 18 * g.getTransform().a; g.shadowOffsetY = 7 * g.getTransform().a; g.drawImage(this.vo.cuaSo, CS.x, CS.y, CS.w, CS.h); g.restore(); }
     // cửa ra vườn
-    if (CUA) this.veNgoai(g, buoi, CUA.x + 45, CUA.y + 58, CUA.w - 90, 270, 88, t);
-    if (CUA && this.vo.cua) g.drawImage(this.vo.cua, CUA.x, CUA.y, CUA.w, CUA.h);
+    for (const c of cua) {
+      if (c.x > X + W || c.x + c.w < X) continue;
+      if (c.kinh) this.veNgoai(g, buoi, c.x + c.kinh.x, c.y + c.kinh.y, c.kinh.w, c.kinh.h, c.kinh.vom, t);
+      const im = this.vo.cua[c.hinh]; if (im) g.drawImage(im, c.x, c.y, c.w, c.h);
+    }
     // sàn
     g.fillStyle = this.nen.san ?? san.mau; g.fillRect(X, CHAN_TUONG, W, CAO - CHAN_TUONG);
     const bs = g.createLinearGradient(0, CHAN_TUONG, 0, CAO); bs.addColorStop(0, 'rgba(95,55,35,.24)'); bs.addColorStop(.22, 'rgba(95,55,35,.05)'); bs.addColorStop(1, 'rgba(255,244,225,.14)');
     g.fillStyle = bs; g.fillRect(X, CHAN_TUONG, W, CAO - CHAN_TUONG);
     g.fillStyle = voPhong.len;
-    if (!CUA) g.fillRect(X, CHAN_TUONG - 34, W, 36);
-    else { g.fillRect(X, CHAN_TUONG - 34, CUA.x - X, 36); g.fillRect(CUA.x + CUA.w, CHAN_TUONG - 34, Math.max(0, X + W - CUA.x - CUA.w), 36); }
+    let truoc = X; // len chân tường chừa chỗ các cửa
+    for (const c of [...cua].sort((p, q) => p.x - q.x)) { if (c.x > truoc) g.fillRect(truoc, CHAN_TUONG - 34, Math.min(c.x, X + W) - truoc, 36); truoc = Math.max(truoc, c.x + c.w); }
+    if (truoc < X + W) g.fillRect(truoc, CHAN_TUONG - 34, X + W - truoc, 36);
     g.fillStyle = voPhong.lenBong; g.fillRect(X, CHAN_TUONG - 1, W, 4);
     // nắng rọi từ cửa sổ xuống sàn
     const n = anhSang[buoi].nang;
@@ -324,6 +330,7 @@ export class Phong implements Canh {
     this.veSong(g, t, w, h, luc);
     g.restore();
     if (t.mon.id === 'may-hat' && t.mon.bat && Math.random() < dt * 1.1) this.hat.them('not', t.hx + w * .2, t.hc - h, 1, ['#d98f86', '#a5bb9f', '#b1c3d1'][Math.floor(Math.random() * 3)]);
+    if (t.mon.id === 'cuon-so' && !this.noi.bayDo() && Math.random() < dt * .7) this.hat.them('bui', t.hx + (Math.random() - .5) * w, t.hc - h, 1, '#ffe9b0');
     if (t.mon.id === 'khung-anh' && !this.noi.bayDo() && !this.noi.tt().kyNiem.includes(1) && Math.random() < dt * .8) this.hat.them('tim', t.hx, t.hc - h * .4, 1, '#eeb0a8');
   }
   /** Những phần động: lửa, đĩa quay, kim đồng hồ. Gốc toạ độ ở giữa cạnh dưới món đồ. */

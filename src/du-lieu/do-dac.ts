@@ -3,7 +3,7 @@ import { bang } from '../phong-cach';
 export type Be = 'san' | 'tham' | 'tuong' | 'tran' | 'nho';
 // san: đứng trên sàn; tham: trải sàn, luôn nằm dưới; tuong: treo tường;
 // tran: treo trần; nho: đặt lên mặt bàn, tủ, hoặc sàn
-export type ViecKhiCham = 'den' | 'lua' | 'dia' | 'tu-do' | 'trang-diem' | 'ky-niem';
+export type ViecKhiCham = 'den' | 'lua' | 'dia' | 'tu-do' | 'trang-diem' | 'ky-niem' | 'so';
 
 export interface LoaiDo {
   id: string;
@@ -44,6 +44,7 @@ export const doDac: LoaiDo[] = [
   { id: 'khung-anh', ten: 'Khung ảnh', nhom: 'tranh', be: 'tuong', rong: 180, cao: 218, mau: goMau, cham: 'ky-niem' },
   { id: 'dong-ho', ten: 'Đồng hồ quả lắc', nhom: 'tranh', be: 'tuong', rong: 140, cao: 271, mau: goMau },
   { id: 'lo-hoa', ten: 'Lọ hoa', nhom: 'nho', be: 'nho', rong: 108, cao: 183, mau: vai },
+  { id: 'cuon-so', ten: 'Cuốn scrapbook', nhom: 'nho', be: 'nho', rong: 150, cao: 69, mau: [hongDat, xanhLa, xanhMay, tim, kemVang, goDam], cham: 'so' },
   { id: 'chong-sach', ten: 'Chồng sách', nhom: 'nho', be: 'nho', rong: 120, cao: 72, mau: vai, mat: [.12, .82, .18] },
   { id: 'cap-coc', ten: 'Cặp cốc', nhom: 'nho', be: 'nho', rong: 108, cao: 65, mau: vai },
   { id: 'cay-la', ten: 'Cây lá to', nhom: 'cay', be: 'san', rong: 230, cao: 383, mau: vai },

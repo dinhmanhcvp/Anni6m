@@ -5,6 +5,7 @@
 //   Mã lưu nhà chỉ mang phần tiến trình, ảnh người chơi tự thêm sẽ đi bằng file sao lưu.
 import lz from 'lz-string';
 import { cacPhong } from './du-lieu/phong';
+import type { Manh, Net, Trang } from './du-lieu/so';
 
 export const PHIEN_BAN = 1;
 export interface Mon { i: number; id: string; x: number; y: number; mau: number; lat?: 1; co: number; lop: number; bat?: 1; tren?: number; }
@@ -21,7 +22,8 @@ export interface TienTrinh {
   nhanVat: NhanVat; boDo: (NhanVat | null)[];
   vuon: Cay[];
   kyNiem: number[];
-  so: { trang: unknown[] }; // chừa chỗ cho scrapbook
+  /** Scrapbook: chỉ giữ những trang người chơi đã sửa hoặc thêm. Ảnh nằm trong kho riêng, ở đây chỉ có mã ảnh. */
+  so: { sua: Record<string, Trang>; them: string[]; bia: string };
   cai: { buoi: 'that' | 'ngay' | 'chieu' | 'dem' | 'mua'; nhac: number; tieng: number; goiY: string[] };
 }
 
@@ -38,7 +40,7 @@ export function moi(): TienTrinh {
     },
     boDo: [null, null, null, null],
     vuon: [],
-    kyNiem: [], so: { trang: [] },
+    kyNiem: [], so: { sua: {}, them: [], bia: '#cf8f86' },
     cai: { buoi: 'that', nhac: .6, tieng: .8, goiY: [] },
   };
 }
@@ -73,6 +75,27 @@ function docPhong(v: unknown, goc: PhongLuu): PhongLuu {
   };
 }
 
+function docTrang(v: unknown): Trang {
+  const o = laObj(v) ? v : {};
+  const chuDai = (s: unknown, n: number) => (typeof s === 'string' ? s.slice(0, n) : undefined);
+  return {
+    nen: chu(o.nen, 'cham'),
+    manh: mang(o.manh).slice(0, 200).filter((m) => ['anh', 'chu', 'sticker', 'bang'].includes(String(m.k))).map((m) => {
+      const r: Manh = { i: so(m.i, 0, 1e9, 0), k: m.k as Manh['k'], x: so(m.x, -.2, 1.2, .5), y: so(m.y, -.2, 1.2, .5), w: so(m.w, .04, 1.6, .4), goc: so(m.goc, -360, 360, 0) };
+      if (typeof m.tl === 'number') r.tl = so(m.tl, .1, 8, 1);
+      for (const k of ['anh', 'khung', 'phong', 'mau', 'hinh', 'hoaVan'] as const) { const s = chuDai(m[k], 60); if (s !== undefined) (r as unknown as Record<string, string>)[k] = s; }
+      const c = chuDai(m.chu, 4000); if (c !== undefined) r.chu = c;
+      return r;
+    }),
+    net: mang(o.net).slice(0, 600).map((n): Net => ({ mau: hex(n.mau, '#5a4640'), day: so(n.day, .5, 60, 6), d: (Array.isArray(n.d) ? n.d : []).filter((x): x is number => typeof x === 'number' && isFinite(x)).slice(0, 4000) })),
+  };
+}
+function docSo(v: unknown): TienTrinh['so'] {
+  const o = laObj(v) ? v : {};
+  const sua = Object.fromEntries(Object.entries(laObj(o.sua) ? o.sua : {}).slice(0, 200).map(([k, t]) => [k, docTrang(t)]));
+  return { sua, them: (Array.isArray(o.them) ? o.them : []).filter((x): x is string => typeof x === 'string' && x in sua), bia: hex(o.bia, '#cf8f86') };
+}
+
 /** Đọc một gói dữ liệu bất kỳ (bản lưu cũ, mã dán vào) thành tiến trình hợp lệ. Không phải bản lưu của game thì trả về null. */
 export function doc(v: unknown): TienTrinh | null {
   if (!laObj(v) || typeof v.phienBan !== 'number' || v.phienBan > PHIEN_BAN || !laObj(v.cacPhong)) return null;
@@ -87,10 +110,10 @@ export function doc(v: unknown): TienTrinh | null {
     boDo: [0, 1, 2, 3].map((i) => { const b = Array.isArray(v.boDo) ? v.boDo[i] : null; return laObj(b) ? docNhanVat(b, g.nhanVat) : null; }),
     vuon: mang(v.vuon).slice(0, 400).map((c) => ({ i: so(c.i, 0, 1e9, 0), loai: chu(c.loai, ''), mau: so(c.mau, 0, 20, 0), x: so(c.x, 0, 1, .5), y: so(c.y, 0, 1, .5), chang: so(c.chang, 0, 3, 0), luc: so(c.luc, 0, 9e15, Date.now()) })),
     kyNiem: (Array.isArray(v.kyNiem) ? v.kyNiem : []).filter((n): n is number => typeof n === 'number'),
-    so: { trang: laObj(v.so) && Array.isArray(v.so.trang) ? v.so.trang : [] },
+    so: docSo(v.so),
     cai: { buoi: (['that', 'ngay', 'chieu', 'dem', 'mua'] as const).find((b) => b === cai.buoi) ?? 'that', nhac: so(cai.nhac, 0, 1, .6), tieng: so(cai.tieng, 0, 1, .8), goiY: Array.isArray(cai.goiY) ? cai.goiY.filter((s): s is string => typeof s === 'string') : [] },
   };
-  const lonNhat = Math.max(0, ...Object.values(t.cacPhong).flatMap((p) => p.mon.map((m) => m.i)), ...t.vuon.map((c) => c.i));
+  const lonNhat = Math.max(0, ...Object.values(t.cacPhong).flatMap((p) => p.mon.map((m) => m.i)), ...t.vuon.map((c) => c.i), ...Object.values(t.so.sua).flatMap((p) => p.manh.map((m) => m.i)));
   if (t.dem <= lonNhat) t.dem = lonNhat + 1;
   return t;
 }
@@ -156,4 +179,24 @@ export function docMa(ma: string): TienTrinh | null {
   const m = ma.replace(/\s+/g, '').match(/NHA1\.([\w+\-$]+)\.([0-9a-z]{7})/);
   if (!m || tong(m[1]) !== m[2]) return null;
   return docChuoi(lz.decompressFromEncodedURIComponent(m[1]));
+}
+
+// ---------- File sao lưu: mã lưu kèm ảnh người chơi tự thêm ----------
+const sangChu = (b: Blob) => new Promise<string>((x, l) => { const f = new FileReader(); f.onload = () => x(String(f.result)); f.onerror = () => l(f.error); f.readAsDataURL(b); });
+const maAnhTrong = (t: TienTrinh) => [...new Set(Object.values(t.so.sua).flatMap((p) => p.manh.map((m) => m.anh).filter((a): a is string => !!a && a.startsWith('may:'))))];
+export async function taoFile(t: TienTrinh): Promise<Blob> {
+  const anh: Record<string, string> = {};
+  for (const m of maAnhTrong(t)) { const b = await khoAnh.lay(m); if (b) anh[m] = await sangChu(b); }
+  return new Blob([JSON.stringify({ nhaMinh: 1, ma: taoMa(t), anh })], { type: 'application/json' });
+}
+/** Đọc file sao lưu hoặc file chỉ có mã. Ảnh được đưa vào kho trước, tiến trình trả về để người chơi xác nhận. */
+export async function docFile(chuoi: string): Promise<TienTrinh | null> {
+  let o: unknown; try { o = JSON.parse(chuoi); } catch { return docMa(chuoi); }
+  if (!laObj(o) || typeof o.ma !== 'string') return null;
+  const t = docMa(o.ma); if (!t) return null;
+  for (const [m, d] of Object.entries(laObj(o.anh) ? o.anh : {})) {
+    const p = typeof d === 'string' && m.startsWith('may:') ? d.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/) : null;
+    if (p) await khoAnh.cat(m, new Blob([Uint8Array.from(atob(p[2]), (c) => c.charCodeAt(0))], { type: p[1] }));
+  }
+  return t;
 }

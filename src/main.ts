@@ -20,6 +20,8 @@ import { amThanh } from './am-thanh';
 import { h, hangMau, nut, oHinh } from './giao-dien/chung';
 import { KhayDo, thuNho } from './giao-dien/khay-do';
 import { moTrangDiem, moTuDo } from './giao-dien/tu-do';
+import { moPhongHoa } from './giao-dien/phong-hoa';
+import { moSo } from './giao-dien/so';
 import { caiDat, moTam, phongBi, theKyNiem } from './giao-dien/tam';
 
 ganPhongCach();
@@ -54,12 +56,12 @@ async function batDau() {
   let cauNghi = Math.floor(Math.random() * 5);
   const trenKhay = (m: Diem) => m.y > sk.cao - (cheDo === 'vuon' ? 86 : khay.cao - 14);
   const chungCanh = { sanKhau: sk, tt: () => tt, buoi, truocKhiDoi, daDoi, trenKhay };
-  const loaiPhong = timPhong(tt.dangO), CUA = loaiPhong.cua ?? { x: loaiPhong.rong / 2, w: 0 };
+  const loaiPhong = timPhong(tt.dangO), CUA = loaiPhong.cua.find((c) => c.toi === 'vuon') ?? { x: loaiPhong.rong / 2, w: 0 };
   const phong = new Phong({
     ...chungCanh, nguoi: trongNha, bayDo: () => cheDo === 'bay', baoKeo: (s) => khay.baoKeo(s), tiengDat: () => amThanh.phat('dat'),
     chon: (m) => khay.chon(m),
     chamMon: (m, d) => chamMon(m, d),
-    chamCua: () => trongNha.diToi(CUA.x + CUA.w / 2, 1060, () => sang('vuon')),
+    chamCua: (c) => { amThanh.phat('cham'); trongNha.diToi(c.x + c.w / 2, 1060, () => (c.toi === 'vuon' ? sang('vuon') : moMan('hoa'))); },
     chamCuaSo: () => { const ds: Buoi[] = ['ngay', 'chieu', 'dem', 'mua'], b = ds[(ds.indexOf(buoi()) + 1) % 4]; doiBuoi(b); amThanh.phat('vai'); bao(tenBuoi[b]); },
     chamSan: (p) => trongNha.diToi(p.x, p.y),
     chamNguoi: () => { trongNha.thuong(phong.hat); amThanh.phat('nhac-len'); nghiGi(trongNha, loi.nghiTrongNha[cauNghi++ % loi.nghiTrongNha.length]); },
@@ -73,11 +75,12 @@ async function batDau() {
   });
   const chamMon = (m: Mon, d: LoaiDo) => {
     if (d.cham === 'den' || d.cham === 'lua' || d.cham === 'dia') { if (m.bat) delete m.bat; else m.bat = 1; amThanh.phat('den'); amThanh.mayHat(phongDang(tt).mon.some((x) => x.id === 'may-hat' && x.bat)); ghi(); return; }
-    if (d.cham === 'tu-do') { const v = phong.viTri(m.i)!; trongNha.diToi(Math.min(1800, v.x + 60), Math.max(1080, v.chan + 40), () => moMan('tu')); amThanh.phat('cham'); return; }
+    if (d.cham === 'tu-do') { const v = phong.viTri(m.i)!; trongNha.diToi(Math.min(loaiPhong.rong - 100, v.x + 60), Math.max(1080, v.chan + 40), () => moMan('tu')); amThanh.phat('cham'); return; }
     if (d.cham === 'trang-diem') { const v = phong.viTri(m.i)!; trongNha.diToi(Math.max(90, v.x - 60), Math.max(1080, v.chan + 40), () => moMan('guong')); amThanh.phat('cham'); return; }
+    if (d.cham === 'so') { amThanh.phat('giay'); moMan('so'); return; }
     if (d.cham === 'ky-niem') { amThanh.phat('no'); if (!tt.kyNiem.includes(1)) { tt.kyNiem.push(1); ghi(); } moPhu(theKyNiem(loi.kyNiem[0], dongPhu), true); return; }
     amThanh.phat('cham');
-    if (d.be === 'san') { const v = phong.viTri(m.i)!; trongNha.diToi(Math.min(1810, Math.max(90, v.x + (trongNha.x < v.x ? -1 : 1) * v.w * .2)), Math.min(1320, v.chan + 60)); }
+    if (d.be === 'san') { const v = phong.viTri(m.i)!; trongNha.diToi(Math.min(loaiPhong.rong - 90, Math.max(90, v.x + (trongNha.x < v.x ? -1 : 1) * v.w * .2)), Math.min(1320, v.chan + 60)); }
   };
 
   // ---------- Giao diện ----------
@@ -119,13 +122,13 @@ async function batDau() {
   const veNav = () => {
     const c = (b: HTMLButtonElement, co: boolean) => { b.setAttribute('aria-pressed', String(co)); return b; };
     if (cheDo === 'vuon') nav.replaceChildren(c(nut('dao', 'Dạo', () => chonDungCu('dao')), dungCu === 'dao'), c(nut('gieo', 'Gieo', () => chonDungCu('gieo')), dungCu === 'gieo'), c(nut('tuoi', 'Tưới', () => chonDungCu('tuoi')), dungCu === 'tuoi'), c(nut('doiCho', 'Dời', () => chonDungCu('doi')), dungCu === 'doi'), nut('nha', 'Vào nhà', () => sang('nha')));
-    else nav.replaceChildren(nut('sofa', 'Bày đồ', () => sang('bay')), nut('ao', 'Thay đồ', () => moMan('tu')), nut('son', 'Trang điểm', () => moMan('guong')), nut('hoa', 'Ra vườn', () => sang('vuon')));
+    else nav.replaceChildren(nut('sofa', 'Bày đồ', () => sang('bay')), nut('ao', 'Thay đồ', () => moMan('tu')), nut('son', 'Trang điểm', () => moMan('guong')), nut('so', 'Sổ', () => moMan('so')), nut('hoa', 'Ra vườn', () => sang('vuon')));
   };
   const canLe = () => { const t = parseFloat(getComputedStyle(goc).getPropertyValue('--sat-tren')) || 0; sk.datLe(cheDo === 'bay' ? 40 + t : 62 + t, cheDo === 'bay' ? khay.cao - 18 : dungCu === 'gieo' && cheDo === 'vuon' ? 92 + hatGiong.offsetHeight + 8 : 84); };
 
   const lopMan = h('div', {}), lopPhu = h('div', {});
   const dongMan = () => { lopMan.replaceChildren(); void trongNha.thayDo(tt.nhanVat); void ngoaiVuon.thayDo(tt.nhanVat); trongNha.cuoi(2.5); };
-  const moMan = (k: 'tu' | 'guong') => { const noi = { tt: () => tt, daDoi: ghi, dong: dongMan, bao }; lopMan.replaceChildren(k === 'tu' ? moTuDo(noi) : moTrangDiem(noi)); };
+  const moMan = (k: 'tu' | 'guong' | 'so' | 'hoa') => { if (k === 'hoa') { amThanh.phat('no'); lopMan.replaceChildren(moPhongHoa({ dong: dongMan, moSo: () => moMan('so') })); return; } if (k === 'so') { lopMan.replaceChildren(moSo({ tt: () => tt, daDoi: ghi, maMoi, dong: dongMan, bao })); return; } const noi = { tt: () => tt, daDoi: ghi, dong: dongMan, bao }; lopMan.replaceChildren(k === 'tu' ? moTuDo(noi) : moTrangDiem(noi)); };
   const dongPhu = () => lopPhu.replaceChildren();
   const moPhu = (e: HTMLElement, giua: boolean) => lopPhu.replaceChildren(moTam(e, giua, dongPhu));
   const thayTienTrinh = (t: TienTrinh) => { tt = t; lichSu.length = 0; nhap = null; phong.chon = null; khay.chon(null); void phong.capNhat(); void trongNha.thayDo(tt.nhanVat); void ngoaiVuon.thayDo(tt.nhanVat); amThanh.muc(tt.cai.nhac, tt.cai.tieng); amThanh.troiMua(buoi() === 'mua'); veTren(); };

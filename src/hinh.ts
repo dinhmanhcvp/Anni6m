@@ -3,6 +3,8 @@ import danhSach from 'virtual:hinh';
 
 const kho = new Map<string, Promise<HTMLImageElement | null>>();
 export const coHinh = (k: string) => k in danhSach;
+/** Đường dẫn để đặt thẳng vào thẻ img. */
+export const duongHinh = (k: string) => (coHinh(k) ? import.meta.env.BASE_URL + danhSach[k] : null);
 export const laHinhTam = (k: string) => danhSach[k]?.endsWith('.svg') ?? false;
 
 export function taiHinh(k: string): Promise<HTMLImageElement | null> {
