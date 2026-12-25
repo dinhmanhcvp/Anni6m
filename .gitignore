@@ -1,0 +1,6 @@
+node_modules
+dist
+.vercel
+*.local
+# Ảnh và lời nhắn thật không bao giờ đưa lên repo ở dạng gốc
+/rieng-tu
