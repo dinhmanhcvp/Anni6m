@@ -7,18 +7,23 @@ import { canhLa, hoaHong, hoaNho } from './do';
 export const SAN = .2, RX = 3.2, RZ = 2.6, DAY = .17, CAO = 2.72; // nửa bề ngang, nửa bề sâu, bề dày tường, chiều cao
 export const CUA = { x: 1.35, w: 1.06, h: 2.12 };
 const nua = Math.PI / 2, KEM = '#fff3e0', VANG = '#e2ad55', NGOI = '#d9785a', VUA = '#fff0dc', GO = '#a9714c';
+import { cuaTrong, phong3 } from '../du-lieu/nha-3d';
+const VO = { khach: 'giay:hoa-hong', ngu: 'giay:hoa-xanh', hoa: 'giay:soc' } as const;
 interface Lo { x: number; y: number; w: number; h: number; vom?: boolean }
 
 const khungLo = (l: Lo, them = 0): T.Path => { const p = new T.Path(), a = l.x - l.w / 2 - them, b = l.x + l.w / 2 + them, y0 = l.y - (l.y > .05 ? them : 0), y1 = l.y + l.h + them; p.moveTo(a, y0); p.lineTo(b, y0); if (l.vom) { const r = l.w / 2 + them, k = .62; p.lineTo(b, y1 - r * k); p.bezierCurveTo(b, y1 - r * k * .35, l.x + r * .6, y1, l.x, y1); p.bezierCurveTo(l.x - r * .6, y1, a, y1 - r * k * .35, a, y1 - r * k); } else { p.lineTo(b, y1); p.lineTo(a, y1); } p.closePath(); return p; };
 const hinhCo = (l: Lo, them: number, trong = 0): T.Shape => { const s = new T.Shape(khungLo(l, them).getPoints(18)); s.holes.push(new T.Path(khungLo(l, trong).getPoints(18))); return s; };
 
+export interface Tuong { nhom: T.Group; ra: V3; phong: string; giay: T.Mesh | null }
 export function dungNha() {
   const goc = new T.Group(); goc.name = 'nha';
   const nen = new Khoi();
   // ---------- Sàn và bệ đá ----------
   nen.hop(RX * 2 + DAY * 2 + .16, .22, RZ * 2 + DAY * 2 + .16, { at: [0, .07, 0], mau: '#d8c3ac', vl: 'vua', bo: .03 });
   { const r = ngau(2); const vien = (x: number, z: number, xoay: number, dai: number) => { let q = -dai / 2; while (q < dai / 2 - .05) { const w = Math.min(.22 + r() * .2, dai / 2 - q); nen.nhom({ at: [x, .1, z], xoay: [0, xoay, 0] }, () => nen.hop(w - .012, .19, .07, { at: [q + w / 2, 0, 0], mau: tron('#d9c6b1', '#b69f8b', r()), vl: 'vua', bo: .03, toi: .3 })); q += w; } }; vien(0, RZ + DAY + .08, 0, RX * 2 + .5); vien(0, -RZ - DAY - .08, 0, RX * 2 + .5); vien(RX + DAY + .08, 0, nua, RZ * 2 + .5); vien(-RX - DAY - .08, 0, nua, RZ * 2 + .5); }
-  { const g = new T.PlaneGeometry(RX * 2 + .3, RZ * 2 + .3); nen.them(g, { at: [0, SAN, 0], xoay: [-nua, 0, 0], mau: '#d99e6c', vl: 'san' }); }
+  const san: Record<string, T.Mesh> = {};
+  for (const p of phong3) { const k = new Khoi(), w = p.x1 - p.x0 + .36, d = p.z1 - p.z0 + .3; k.them(new T.PlaneGeometry(w, d), { at: [(p.x0 + p.x1) / 2, SAN + (p.id === 'khach' ? .001 : 0), (p.z0 + p.z1) / 2], xoay: [-nua, 0, 0], mau: '#ffffff', vl: 'san' }); const g = k.ra({ do: false }); goc.add(g); san[p.id] = g.children[0] as T.Mesh; }
+  for (const p of phong3.slice(1)) { const cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2, W = p.x1 - p.x0 + DAY * 2 + .16, D = p.z1 - p.z0 + DAY * 2 + .16; nen.hop(W, .22, D, { at: [cx, .07, cz], mau: '#d8c3ac', vl: 'vua', bo: .03 }); const r = ngau(p.id.length + 30); const da = (x: number, z: number, xoay: number, dai: number) => { let q = -dai / 2; while (q < dai / 2 - .05) { const w = Math.min(.24 + r() * .2, dai / 2 - q); nen.nhom({ at: [x, .1, z], xoay: [0, xoay, 0] }, () => nen.hop(w - .012, .19, .07, { at: [q + w / 2, 0, 0], mau: tron('#d9c6b1', '#b69f8b', r()), vl: 'vua', bo: .03, toi: .3 })); q += w; } }; da(cx, cz + D / 2, 0, W); da(cx, cz - D / 2, 0, W); da(p.id === 'ngu' ? cx - W / 2 : cx + W / 2, cz, nua, D); }
   // ---------- Hiên ----------
   const HX = CUA.x, HZ = RZ + DAY;
   nen.hop(2.5, .16, 1.35, { at: [HX, .1, HZ + .68], mau: '#c98f63', vl: 'go', bo: .02 }); for (let i = 0; i < 8; i++) nen.hop(.295, .025, 1.36, { at: [HX - 1.085 + i * .31, .185, HZ + .68], mau: tron('#d6a071', '#bd8259', (i * 37 % 10) / 10), vl: 'go', bo: .008 });
@@ -28,13 +33,13 @@ export function dungNha() {
 
   // ---------- Bốn bức tường ----------
   const NAM: Lo[] = [{ x: -CUA.x, y: 0, w: CUA.w, h: CUA.h, vom: true }, { x: 1.35, y: .82, w: 1.5, h: 1.28 }];
-  const BAC: Lo[] = [{ x: 0, y: .86, w: 1.75, h: 1.55, vom: true }], TAY: Lo[] = [{ x: 0, y: .86, w: 1.3, h: 1.25 }], DONG: Lo[] = [];
-  const tuong: { nhom: T.Group; ra: V3 }[] = [];
-  const dung = (at: V3, xoay: number, dai: number, los: Lo[], ten: string) => {
+  const BAC: Lo[] = [{ x: 0, y: .86, w: 1.75, h: 1.55, vom: true }], TAY: Lo[] = [{ x: -cuaTrong.ngu.z, y: 0, w: cuaTrong.ngu.w, h: 2.1, vom: true }], DONG: Lo[] = [{ x: cuaTrong.hoa.z, y: 0, w: cuaTrong.hoa.w, h: 2.1, vom: true }];
+  const tuong: Tuong[] = [];
+  const dung = (at: V3, xoay: number, dai: number, los: Lo[], ten: string, phong: keyof typeof VO = 'khach', kieu: 'ngoai' | 'trong' | 'thong' = 'ngoai') => { // trong: tấm mỏng áp mặt sau tường chung; thong: tường chung có cửa sang phòng bên
     const k = new Khoi(), L = dai / 2, ngoai = L + (ten === 'nam' || ten === 'bac' ? DAY : 0);
     const hinh = (m: number) => { const s = new T.Shape(); s.moveTo(-m, 0); s.lineTo(m, 0); s.lineTo(m, CAO); s.lineTo(-m, CAO); s.closePath(); for (const l of los) s.holes.push(khungLo({ ...l, y: l.y || .0001 })); return s; };
-    { const g = new T.ExtrudeGeometry(hinh(ngoai), { depth: DAY, bevelEnabled: false, curveSegments: 18 }); k.them(g, { at: [0, 0, -DAY], mau: VUA, vl: 'vua', toi: .06 }); }
-    k.them(new T.ShapeGeometry(hinh(L), 18), { at: [0, 0, .003], vl: 'giay' });
+    if (kieu !== 'trong') { const g = new T.ExtrudeGeometry(hinh(ngoai), { depth: DAY, bevelEnabled: false, curveSegments: 18 }); k.them(g, { at: [0, 0, -DAY], mau: VUA, vl: 'vua', toi: .06 }); }
+    k.them(new T.ShapeGeometry(hinh(L), 18), { at: [0, 0, .003], vl: VO[phong] });
     // ốp chân tường, có ô lõm, chừa cửa
     const HO = .8, doan: [number, number][] = []; { let a = -L; for (const l of los.filter((q) => q.y < .1).sort((p, q) => p.x - q.x)) { doan.push([a, l.x - l.w / 2 - .09]); a = l.x + l.w / 2 + .09; } doan.push([a, L]); }
     for (const [a, b] of doan) { const w = b - a, c = (a + b) / 2; if (w < .06) continue; k.hop(w, HO, .02, { at: [c, HO / 2, .01], mau: KEM, bo: .004 }); k.hop(w, .13, .045, { at: [c, .065, .022], mau: KEM, bo: .014, toi: .12 }); k.hop(w, .05, .055, { at: [c, HO, .027], mau: '#fffaf0', bo: .02, seg: 3 }); k.hop(w, .025, .035, { at: [c, HO - .05, .017], mau: KEM, bo: .01 }); const n = Math.max(1, Math.round(w / .62)), o = w / n; for (let i = 0; i < n; i++) { const x = a + o * (i + .5), W = o - .15; if (W < .08) continue; for (const [X, Y, ww, hh] of [[0, .24, W, .022], [0, -.24, W, .022], [-W / 2, 0, .022, .5], [W / 2, 0, .022, .5]] as const) k.hop(ww, hh, .02, { at: [x + X, .45 + Y, .024], mau: '#fffaf0', bo: .008 }); k.hop(W - .02, .46, .004, { at: [x, .45, .021], mau: '#f3dfc6', bo: .001 }); } }
@@ -42,13 +47,17 @@ export function dungNha() {
     // góc khuất hơi tối
     for (const s of [-1, 1]) k.them(new T.PlaneGeometry(.001, .001), { at: [s * L, 1, .004] });
     // khung cửa, cửa sổ
-    for (const l of los) { const cua = l.y < .1; for (const z of [0, -DAY - .028]) k.tam(hinhCo(l, .09, -.004), .032, { at: [0, 0, z], mau: '#fffaf0', vat: .009 }); k.tam(hinhCo(l, .004, -.03), DAY + .02, { at: [0, 0, -DAY - .01], mau: '#fffaf0', vat: .004 });
+    for (const l of los) { const cua = l.y < .1; for (const z of kieu === 'ngoai' ? [0, -DAY - .028] : [0]) k.tam(hinhCo(l, .09, -.004), .032, { at: [0, 0, z], mau: '#fffaf0', vat: .009 }); if (kieu !== 'trong') k.tam(hinhCo(l, .004, -.03), kieu === 'thong' ? DAY * 2 + .03 : DAY + .02, { at: [0, 0, kieu === 'thong' ? -DAY * 2 - .015 : -DAY - .01], mau: '#fffaf0', vat: .004 });
       if (!cua) { const G = .034; const xg = l.w > 1.6 ? [0] : [0]; for (const x of xg) k.hop(G, l.h - (l.vom ? .02 : 0), .035, { at: [l.x + x, l.y + l.h / 2, -DAY / 2], mau: '#fffaf0', bo: .01 }); for (const y of l.vom ? [.58] : [.5]) k.hop(l.w, G, .035, { at: [l.x, l.y + l.h * y, -DAY / 2], mau: '#fffaf0', bo: .01 }); for (const s of [-1, 1]) k.hop(.014, l.h * .55, .02, { at: [l.x + s * l.w / 4, l.y + l.h * .28, -DAY / 2], mau: '#fffaf0', bo: .005 }); k.hop(l.w - .02, l.h - .02, .008, { at: [l.x, l.y + l.h / 2, -DAY / 2], mau: '#dff1f5', vl: 'kinh', bo: .003 }); k.hop(l.w + .26, .045, .16, { at: [l.x, l.y - .03, .06], mau: '#fffaf0', bo: .018, seg: 3 }); k.hop(l.w + .22, .03, .05, { at: [l.x, l.y - .066, .02], mau: KEM, bo: .012 }); cuaSoNgoai(k, l, ten); if (ten !== 'nam') rem(k, l); }
     }
-    if (ten === 'dong' || ten === 'tay') for (const s of [-1, 1]) gocDa(k, s * (L + DAY), ten);
-    const n = k.ra(); n.position.set(...at); n.rotation.y = xoay; n.name = 'tuong-' + ten; goc.add(n); tuong.push({ nhom: n, ra: [-Math.sin(xoay), 0, -Math.cos(xoay)] });
+    if (kieu === 'ngoai' && (ten === 'dong' || ten === 'tay')) for (const s of [-1, 1]) gocDa(k, s * (L + DAY), ten);
+    if (kieu === 'thong') gocDa(k, (ten === 'tay' ? -1 : 1) * (L + DAY), ten);
+    const n = k.ra(); n.position.set(...at); n.rotation.y = xoay; n.name = 'tuong-' + ten; goc.add(n); tuong.push({ nhom: n, ra: [-Math.sin(xoay), 0, -Math.cos(xoay)], phong, giay: (n.children.find((c) => c.name.startsWith('giay')) as T.Mesh) ?? null });
   };
-  dung([0, SAN, -RZ], 0, RX * 2, BAC, 'bac'); dung([0, SAN, RZ], Math.PI, RX * 2, NAM, 'nam'); dung([-RX, SAN, 0], nua, RZ * 2, TAY, 'tay'); dung([RX, SAN, 0], -nua, RZ * 2, DONG, 'dong');
+  dung([0, SAN, -RZ], 0, RX * 2, BAC, 'bac'); dung([0, SAN, RZ], Math.PI, RX * 2, NAM, 'nam'); dung([-RX, SAN, 0], nua, RZ * 2, TAY, 'tay', 'khach', 'thong'); dung([RX, SAN, 0], -nua, RZ * 2, DONG, 'dong', 'khach', 'thong');
+  for (const p of phong3.slice(1)) { const id = p.id as 'ngu' | 'hoa', cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2, W = p.x1 - p.x0, D = p.z1 - p.z0, c = cuaTrong[id].z; const so: Lo = { x: 0, y: .86, w: 1.45, h: 1.4, vom: true };
+    dung([cx, SAN, p.z0], 0, W, id === 'ngu' ? [{ ...so, x: 0, w: 1.3 }] : [], 'bac', id); dung([cx, SAN, p.z1], Math.PI, W, [so], 'nam', id); const cua: Lo = { x: 0, y: 0, w: cuaTrong[id].w, h: 2.1, vom: true };
+    if (id === 'ngu') { dung([p.x0, SAN, cz], nua, D, [{ ...so, x: -.6, y: .9, w: 1.1, h: 1.2, vom: false }], 'tay', id); dung([p.x1, SAN, cz], -nua, D, [{ ...cua, x: c - cz }], 'dong', id, 'trong'); } else { dung([p.x1, SAN, cz], -nua, D, [{ ...so, x: 0 }], 'dong', id); dung([p.x0, SAN, cz], nua, D, [{ ...cua, x: cz - c }], 'tay', id, 'trong'); } }
   { const nam = tuong[1].nhom, k = new Khoi(); // chi tiết mặt tiền
     k.nhom({ at: [-CUA.x + .82, 1.75, -DAY - .02] }, () => denTuong(k)); k.nhom({ at: [-CUA.x - .82, 1.75, -DAY - .02] }, () => denTuong(k)); leoHong(k, [[-3.36, 0, -DAY - .05], [-3.3, .8, -DAY - .06], [-3.36, 1.7, -DAY - .06], [-3.1, 2.4, -DAY - .08], [-2.6, 2.62, -DAY - .1]], 7); leoHong(k, [[-.62, 0, -DAY - .05], [-.6, 1, -DAY - .05], [-.66, 1.9, -DAY - .05], [-.4, 2.5, -DAY - .08], [.3, 2.58, -DAY - .08], [1.2, 2.5, -DAY - .08]], 9);
     k.nhom({ at: [-CUA.x - .74, 1.2, -DAY - .02] }, () => { k.hop(.2, .3, .02, { mau: GO, vl: 'go', bo: .01 }); k.hop(.15, .1, .01, { at: [0, .06, -.012], mau: '#fff3dd', bo: .004 }); hoaNho(k, .025, '#d9697e', { at: [0, -.06, -.014], xoay: [-nua, 0, 0] }); }); nam.add(k.ra()); }
@@ -67,6 +76,12 @@ export function dungNha() {
     for (let i = 0; i < 26; i++) k.ong([[-sx + i * sx / 13, y0 + cao + .05, 0], [-sx + (i + 1) * sx / 13 + .02, y0 + cao + .05, 0]], (t) => .085 + .02 * t, { mau: tron(NGOI, '#b9553f', (i * 7 % 5) / 8), doan: 2, seg: 12, vl: 'vua' });
     for (const s of [-1, 1]) for (const z of [-1, 1]) k.nhom({ at: [s * (sx + .01), y0 + cao / 2 - .02, z * sz / 2], xoay: [z * doc, 0, 0] }, () => { k.hop(.05, .2, L + .06, { mau: '#fffaf0', bo: .016 }); for (let i = 0; i < 13; i++) k.tru(.09, .03, { at: [s * .012, -.1, -L / 2 + .14 + i * L / 13.6], xoay: [0, 0, nua], mau: '#fffaf0', seg: 16 }); });
     for (const s of [-1, 1]) { k.hop(sx * 2, .09, .06, { at: [0, y0 - .02, s * (sz + .01)], mau: '#fffaf0', bo: .02 }); k.ong([[-sx, y0 - .03, s * (sz + .09)], [sx, y0 - .03, s * (sz + .09)]], .05, { mau: '#f3dfc6', doan: 1, seg: 12 }); k.hop(sx * 2 - .1, .02, nho, { at: [0, y0 - .05, s * (sz - nho / 2)], mau: '#f3dfc6', vl: 'go', bo: .004 }); }
+    // mái hai cánh nhà, thấp hơn mái giữa
+    for (const p of phong3.slice(1)) { const trai = p.id === 'ngu', cz = (p.z0 + p.z1) / 2, b = (p.z1 - p.z0) / 2 + DAY, sz2 = b + .42, cao2 = sz2 * Math.tan(doc), L2 = Math.hypot(cao2, sz2), xa = trai ? p.x0 - DAY - .34 : p.x1 + DAY + .34, gan = trai ? -RX - DAY : RX + DAY, cx = (xa + gan) / 2, rong = Math.abs(xa - gan) / 2;
+      for (const s of [1, -1]) { k.nhom({ at: [cx, y0 + cao2 / 2, cz + s * sz2 / 2], xoay: [s * doc, 0, 0] }, () => k.hop(rong * 2, .07, L2 + .02, { mau: '#b06a4c', vl: 'go', bo: .02 })); lop(s, [cx, y0, cz], rong, L2, doc); k.hop(rong * 2, .09, .06, { at: [cx, y0 - .02, cz + s * (sz2 + .01)], mau: '#fffaf0', bo: .02 }); k.ong([[cx - rong, y0 - .03, cz + s * (sz2 + .09)], [cx + rong, y0 - .03, cz + s * (sz2 + .09)]], .05, { mau: '#f3dfc6', doan: 1, seg: 12 }); k.hop(rong * 2 - .1, .02, .42, { at: [cx, y0 - .05, cz + s * (sz2 - .21)], mau: '#f3dfc6', vl: 'go', bo: .004 }); }
+      const n = Math.round(rong * 2 / .27); for (let i = 0; i < n; i++) k.ong([[cx - rong + i * rong * 2 / n, y0 + cao2 + .05, cz], [cx - rong + (i + 1) * rong * 2 / n + .02, y0 + cao2 + .05, cz]], .09, { mau: tron(NGOI, '#b9553f', (i * 7 % 5) / 8), doan: 1, seg: 10, vl: 'vua' });
+      for (const z of [-1, 1]) k.nhom({ at: [xa, y0 + cao2 / 2 - .02, cz + z * sz2 / 2], xoay: [z * doc, 0, 0] }, () => { k.hop(.05, .2, L2 + .06, { mau: '#fffaf0', bo: .016 }); for (let i = 0; i < 10; i++) k.tru(.09, .03, { at: [(trai ? -1 : 1) * .012, -.1, -L2 / 2 + .14 + i * L2 / 10.4], xoay: [0, 0, nua], mau: '#fffaf0', seg: 14 }); });
+      const t = new T.Shape(), cc = cao2 * b / sz2; t.moveTo(-b, 0); t.lineTo(b, 0); t.lineTo(0, cc); t.closePath(); const X = trai ? p.x0 - DAY : p.x1 + DAY; k.nhom({ at: [X - (trai ? 0 : .1), y0, cz], xoay: [0, nua, 0] }, () => k.tam(t, .1, { mau: VUA, vl: 'vua', vat: 0 })); k.nhom({ at: [X + (trai ? -.01 : .01), y0 + .72, cz], xoay: [0, trai ? -nua : nua, 0] }, () => { hoaNho(k, .16, '#e9a59a', { xoay: [nua, 0, 0], n: 6 }); for (const s of [-1, 1]) canhLa(k, [[s * .15, -.02, .01], [s * .45, -.12, .02], [s * .8, -.3, .01]], '#8fae7e', 7, .1); }); }
     // đầu hồi
     for (const s of [-1, 1]) { const b = RZ + DAY, cc = cao * b / sz; const t = new T.Shape(); t.moveTo(-b, 0); t.lineTo(b, 0); t.lineTo(0, cc); t.closePath(); const l = new T.Path(); l.absarc(0, .72, .3, 0, 7, false); t.holes.push(l); k.nhom({ at: [s * (RX + DAY - (s > 0 ? .1 : 0)), y0, 0], xoay: [0, nua, 0] }, () => { k.tam(t, .1, { mau: VUA, vl: 'vua', vat: 0, cong: 28 }); }); k.nhom({ at: [s * (RX + DAY + .005), y0 + .72, 0], xoay: [0, s * nua, 0] }, () => { k.tien([[.29, 0], [.38, 0], [.38, .03], [.3, .045]], { xoay: [nua, 0, 0], mau: '#fffaf0', seg: 36 }); k.tru(.3, .01, { at: [0, 0, -.05], xoay: [nua, 0, 0], mau: '#bfe0e6', vl: 'bong', seg: 30 }); k.hop(.6, .025, .03, { mau: '#fffaf0', bo: .008 }); k.hop(.025, .6, .03, { mau: '#fffaf0', bo: .008 }); }); }
     // cửa sổ áp mái
@@ -85,7 +100,7 @@ export function dungNha() {
     k.ong([[HX, 2.35, HZ + .6], [HX, 2.18, HZ + .6]], .006, { mau: VANG, vl: 'kim', doan: 1 }); k.nhom({ at: [HX, 2.02, HZ + .6] }, () => denLong(k)); hien.add(k.ra());
     const chen: T.Matrix4[] = [], r = ngau(9), mauN: T.Color[] = [], e = new T.Euler(), q = new T.Quaternion(); for (const s of [-1, 1]) for (let h = 0; h < 7; h++) for (let c = 0; c < 7; c++) { const l = (h + .4) * .214; e.set(-(nua - doc) - .1, s * nua, 0, 'YXZ'); q.setFromEuler(e); chen.push(new T.Matrix4().compose(new T.Vector3(HX + s * (w - l) * Math.cos(doc), 2.4 + Math.sin(doc) * l, HZ + 1.36 - c * .225 - (h % 2 ? .1 : 0)), q, new T.Vector3(1, 1, 1))); mauN.push(new T.Color(tron(NGOI, r() < .5 ? '#c4614a' : '#eb9a75', r() * .75))); } const im = new T.InstancedMesh(ngoiHinh(), chatLieu('vua'), chen.length); chen.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, mauN[i]); }); im.castShadow = im.receiveShadow = true; hien.add(im); }
 
-  return { goc, tuong, mai, hien, canhCua };
+  return { goc, tuong, mai, hien, canhCua, san };
 }
 
 /** Một viên ngói vảy, bầu ở đuôi. */

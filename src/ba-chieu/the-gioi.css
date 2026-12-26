@@ -4,3 +4,15 @@
 .can i { position: absolute; left: -25px; top: -25px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 253, 248, .9); box-shadow: 0 4px 12px rgba(90, 55, 40, .28); }
 .cho-nut { position: absolute; left: 0; right: 0; bottom: calc(var(--duoi, 0px) + 118px); display: grid; place-items: center; pointer-events: none; z-index: 4; }
 .cho-nut .nut { pointer-events: auto; animation: hien .3s; padding-inline: 18px; }
+.mo-khay > .tren, .mo-khay > .cho-nut { display: none; }
+.khay3 { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; background: linear-gradient(rgba(255, 253, 248, .97), rgba(251, 245, 234, .98)); border-radius: 28px 28px 0 0; box-shadow: 0 -10px 30px rgba(90, 55, 40, .2); padding: 10px 0 calc(var(--duoi, 0px) + 14px); animation: khay3-len .38s cubic-bezier(.3, 1.15, .5, 1); max-width: 560px; margin-inline: auto; }
+@keyframes khay3-len { from { transform: translateY(60%); opacity: 0; } }
+.khay3 > header { display: flex; align-items: center; gap: 8px; padding: 2px 14px 6px 20px; }
+.khay3 > header .ten-tay { flex: 1; font-size: 19px; }
+.khay3-than { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: 178px; align-content: start; }
+.khay3-mat { display: grid; gap: 14px; padding-block: 8px; }
+.khay3-ten { display: flex; justify-content: space-between; align-items: center; padding: 0 16px 0 20px; font-weight: 600; }
+.khay3 .hang-nut { padding-inline: 10px; }
+.khay3 .o-hinh canvas { width: 100%; height: 100%; object-fit: contain; }
+.vo-hoa-hong { background: radial-gradient(circle at 50% 40%, #ea9a92 0 18%, transparent 19%), #f7cfae; } .vo-hoa-xanh { background: radial-gradient(circle at 50% 40%, #8fb0cf 0 18%, transparent 19%), #dfe9e4; } .vo-soc { background: repeating-linear-gradient(90deg, #f3cfc4 0 12px, #fbe6da 12px 26px); } .vo-la { background: radial-gradient(ellipse at 35% 50%, #a9c08e 0 22%, transparent 23%), radial-gradient(ellipse at 65% 50%, #8fae7e 0 22%, transparent 23%), #eef0dd; } .vo-bi { background: radial-gradient(circle, #e59c96 0 22%, transparent 24%) 0 0 / 22px 22px, #f8dfd8; }
+.vo-go { background: repeating-linear-gradient(#d99e6c 0 14px, #b97f52 14px 16px); } .vo-go-sang { background: repeating-linear-gradient(#efc9a0 0 14px, #d0a57a 14px 16px); } .vo-go-dam { background: repeating-linear-gradient(#a8714e 0 14px, #7f5138 14px 16px); }

@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { ngau } from './khoi';
 
-export type Vl = 'mo' | 'go' | 'vai' | 'len' | 'bong' | 'kim' | 'la' | 'kinh' | 'den' | 'may' | 'vua' | 'san' | 'giay' | 'tham' | 'da' | 'rem';
+export type Vl = 'mo' | 'go' | 'vai' | 'len' | 'bong' | 'kim' | 'la' | 'kinh' | 'den' | 'may' | 'vua' | 'san' | 'giay' | 'da' | 'rem' | `tham:${string}` | `giay:${string}` | `san:${string}`;
 export const dongHo = { value: 0 }; // giây, cho gió
 export const gio = { value: 1 };
 
@@ -49,6 +49,14 @@ export const veTham = (chinh: string) => anh(1024, 1024, (g, w) => {
   g.globalAlpha = 1; const r = ngau(4); for (let q = 4; q < R; q += 7) { g.strokeStyle = r() < .5 ? 'rgba(90,50,40,.09)' : 'rgba(255,255,255,.12)'; g.lineWidth = 2.4; g.beginPath(); g.arc(c, c, q, 0, 7); g.stroke(); }
 }, { lap: false });
 
+/** Các kiểu giấy dán tường khác, cùng cỡ với giấy hoa. */
+const veGiay = (kieu: string): T.CanvasTexture => {
+  if (kieu === 'hoa-xanh') return giayHoa('#dfe9e4', '#8fb0cf', '#8fae92'); if (kieu === 'hoa-hong') return giayHoa('#f7cfae', '#ea9a92', '#93ab7d');
+  return anh(512, 512, (g, w) => { const r = ngau(12); g.fillStyle = kieu === 'soc' ? '#fbe6da' : kieu === 'la' ? '#eef0dd' : '#f8dfd8'; g.fillRect(0, 0, w, w); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(255,255,255,${r() * .06})`; g.fillRect(r() * w, 0, 1 + r() * 2, w); }
+    if (kieu === 'soc') for (let i = 0; i < 4; i++) { const x = i * 128; g.fillStyle = '#f3cfc4'; g.fillRect(x, 0, 58, w); g.fillStyle = 'rgba(255,250,240,.8)'; g.fillRect(x + 4, 0, 3, w); g.fillRect(x + 51, 0, 3, w); for (let y = 0; y < 4; y++) { const Y = y * 128 + (i % 2) * 64 + 32; g.fillStyle = '#d98b86'; for (let k = 0; k < 5; k++) { const a = k * 1.2566; g.beginPath(); g.ellipse(x + 93 + Math.cos(a) * 6, Y + Math.sin(a) * 6, 5.5, 4.5, a, 0, 7); g.fill(); } g.fillStyle = '#eebc6e'; g.beginPath(); g.arc(x + 93, Y, 3.4, 0, 7); g.fill(); g.fillStyle = '#93ab7d'; for (const q of [-1, 1]) { g.beginPath(); g.ellipse(x + 93 + q * 9, Y + 15, 8, 3.4, q * -.6, 0, 7); g.fill(); } } }
+    else if (kieu === 'la') for (const [x, y] of [[128, 128], [384, 128], [0, 384], [256, 384], [512, 384]]) { g.save(); g.translate(x, y); g.strokeStyle = '#8fa977'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 80); g.quadraticCurveTo(12, 0, 0, -80); g.stroke(); for (let i = 0; i < 7; i++) for (const q of [-1, 1]) { g.fillStyle = i % 2 ? '#a9c08e' : '#8fae7e'; g.beginPath(); g.ellipse(q * 21 + 4, 62 - i * 21, 19, 8, q * -.55, 0, 7); g.fill(); } g.fillStyle = '#e9a39b'; for (const [a, b] of [[-26, -84], [24, -66]]) { g.beginPath(); g.arc(a, b, 6, 0, 7); g.fill(); } g.restore(); }
+    else for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 3 ? '#fffaf0' : '#e59c96'; g.beginPath(); g.arc(x * 64 + (y % 2 ? 48 : 16), y * 64 + 32, 9, 0, 7); g.fill(); } });
+};
 const kho = new Map<Vl, T.Material>();
 /** Viền sáng mềm quanh khối, cho cảm giác nhung và nắng hắt. */
 export function vienMem(m: T.Material, luc: number, mau = '#ffe9d6') {
@@ -78,6 +86,9 @@ export function chatLieu(vl: Vl): T.Material {
   let m = kho.get(vl); if (m) return m;
   const S = (p: T.MeshStandardMaterialParameters) => new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, ...p });
   const lap = (t: T.Texture, x: number, y = x) => { t.repeat.set(x, y); return t; };
+  if (vl.startsWith('giay:')) { const t = lap(veGiay(vl.slice(5)), 1.25); m = S({ map: t, roughness: .95 }); kho.set(vl, m); return m; }
+  if (vl.startsWith('tham:')) { m = S({ map: veTham(vl.slice(5)), roughness: 1 }); kho.set(vl, m); return m; }
+  if (vl.startsWith('san:')) { m = (chatLieu('san') as T.MeshStandardMaterial).clone(); (m as T.MeshStandardMaterial).color.set(vl === 'san:go-sang' ? '#efc9a0' : vl === 'san:go-dam' ? '#a8714e' : '#d99e6c'); kho.set(vl, m); return m; }
   switch (vl) {
     case 'go': { const t = lap(vanGo(), 1.1, 2.6); m = S({ map: t, bumpMap: t, bumpScale: .6, roughness: .62 }); break; }
     case 'vai': { const t = lap(vanVai(), 7); m = vienMem(S({ map: t, bumpMap: t, bumpScale: 1, roughness: .95 }), .42); break; }
@@ -86,7 +97,6 @@ export function chatLieu(vl: Vl): T.Material {
     case 'vua': { const t = lap(vanVua(), .7); m = S({ map: t, bumpMap: t, bumpScale: .7, roughness: .95 }); break; }
     case 'san': { const t = lap(vanSan(), 1 / 2.2); m = S({ map: t, bumpMap: t, bumpScale: .9, roughness: .5 }); break; }
     case 'giay': m = S({ map: lap(giayHoa('#f7cfae', '#ea9a92', '#93ab7d'), 1.25), roughness: .95 }); break;
-    case 'tham': m = S({ map: veTham('#cc5f6b'), roughness: 1 }); break;
     case 'bong': m = S({ roughness: .22 }); break;
     case 'kim': m = S({ roughness: .3, metalness: .75 }); break;
     case 'da': m = vienMem(S({ roughness: .62 }), .35, '#ffb8a0'); break;

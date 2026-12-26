@@ -21,7 +21,7 @@ export function caoDat(x: number, z: number): number {
   const l = xaLoi(x, z), pha = Math.min(1, Math.max(0, (l - 1.2) / 4)); const doi = Math.min(1, d / 26);
   return (nhieu(x * .06 + 9, z * .06) * 3.4 * doi + (nhieu(x * .16, z * .16 + 4) - .5) * .5 * Math.min(1, d / 5) + Math.max(0, d - 14) * .1) * pha + (nhieu(x * .35, z * .35) - .5) * .05;
 }
-const trongNen = (x: number, z: number, le = 0) => Math.abs(x) < 3.6 + le && Math.abs(z) < 3 + le || Math.abs(x - 1.35) < 1.35 + le && z > 0 && z < 4.5 + le;
+const trongNen = (x: number, z: number, le = 0) => Math.abs(x) < 3.6 + le && Math.abs(z) < 3 + le || x > -8.3 - le && x < 8.7 + le && z > -3 - le && z < 2.15 + le || Math.abs(x - 1.35) < 1.35 + le && z > 0 && z < 4.5 + le;
 const trongLuong = (x: number, z: number, le = 0) => Math.abs(x - LUONG.x) < LUONG.w / 2 + le && Math.abs(z - LUONG.z) < LUONG.d / 2 + le;
 
 const XANH = ['#86b35f', '#9cc56d', '#74a457'], CAT = '#e8cfa2';
@@ -67,7 +67,7 @@ export function dungVuon() {
 
   // ---------- Cây ----------
   goc.add(cayHoa(CAY_HOA[0], CAY_HOA[1], 1));
-  { const k = new Khoi(); for (const [x, z, s, h] of [[-8.6, 1.6, 1.05, 3], [-8.4, -4.2, 1.25, 8], [8.7, -3.6, 1.2, 5], [9, 11.4, .9, 12], [-9, 12, .85, 14]] as const) cayTron(k, x, z, s, h); for (const [x, z, h] of [[4.35, 2.9, 1], [4.4, -.2, 2], [4.3, -2.6, 3], [-4.35, 2.8, 4], [-4.4, -2.4, 5]] as const) bui(k, x, z, h); goc.add(k.ra()); }
+  { const k = new Khoi(); for (const [x, z, s, h] of [[-9.2, 4.7, 1.05, 3], [-8.6, -5.0, 1.2, 8], [9.0, -5.0, 1.15, 5], [9, 11.4, .9, 12], [-9, 12, .85, 14]] as const) cayTron(k, x, z, s, h); for (const [x, z, h] of [[4.5, 2.75, 1], [8.15, 2.7, 2], [2.2, -3.7, 3], [-4.45, 2.75, 4], [-7.8, 2.7, 5]] as const) bui(k, x, z, h); goc.add(k.ra()); }
   // rừng thông, cây xa
   { const g = thongHinh(), tr: T.Matrix4[] = [], mc: T.Color[] = [], r = ngau(91); let n = 0; while (tr.length < 170 && n++ < 4000) { const a = r() * nua * 4, R = 27 + r() * r() * 46, x = Math.cos(a) * R, z = 6 + Math.sin(a) * R; if (xaLoi(x, z) < 3.2) continue; const s = .7 + r() * .8; tr.push(new T.Matrix4().compose(new T.Vector3(x, caoDat(x, z) - .1, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), r() * 7), new T.Vector3(s, s * (.9 + r() * .4), s))); mc.push(new T.Color(tron('#7fb37c', '#b2d6ac', Math.min(1, (R - 24) / 40 + r() * .25)))); } const im = new T.InstancedMesh(g, chatLieu('mo'), tr.length); tr.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, mc[i]); }); goc.add(im); }
   // đồi xa

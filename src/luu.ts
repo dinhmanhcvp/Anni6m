@@ -6,6 +6,7 @@
 import lz from 'lz-string';
 import { cacPhong } from './du-lieu/phong';
 import type { Manh, Net, Trang } from './du-lieu/so';
+import { nha3MacDinh } from './du-lieu/nha-3d';
 
 export const PHIEN_BAN = 1;
 export interface Mon { i: number; id: string; x: number; y: number; mau: number; lat?: 1; co: number; lop: number; bat?: 1; tren?: number; }
@@ -15,11 +16,17 @@ export interface NhanVat {
   da: string; toc: Mac; vay?: Mac; ao?: Mac; duoi?: Mac; khoac?: Mac; giay?: Mac; phuKien: Mac[];
   ma: { mau: string; dam: number }; mat: { mau: string; dam: number }; moi: { mau: string; dam: number }; diem: { id: string; mau: string };
 }
+/** Cách ăn mặc và trang điểm của nhân vật bản 3D. */
+export interface NguoiMac { da: string; toc: Mac; vay: Mac; khoac?: Mac; giay: Mac; phuKien: Mac[]; ma: { mau: string; dam: number }; mat: { mau: string; dam: number }; moi: { mau: string; dam: number } }
+/** Một món trong nhà 3D: toạ độ mét theo căn nhà, a là góc xoay, y là độ cao so với sàn. */
+export interface Mon3 { i: number; id: string; x: number; y: number; z: number; a: number; mau: string; co: number; tat?: 1 }
+export interface Nha3 { mon: Mon3[]; vo: Record<string, { tuong: string; san: string }> }
 export interface PhongLuu { tuong: { id: string; mau: string }; san: { id: string; mau: string }; mon: Mon[] }
 export interface TienTrinh {
   phienBan: number; luc: number; daMoThu: boolean; dem: number;
   dangO: string; cacPhong: Record<string, PhongLuu>;
   nhanVat: NhanVat; boDo: (NhanVat | null)[];
+  nha3: Nha3; mac3: NguoiMac; boDo3: (NguoiMac | null)[];
   vuon: Cay[];
   kyNiem: number[];
   /** Scrapbook: chỉ giữ những trang người chơi đã sửa hoặc thêm. Ảnh nằm trong kho riêng, ở đây chỉ có mã ảnh. */
@@ -30,6 +37,7 @@ export interface TienTrinh {
 /** Phòng đang đứng. */
 export const phongDang = (t: TienTrinh): PhongLuu => t.cacPhong[t.dangO];
 
+export const mac3MacDinh = (): NguoiMac => ({ da: '#ffffff', toc: { id: 'toc-dai', mau: '#c4764f' }, vay: { id: 'vay-hoa-nhi', mau: '#d8606c' }, giay: { id: 'giay-bup-be', mau: '#8f3345' }, phuKien: [{ id: 'kep-hoa', mau: '#ffffff' }, { id: 'day-chuyen', mau: '#ffffff' }, { id: 'vong-tay', mau: '#ffffff' }], ma: { mau: '', dam: 1 }, mat: { mau: '#db7480', dam: .42 }, moi: { mau: '#cf3f4b', dam: .8 } });
 export function moi(): TienTrinh {
   return {
     phienBan: PHIEN_BAN, luc: 0, daMoThu: false, dem: 20,
@@ -39,6 +47,7 @@ export function moi(): TienTrinh {
       ma: { mau: '#f4a59b', dam: .75 }, mat: { mau: '#d9a28f', dam: 0 }, moi: { mau: '#dd7f78', dam: .35 }, diem: { id: '', mau: '#f7b7c0' },
     },
     boDo: [null, null, null, null],
+    nha3: nha3MacDinh(), mac3: mac3MacDinh(), boDo3: [null, null, null, null],
     vuon: [],
     kyNiem: [], so: { sua: {}, them: [], bia: '#cf8f86' },
     cai: { buoi: 'that', nhac: .6, tieng: .8, goiY: [] },
@@ -61,6 +70,19 @@ function docNhanVat(v: unknown, goc: NhanVat): NhanVat {
     phuKien: mang(v.phuKien).map((m) => mac(m)).filter((m): m is Mac => !!m).slice(0, 8),
     ma: td('ma'), mat: td('mat'), moi: td('moi'), diem: { id: chu(d.id, ''), mau: hex(d.mau, goc.diem.mau) },
   };
+}
+
+function docMac3(v: unknown): NguoiMac {
+  const g = mac3MacDinh(); if (!laObj(v)) return g;
+  const td = (k: 'ma' | 'mat' | 'moi') => { const o = laObj(v[k]) ? (v[k] as Record<string, unknown>) : {}; return { mau: k === 'ma' && o.mau === '' ? '' : hex(o.mau, g[k].mau), dam: so(o.dam, 0, 1, g[k].dam) }; };
+  const kh = mac(v.khoac);
+  return { da: hex(v.da, g.da), toc: mac(v.toc) ?? g.toc, vay: mac(v.vay) ?? g.vay, giay: mac(v.giay) ?? g.giay, ...(kh ? { khoac: kh } : {}), phuKien: Array.isArray(v.phuKien) ? mang(v.phuKien).map((m) => mac(m)).filter((m): m is Mac => !!m).slice(0, 8) : g.phuKien, ma: td('ma'), mat: td('mat'), moi: td('moi') };
+}
+
+function docNha3(v: unknown): Nha3 {
+  const g = nha3MacDinh(); if (!laObj(v) || !Array.isArray(v.mon)) return g;
+  const vo = laObj(v.vo) ? v.vo : {};
+  return { mon: mang(v.mon).slice(0, 260).map((m) => ({ i: so(m.i, 0, 1e9, 0), id: chu(m.id, ''), x: so(m.x, -12, 12, 0), y: so(m.y, 0, 3, 0), z: so(m.z, -4, 4, 0), a: so(m.a, -7, 7, 0), mau: hex(m.mau, '#ffffff'), co: so(m.co, .5, 1.6, 1), ...(m.tat ? { tat: 1 as const } : {}) })), vo: Object.fromEntries(Object.entries(g.vo).map(([k, d]) => { const o = laObj(vo[k]) ? (vo[k] as Record<string, unknown>) : {}; return [k, { tuong: chu(o.tuong, d.tuong), san: chu(o.san, d.san) }]; })) };
 }
 
 function docPhong(v: unknown, goc: PhongLuu): PhongLuu {
@@ -107,13 +129,15 @@ export function doc(v: unknown): TienTrinh | null {
     dangO: cacPhong.some((p) => p.id === v.dangO) ? (v.dangO as string) : cacPhong[0].id,
     cacPhong: Object.fromEntries(cacPhong.map((p) => [p.id, docPhong(nha[p.id], g.cacPhong[p.id])])),
     nhanVat: docNhanVat(v.nhanVat, g.nhanVat),
+    mac3: docMac3(v.mac3), boDo3: [0, 1, 2, 3].map((i) => { const b = Array.isArray(v.boDo3) ? v.boDo3[i] : null; return laObj(b) ? docMac3(b) : null; }),
+    nha3: docNha3(v.nha3),
     boDo: [0, 1, 2, 3].map((i) => { const b = Array.isArray(v.boDo) ? v.boDo[i] : null; return laObj(b) ? docNhanVat(b, g.nhanVat) : null; }),
     vuon: mang(v.vuon).slice(0, 400).map((c) => ({ i: so(c.i, 0, 1e9, 0), loai: chu(c.loai, ''), mau: so(c.mau, 0, 20, 0), x: so(c.x, 0, 1, .5), y: so(c.y, 0, 1, .5), chang: so(c.chang, 0, 3, 0), luc: so(c.luc, 0, 9e15, Date.now()) })),
     kyNiem: (Array.isArray(v.kyNiem) ? v.kyNiem : []).filter((n): n is number => typeof n === 'number'),
     so: docSo(v.so),
     cai: { buoi: (['that', 'ngay', 'chieu', 'dem', 'mua'] as const).find((b) => b === cai.buoi) ?? 'that', nhac: so(cai.nhac, 0, 1, .6), tieng: so(cai.tieng, 0, 1, .8), goiY: Array.isArray(cai.goiY) ? cai.goiY.filter((s): s is string => typeof s === 'string') : [] },
   };
-  const lonNhat = Math.max(0, ...Object.values(t.cacPhong).flatMap((p) => p.mon.map((m) => m.i)), ...t.vuon.map((c) => c.i), ...Object.values(t.so.sua).flatMap((p) => p.manh.map((m) => m.i)));
+  const lonNhat = Math.max(0, ...Object.values(t.cacPhong).flatMap((p) => p.mon.map((m) => m.i)), ...t.nha3.mon.map((m) => m.i), ...t.vuon.map((c) => c.i), ...Object.values(t.so.sua).flatMap((p) => p.manh.map((m) => m.i)));
   if (t.dem <= lonNhat) t.dem = lonNhat + 1;
   return t;
 }

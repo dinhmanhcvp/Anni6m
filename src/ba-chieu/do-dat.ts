@@ -1,0 +1,45 @@
+// Đồ trong nhà 3D: dựng từ bản lưu, tính chỗ đứng để tránh va, đèn, bóng dưới chân, chụp hình nhỏ cho khay.
+import * as T from 'three';
+import type { Mon3, TienTrinh } from '../luu';
+import { phong3, phongTai, timDo3, type LoaiDo3 } from '../du-lieu/nha-3d';
+import { dungDo } from './do';
+import { SAN, type Tuong } from './nha';
+
+export interface Vat { x: number; z: number; w: number; d: number; a: number; r?: number }
+export interface Den { p: T.Vector3; mau: string; luc: number; xa: number }
+const DEN: Record<string, { p: [number, number, number]; mau: string; luc: number; xa: number }> = { 'den-cay': { p: [.29, 1.33, .21], mau: '#ffc880', luc: 5, xa: 6 }, 'den-nam': { p: [0, .2, .1], mau: '#ffc27a', luc: 2.4, xa: 4 }, 'lo-suoi': { p: [0, .45, .5], mau: '#ff9d55', luc: 4, xa: 4.6 }, 'day-den': { p: [0, -.2, .5], mau: '#ffd79a', luc: 1.6, xa: 3.6 } };
+let bong: T.MeshBasicMaterial | null = null, tia: T.MeshBasicMaterial | null = null;
+const chatBong = () => { if (bong) return bong; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!, l = g.createRadialGradient(32, 32, 4, 32, 32, 32); l.addColorStop(0, 'rgba(70,35,25,.55)'); l.addColorStop(.6, 'rgba(70,35,25,.26)'); l.addColorStop(1, 'rgba(70,35,25,0)'); g.fillStyle = l; g.fillRect(0, 0, 64, 64); return (bong = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })); };
+
+export class DoNha {
+  readonly goc = new T.Group(); readonly nhom = new Map<number, T.Group>(); private hinh = new Map<number, string>(); vat: Vat[] = [];
+  constructor(private tt: () => TienTrinh, private tuong: Tuong[]) { this.goc.name = 'do'; }
+  loai(m: Mon3): LoaiDo3 | undefined { return timDo3.get(m.id); }
+  tim(i: number) { return this.tt().nha3.mon.find((m) => m.i === i); }
+  /** Dựng lại những gì đã đổi so với lần trước. */
+  capNhat() {
+    const con = new Set<number>(); this.vat = [];
+    for (const m of this.tt().nha3.mon) { const l = this.loai(m); if (!l) continue; con.add(m.i); const kh = m.id + m.mau; let g = this.nhom.get(m.i);
+      if (!g || this.hinh.get(m.i) !== kh) { if (g) this.bo(g); g = dungDo(m.id, m.mau); g.userData.i = m.i; if (l.be === 'san') { const o = new T.Mesh(new T.PlaneGeometry(1, 1), chatBong()); o.rotation.x = -Math.PI / 2; o.position.y = .024; o.scale.set(l.w * 1.3, l.d * 1.45, 1); o.name = 'bong'; o.raycast = () => {}; g.add(o); } this.nhom.set(m.i, g); this.hinh.set(m.i, kh); this.goc.add(g); }
+      this.xep(m, g); if (l.be === 'san') this.vat.push(l.tron ? { x: m.x, z: m.z, w: 0, d: 0, a: 0, r: l.w / 2 * m.co * .94 } : { x: m.x, z: m.z, w: l.w * m.co, d: l.d * m.co, a: m.a }); }
+    for (const [i, g] of this.nhom) if (!con.has(i)) { this.bo(g); this.nhom.delete(i); this.hinh.delete(i); }
+  }
+  private bo(g: T.Group) { this.goc.remove(g); g.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose(); }); }
+  xep(m: Mon3, g = this.nhom.get(m.i)) { if (!g) return; g.position.set(m.x, SAN + m.y, m.z); g.rotation.y = m.a; g.scale.setScalar(m.co); g.userData.phong = phongTai(m.x, m.z)?.id ?? 'khach'; g.userData.tuong = null; if (this.loai(m)?.be === 'tuong') { let gan = .3; for (const t of this.tuong) { if (t.phong !== g.userData.phong) continue; const c = t.nhom.position, d = Math.abs((m.x - c.x) * t.ra[0] + (m.z - c.z) * t.ra[2]); if (d < gan) { gan = d; g.userData.tuong = t; } } } g.traverse((o) => { if (o.name === 'den') o.visible = true; }); this.sang(m, g); }
+  /** Đèn tắt thì bóng đèn chuyển màu nguội. */
+  private sang(m: Mon3, g: T.Group) { const den = g.children.find((c) => c.name === 'den') as T.Mesh | undefined; if (!den) return; if (m.tat) { tia ??= new T.MeshBasicMaterial({ vertexColors: true, color: '#8d8478' }); den.userData.bat ??= den.material; den.material = tia; } else if (den.userData.bat) den.material = den.userData.bat; }
+  den(): Den[] { return this.tt().nha3.mon.filter((m) => DEN[m.id] && !m.tat).map((m) => { const d = DEN[m.id], c = Math.cos(m.a), s = Math.sin(m.a); return { p: new T.Vector3(m.x + d.p[0] * c + d.p[2] * s, SAN + m.y + d.p[1], m.z - d.p[0] * s + d.p[2] * c), mau: d.mau, luc: d.luc, xa: d.xa }; }); }
+}
+
+/** Chụp một vật thành hình vuông nền trong, dùng cho khay đồ và tủ áo. */
+export class MayChup {
+  private canh = new T.Scene(); private may = new T.PerspectiveCamera(24, 1, .05, 40); private dich: T.WebGLRenderTarget; private kho = new Map<string, HTMLCanvasElement>(); private bang = new Uint8Array(256);
+  constructor(private ve: T.WebGLRenderer, moiTruong: T.Texture | null, private co = 176) { this.dich = new T.WebGLRenderTarget(co, co); this.canh.environment = moiTruong; this.canh.environmentIntensity = .4; const n = new T.DirectionalLight('#fff0d8', 2.6); n.position.set(-2, 4, 5); this.canh.add(n, new T.HemisphereLight('#ffffff', '#e2bd9a', 1.7)); for (let i = 0; i < 256; i++) { const l = i / 255; this.bang[i] = Math.round((l <= .0031308 ? l * 12.92 : 1.055 * Math.pow(l, 1 / 2.4) - .055) * 255); } }
+  chup(khoa: string, lay: () => { vat: T.Object3D; hop: T.Box3; xong: () => void }, goc = .45): HTMLCanvasElement {
+    const sao = (c: HTMLCanvasElement) => { const r = document.createElement('canvas'); r.width = c.width; r.height = c.height; r.getContext('2d')!.drawImage(c, 0, 0); return r; }; const cu = this.kho.get(khoa); if (cu) return sao(cu);
+    const { vat, hop, xong } = lay(), cha = vat.parent; this.canh.add(vat); vat.updateMatrixWorld(true); const s = hop.getBoundingSphere(new T.Sphere()), d = s.radius / Math.sin(T.MathUtils.degToRad(12)) * 1.02; this.may.position.set(s.center.x + Math.sin(goc) * d * .95, s.center.y + d * .28, s.center.z + Math.cos(goc) * d * .95); this.may.lookAt(s.center); this.may.updateMatrixWorld();
+    const v = this.ve, tt = v.getRenderTarget(), bongTu = v.shadowMap.autoUpdate, m = new T.Color(), a = v.getClearAlpha(); v.getClearColor(m); v.shadowMap.autoUpdate = false; v.setClearColor('#000000', 0); v.setRenderTarget(this.dich); v.clear(); v.render(this.canh, this.may); const b = new Uint8Array(this.co * this.co * 4); v.readRenderTargetPixels(this.dich, 0, 0, this.co, this.co, b); v.setRenderTarget(tt); v.setClearColor(m, a); v.shadowMap.autoUpdate = bongTu;
+    this.canh.remove(vat); if (cha) cha.add(vat); xong(); const c = document.createElement('canvas'); c.width = c.height = this.co; const g = c.getContext('2d')!, im = g.createImageData(this.co, this.co); for (let y = 0; y < this.co; y++) for (let x = 0; x < this.co; x++) { const i = (y * this.co + x) * 4, j = ((this.co - 1 - y) * this.co + x) * 4; for (let k = 0; k < 3; k++) im.data[i + k] = this.bang[b[j + k]]; im.data[i + 3] = b[j + 3]; } g.putImageData(im, 0, 0); this.kho.set(khoa, c); return sao(c);
+  }
+}
+void phong3;
