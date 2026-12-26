@@ -72,11 +72,13 @@ function docNhanVat(v: unknown, goc: NhanVat): NhanVat {
   };
 }
 
+/** Hai kiểu tóc đang làm lại theo dáng đầu mới: bản lưu cũ có thì tạm đưa về tóc dài, giữ màu. */
+const tocCo = (m: Mac | undefined): Mac | undefined => (m && /^toc-(buoc-cao|tet)$/.test(m.id) ? { ...m, id: 'toc-dai' } : m);
 function docMac3(v: unknown): NguoiMac {
   const g = mac3MacDinh(); if (!laObj(v)) return g;
   const td = (k: 'ma' | 'mat' | 'moi') => { const o = laObj(v[k]) ? (v[k] as Record<string, unknown>) : {}; return { mau: k === 'ma' && o.mau === '' ? '' : hex(o.mau, g[k].mau), dam: so(o.dam, 0, 1, g[k].dam) }; };
   const kh = mac(v.khoac);
-  return { da: hex(v.da, g.da), toc: mac(v.toc) ?? g.toc, vay: mac(v.vay) ?? g.vay, giay: mac(v.giay) ?? g.giay, ...(kh ? { khoac: kh } : {}), phuKien: Array.isArray(v.phuKien) ? mang(v.phuKien).map((m) => mac(m)).filter((m): m is Mac => !!m).slice(0, 8) : g.phuKien, ma: td('ma'), mat: td('mat'), moi: td('moi') };
+  return { da: hex(v.da, g.da), toc: tocCo(mac(v.toc)) ?? g.toc, vay: mac(v.vay) ?? g.vay, giay: mac(v.giay) ?? g.giay, ...(kh ? { khoac: kh } : {}), phuKien: Array.isArray(v.phuKien) ? mang(v.phuKien).map((m) => mac(m)).filter((m): m is Mac => !!m).slice(0, 8) : g.phuKien, ma: td('ma'), mat: td('mat'), moi: td('moi') };
 }
 
 function docNha3(v: unknown): Nha3 {
