@@ -23,7 +23,7 @@ export function caoDat(x: number, z: number): number {
   const l = xaLoi(x, z), pha = Math.min(1, Math.max(0, (l - 1.2) / 4)); const doi = Math.min(1, d / 26); const bangP = T.MathUtils.smoothstep(Math.hypot(Math.max(0, Math.abs(x - TIEM.x) - 4.4), Math.max(0, Math.abs(z - TIEM.z - .6) - 3.4)), .2, 3.5);
   return (nhieu(x * .06 + 9, z * .06) * 3.4 * doi + (nhieu(x * .16, z * .16 + 4) - .5) * .5 * Math.min(1, d / 5) + Math.max(0, d - 14) * .1) * pha * bangP - .035 * (1 - bangP) + (nhieu(x * .35, z * .35) - .5) * .05;
 }
-const trongNen = (x: number, z: number, le = 0) => Math.abs(x - TIEM.x) < 4 + le && z > TIEM.z - 2.4 - le && z < TIEM.z + 3.9 + le || Math.abs(x) < 3.6 + le && Math.abs(z) < 3 + le || x > -8.3 - le && x < 8.7 + le && z > -3 - le && z < 2.15 + le || Math.abs(x - 1.35) < 1.35 + le && z > 0 && z < 4.5 + le;
+const trongNen = (x: number, z: number, le = 0) => Math.abs(x - TIEM.x) < 5.2 + le && z > TIEM.z - 2.9 - le && z < TIEM.z + 4 + le || Math.abs(x) < 3.6 + le && Math.abs(z) < 3 + le || x > -8.3 - le && x < 8.7 + le && z > -3 - le && z < 2.15 + le || Math.abs(x - 1.35) < 1.35 + le && z > 0 && z < 4.5 + le;
 const trongLuong = (x: number, z: number, le = 0) => Math.abs(x - LUONG.x) < LUONG.w / 2 + le && Math.abs(z - LUONG.z) < LUONG.d / 2 + le;
 
 const XANH = ['#86b35f', '#9cc56d', '#74a457'], CAT = '#e8cfa2';
