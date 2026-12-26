@@ -23,6 +23,7 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `bay.ts` | Màn bày đồ: chọn, kéo, xoay, cỡ, màu, hoàn tác, tường, sàn | kéo nhiều món cùng lúc chưa có |
 | `guong.ts` | Tủ đồ và trang điểm trên nhân vật 3D | thêm món: `src/du-lieu/tu-do-3d.ts` |
 | `nguoi-glb.ts` | Nhân vật từ `public/mo-hinh/nhan-vat.glb` và lớp mặt trong `mat/`; tự lật mảnh ngược mặt | động tác ôm hoa chưa dùng |
+| `sac-nguoi.ts` | Cách nhân vật bắt sáng: da ấm ở ranh giới sáng tối, dải bóng trên tóc, tính lại pháp tuyến (file `.glb` chỉ có 8 bit nên bị gãy bậc), màn sáng sau lưng lúc thay đồ | mô hình mới vẫn dùng được nếu giữ tên vật liệu `da`, `mat_mat`, `toc` |
 | `gieo.ts` | Luống hoa: `LuongHoa` vẽ và cho lớn, `ChamVuon` là màn chăm vườn; dùng chung `tt.vuon` với bản 2D | hoa hiếm, hái cắm lọ |
 | `phong-bo-hoa.ts` | Phòng hoa: hai kệ, bệ giữa, lọ trống, màn ngắm từng bó. Danh sách ở `boHoa3` | ngày và lời là chữ tạm |
 | `tiem-hoa.ts` | Tiệm hoa từ `mo-hinh/pho/`; tự tách mặt tiền, trần, vách để ẩn khi vào trong | mua hoa, tự bó, người bán |
@@ -73,7 +74,7 @@ node tools/thu/chup-3d.mjs hinh.png "buoi=ngay&o=1.2,7&huong=0" 440 700 6
 
 ## Lỗi và chỗ chưa chắc
 
-- Buổi 26/12 chỉ kiểm bằng ảnh dựng và thao tác giả lập, chưa chạm thử trên điện thoại thật. Ngoài vườn vẽ khoảng 1,8 triệu tam giác và 350 lượt mỗi khung, trong nhà khoảng 1,6 triệu và 420 lượt. Game tự hạ độ nét, bóng, rồi bớt cỏ khi thấy chậm. Tải lần đầu khoảng 3 MB, cả bộ 11 MB.
+- Buổi 26/12 chỉ kiểm bằng ảnh dựng và thao tác giả lập, chưa chạm thử trên điện thoại thật. Ngoài vườn vẽ khoảng 1,8 triệu tam giác và 350 lượt mỗi khung, trong nhà khoảng 1,6 triệu và 420 lượt. Khi thấy chậm, game bớt cỏ trước, rồi hạ độ nét tới 1,4, rồi bóng; dưới 1,4 chỉ khi rất chậm. Màn thay đồ vẽ nét hơn (tới 2,25). Tải lần đầu khoảng 3 MB, cả bộ 11 MB.
 - Chăn len ở tay ghế trái chỉ thấy rõ khi nhìn từ bên cạnh.
 - Mở link raw.githack có thể hiện trang hỏi, bấm Open the page là vào.
 - Thêm ảnh vào scrapbook chưa thử với file thật.
