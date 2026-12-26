@@ -39,6 +39,7 @@ export const do3: LoaiDo3[] = [
   { id: 'may-hat', ten: 'Máy hát', nhom: 'nho', be: 'nho', mau: ['#d98a86', '#8fb2a4', '#8fb0c4', '#eebc6e'], w: .44, d: .38 },
   { id: 'lo-hoa', ten: 'Lọ hoa', nhom: 'nho', be: 'nho', mau: ['#8fb0c4', '#e9b9b3', '#a9c3b4', '#f0cd92'], w: .2, d: .2 },
   { id: 'cuon-so', ten: 'Cuốn scrapbook', nhom: 'nho', be: 'nho', mau: ['#cf7f86', '#8fb2a4', '#8fb0c4', '#c9925f'], w: .26, d: .32 },
+  { id: 'dep-bong', ten: 'Dép bông tai thỏ', nhom: 'nho', be: 'san', mau: ['#fbe3dc', '#fff3e0', '#c9b2dc', '#a9bfd3'], w: .28, d: .26 },
   { id: 'chong-sach', ten: 'Chồng sách', nhom: 'nho', be: 'nho', mau: [], w: .3, d: .22 },
   { id: 'gio-len', ten: 'Giỏ len', nhom: 'nho', be: 'san', mau: [], w: .48, d: .48, tron: 1 },
   { id: 'khay-tra', ten: 'Khay trà bánh', nhom: 'nho', be: 'nho', mau: [], w: .4, d: .28 },
@@ -61,9 +62,9 @@ export function nha3MacDinh(): Nha3 {
     mon: [
       m('tham-det', .05, .35), m('sofa-nhung', 0, -1.75), m('ban-tra', .02, -.05, .3), m('ghe-may-trung', -1.72, .1, .85), m('meo', -1.66, .15, .75, undefined, .425), m('pouf-len', 1.35, .62, 0, '#8fb2a4'), m('den-cay', 1.42, -2.12, -.2),
       m('cay-la', -2.72, -2.25), m('cay-la', 2.78, 2.2, 1.2, '#e9b9b3', 0, .82), m('ke-sach', -3.0, 1.55, N), m('lo-suoi', 2.98, -.55, -N), m('tu-thap', 2.45, -2.33), m('may-hat', 2.3, -2.33, 0, undefined, .637), m('lo-hoa', 2.78, -2.36, 0, undefined, .637), m('gio-len', -1.05, .95, .3), m('chong-sach', -2.35, .72, .4), m('cuon-so', .2, .12, -.2, undefined, .478), m('khay-tra', -.12, .02, .35, undefined, .478),
-      m('khung-anh', -1.75, -2.59, 0, undefined, 1.72), m('ke-treo', 1.86, -2.59, 0, undefined, 1.62), m('day-den', -1.95, -2.54, 0, undefined, 2.42), m('day-den', 1.95, -2.54, 0, undefined, 2.42), m('khung-anh', -3.19, .2, N, '#d8a06a', 1.72),
+      m('khung-anh', -1.75, -2.59, 0, undefined, 1.72), m('ke-treo', 1.86, -2.59, 0, undefined, 1.62), m('day-den', -1.95, -2.54, 0, undefined, 2.42), m('day-den', 1.95, -2.54, 0, undefined, 2.42), m('khung-anh', -3.19, .15, N, '#d8a06a', 1.75), m('khung-anh', -3.19, -.42, N, '#fbead6', 1.55, .66), m('khung-anh', -3.19, .68, N, '#7a4f3a', 1.95, .6),
       m('giuong', -5.75, -1.4), m('tu-dau-giuong', -7.0, -2.32), m('tu-dau-giuong', -4.5, -2.32), m('den-nam', -7.0, -2.32, 0, undefined, .54), m('chau-nho', -4.55, -2.34, 0, undefined, .54), m('gau-bong', -6.12, -1.5, .3, undefined, .56), m('tham-det', -5.6, .55, 0, '#6f9a86', 0, .72),
-      m('tu-quan-ao', -7.62, -.75, N), m('ban-trang-diem', -7.5, .95, N), m('day-den', -5.75, -2.54, 0, undefined, 2.3), m('khung-anh', -6.95, -2.59, 0, '#fbead6', 1.62), m('khung-anh', -4.45, -2.59, 0, '#fbead6', 1.62), m('cay-la', -3.92, 1.42, .4, '#a9bfd3', 0, .85),
+      m('tu-quan-ao', -7.62, -1.5, N), m('ban-trang-diem', -7.28, .98, N), m('dep-bong', -4.62, -.62, .5), m('day-den', -5.75, -2.54, 0, undefined, 2.3), m('khung-anh', -6.95, -2.59, 0, '#fbead6', 1.62), m('khung-anh', -4.45, -2.59, 0, '#fbead6', 1.62), m('cay-la', -3.92, 1.42, .4, '#a9bfd3', 0, .85),
       m('tham-det', 5.94, .5, .4, '#cc5f6b', 0, .82), m('day-den', 4.75, -2.54, 0, undefined, 2.5), m('day-den', 7.13, -2.54, 0, undefined, 2.5), m('pouf-len', 7.35, .75, 0, '#e9b9b3'), m('cay-la', 8.0, 1.4, .8, '#e9b9b3', 0, .9),
     ],
   };
