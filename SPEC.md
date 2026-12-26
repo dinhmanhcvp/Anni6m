@@ -1,18 +1,18 @@
 # Spec: game nhà và vườn 3D
 
-Bản 1, 25/12/2026. File này là nguồn chung để biết phải làm gì và đã tới đâu. Repo đang công khai, nên ở đây không ghi tên thật, ngày riêng, ảnh hay lời thư.
+Bản 2, 26/12/2026. File này là nguồn chung để biết phải làm gì và đã tới đâu. Repo đang công khai, nên ở đây không ghi tên thật, ngày riêng, ảnh hay lời thư.
 
 ## 1. Tiến độ
 
 | Phần | Số mục | Xong | Đang làm hoặc đã vào game | Chưa làm |
 | --- | --- | --- | --- | --- |
-| Nhân vật (NV) | 14 | 0 | 13 | 1 |
-| Nhà và phòng (NH) | 9 | 0 | 7 | 2 |
-| Đồ trong nhà (DO) | 32 | 0 | 18 | 14 |
-| Phòng hoa (PHH) | 4 | 0 | 0 | 4 |
-| Vườn (VU) | 20 | 0 | 10 | 10 |
-| Phố và tiệm hoa (PH) | 18 | 0 | 0 | 18 |
-| Tính năng (TN) | 22 | 0 | 15 | 7 |
+| Nhân vật (NV) | 14 | 0 | 14 | 0 |
+| Nhà và phòng (NH) | 9 | 0 | 8 | 1 |
+| Đồ trong nhà (DO) | 32 | 0 | 24 | 8 |
+| Phòng hoa (PHH) | 4 | 0 | 4 | 0 |
+| Vườn (VU) | 20 | 0 | 20 | 0 |
+| Phố và tiệm hoa (PH) | 18 | 0 | 7 | 11 |
+| Tính năng (TN) | 22 | 0 | 16 | 6 |
 
 **Trạng thái của một mục:** `chưa` → `đang` → `dựng xong` (có file mô hình, đã xem ở cỡ điện thoại) → `vào game` → `xong` (qua hết phần kiểm tra của mục đó). Chỉ tính là Xong khi tới bước cuối.
 
@@ -97,20 +97,20 @@ Một bộ xương 24 khớp cho tất cả. Mỗi món đồ là một lưới 
 
 | Mã | Mục | Yêu cầu | Ưu tiên | Trạng thái | Buổi |
 | --- | --- | --- | --- | --- | --- |
-| NV-01 | Thân, tay, chân | Có đủ ngón tay, khớp gập không gãy | P1 | đang | B1 |
-| NV-02 | Khuôn mặt nhiều lớp | Mắt mở, nhắm, cười; miệng cười, há, chữ o; lông mày; má; mỗi lớp là ảnh trong suốt 1024 px | P1 | đang | B1 |
-| NV-03 | Trang điểm | Phấn mắt, má, son đổi màu và độ đậm được, 3 điểm nhấn | P1 | đang | B1 |
-| NV-04 | Tóc: dài gợn sóng, buộc cao, tết hai bên | Đổi màu được, đuôi tóc đung đưa | P1 | đang | B1 |
-| NV-05 | Váy hoa nhí | Cổ trắng, nơ, ren gấu, nơ lưng | P1 | đang | B1 |
-| NV-06 | Váy trắng tay phồng | Vải thêu chìm, ren | P1 | đang | B1 |
-| NV-07 | Váy đen chấm bi | | P1 | đang | B1 |
-| NV-08 | Áo dài trắng | Tà trước sau tách rời, quần lụa, thêu cành hoa | P1 | đang | B1 |
-| NV-09 | Áo khoác lông be, áo len trắng | Mặc ngoài váy, tay váy tự ẩn | P2 | đang | B1 |
-| NV-10 | Giày búp bê, sneaker | Kèm tất | P1 | đang | B1 |
-| NV-11 | Phụ kiện: kẹp hoa, dây chuyền, vòng tay | | P1 | đang | B1 |
-| NV-12 | Động tác | Đứng yên, đi, chạy, ngồi, vẫy tay, tưới hoa, ôm hoa. Vòng lặp không giật | P1 | chưa: có bản đầu, chưa thử trong game | B1 |
-| NV-13 | Nhân vật thứ hai (người tặng) | Tóc ngắn đen, áo thun trắng, quần tối màu; đứng, đi, vẫy, ôm hoa. Xuất hiện ở đoạn kết | P1 | chưa | B8 |
-| NV-14 | Mèo | Ngủ, ngồi, đi, vuốt được; dẫn tới kỷ niệm | P1 | vào game: mèo ngủ, vuốt được; ngồi và đi chưa | B8 |
+| NV-01 | Thân, tay, chân | Có đủ ngón tay, khớp gập không gãy | P1 | vào game (mô hình `.glb`) | B1 |
+| NV-02 | Khuôn mặt nhiều lớp | Mắt mở, nhắm, cười; miệng cười, há, chữ o; lông mày; má; mỗi lớp là ảnh trong suốt 1024 px | P1 | vào game (mô hình `.glb`), dáng mặt số 1; góc nghiêng và tóc cạnh tai chờ người đặt game xem | B1 |
+| NV-03 | Trang điểm | Phấn mắt, má, son đổi màu và độ đậm được, 3 điểm nhấn | P1 | vào game (mô hình `.glb`) | B1 |
+| NV-04 | Tóc: dài gợn sóng, buộc cao, tết hai bên | Đổi màu được, đuôi tóc đung đưa | P1 | vào game (mô hình `.glb`) | B1 |
+| NV-05 | Váy hoa nhí | Cổ trắng, nơ, ren gấu, nơ lưng | P1 | vào game (mô hình `.glb`) | B1 |
+| NV-06 | Váy trắng tay phồng | Vải thêu chìm, ren | P1 | vào game (mô hình `.glb`) | B1 |
+| NV-07 | Váy đen chấm bi | | P1 | vào game (mô hình `.glb`) | B1 |
+| NV-08 | Áo dài trắng | Tà trước sau tách rời, quần lụa, thêu cành hoa | P1 | vào game (mô hình `.glb`) | B1 |
+| NV-09 | Áo khoác lông be, áo len trắng | Mặc ngoài váy, tay váy tự ẩn | P2 | vào game (mô hình `.glb`) | B1 |
+| NV-10 | Giày búp bê, sneaker | Kèm tất | P1 | vào game (mô hình `.glb`) | B1 |
+| NV-11 | Phụ kiện: kẹp hoa, dây chuyền, vòng tay | | P1 | vào game (mô hình `.glb`) | B1 |
+| NV-12 | Động tác | Đứng yên, đi, chạy, ngồi, vẫy tay, tưới hoa, ôm hoa. Vòng lặp không giật | P1 | vào game: đi, đứng, ngồi, vẫy tay, tưới hoa; ôm hoa chưa dùng | B1 |
+| NV-13 | Nhân vật thứ hai (người tặng) | Tóc ngắn đen, áo thun trắng, quần tối màu; đứng, đi, vẫy, ôm hoa. Xuất hiện ở đoạn kết | P1 | dựng xong | B8 |
+| NV-14 | Mèo | Ngủ, ngồi, đi, vuốt được; dẫn tới kỷ niệm | P1 | vào game: mèo ngủ, vuốt được; đã có file 3D cho ba dáng đứng đi, ngồi, ngủ | B8 |
 
 Nhân vật là hình minh hoạ gốc, không mô phỏng khuôn mặt người thật.
 
@@ -120,12 +120,12 @@ Nhân vật là hình minh hoạ gốc, không mô phỏng khuôn mặt người
 | --- | --- | --- | --- | --- | --- |
 | NH-01 | Vỏ nhà một tầng | Tường kem, chân tường đá, góc bo; đi vào được | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B1 |
 | NH-02 | Mái ngói đỏ cam | Từng hàng ngói có khối; node riêng, ẩn khi vào nhà | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B1 |
-| NH-03 | Cửa chính vòm, cửa phòng | Cánh mở được, tay nắm, kính ô nhỏ | P1 | vào game (nặn bằng mã, `src/ba-chieu`); cửa phòng chưa | B1 |
+| NH-03 | Cửa chính vòm, cửa phòng | Cánh mở được, tay nắm, kính ô nhỏ | P1 | vào game (nặn bằng mã, `src/ba-chieu`); cửa thông phòng là ô vòm trống | B1 |
 | NH-04 | Cửa sổ vòm có bồn hoa | Khung, rèm, bồn hoa đầy hoa | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B1 |
 | NH-05 | Hiên gỗ | Bậc thềm, lan can, cột, đèn hiên | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B1 |
 | NH-06 | Ống khói, máng, biển số nhà | Biển để trống chỗ số | P2 | vào game: ống khói, máng; biển số chưa | B2 |
-| NH-07 | Phòng khách: tường, ốp gỗ, sàn | Giấy hoa, đổi 5 kiểu tường, 3 kiểu sàn | P1 | vào game: 1 kiểu tường, 1 kiểu sàn; đổi kiểu chưa | B2 |
-| NH-08 | Phòng ngủ: tường, sàn | Như trên | P1 | chưa | B2 |
+| NH-07 | Phòng khách: tường, ốp gỗ, sàn | Giấy hoa, đổi 5 kiểu tường, 3 kiểu sàn | P1 | vào game: 5 giấy tường, 3 kiểu sàn, đổi được | B2 |
+| NH-08 | Phòng ngủ: tường, sàn | Như trên | P1 | vào game: phòng ngủ bên trái, đủ đồ | B2 |
 | NH-09 | Cánh cửa buộc nơ vào phòng hoa | Nơ tuột ra được | P1 | chưa | B2 |
 
 ## 8. Đồ trong nhà (DO)
@@ -134,35 +134,35 @@ Thứ tự dựng từ trên xuống, món người chơi thấy trước và g�
 
 | Mã | Món | Điểm phải có | Ưu tiên | Trạng thái | Buổi |
 | --- | --- | --- | --- | --- | --- |
-| DO-01 | Ghế mây trứng | Đan mây, nệm, gối thêu | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B2 |
-| DO-02 | Tách trà và đĩa lót | Men bóng, hoa vẽ, mặt trà | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B2 |
+| DO-01 | Ghế mây trứng | Đan mây, nệm, gối thêu | P1 | vào game (mô hình `.glb`) | B2 |
+| DO-02 | Tách trà và đĩa lót | Men bóng, hoa vẽ, mặt trà | P1 | vào game (mô hình `.glb`) | B2 |
 | DO-03 | Bàn trà tròn | Vân gỗ, khăn ren | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B2 |
 | DO-04 | Sofa nhung | Nút bấm, gối | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B2 |
 | DO-05 | Thảm tròn tua rua | Hoa văn viền | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B2 |
 | DO-06 | Kệ sách | Sách nhiều cỡ, đồ nhỏ | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B2 |
 | DO-07 | Máy hát đĩa | Đĩa quay, kim hạ được | P1 | vào game (nặn bằng mã, `src/ba-chieu`); đĩa chưa quay | B2 |
-| DO-08 | Đèn cây | Sáng tắt | P1 | vào game (nặn bằng mã, `src/ba-chieu`); chưa bật tắt | B2 |
+| DO-08 | Đèn cây | Sáng tắt | P1 | vào game (nặn bằng mã, `src/ba-chieu`), bật tắt được | B2 |
 | DO-09 | Cuốn scrapbook trên bàn | Mở ra màn hình scrapbook | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B2 |
-| DO-10 | Giường gỗ, chăn chần, gối | | P1 | chưa | B3 |
-| DO-11 | Tủ quần áo | Cánh mở, mở màn hình thay đồ | P1 | chưa | B3 |
-| DO-12 | Bàn trang điểm có gương | Son, cọ, lọ; mở màn hình trang điểm | P1 | chưa | B3 |
+| DO-10 | Giường gỗ, chăn chần, gối | | P1 | vào game (mô hình `.glb`) | B3 |
+| DO-11 | Tủ quần áo | Cánh mở, mở màn hình thay đồ | P1 | vào game (mô hình `.glb`), mở cánh khi thay đồ | B3 |
+| DO-12 | Bàn trang điểm có gương | Son, cọ, lọ; mở màn hình trang điểm | P1 | vào game (mô hình `.glb`) | B3 |
 | DO-13 | Gương đứng | | P2 | chưa | B10 |
-| DO-14 | Tủ đầu giường, đèn nấm | Đèn sáng tắt | P1 | chưa | B3 |
-| DO-15 | Gấu bông | | P2 | chưa | B10 |
+| DO-14 | Tủ đầu giường, đèn nấm | Đèn sáng tắt | P1 | vào game (nặn bằng mã, `src/ba-chieu`); bản .glb chưa dùng vì liền đèn | B3 |
+| DO-15 | Gấu bông | | P2 | vào game (nặn bằng mã, `src/ba-chieu`) | B10 |
 | DO-16 | Chậu cây lá to | | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B3 |
 | DO-17 | Chậu dây leo treo | | P2 | chưa | B10 |
 | DO-18 | Khung tranh, khung ảnh | Thay ảnh được | P1 | vào game (nặn bằng mã, `src/ba-chieu`); thay ảnh chưa | B3 |
 | DO-19 | Kệ treo tường | | P2 | vào game (nặn bằng mã, `src/ba-chieu`) | B10 |
-| DO-20 | Dây đèn | Sáng tắt | P1 | vào game (nặn bằng mã, `src/ba-chieu`); chưa bật tắt | B3 |
+| DO-20 | Dây đèn | Sáng tắt | P1 | vào game (nặn bằng mã, `src/ba-chieu`), bật tắt được | B3 |
 | DO-21 | Giỏ len | Cuộn len, que đan | P2 | vào game (nặn bằng mã, `src/ba-chieu`) | B10 |
 | DO-22 | Chồng sách, kính | | P2 | vào game (nặn bằng mã, `src/ba-chieu`); kính chưa | B10 |
 | DO-23 | Lọ hoa | Cắm được hoa hái từ vườn | P1 | vào game (nặn bằng mã, `src/ba-chieu`); cắm hoa vườn chưa | B3 |
 | DO-24 | Quả cầu kính có thuyền (đề xuất) | Lắc thì tuyết bay, dùng cho cảnh K6 | P1 | chưa | B3 |
 | DO-25 | Bếp nhỏ: ấm nước, tủ, cốc treo | | P2 | chưa | B10 |
 | DO-26 | Bàn ăn, hai ghế | | P2 | chưa | B10 |
-| DO-27 | Lò sưởi | Lửa bập bùng | P2 | vào game (nặn bằng mã, `src/ba-chieu`); lửa chưa vẽ | B10 |
+| DO-27 | Lò sưởi | Lửa bập bùng | P2 | vào game (nặn bằng mã, `src/ba-chieu`), có lửa, bật tắt được | B10 |
 | DO-28 | Rèm vải | Kéo được | P1 | vào game (nặn bằng mã, `src/ba-chieu`); chưa kéo được | B3 |
-| DO-29 | Bánh kem hoa lan | Nến thổi tắt được, dùng cho cảnh mở đầu | P1 | chưa | B3 |
+| DO-29 | Bánh kem hoa lan | Nến thổi tắt được, dùng cho cảnh mở đầu | P1 | vào game (mô hình `.glb`), có trong khay bày đồ | B3 |
 | DO-30 | Ghế băng hiên, chuông gió | | P2 | chưa | B10 |
 | DO-31 | Ly nước dưa hấu, gương tay có nơ | Pha được, lau gương được, dùng cho cảnh K2 | P1 | chưa | B9 |
 | DO-32 | Góc chụp ảnh: rèm đổi 5 phông, máy in dải ảnh | Dùng cho cảnh K4 | P1 | chưa | B9 |
@@ -171,12 +171,12 @@ Thứ tự dựng từ trên xuống, món người chơi thấy trước và g�
 
 | Mã | Mục | Yêu cầu | Ưu tiên | Trạng thái | Buổi |
 | --- | --- | --- | --- | --- | --- |
-| PHH-01 | Căn phòng: vòm giữa, ba tầng kệ, ánh sáng từng kệ | Chứa được bao nhiêu bó cũng được, kệ dài thêm | P1 | chưa | B4 |
-| PHH-02 | Chín bó hoa trong lọ | Mỗi bó đúng loại hoa, giấy gói và nơ; từng bông có cánh thật | P1 | chưa | B4 |
-| PHH-03 | Lọ trống và tấm thẻ | | P1 | chưa | B4 |
-| PHH-04 | Bộ hoa dùng chung: hồng, hồng nhiều cánh, ly, cẩm chướng, đồng tiền, hoa xanh nhỏ, nụ, nhành lá | Ghép được bó mới | P1 | chưa | B4 |
+| PHH-01 | Căn phòng: vòm giữa, ba tầng kệ, ánh sáng từng kệ | Chứa được bao nhiêu bó cũng được, kệ dài thêm | P1 | vào game: hai kệ vòm và bệ giữa phòng | B4 |
+| PHH-02 | Mười bốn bó hoa trong lọ | Mỗi bó đúng loại hoa, giấy gói và nơ; từng bông có cánh thật | P1 | vào game: đủ 14 bó, bản nhẹ trên kệ, bản đẹp khi ngắm gần | B4 |
+| PHH-03 | Lọ trống và tấm thẻ | | P1 | vào game: lọ trống, thẻ còn chữ tạm | B4 |
+| PHH-04 | Bộ hoa dùng chung: hồng, hồng nhiều cánh, ly, cẩm chướng, đồng tiền, hoa xanh nhỏ, nụ, nhành lá | Ghép được bó mới | P1 | vào game (mô hình `.glb`) | B4 |
 
-Chín bó, đánh số như trong bản thiết kế: 1 hồng đỏ thẫm giấy đen; 2 hồng đỏ cam và cẩm chướng; 3 hồng tròn có phong bì; 4 ly giấy chấm bi; 5 hồng đậm và hoa xanh; 6 bó lớn đứng giữa, ly và cẩm chướng, nơ kem; 7 hồng tròn giấy ren; 8 ly và nụ hồng; 9 hồng đậm và hoa trắng. Số bó chờ xác nhận.
+Mười bốn bó, mã A tới N như trong `danh-muc.json`; bó F (ly, cẩm chướng, nơ kem) đứng trên bệ giữa phòng, các bó khác xếp theo thứ tự đã ghi trong tài liệu riêng.
 
 ## 10. Vườn và lối đi (VU)
 
@@ -185,23 +185,23 @@ Chín bó, đánh số như trong bản thiết kế: 1 hồng đỏ thẫm gi�
 | VU-01 | Mặt đất, đồi thoai thoải | Cỏ hai sắc, mép mềm | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |
 | VU-02 | Cỏ khóm | Nhân bản, lay theo gió | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |
 | VU-03 | Lối đá | Từng phiến có khối | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |
-| VU-04 | Cổng vòm hoa hồng | Cánh cổng mở | P1 | vào game (nặn bằng mã, `src/ba-chieu`); cánh cổng luôn mở | B5 |
+| VU-04 | Cổng vòm hoa hồng | Cánh cổng mở | P1 | vào game (nặn bằng mã, `src/ba-chieu`); cánh cổng luôn mở; có file 3D đẹp hơn ở `mo-hinh/` | B5 |
 | VU-05 | Hàng rào gỗ trắng | Đoạn thẳng, góc | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |
-| VU-06 | Hòm thư | Nắp và cờ | P1 | vào game (nặn bằng mã, `src/ba-chieu`); nắp chưa mở | B5 |
-| VU-07 | Luống đất trồng | Bốn chặng: hạt, mầm, nụ, nở | P1 | vào game: luống có mầm; gieo, tưới, bốn chặng chưa | B5 |
-| VU-08 | Hoa cúc hoạ mi | Mầm, nụ, nở | P1 | chưa | B6 |
-| VU-09 | Hoa tulip | như trên | P1 | chưa | B6 |
-| VU-10 | Hoa oải hương | như trên | P1 | chưa | B6 |
-| VU-11 | Hoa hướng dương | như trên | P1 | chưa | B6 |
-| VU-12 | Hoa cẩm tú cầu | như trên | P1 | chưa | B6 |
-| VU-13 | Hoa thược dược | như trên | P1 | chưa | B6 |
-| VU-14 | Sáu hoa hiếm | Mỗi bông một dáng, có phát sáng nhẹ | P1 | chưa | B6 |
+| VU-06 | Hòm thư | Nắp và cờ | P1 | vào game (nặn bằng mã, `src/ba-chieu`); nắp chưa mở; có file 3D đẹp hơn ở `mo-hinh/` | B5 |
+| VU-07 | Luống đất trồng | Bốn chặng: hạt, mầm, nụ, nở | P1 | vào game: gieo, tưới, dời, nhổ, bốn chặng lớn | B5 |
+| VU-08 | Hoa cúc hoạ mi | Mầm, nụ, nở | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B6 |
+| VU-09 | Hoa tulip | như trên | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B6 |
+| VU-10 | Hoa oải hương | như trên | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B6 |
+| VU-11 | Hoa hướng dương | như trên | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B6 |
+| VU-12 | Hoa cẩm tú cầu | như trên | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B6 |
+| VU-13 | Hoa thược dược | như trên | P1 | dựng xong | B6 |
+| VU-14 | Sáu hoa hiếm | Mỗi bông một dáng, có phát sáng nhẹ | P1 | dựng xong | B6 |
 | VU-15 | Cây hoa anh đào | Cánh rơi | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |
 | VU-16 | Cây tròn, cây thông, bụi | | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |
-| VU-17 | Xích đu gỗ đôi | Đu được | P1 | chưa | B6 |
-| VU-18 | Bình tưới, túi hạt, kéo | | P1 | chưa | B6 |
+| VU-17 | Xích đu gỗ đôi | Đu được | P1 | vào game (mô hình `.glb`), ngồi đung đưa được | B6 |
+| VU-18 | Bình tưới, túi hạt, kéo | | P1 | vào game: bình tưới; túi hạt, kéo chưa dùng | B6 |
 | VU-19 | Đèn đất, đèn lồng, đom đóm | | P2 | vào game: đèn vườn, đèn hiên, sáng ban đêm; đom đóm chưa | B10 |
-| VU-20 | Vườn bí mật: cửa thấp phủ dây leo, sáu luống, ghế đôi | | P1 | chưa | B6 |
+| VU-20 | Vườn bí mật: cửa thấp phủ dây leo, sáu luống, ghế đôi | | P1 | dựng xong | B6 |
 
 Hai cây con ở cổng lớn dần theo từng kỷ niệm (đề xuất).
 
@@ -209,14 +209,14 @@ Hai cây con ở cổng lớn dần theo từng kỷ niệm (đề xuất).
 
 | Mã | Mục | Yêu cầu | Ưu tiên | Trạng thái | Buổi |
 | --- | --- | --- | --- | --- | --- |
-| PH-01 | Mặt phố lát đá, vỉa hè | Đá có khối, rãnh | P1 | chưa | B7 |
-| PH-02 | Tiệm hoa: mặt tiền | Mái hiên kẻ sọc, biển gỗ, cửa kính, xe đạp chở hoa | P1 | chưa | B7 |
-| PH-03 | Tiệm hoa: bên trong | Tường, sàn gạch, kệ bậc, tủ mát kính | P1 | chưa | B7 |
-| PH-04 | Quầy bó hoa | Giấy gói, cuộn ruy băng, kéo, máy tính tiền cổ | P1 | chưa | B7 |
-| PH-05 | Xô hoa 8 loại | Dùng bộ hoa PHH-04 | P1 | chưa | B7 |
+| PH-01 | Mặt phố lát đá, vỉa hè | Đá có khối, rãnh | P1 | đang: vỉa hè trước tiệm; mặt phố chưa | B7 |
+| PH-02 | Tiệm hoa: mặt tiền | Mái hiên kẻ sọc, biển gỗ, cửa kính, xe đạp chở hoa | P1 | vào game (mô hình `.glb`) | B7 |
+| PH-03 | Tiệm hoa: bên trong | Tường, sàn gạch, kệ bậc, tủ mát kính | P1 | vào game (mô hình `.glb`) | B7 |
+| PH-04 | Quầy bó hoa | Giấy gói, cuộn ruy băng, kéo, máy tính tiền cổ | P1 | vào game (mô hình `.glb`); chưa bấm được | B7 |
+| PH-05 | Xô hoa 8 loại | Dùng bộ hoa PHH-04 | P1 | vào game: trên kệ bậc, ngửi hoa được | B7 |
 | PH-06 | Bàn tự bó hoa (đề xuất) | Chọn hoa, giấy, nơ; mang bó về nhà | P2 | chưa | B8 |
-| PH-07 | Đèn đường | Sáng khi chiều tối | P1 | chưa | B7 |
-| PH-08 | Ghế dài, chậu hoa, thùng thư | | P1 | chưa | B8 |
+| PH-07 | Đèn đường | Sáng khi chiều tối | P1 | vào game (mô hình `.glb`) | B7 |
+| PH-08 | Ghế dài, chậu hoa, thùng thư | | P1 | vào game: ghế, chậu hoa; chưa ngồi được | B8 |
 | PH-09 | Cây phố trong bồn | | P1 | chưa | B8 |
 | PH-10 | Dây cờ và đèn vắt ngang phố | | P3 | chưa | nếu dư |
 | PH-11 | Buồng chụp ảnh (đề xuất) | Rèm đổi 5 phông, máy in dải ảnh | P3 | chưa | nếu dư |
@@ -253,21 +253,21 @@ Mỗi cảnh: một món đồ, một động tác tay, ảnh thật hiện ra, 
 | TN-02 | Máy quay đi theo | Không xuyên tường; xoay bằng ngón thứ hai | P1 | vào game: tránh cây và nhà; chưa thử trên máy thật | B1 |
 | TN-03 | Vào nhà liền mạch, mái tự ẩn | Không màn hình chờ | P1 | vào game | B1 |
 | TN-04 | Tải từng nơi khi tới gần | Không khựng quá nửa giây | P1 | chưa | B2 |
-| TN-05 | Chạm để dùng đồ | Ngồi, bật đèn, mở tủ, vuốt mèo | P1 | đang: mở sổ, vuốt mèo, máy hát; còn ngồi, đèn, tủ | B2 |
-| TN-06 | Bày đồ trong nhà 3D | Kéo, xoay, đổi màu, cất, hoàn tác | P1 | đang: bản 2D xong | B3 |
-| TN-07 | Thay đồ | Mọi món NV, đổi màu, lưu 4 bộ | P1 | đang: bản 2D xong; 3D mới nhận màu tóc, da, váy, giày | B3 |
+| TN-05 | Chạm để dùng đồ | Ngồi, bật đèn, mở tủ, vuốt mèo | P1 | vào game: sổ, mèo, máy hát, đèn, lò sưởi, ngồi, tủ đồ, bàn trang điểm | B2 |
+| TN-06 | Bày đồ trong nhà 3D | Kéo, xoay, đổi màu, cất, hoàn tác | P1 | vào game: kéo, xoay, cỡ, màu, nhân đôi, cất, hoàn tác, tường và sàn; thử bằng bản giả lập, chưa thử trên máy thật | B3 |
+| TN-07 | Thay đồ | Mọi món NV, đổi màu, lưu 4 bộ | P1 | vào game: 4 váy áo, áo khoác, 3 kiểu tóc, giày, phụ kiện; 10 món trong ảnh chờ mô hình | B3 |
 | TN-08 | Trang điểm | Mọi lớp NV-02, NV-03; thấy ngay trên mặt | P1 | vào game: má, mắt, môi, điểm nhấn hiện trên mặt 3D | B3 |
-| TN-09 | Trồng, tưới, hoa lớn dần | Hoa lớn cả khi tắt game, không héo | P1 | đang: bản 2D xong | B5 |
+| TN-09 | Trồng, tưới, hoa lớn dần | Hoa lớn cả khi tắt game, không héo | P1 | vào game | B5 |
 | TN-10 | Hái hoa, cắm lọ | | P2 | chưa | B10 |
 | TN-11 | Scrapbook | Dán ảnh, viết, sticker, băng giấy, về trang ban đầu | P1 | vào game: chưa thử với ảnh thật | B7 |
-| TN-12 | Phòng hoa | Chạm bó hiện ảnh, ngày, một câu; đổi chỗ được | P1 | đang: bản 2D xong, đủ 9 bó | B4 |
-| TN-13 | Tiệm hoa: mua hoa, tự bó (đề xuất) | | P2 | chưa | B8 |
+| TN-12 | Phòng hoa | Chạm bó hiện ảnh, ngày, một câu; đổi chỗ được | P1 | vào game: xem từng bó, xoay được; ngày và lời là chữ tạm | B4 |
+| TN-13 | Tiệm hoa: mua hoa, tự bó (đề xuất) | | P2 | đang: vào được tiệm, ngửi hoa; mua và tự bó chưa duyệt | B8 |
 | TN-14 | Các cảnh kỷ niệm và đoạn kết | Theo mục 12 | P1 | chưa | B9 |
-| TN-15 | Tự lưu, mã lưu, file sao lưu | Tải lại trang vẫn nguyên | P1 | vào game: mã lưu và file sao lưu mới có nút ở bản 2D | B1 |
+| TN-15 | Tự lưu, mã lưu, file sao lưu | Tải lại trang vẫn nguyên | P1 | vào game: mã lưu có ở cả hai bản | B1 |
 | TN-16 | Phong bì mật khẩu, mã hoá ảnh và thư | Không có mật khẩu thì không đọc được gì trong repo | P1 | chưa | B9 |
-| TN-17 | Buổi sáng, chiều, tối | Đèn và trời đổi mềm | P1 | vào game: đổi theo nút, chưa chuyển mềm | B6 |
-| TN-18 | Mưa | | P2 | đang: có trời và tiếng mưa, chưa có giọt mưa | B10 |
-| TN-19 | Nhạc nền, tiếng động | Tắt được, bật sau cú chạm đầu | P1 | đang: nhạc và tiếng tự tạo, bản 3D chưa có nút chỉnh | B9 |
+| TN-17 | Buổi sáng, chiều, tối | Đèn và trời đổi mềm | P1 | vào game: chuyển mềm | B6 |
+| TN-18 | Mưa | | P2 | vào game | B10 |
+| TN-19 | Nhạc nền, tiếng động | Tắt được, bật sau cú chạm đầu | P1 | vào game: có nút chỉnh ở cả hai bản | B9 |
 | TN-20 | Mèo dẫn đường | | P2 | chưa | B10 |
 | TN-21 | Chạy mượt trên điện thoại | Từ 30 khung hình mỗi giây trên máy tầm trung | P1 | đang: tự hạ độ nét khi máy yếu; chưa đo trên máy thật | B11 |
 | TN-22 | Đưa lên Vercel | Mở được bằng link, có noindex | P1 | chưa | B12 |

@@ -1,13 +1,13 @@
 # Bàn giao
 
-Cập nhật: 25/12/2026. Đọc file này trước, rồi `README.md` (cách chạy bản 2D) và `SPEC.md` (nội dung game, khi có).
+Cập nhật: 26/12/2026. Đọc file này trước, rồi `README.md` (cách chạy bản 2D) và `SPEC.md` (nội dung game, khi có).
 
 ## Đang ở đâu
 
 Game có hai bản trong cùng repo:
 
 - **Bản 2D** (`index.html`, `src/main.ts`): chạy trọn vẹn, giữ làm dự phòng. Phòng khách, bày đồ, thay đồ, trang điểm, vườn, scrapbook, phòng hoa, tự lưu, mã lưu, file sao lưu.
-- **Bản 3D** (`the-gioi.html`, `src/ba-chieu/`): bản chính từ nay. Lát đầu tiên đã chạy: đi từ vườn vào phòng khách liền mạch, 18 món đồ, bốn kiểu trời, mở được sổ, tủ đồ, bàn trang điểm.
+- **Bản 3D** (`the-gioi.html`, `src/ba-chieu/`): bản chính. Đi liền mạch vườn, phòng khách, phòng ngủ, phòng hoa, tiệm hoa cuối lối đá. Có thay đồ, trang điểm, bày đồ, trồng hoa, xem 14 bó hoa, xích đu, bốn kiểu trời, mưa, cài đặt, mã lưu.
 
 Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 
@@ -16,24 +16,31 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | File | Việc | Còn dở |
 | --- | --- | --- |
 | `khoi.ts` | Bộ nặn hình: hộp bo, tiện tròn, ống, gối, lá, khối bồng; gom thành ít lưới | |
-| `chat-lieu.ts` | Chất liệu, hoa văn tự vẽ, gió, viền sáng mềm | giấy tường và sàn mới có một kiểu |
-| `do.ts` | Đồ phòng khách: `nan[id]` nặn từng món, `dungDo(id, mau)` | giường, tủ, bàn trang điểm chưa có |
-| `nha.ts` | Vỏ nhà, mái, hiên, cửa, rèm, bồn hoa | chưa có phòng ngủ, phòng hoa |
-| `dat.ts` | Mặt đất, lối đá, rào, cây, cỏ, hoa; `caoDat(x,z)` là cao độ, `LUONG` là luống trồng | chưa gieo, tưới được |
-| `nguoi.ts` | Nhân vật nặn bằng mã: đi, chớp mắt, tóc và váy có quán tính, `veMat` vẽ mặt và trang điểm | chỉ một dáng váy; đổi sang `nhan-vat.glb` ở buổi tới |
-| `the-gioi.ts` | Ánh sáng (`TROI`), camera, điều khiển, va chạm (`vat`), tìm đường, nút tương tác (`diemChoi`) | xếp đồ còn viết thẳng trong mã |
+| `chat-lieu.ts` | Chất liệu, hoa văn tự vẽ (`giay:`, `san:`, `tham:`), gió, viền sáng mềm | |
+| `kho-glb.ts` | Nạp `.glb` một lần, nhân bản, nhuộm màu theo tên vật liệu, gộp lưới chỉ có màu đỉnh | |
+| `do.ts`, `do-ngu.ts` | Đồ nặn bằng mã: `dungDo(id, mau)` | |
+| `do-dat.ts` | Đồ trong nhà theo bản lưu (`tt.nha3`), món dùng `.glb` ở `MON_GLB`, đèn, lửa, bóng chân tường, chụp hình nhỏ cho khay | |
+| `bay.ts` | Màn bày đồ: chọn, kéo, xoay, cỡ, màu, hoàn tác, tường, sàn | kéo nhiều món cùng lúc chưa có |
+| `guong.ts` | Tủ đồ và trang điểm trên nhân vật 3D | thêm món: `src/du-lieu/tu-do-3d.ts` |
+| `nguoi-glb.ts` | Nhân vật từ `public/mo-hinh/nhan-vat.glb` và lớp mặt trong `mat/`; tự lật mảnh ngược mặt | động tác ôm hoa chưa dùng |
+| `gieo.ts` | Luống hoa: `LuongHoa` vẽ và cho lớn, `ChamVuon` là màn chăm vườn; dùng chung `tt.vuon` với bản 2D | hoa hiếm, hái cắm lọ |
+| `phong-bo-hoa.ts` | Phòng hoa: hai kệ, bệ giữa, lọ trống, màn ngắm từng bó. Danh sách ở `boHoa3` | ngày và lời là chữ tạm |
+| `tiem-hoa.ts` | Tiệm hoa từ `mo-hinh/pho/`; tự tách mặt tiền, trần, vách để ẩn khi vào trong | mua hoa, tự bó, người bán |
+| `nha.ts` | Vỏ nhà ba phòng, mái, hiên, cửa, rèm; `du-lieu/nha-3d.ts` là cỡ phòng, danh mục đồ, cách xếp ban đầu | |
+| `dat.ts` | Mặt đất, lối đá, rào, cây, cỏ, hoa; `caoDat(x,z)`, `LUONG`, `TIEM` | |
+| `the-gioi.ts` | Ánh sáng (`TROI`), camera, điều khiển, va chạm, tìm đường, nút theo chỗ đứng, mưa, xích đu | |
 
-Đơn vị là mét, +Y lên trên, mặt trước hướng +Z. Nhà ở gốc toạ độ, cửa hướng +Z, cổng vườn ở z = 13, lối đá kéo tiếp về phía đông nam cho con phố. Hiện nhân vật chỉ đi được trong vòng 21 m quanh vườn (cuối hàm `day`).
+Đơn vị là mét, +Y lên trên, mặt trước hướng +Z. Nhà ở gốc toạ độ, cửa hướng +Z, cổng vườn ở z = 13, lối đá kéo tiếp về phía đông nam cho con phố. Nhân vật đi được trong vòng 21 m quanh vườn và 8 m quanh tiệm (cuối hàm `day`).
 
 Điều khiển: rê ở nửa dưới màn hình để đi, rê ở nửa trên để xoay, hai ngón ở nửa trên để thu phóng, chạm để đi tới.
 
 ## Việc tiếp theo, theo thứ tự
 
-1. Nhà: thay nhân vật bằng `nhan-vat.glb` của phần thiết kế (4 bộ váy áo, 3 kiểu tóc, 7 động tác, đọc bằng GLTFLoader và MeshoptDecoder), nối tủ đồ và trang điểm vào đó. Thêm phòng ngủ có tủ và bàn trang điểm. Bày đồ trong phòng 3D: kéo, xoay, đổi màu, cất, hoàn tác.
-2. Vườn: gieo, tưới, bốn chặng hoa trên `LUONG`, dùng lại `tt.vuon`.
-3. Phòng hoa 3D: chín bó, lọ trống, thẻ lời nhắn.
-4. Phố và tiệm hoa.
-5. Kỷ niệm, lá thư, chữ và ảnh thật khi repo đã riêng tư.
+1. Nhận nhận xét của người đặt game về mặt, phòng khách, độ mượt trên điện thoại; sửa trước.
+2. Tủ đồ: thêm 10 món theo ảnh khi có mô hình (danh sách ở phần thiết kế).
+3. Vườn: hoa hiếm, vườn bí mật, đom đóm; hái hoa cắm lọ.
+4. Phố: mặt đường, cây trong bồn, người bán hoa. Tự bó hoa chờ duyệt.
+5. Kỷ niệm, phong bì mở đầu, lá thư, ảnh và chữ thật khi repo đã riêng tư.
 
 Mốc: mọi nơi xong trước 6/1, 6 đến 8/1 chỉ thử và sửa, tặng 9/1/2027.
 
@@ -54,7 +61,7 @@ cd tools/thu && npm install && cd ../.. && npm run build
 node tools/thu/chup-3d.mjs hinh.png "buoi=ngay&o=1.2,7&huong=0" 440 700 6
 ```
 
-  Tham số trên đường link, dùng được cả khi mở bằng trình duyệt: `buoi` (ngay, chieu, dem, mua), `o=x,z` chỗ đứng, `huong` hướng mặt (radian, 0 là quay về phía +Z), `xem=x,y,z,tx,ty,tz,góc` đặt camera, `dung` dừng sau vài khung, `dem-luoi` in số tam giác từng phần. Tham số thứ 6 của lệnh là đoạn mã chạy mỗi khung, dùng để giả lập ngón tay.
+  Tham số trên đường link, dùng được cả khi mở bằng trình duyệt: `buoi` (ngay, chieu, dem, mua), `o=x,z` chỗ đứng, `huong` hướng mặt (radian, 0 là quay về phía +Z), `xem=x,y,z,tx,ty,tz,góc` đặt camera, `dung` dừng sau vài khung, `dem-luoi` in số tam giác từng phần, `thu` mở `window.thu` (`di(x,z)`, `vt`) để thử đường đi. Biến môi trường `LUU=file.json` nạp sẵn bản lưu. `xem-glb.mjs` và `co-glb.mjs` in thông số mô hình. Tham số thứ 6 của lệnh là đoạn mã chạy mỗi khung, dùng để giả lập ngón tay.
 - `thu-2d.mjs` là bộ thử bản 2D (chạy `node thu-2d.mjs A` tới `G`). Từ khi có hai trang, bộ này cần bản dựng chỉ có `index.html`: tạm bỏ dòng `theGioi` trong `vite.config.ts` rồi dựng lại.
 
 ## Quyết định đã chốt
@@ -66,9 +73,9 @@ node tools/thu/chup-3d.mjs hinh.png "buoi=ngay&o=1.2,7&huong=0" 440 700 6
 
 ## Lỗi và chỗ chưa chắc
 
-- Chưa thử trên điện thoại thật: cảm ứng, độ mượt, âm thanh. Bản 3D vẽ khoảng 1,3 tới 1,8 triệu tam giác mỗi khung (gồm cả lượt bóng), hơi nặng cho máy yếu. Game tự hạ độ nét, bóng, rồi bớt cỏ khi thấy chậm.
-- Bản 3D: tóc là một dáng dù chọn kiểu khác; đổi loại quần áo chỉ đổi màu váy. Kẹp hoa trên tóc nằm chưa sát.
-- Bản 3D chưa có màn cài đặt, bày đồ, phong bì mở đầu, giọt mưa, lửa lò sưởi.
+- Buổi 26/12 chỉ kiểm bằng ảnh dựng và thao tác giả lập, chưa chạm thử trên điện thoại thật. Ngoài vườn vẽ tới 2,2 triệu tam giác và khoảng 500 lượt mỗi khung, trong nhà khoảng 1,5 triệu và 400 lượt. Game tự hạ độ nét, bóng, rồi bớt cỏ khi thấy chậm. Tải lần đầu khoảng 3 MB, cả bộ 11 MB.
+- Chăn len ở tay ghế trái chỉ thấy rõ khi nhìn từ bên cạnh.
+- Mở link raw.githack có thể hiện trang hỏi, bấm Open the page là vào.
 - Thêm ảnh vào scrapbook chưa thử với file thật.
 
 ## Đang chờ chủ repo
