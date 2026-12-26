@@ -18,7 +18,7 @@ function bang(chu: string, w: number, h: number, co: number, nen = '#fff6e6', mu
 const MON: [string, number, number, number, number, number][] = [['quay_bo_hoa', 1.35, -3.1, 0, 2, .7], ['ban_hoa_bac', -1.75, -4.1, 0, 1.5, .95], ['ban_hoa_bac', -2.2, -1.7, Math.PI / 2, 1.5, .95], ['ban_hoa_bac', 1.85, .68, 0, 1.5, .95], ['xe_dap_hoa', -2.1, .82, .12, 1.6, .4], ['bang_phan', .82, 1.0, -.3, .4, .3], ['chau_hoa_lon', -3.6, .5, 0, .6, .6], ['chau_hoa_lon', 3.6, .5, 1.2, .6, .6], ['ghe_bang', 4.75, .75, -.25, 1.4, .5], ['den_duong', -4.6, 1.5, 0, .22, .22], ['den_duong', 4.1, 1.7, Math.PI, .22, .22]];
 export class TiemHoa {
   readonly nhom = new T.Group(); readonly vat: Vat[] = []; readonly den: [number, number, number][] = [[SX - 1.6, ZT + 1.6, 1.9], [SX + 1.6, ZT + 1.6, 1.9], [SX, ZT - 2.2, 2.3], [SX - 4.6, ZT + 1.5, 2.6], [SX + 4.1, ZT + 1.7, 2.6]];
-  readonly xo = [{ x: SX - 1.75, z: ZT - 3.5, ten: 'hồng và cẩm chướng' }, { x: SX - 1.6, z: ZT - 1.7, ten: 'tulip và oải hương' }, { x: SX + 1.85, z: ZT + 1.2, ten: 'cẩm tú cầu và hướng dương' }]; private phan: { o: T.Object3D; ra: [number, number] | null }[] = []; private cua: T.Object3D | null = null; private mo = 0;
+  readonly xo = [{ x: SX - 1.75, z: ZT - 3.5, ten: 'hồng và cẩm chướng' }, { x: SX - 1.6, z: ZT - 1.7, ten: 'tulip và oải hương' }, { x: SX + 1.85, z: ZT + 1.2, ten: 'cẩm tú cầu và hướng dương' }]; private phan: { o: T.Object3D; ra: [number, number] | null }[] = []; private quanh = new T.Group(); private cua: T.Object3D | null = null; private mo = 0;
   constructor() {
     this.nhom.name = 'tiem-hoa'; const r = ngau(501); const hop = (x: number, z: number, w: number, d: number, a = 0) => this.vat.push({ x: SX + x, z: ZT + z, w, d, a });
     // vỉa hè lát đá
@@ -30,7 +30,7 @@ export class TiemHoa {
   }
   private async nap() {
     await Promise.all([...new Set(['tiem_hoa', ...MON.map((m) => m[0])])].map((f) => napGlb('pho/' + f))); const g = saoGlb('pho/tiem_hoa'); g.position.set(SX, 0, ZT); this.nhom.add(g); this.nhom.updateMatrixWorld(true); this.tach(g); this.cua = g.getObjectByName('canh_cua') ?? null; const hien = g.getObjectByName('mai_hien'); if (hien) this.phan.push({ o: hien, ra: null });
-    for (const [f, x, z, a] of MON) { const m = saoGlb('pho/' + f); m.position.set(SX + x, z < 0 ? .03 : .03, ZT + z); m.rotation.y = a; this.nhom.add(m); }
+    for (const [f, x, z, a] of MON) { const m = saoGlb('pho/' + f); m.position.set(SX + x, z < 0 ? .03 : .03, ZT + z); m.rotation.y = a; this.quanh.add(m); } this.nhom.add(this.quanh);
   }
   /** Chia lưới căn tiệm theo chỗ đứng của từng tam giác: phía trên, mặt tiền, ba vách, còn lại. */
   private tach(g: T.Group) {
@@ -39,6 +39,6 @@ export class TiemHoa {
       for (const [k, ds] of Object.entries(ra)) { if (k === 'con' || !ds.length) continue; const n = new T.BufferGeometry(); for (const [t, a] of Object.entries(ge.attributes)) n.setAttribute(t, a); n.setIndex(ds); const q = new T.Mesh(n, m.material); q.castShadow = q.receiveShadow = true; q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); cum.get(k)!.add(q); } const c = new T.BufferGeometry(); for (const [t, a] of Object.entries(ge.attributes)) c.setAttribute(t, a); c.setIndex(ra.con); m.geometry = c; m.visible = ra.con.length > 0; }
   }
   private cuaCua(o: T.Object3D | null): boolean { while (o) { if (o.name === 'canh_cua' || o.name === 'mai_hien') return true; o = o.parent; } return false; }
-  cap(trong: boolean, hx: number, hz: number, vt?: T.Vector3, dt = 0) { for (const t of this.phan) t.o.visible = !trong || (!!t.ra && t.ra[0] * hx + t.ra[1] * hz <= .12); if (this.cua) { this.cua.visible = !trong; if (vt) { const g = Math.hypot(vt.x - SX, vt.z - ZT) < 2 ? 1 : 0; this.mo += (g - this.mo) * Math.min(1, dt * 4); this.cua.rotation.y = .35 + this.mo * 1.2; } } }
+  cap(trong: boolean, hx: number, hz: number, vt?: T.Vector3, dt = 0) { if (vt) this.quanh.visible = Math.hypot(vt.x - SX, vt.z - ZT) < 17; for (const t of this.phan) t.o.visible = !trong || (!!t.ra && t.ra[0] * hx + t.ra[1] * hz <= .12); if (this.cua) { this.cua.visible = !trong; if (vt) { const g = Math.hypot(vt.x - SX, vt.z - ZT) < 2 ? 1 : 0; this.mo += (g - this.mo) * Math.min(1, dt * 4); this.cua.rotation.y = .35 + this.mo * 1.2; } } }
   ganXo(x: number, z: number) { let r: { ten: string } | null = null, g = 1.15; for (const b of this.xo) { const d = Math.hypot(b.x - x, b.z - z); if (d < g) { g = d; r = b; } } return r as { ten: string } | null; }
 }

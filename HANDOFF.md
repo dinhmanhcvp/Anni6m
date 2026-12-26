@@ -73,7 +73,7 @@ node tools/thu/chup-3d.mjs hinh.png "buoi=ngay&o=1.2,7&huong=0" 440 700 6
 
 ## Lỗi và chỗ chưa chắc
 
-- Buổi 26/12 chỉ kiểm bằng ảnh dựng và thao tác giả lập, chưa chạm thử trên điện thoại thật. Ngoài vườn vẽ tới 2,2 triệu tam giác và khoảng 500 lượt mỗi khung, trong nhà khoảng 1,5 triệu và 400 lượt. Game tự hạ độ nét, bóng, rồi bớt cỏ khi thấy chậm. Tải lần đầu khoảng 3 MB, cả bộ 11 MB.
+- Buổi 26/12 chỉ kiểm bằng ảnh dựng và thao tác giả lập, chưa chạm thử trên điện thoại thật. Ngoài vườn vẽ khoảng 1,8 triệu tam giác và 350 lượt mỗi khung, trong nhà khoảng 1,6 triệu và 420 lượt. Game tự hạ độ nét, bóng, rồi bớt cỏ khi thấy chậm. Tải lần đầu khoảng 3 MB, cả bộ 11 MB.
 - Chăn len ở tay ghế trái chỉ thấy rõ khi nhìn từ bên cạnh.
 - Mở link raw.githack có thể hiện trang hỏi, bấm Open the page là vào.
 - Thêm ảnh vào scrapbook chưa thử với file thật.
