@@ -84,7 +84,7 @@ function denVuon(k: Khoi, x: number, z: number) { k.nhom({ at: [x, 0, z] }, () =
 
 /** Cây hoa hồng nhạt: thân uốn, từng cụm bông có hoa nhỏ bám ngoài. */
 export function cayHoa(x: number, z: number, s: number): T.Group {
-  const g = new T.Group(), k = new Khoi(), r = ngau(77); g.position.set(x, caoDat(x, z) - .03, z); g.scale.setScalar(s); const THAN = '#8d6148';
+  const g = new T.Group(), k = new Khoi(), r = ngau(77); g.name = 'cay-hoa'; g.position.set(x, caoDat(x, z) - .03, z); g.scale.setScalar(s); const THAN = '#8d6148';
   const canh: [V3[], number][] = [[[[0, 0, 0], [.06, .7, .02], [-.06, 1.4, .05], [.05, 2.1, 0]], .19], [[[-.03, 1.3, .04], [-.5, 1.9, .1], [-1.15, 2.35, .1]], .1], [[[.03, 1.6, 0], [.55, 2.1, -.1], [1.1, 2.5, -.15]], .1], [[[.03, 1.9, 0], [.1, 2.5, .3], [.2, 2.95, .55]], .09], [[[.03, 1.9, 0], [-.15, 2.6, -.3], [-.3, 3.1, -.5]], .08]];
   for (const [p, R] of canh) k.ong(p, (t) => R * (1 - .55 * t) * (p[0][1] === 0 ? 1 + .55 * Math.pow(1 - t, 6) : 1), { mau: THAN, mauTren: tron(THAN, '#c79a7c', .5), vl: 'go', seg: 12, doan: 18 }); for (let i = 0; i < 6; i++) { const a = i / 6 * nua * 4 + .3; k.ong([[Math.cos(a) * .12, .2, Math.sin(a) * .12], [Math.cos(a) * .26, .05, Math.sin(a) * .26], [Math.cos(a) * .46, -.03, Math.sin(a) * .46]], (t) => .07 * (1 - t * .8), { mau: THAN, vl: 'go' }); }
   const cum: [number, number, number, number][] = [[0, 3.05, 0, .92], [-1.15, 2.55, .15, .72], [1.15, 2.7, -.15, .75], [.3, 3.1, .75, .68], [-.35, 3.3, -.65, .72], [-.62, 3.35, .45, .6], [.72, 3.4, -.5, .6], [.75, 2.6, .6, .5], [-.7, 2.55, -.55, .52], [0, 3.75, .05, .58]];

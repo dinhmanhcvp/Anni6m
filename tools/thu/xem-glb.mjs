@@ -1,7 +1,7 @@
 // In khoảng toạ độ, uv, xương của từng lưới: node tools/thu/xem-glb.mjs file.glb [tên lưới]
 import fs from 'fs'; globalThis.self=globalThis; globalThis.ProgressEvent=class{};
 const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');const {MeshoptDecoder}=await import('three/addons/libs/meshopt_decoder.module.js');
-const b=fs.readFileSync(process.argv[2]);const l=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);l.register(p=>({name:'t',loadTexture:async()=>null}));
+const b=fs.readFileSync(process.argv[2]);const T=await import('three');const l=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);l.register(p=>({name:'t',loadTexture:async()=>null}));
 const g=await l.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'');
 g.scene.traverse(o=>{if(o.isMesh&&(!process.argv[3]||(o.name+o.parent.name).includes(process.argv[3]))){const q=o.geometry;const r=(a)=>{if(!a)return'-';const m=[];for(let c=0;c<a.itemSize;c++){let x=1e9,y=-1e9;for(let i=0;i<a.count;i++){const v=a.getComponent(i,c);x=Math.min(x,v);y=Math.max(y,v)}m.push(x.toFixed(2)+'..'+y.toFixed(2))}return m.join(' ')+' '+(a.array??a.data.array).constructor.name+(a.normalized?'n':'')};console.log(o.name,o.material.name,'\n  p',r(q.attributes.position),'\n  uv',r(q.attributes.uv),'\n  sk',r(q.attributes.skinIndex),'\n  w',r(q.attributes.skinWeight),'\n  c',r(q.attributes.color),'scale',o.scale.x)}});
 console.log(g.animations.map(a=>a.name+':'+a.tracks.map(t=>t.name).filter((x,i,s)=>/toc|vay|quaternion/.test(x)&&/toc|vay/.test(x)).length).join(' '));

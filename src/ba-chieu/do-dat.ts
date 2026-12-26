@@ -3,6 +3,7 @@ import * as T from 'three';
 import type { Mon3, TienTrinh } from '../luu';
 import { phong3, phongTai, timDo3, type LoaiDo3 } from '../du-lieu/nha-3d';
 import { dungDo } from './do';
+import { coGlb, napGlb, saoGlb } from './kho-glb';
 import { SAN, type Tuong } from './nha';
 
 export interface Vat { x: number; z: number; w: number; d: number; a: number; r?: number }
@@ -10,6 +11,11 @@ export interface Den { p: T.Vector3; mau: string; luc: number; xa: number }
 const DEN: Record<string, { p: [number, number, number]; mau: string; luc: number; xa: number }> = { 'den-cay': { p: [.29, 1.33, .21], mau: '#ffc880', luc: 5, xa: 6 }, 'den-nam': { p: [0, .2, .1], mau: '#ffc27a', luc: 2.4, xa: 4 }, 'lo-suoi': { p: [0, .45, .5], mau: '#ff9d55', luc: 4, xa: 4.6 }, 'day-den': { p: [0, -.2, .5], mau: '#ffd79a', luc: 1.6, xa: 3.6 } };
 let bong: T.MeshBasicMaterial | null = null, tia: T.MeshBasicMaterial | null = null;
 const chatBong = () => { if (bong) return bong; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!, l = g.createRadialGradient(32, 32, 4, 32, 32, 32); l.addColorStop(0, 'rgba(70,35,25,.55)'); l.addColorStop(.6, 'rgba(70,35,25,.26)'); l.addColorStop(1, 'rgba(70,35,25,0)'); g.fillStyle = l; g.fillRect(0, 0, 64, 64); return (bong = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })); };
+
+/** Món dùng mô hình .glb nặn kĩ; còn lại nặn bằng mã. */
+const MON_GLB: Record<string, { f: string; co: number; nhuom?: RegExp; z?: number }> = { giuong: { f: 'do/giuong', co: 1.17, nhuom: /vai_mau/ }, 'tu-quan-ao': { f: 'do/tu_quan_ao', co: 1.14, nhuom: /son_kem/ }, 'ban-trang-diem': { f: 'do/ban_trang_diem', co: 1.08, nhuom: /son_kem/, z: -.19 }, 'ghe-may-trung': { f: 'do/ghe_may', co: 1.1, nhuom: /vai_mau|chan_mau/, z: .05 }, 'khay-tra': { f: 'do/bo_tra', co: .84 }, 'banh-kem': { f: 'do/banh_kem', co: 1 } };
+export const napDoGlb = () => Promise.allSettled(Object.values(MON_GLB).map((m) => napGlb(m.f)));
+export function dungMon(id: string, mau: string): T.Group { const m = MON_GLB[id]; if (!m || !coGlb(m.f)) return dungDo(id, mau); const g = new T.Group(), s = saoGlb(m.f, mau, m.nhuom ?? null); s.scale.setScalar(m.co); s.position.z = m.z ?? 0; g.add(s); g.name = id; g.userData.chung = true; return g; }
 
 export class DoNha {
   readonly goc = new T.Group(); readonly nhom = new Map<number, T.Group>(); private hinh = new Map<number, string>(); vat: Vat[] = [];
@@ -20,11 +26,11 @@ export class DoNha {
   capNhat() {
     const con = new Set<number>(); this.vat = [];
     for (const m of this.tt().nha3.mon) { const l = this.loai(m); if (!l) continue; con.add(m.i); const kh = m.id + m.mau; let g = this.nhom.get(m.i);
-      if (!g || this.hinh.get(m.i) !== kh) { if (g) this.bo(g); g = dungDo(m.id, m.mau); g.userData.i = m.i; if (l.be === 'san') { const o = new T.Mesh(new T.PlaneGeometry(1, 1), chatBong()); o.rotation.x = -Math.PI / 2; o.position.y = .024; o.scale.set(l.w * 1.3, l.d * 1.45, 1); o.name = 'bong'; o.raycast = () => {}; g.add(o); } this.nhom.set(m.i, g); this.hinh.set(m.i, kh); this.goc.add(g); }
+      if (!g || this.hinh.get(m.i) !== kh) { if (g) this.bo(g); g = dungMon(m.id, m.mau); g.userData.i = m.i; if (l.be === 'san') { const o = new T.Mesh(new T.PlaneGeometry(1, 1), chatBong()); o.rotation.x = -Math.PI / 2; o.position.y = .024; o.scale.set(l.w * 1.3, l.d * 1.45, 1); o.name = 'bong'; o.raycast = () => {}; g.add(o); } this.nhom.set(m.i, g); this.hinh.set(m.i, kh); this.goc.add(g); }
       this.xep(m, g); if (l.be === 'san') this.vat.push(l.tron ? { x: m.x, z: m.z, w: 0, d: 0, a: 0, r: l.w / 2 * m.co * .94 } : { x: m.x, z: m.z, w: l.w * m.co, d: l.d * m.co, a: m.a }); }
     for (const [i, g] of this.nhom) if (!con.has(i)) { this.bo(g); this.nhom.delete(i); this.hinh.delete(i); }
   }
-  private bo(g: T.Group) { this.goc.remove(g); g.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose(); }); }
+  private bo(g: T.Group) { this.goc.remove(g); if (!g.userData.chung) g.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose(); }); }
   xep(m: Mon3, g = this.nhom.get(m.i)) { if (!g) return; g.position.set(m.x, SAN + m.y, m.z); g.rotation.y = m.a; g.scale.setScalar(m.co); g.userData.phong = phongTai(m.x, m.z)?.id ?? 'khach'; g.userData.tuong = null; if (this.loai(m)?.be === 'tuong') { let gan = .3; for (const t of this.tuong) { if (t.phong !== g.userData.phong) continue; const c = t.nhom.position, d = Math.abs((m.x - c.x) * t.ra[0] + (m.z - c.z) * t.ra[2]); if (d < gan) { gan = d; g.userData.tuong = t; } } } g.traverse((o) => { if (o.name === 'den') o.visible = true; }); this.sang(m, g); }
   /** Đèn tắt thì bóng đèn chuyển màu nguội. */
   private sang(m: Mon3, g: T.Group) { const den = g.children.find((c) => c.name === 'den') as T.Mesh | undefined; if (!den) return; if (m.tat) { tia ??= new T.MeshBasicMaterial({ vertexColors: true, color: '#8d8478' }); den.userData.bat ??= den.material; den.material = tia; } else if (den.userData.bat) den.material = den.userData.bat; }
