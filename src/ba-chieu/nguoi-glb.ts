@@ -73,6 +73,8 @@ export class NguoiMoi {
   }
   cuoi(giay = 2) { this.vui = giay; }
   /** Làm một động tác trong vài giây rồi trở về bình thường. 0 là giữ tới khi gọi thoi(). */
+  private _tay = new T.Vector3();
+  tay(ten: string) { return this.xuong.get(ten)?.getWorldPosition(this._tay) ?? null; }
   dien(ten: string, giay = 0) { if (this.dt.has(ten)) { this.lam = { ten, con: giay || 1e9 }; this.dt.get(ten)!.time = 0; } }
   thoi() { this.lam = null; }
   dangDien() { return this.lam?.ten ?? null; }
