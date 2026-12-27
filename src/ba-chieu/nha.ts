@@ -14,6 +14,11 @@ interface Lo { x: number; y: number; w: number; h: number; vom?: boolean }
 const khungLo = (l: Lo, them = 0): T.Path => { const p = new T.Path(), a = l.x - l.w / 2 - them, b = l.x + l.w / 2 + them, y0 = l.y - (l.y > .05 ? them : 0), y1 = l.y + l.h + them; p.moveTo(a, y0); p.lineTo(b, y0); if (l.vom) { const r = l.w / 2 + them, k = .62; p.lineTo(b, y1 - r * k); p.bezierCurveTo(b, y1 - r * k * .35, l.x + r * .6, y1, l.x, y1); p.bezierCurveTo(l.x - r * .6, y1, a, y1 - r * k * .35, a, y1 - r * k); } else { p.lineTo(b, y1); p.lineTo(a, y1); } p.closePath(); return p; };
 const hinhCo = (l: Lo, them: number, trong = 0): T.Shape => { const s = new T.Shape(khungLo(l, them).getPoints(18)); s.holes.push(new T.Path(khungLo(l, trong).getPoints(18))); return s; };
 
+/** Góc tường và dưới phào trần tối dần, cho phòng có chiều sâu. */
+let vlGoc: T.MeshBasicMaterial | null = null;
+function bongTuong(L: number): T.Mesh { const p: number[] = [], c: number[] = [], ix: number[] = [], z = .0065; const dai = (ds: [number, number, number, number, number][]) => { const o = p.length / 3; ds.forEach(([x0, y0, x1, y1, a]) => { p.push(x0, y0, z, x1, y1, z); for (let i = 0; i < 2; i++) c.push(.35, .14, .08, a); }); for (let i = 0; i < ds.length - 1; i++) { const s = o + i * 2; ix.push(s, s + 1, s + 2, s + 1, s + 3, s + 2); } };
+  const M = [[0, .24], [.08, .15], [.28, .055], [.75, 0]]; for (const s of [-1, 1]) dai(M.map(([k, a]) => [s * (L - k), .8, s * (L - k), CAO - .1, a])); dai([[0, .2], [.06, .12], [.2, .045], [.5, 0]].map(([k, a]) => [-L, CAO - .1 - k, L, CAO - .1 - k, a])); dai([[0, .15], [.05, .07], [.16, 0]].map(([k, a]) => [-L, .83 + k, L, .83 + k, a]));
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 4)); g.setIndex(ix); vlGoc ??= new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }); const m = new T.Mesh(g, vlGoc); m.name = 'bong-tuong'; m.raycast = () => {}; return m; }
 export interface Tuong { nhom: T.Group; ra: V3; phong: string; giay: T.Mesh | null }
 export function dungNha() {
   const goc = new T.Group(); goc.name = 'nha';
@@ -52,7 +57,7 @@ export function dungNha() {
     }
     if (kieu === 'ngoai' && (ten === 'dong' || ten === 'tay')) for (const s of [-1, 1]) gocDa(k, s * (L + DAY), ten);
     if (kieu === 'thong') gocDa(k, (ten === 'tay' ? -1 : 1) * (L + DAY), ten);
-    const n = k.ra(); n.position.set(...at); n.rotation.y = xoay; n.name = 'tuong-' + ten; goc.add(n); tuong.push({ nhom: n, ra: [-Math.sin(xoay), 0, -Math.cos(xoay)], phong, giay: (n.children.find((c) => c.name.startsWith('giay')) as T.Mesh) ?? null });
+    const n = k.ra(); n.add(bongTuong(L)); n.position.set(...at); n.rotation.y = xoay; n.name = 'tuong-' + ten; goc.add(n); tuong.push({ nhom: n, ra: [-Math.sin(xoay), 0, -Math.cos(xoay)], phong, giay: (n.children.find((c) => c.name.startsWith('giay')) as T.Mesh) ?? null });
   };
   dung([0, SAN, -RZ], 0, RX * 2, BAC, 'bac'); dung([0, SAN, RZ], Math.PI, RX * 2, NAM, 'nam'); dung([-RX, SAN, 0], nua, RZ * 2, TAY, 'tay', 'khach', 'thong'); dung([RX, SAN, 0], -nua, RZ * 2, DONG, 'dong', 'khach', 'thong');
   for (const p of phong3.slice(1)) { const id = p.id as 'ngu' | 'hoa', cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2, W = p.x1 - p.x0, D = p.z1 - p.z0, c = cuaTrong[id].z; const so: Lo = { x: 0, y: .86, w: 1.45, h: 1.4, vom: true };
