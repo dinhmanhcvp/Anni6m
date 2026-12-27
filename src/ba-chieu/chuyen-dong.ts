@@ -94,7 +94,7 @@ export class ChuyenDong {
   private dungChuoi() {
     const noi = (ten: string[]) => ten.map((t) => this.xuong.get(t)).filter((x): x is T.Object3D => !!x);
     const them = (ten: string[], loai: 'toc' | 'vay', gLui: [number, number], gNgang: [number, number]) => { const dot = noi(ten); if (!dot.length) return; const f = loai === 'toc' ? [8.5, 7, 6] : [11, 9, 8], z = loai === 'toc' ? .32 : .42; this.chuoi.push({ dot, loai, lui: dot.map((_, i) => new LoXo(f[i] ?? 6, z)), ngang: dot.map((_, i) => new LoXo((f[i] ?? 6) * .94, z)), gLui, gNgang }); };
-    for (const [b, s] of [['toc_B', 0], ['toc_BL', 1], ['toc_BR', -1]] as const) them([b + 1, b + 2, b + 3], 'toc', this.coSan ? [-.02, .1] : [-.035, .34], s ? (s > 0 ? [-.06, .22] : [-.22, .06]) : [-.16, .16]);
+    for (const [b, s] of [['toc_B', 0], ['toc_BL', 1], ['toc_BR', -1]] as const) them([b + 1, b + 2, b + 3], 'toc', this.coSan ? [-.02, .06] : [-.035, .34], s ? (s > 0 ? [-.06, .22] : [-.22, .06]) : [-.16, .16]);
     them(['toc_L', 'toc2_L', 'toc3_L'], 'toc', [-.22, .09], [-.05, .24]); them(['toc_R', 'toc2_R', 'toc3_R'], 'toc', [-.22, .09], [-.24, .05]);
     const v = (b: string, gl: [number, number], gn: [number, number]) => them(['vay_' + b, `vay_${b}2`], 'vay', gl, gn); v('F', [-.2, .025], [-.06, .06]); v('B', [-.025, .24], [-.06, .06]); v('L', [-.08, .08], [-.025, .18]); v('R', [-.08, .08], [-.18, .025]);
     v('FL', [-.15, .025], [-.025, .13]); v('FR', [-.15, .025], [-.13, .025]); v('BL', [-.025, .18], [-.025, .13]); v('BR', [-.025, .18], [-.13, .025]);
@@ -125,7 +125,7 @@ export class ChuyenDong {
     // ---- 3. Phần cộng thêm lên thân ----
     const X_ = this.xuong, hong = X_.get('hips')!, nguc = X_.get('chest'), lung = X_.get('spine'), co_ = X_.get('neck'), dau = X_.get('head'), yen = kep(1 - toc * 3, 0, 1);
     const ax = (lx - this.vTruoc.x) / dt, az = (lz - this.vTruoc.y) / dt; this.vTruoc.set(lx, lz); this.aLoc.x += (kep(ax, -14, 14) - this.aLoc.x) * dan(18, dt); this.aLoc.y += (kep(az, -14, 14) - this.aLoc.y) * dan(18, dt);
-    const truoc = this.ngaTruoc.toi(this.coSan ? kep(this.aLoc.y * .004, -.035, .03) : kep(this.aLoc.y * .012, -.09, .11) + chay * di * .03, dt), ben = this.ngaBen.toi(kep(-n.quay * toc * .016, -.09, .09), dt); this.xoay(lung, X, truoc); this.xoay(lung, Z, ben);
+    const truoc = this.ngaTruoc.toi(this.coSan ? kep(this.aLoc.y * .006, -.05, .045) : kep(this.aLoc.y * .012, -.09, .11) + chay * di * .03, dt), ben = this.ngaBen.toi(kep(-n.quay * toc * .016, -.09, .09), dt); this.xoay(lung, X, truoc); this.xoay(lung, Z, ben);
     this.tho += dt * (1.45 + di * 1.3 + chay * 1.2); const th = Math.sin(this.tho) * (.011 + .006 * di); this.xoay(nguc, X, -th); this.xoay(co_, X, th * .8); for (const [t, d] of [['arm_L', 1], ['arm_R', -1]] as const) this.xoay(X_.get(t), Z, d * (th * .7 + .007) * (1 - ng));
     if (ng > 0 && !coNgoi) { const cui = Math.sin(Math.PI * kep(k, 0, 1)) * .34; this.xoay(lung, X, cui); this.xoay(co_, X, -cui * .55); }
     // đứng yên: đổi chân trụ, nhìn quanh, vén tóc
@@ -136,7 +136,7 @@ export class ChuyenDong {
     // ---- 4. Ngoái nhìn: về camera, về món đồ gần, hoặc theo hướng rẽ ----
     this.nhinLuc -= dt; if (this.nhinLuc <= 0) { const r = Math.random(); this.nhinKieu = n.gan && r < .45 ? 'vat' : r < .78 ? 'may' : 'thang'; this.nhinLuc = 2.2 + Math.random() * 3.6; }
     let qy = 0, qx = 0; const dich2 = n.soi ? n.may : di > .25 ? null : this.nhinKieu === 'may' ? n.may : this.nhinKieu === 'vat' ? n.gan : null;
-    if (dich2 && dau && !nhinDau) { _a.setFromMatrixPosition(dau.matrixWorld); _a.y += .13; _b.copy(dich2).sub(_a); const yw = gocGon(Math.atan2(_b.x, _b.z) - g), pt = -Math.atan2(_b.y, Math.hypot(_b.x, _b.z)); if (Math.abs(yw) < 1.75) { qy = kep(yw, -.72, .72) * (1 - muot(Math.abs(yw), 1.25, 1.75)); qx = kep(pt, -.22, .1) * .75; /* cúi ít thôi, cúi nhiều trông như gù lưng */ if (n.soi) { qy *= .55; qx *= .4; } } } else if (di > .25) qy = kep(n.quay * .11, -.35, .35); if (nhinDau) qy = nhinDau;
+    if (dich2 && dau && !nhinDau) { _a.setFromMatrixPosition(dau.matrixWorld); _a.y += .13; _b.copy(dich2).sub(_a); const yw = gocGon(Math.atan2(_b.x, _b.z) - g), pt = -Math.atan2(_b.y, Math.hypot(_b.x, _b.z)); if (Math.abs(yw) < 1.75) { qy = kep(yw, -.72, .72) * (1 - muot(Math.abs(yw), 1.25, 1.75)); qx = kep(pt, -.24, .2) * .75; /* cúi bằng đầu, cổ vẫn thẳng */ if (n.soi) { qy *= .55; qx *= .4; } } } else if (di > .25) qy = kep(n.quay * .11, -.35, .35); if (nhinDau) qy = nhinDau;
     if ((this.lam && this.lam.ten !== 'ngoi') || clipYen) { qy *= .25; qx *= .25; } const cy = this.coNgang.toi(qy, dt), cx = this.coDoc.toi(qx, dt); this.xoay(nguc, Y, cy * .12); this.xoay(co_, Y, cy * .34); this.xoay(co_, X, Math.min(cx, 0) * .4); this.xoay(dau, Y, cy * .54); this.xoay(dau, X, cx > 0 ? cx : cx * .6); this.xoay(dau, Z, -cy * .06);
 
     // ---- 5. Chân: đặt đúng độ cao nền, giữ nguyên chỗ khi đổi trụ, đi theo khi ngồi xuống ----
@@ -154,14 +154,17 @@ export class ChuyenDong {
     this.goc.updateMatrixWorld(true); const C = ['L', 'R'].map((b) => ({ d: this.xuong.get('leg_' + b)!, g: this.xuong.get('shin_' + b)!, c: this.xuong.get('foot_' + b)! })), P = C.map((q) => q.c.getWorldPosition(new T.Vector3())), nen = this.goc.position.y;
     if (ng > 0 && ng < 1) { const f = this.nua(ng), sG = Math.sin(this.goc.rotation.y), cG = Math.cos(this.goc.rotation.y);
       // bàn chân đứng nguyên chỗ, chỉ nhích nhẹ; chỗ đặt chân tính từ dáng ngồi
-      C.forEach((q, i) => { const s = i ? -1 : 1, dY = this.chanNgoiY ?? P[i].y, x0 = this.neo.x + cG * .05 * s, z0 = this.neo.z - sG * .05 * s, to = _d.set(tron(x0, this.neo.x + cG * .038 * s, f), Math.max(this.neo.y + .062, tron(this.neo.y + .062, dY, f)), tron(z0, this.neo.z - sG * .038 * s, f)); this.ik(q.d, q.g, q.c, to); }); return; }
-    if (ng >= 1) return;
+      C.forEach((q, i) => { const s = i ? -1 : 1, dY = this.chanNgoiY ?? P[i].y, x0 = this.neo.x + cG * .05 * s, z0 = this.neo.z - sG * .05 * s, to = _d.set(tron(x0, this.neo.x + cG * .038 * s, f), Math.max(this.neo.y + .062, tron(this.neo.y + .062, dY, f)), tron(z0, this.neo.z - sG * .038 * s, f)); this.lNgoi[i].lerp(_f.subVectors(to, P[i]), dan(26, dt)); this.ik(q.d, q.g, q.c, _d.copy(P[i]).add(this.lNgoi[i])); }); return; }
+    // vừa ngồi hẳn: phần lệch của bàn chân tan dần, gối không giật
+    if (ng >= 1) { C.forEach((q, i) => { this.lNgoi[i].multiplyScalar(Math.exp(-7 * dt)); if (this.lNgoi[i].lengthSq() > 1e-6) this.ik(q.d, q.g, q.c, _d.copy(P[i]).add(this.lNgoi[i])); }); return; }
+    for (const l of this.lNgoi) l.set(0, 0, 0);
     // bàn chân đang chạm nền thì ghim lại một chỗ trên mặt đất, nhấc lên mới thả ra
     this.bam.forEach((k, i) => { const f = C[i].c, a = f.localToWorld(_d.copy(this.mui[i][0])), ya = a.y, x = a.x, z = a.z, yb = f.localToWorld(_e.copy(this.mui[i][1])).y, h = Math.min(ya, yb) - nen, buoc = this.buocW > .25 && Math.abs(n.quay) < 4.5 && (k.on ? h < .03 : h < .014); if (buoc) { if (!k.on) { k.on = true; k.x = x + k.ox; k.z = z + k.oz; } let ox = k.x - x, oz = k.z - z; const l = Math.hypot(ox, oz), tr = .15; if (l > tr) { ox *= tr / l; oz *= tr / l; k.x = x + ox; k.z = z + oz; } k.ox = ox; k.oz = oz; } else { k.on = false; const e = Math.exp(-13 * dt); k.ox *= e; k.oz *= e; } P[i].x += k.ox; P[i].z += k.oz; });
     const l = P.map((p, i) => { const h = n.cao ? kep(n.cao(p.x, p.z) - nen, -.14, .14) : 0; return this.lech[i].toi(h, dt); }), ha = this.ha.toi(Math.min(0, l[0], l[1]), dt), dx = tru * .019;
     hong.position.x += dx; hong.position.y += ha - Math.abs(dx) * .12; this.goc.updateMatrixWorld(true); C.forEach((q, i) => { _d.copy(P[i]); _d.y += l[i]; this.ik(q.d, q.g, q.c, _d); });
   }
   private mui: T.Vector3[][] = []; private bam = [0, 1].map(() => ({ on: false, x: 0, z: 0, ox: 0, oz: 0 }));
+  private lNgoi = [new T.Vector3(), new T.Vector3()];
   /** Chỗ hai bàn chân đứng khi ngồi xuống, và độ cao bàn chân lúc đã ngồi. */
   neo = new T.Vector3(); chanNgoiY: number | null = null;
 
