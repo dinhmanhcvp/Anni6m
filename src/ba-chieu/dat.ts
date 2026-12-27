@@ -86,6 +86,8 @@ export function dungVuon() {
   // ---------- Cỏ và hoa dại ----------
   goc.add(...coXanh(), ...hoaDai());
   { const m = dat!.material as T.MeshStandardMaterial; traiNen(m, anhNen({ co: mauCo, loi: xaLoi, dat: (x, z) => trongLuong(x, z, -.02) ? 1 : 0, toi })); }
+  // hồng leo, bồn hoa, khối tán: đưa rất nhẹ cùng nhịp gió với lá
+  { const m = layGio(vienMem(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .6 }), .3, '#e9f5b0'), .0075); goc.traverse((o) => { if (o instanceof T.Mesh && !(o instanceof T.InstancedMesh) && o.name === 'la') o.material = m; }); }
   return goc;
 }
 

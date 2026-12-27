@@ -182,11 +182,11 @@ Mười bốn bó, mã A tới N như trong `danh-muc.json`; bó F (ly, cẩm ch
 
 | Mã | Mục | Yêu cầu | Ưu tiên | Trạng thái | Buổi |
 | --- | --- | --- | --- | --- | --- |
-| VU-01 | Mặt đất, đồi thoai thoải | Cỏ hai sắc, mép mềm | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |
+| VU-01 | Mặt đất, đồi thoai thoải | Cỏ hai sắc, mép mềm | P1 | vào game (nặn bằng mã, `src/ba-chieu`); 28/12 thêm ảnh nền: mép lối cát, sỏi, bóng chân mềm | B5 |
 | VU-02 | Cỏ khóm | Nhân bản, lay theo gió | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |
-| VU-03 | Lối đá | Từng phiến có khối | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |
-| VU-04 | Cổng vòm hoa hồng | Cánh cổng mở | P1 | vào game (nặn bằng mã, `src/ba-chieu`); cánh cổng luôn mở; có file 3D đẹp hơn ở `mo-hinh/` | B5 |
-| VU-05 | Hàng rào gỗ trắng | Đoạn thẳng, góc | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |
+| VU-03 | Lối đá | Từng phiến có khối | P1 | vào game (nặn bằng mã, `src/ba-chieu`); 28/12 thêm sỏi, cỏ ba lá dọc mép, bóng dưới phiến | B5 |
+| VU-04 | Cổng vòm hoa hồng | Cánh cổng mở | P1 | vào game (nặn bằng mã, `src/ba-chieu`); cánh cổng luôn mở; có file 3D đẹp hơn ở `mo-hinh/`; 28/12 lá hồng bám sát cành, đưa theo gió | B5 |
+| VU-05 | Hàng rào gỗ trắng | Đoạn thẳng, góc | P1 | vào game (nặn bằng mã, `src/ba-chieu`); 28/12 thêm bóng và cỏ chân rào | B5 |
 | VU-06 | Hòm thư | Nắp và cờ | P1 | vào game (nặn bằng mã, `src/ba-chieu`); nắp chưa mở; có file 3D đẹp hơn ở `mo-hinh/` | B5 |
 | VU-07 | Luống đất trồng | Bốn chặng: hạt, mầm, nụ, nở | P1 | vào game: gieo, tưới, dời, nhổ, bốn chặng lớn | B5 |
 | VU-08 | Hoa cúc hoạ mi | Mầm, nụ, nở | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B6 |
@@ -196,8 +196,8 @@ Mười bốn bó, mã A tới N như trong `danh-muc.json`; bó F (ly, cẩm ch
 | VU-12 | Hoa cẩm tú cầu | như trên | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B6 |
 | VU-13 | Hoa thược dược | như trên | P1 | dựng xong | B6 |
 | VU-14 | Sáu hoa hiếm | Mỗi bông một dáng, có phát sáng nhẹ | P1 | dựng xong | B6 |
-| VU-15 | Cây hoa anh đào | Cánh rơi | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |
-| VU-16 | Cây tròn, cây thông, bụi | | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |
+| VU-15 | Cây hoa anh đào | Cánh rơi | P1 | vào game (nặn bằng mã, `src/ba-chieu`); 28/12 hoa năm cánh tròn, tán đưa theo gió | B5 |
+| VU-16 | Cây tròn, cây thông, bụi | | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |; 28/12 tán lá thật, thông mềm hơn
 | VU-17 | Xích đu gỗ đôi | Đu được | P1 | vào game (mô hình `.glb`), ngồi đung đưa được | B6 |
 | VU-18 | Bình tưới, túi hạt, kéo | | P1 | vào game: bình tưới; túi hạt, kéo chưa dùng | B6 |
 | VU-19 | Đèn đất, đèn lồng, đom đóm | | P2 | vào game: đèn vườn, đèn hiên, sáng ban đêm; đom đóm chưa | B10 |
