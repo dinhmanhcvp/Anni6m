@@ -124,8 +124,8 @@ Nhân vật là hình minh hoạ gốc, không mô phỏng khuôn mặt người
 | NH-04 | Cửa sổ vòm có bồn hoa | Khung, rèm, bồn hoa đầy hoa | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B1 |
 | NH-05 | Hiên gỗ | Bậc thềm, lan can, cột, đèn hiên | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B1 |
 | NH-06 | Ống khói, máng, biển số nhà | Biển để trống chỗ số | P2 | vào game: ống khói, máng; biển số chưa | B2 |
-| NH-07 | Phòng khách: tường, ốp gỗ, sàn | Giấy hoa, đổi 5 kiểu tường, 3 kiểu sàn | P1 | vào game: 5 giấy tường, 3 kiểu sàn, đổi được | B2 |
-| NH-08 | Phòng ngủ: tường, sàn | Như trên | P1 | vào game: phòng ngủ bên trái, đủ đồ | B2 |
+| NH-07 | Phòng khách: tường, ốp gỗ, sàn | Giấy hoa, đổi 5 kiểu tường, 3 kiểu sàn | P1 | vào game: 5 giấy tường, 3 kiểu sàn, đổi được; 28/12 giấy hoa dày hoa hơn, góc tường và chân đồ có bóng mềm | B2 |
+| NH-08 | Phòng ngủ: tường, sàn | Như trên | P1 | vào game: phòng ngủ bên trái, đủ đồ; 28/12 thêm kệ treo, pouf, sách | B2 |
 | NH-09 | Cánh cửa buộc nơ vào phòng hoa | Nơ tuột ra được | P1 | dựng xong | B2 |
 
 ## 8. Đồ trong nhà (DO)
@@ -141,7 +141,7 @@ Thứ tự dựng từ trên xuống, món người chơi thấy trước và g�
 | DO-05 | Thảm tròn tua rua | Hoa văn viền | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B2 |
 | DO-06 | Kệ sách | Sách nhiều cỡ, đồ nhỏ | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B2 |
 | DO-07 | Máy hát đĩa | Đĩa quay, kim hạ được | P1 | vào game (nặn bằng mã, `src/ba-chieu`); đĩa chưa quay | B2 |
-| DO-08 | Đèn cây | Sáng tắt | P1 | vào game (nặn bằng mã, `src/ba-chieu`), bật tắt được | B2 |
+| DO-08 | Đèn cây | Sáng tắt | P1 | vào game (nặn bằng mã, `src/ba-chieu`), bật tắt được, đêm có quầng sáng | B2 |
 | DO-09 | Cuốn scrapbook trên bàn | Mở ra màn hình scrapbook | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B2 |
 | DO-10 | Giường gỗ, chăn chần, gối | | P1 | vào game (mô hình `.glb`) | B3 |
 | DO-11 | Tủ quần áo | Cánh mở, mở màn hình thay đồ | P1 | vào game (mô hình `.glb`), mở cánh khi thay đồ | B3 |
@@ -151,7 +151,7 @@ Thứ tự dựng từ trên xuống, món người chơi thấy trước và g�
 | DO-15 | Gấu bông | | P2 | vào game (nặn bằng mã, `src/ba-chieu`) | B10 |
 | DO-16 | Chậu cây lá to | | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B3 |
 | DO-17 | Chậu dây leo treo | | P2 | chưa | B10 |
-| DO-18 | Khung tranh, khung ảnh | Thay ảnh được | P1 | vào game (nặn bằng mã, `src/ba-chieu`); thay ảnh chưa | B3 |
+| DO-18 | Khung tranh, khung ảnh | Thay ảnh được | P1 | vào game (nặn bằng mã, `src/ba-chieu`), bốn mẫu tranh; thay ảnh chưa | B3 |
 | DO-19 | Kệ treo tường | | P2 | vào game (nặn bằng mã, `src/ba-chieu`) | B10 |
 | DO-20 | Dây đèn | Sáng tắt | P1 | vào game (nặn bằng mã, `src/ba-chieu`), bật tắt được | B3 |
 | DO-21 | Giỏ len | Cuộn len, que đan | P2 | vào game (nặn bằng mã, `src/ba-chieu`) | B10 |
