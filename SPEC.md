@@ -97,14 +97,14 @@ Một bộ xương 24 khớp cho tất cả. Mỗi món đồ là một lưới 
 
 | Mã | Mục | Yêu cầu | Ưu tiên | Trạng thái | Buổi |
 | --- | --- | --- | --- | --- | --- |
-| NV-01 | Thân, tay, chân | Có đủ ngón tay, khớp gập không gãy | P1 | vào game (mô hình `.glb`) | B1 |
+| NV-01 | Thân, tay, chân | Có đủ ngón tay, khớp gập không gãy | P1 | vào game: bản C2, lưng thẳng, khớp và động tác làm lại (28/12) | B1 |
 | NV-02 | Khuôn mặt nhiều lớp | Mắt mở, nhắm, cười; miệng cười, há, chữ o; lông mày; má; mỗi lớp là ảnh trong suốt 1024 px | P1 | vào game (mô hình `.glb`), dáng mặt bản A (27/12); góc nghiêng và tóc cạnh tai chờ người đặt game xem | B1 |
 | NV-03 | Trang điểm | Phấn mắt, má, son đổi màu và độ đậm được, 3 điểm nhấn | P1 | vào game (mô hình `.glb`) | B1 |
 | NV-04 | Tóc: dài gợn sóng, buộc cao, tết hai bên | Đổi màu được, đuôi tóc đung đưa | P1 | vào game: tóc dài; buộc cao và tết tạm ẩn, chờ làm lại theo dáng đầu mới | B1 |
 | NV-05 | Váy hoa nhí | Cổ trắng, nơ, ren gấu, nơ lưng | P1 | vào game (mô hình `.glb`) | B1 |
 | NV-06 | Váy trắng tay phồng | Vải thêu chìm, ren | P1 | vào game (mô hình `.glb`) | B1 |
 | NV-07 | Váy đen chấm bi | | P1 | vào game (mô hình `.glb`) | B1 |
-| NV-08 | Áo dài trắng | Tà trước sau tách rời, quần lụa, thêu cành hoa | P1 | vào game (mô hình `.glb`); dáng ngồi chờ sửa nên mặc áo dài chưa ngồi được | B1 |
+| NV-08 | Áo dài trắng | Tà trước sau tách rời, quần lụa, thêu cành hoa | P1 | vào game (mô hình `.glb`); 28/12 ngồi được, tà bay khi chạy | B1 |
 | NV-09 | Áo khoác lông be, áo len trắng | Mặc ngoài váy, tay váy tự ẩn | P2 | vào game (mô hình `.glb`) | B1 |
 | NV-10 | Giày búp bê, sneaker | Kèm tất | P1 | vào game (mô hình `.glb`) | B1 |
 | NV-11 | Phụ kiện: kẹp hoa, dây chuyền, vòng tay | | P1 | vào game (mô hình `.glb`) | B1 |
