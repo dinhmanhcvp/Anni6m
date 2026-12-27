@@ -6,6 +6,7 @@ import { dungDo } from './do';
 import { coGlb, napGlb, saoGlb } from './kho-glb';
 import { SAN, type Tuong } from './nha';
 import { dongHo } from './chat-lieu';
+import type { Quang } from './quang';
 
 export interface Vat { x: number; z: number; w: number; d: number; a: number; r?: number }
 export interface Den { p: T.Vector3; mau: string; luc: number; xa: number }
@@ -38,7 +39,7 @@ export class DoNha {
   capNhat() {
     const con = new Set<number>(); this.vat = [];
     for (const m of this.tt().nha3.mon) { const l = this.loai(m); if (!l) continue; con.add(m.i); const kh = m.id + m.mau; let g = this.nhom.get(m.i);
-      if (!g || this.hinh.get(m.i) !== kh) { if (g) this.bo(g); g = dungMon(m.id, m.mau); g.userData.i = m.i; if (m.id === 'lo-suoi') g.add(lua()); if (l.be === 'san' || l.be === 'nho') { const san = l.be === 'san', o = san ? tamBong(l.w * .94, l.d * .94, !!l.tron, .2, .62) : tamBong(l.w * .8, l.d * .8, l.w === l.d, .045, .5); o.rotation.x = -Math.PI / 2; o.position.y = san ? .026 : .004; g.add(o); } else if (l.be === 'tuong' && m.id !== 'day-den') { const b = new T.Box3().setFromObject(g), o = tamBong(b.max.x - b.min.x, b.max.y - b.min.y, m.id === 'guong-tron', .075, .42); o.position.set((b.max.x + b.min.x) / 2, (b.max.y + b.min.y) / 2 - .03, .006); g.add(o); } this.nhom.set(m.i, g); this.hinh.set(m.i, kh); this.goc.add(g); }
+      if (!g || this.hinh.get(m.i) !== kh) { if (g) this.bo(g); g = dungMon(m.id, m.mau); g.userData.i = m.i; if (m.id === 'lo-suoi') g.add(lua()); if (l.be === 'san' || l.be === 'nho') { const san = l.be === 'san', o = san ? tamBong(l.w * .94, l.d * .94, !!l.tron, .2, .62) : tamBong(l.w * .8, l.d * .8, l.w === l.d, .045, .5); o.rotation.x = -Math.PI / 2; o.position.y = san ? .026 : .004; g.add(o); } else if (l.be === 'tuong' && m.id !== 'day-den') { const b = new T.Box3().setFromObject(g); if (m.id === 'ke-treo') { b.min.y = -.05; b.max.y = .06; } const o = tamBong(b.max.x - b.min.x, b.max.y - b.min.y, m.id === 'guong-tron', .075, .42); o.position.set((b.max.x + b.min.x) / 2, (b.max.y + b.min.y) / 2 - .03, .006); g.add(o); } this.nhom.set(m.i, g); this.hinh.set(m.i, kh); this.goc.add(g); }
       this.xep(m, g); if (l.be === 'san') this.vat.push(l.tron ? { x: m.x, z: m.z, w: 0, d: 0, a: 0, r: l.w / 2 * m.co * .94 } : { x: m.x, z: m.z, w: l.w * m.co, d: l.d * m.co, a: m.a }); }
     for (const [i, g] of this.nhom) if (!con.has(i)) { this.bo(g); this.nhom.delete(i); this.hinh.delete(i); }
   }
@@ -46,6 +47,8 @@ export class DoNha {
   xep(m: Mon3, g = this.nhom.get(m.i)) { if (!g) return; g.position.set(m.x, SAN + m.y, m.z); g.rotation.y = m.a; g.scale.setScalar(m.co); g.userData.phong = phongTai(m.x, m.z)?.id ?? 'khach'; g.userData.tuong = null; if (this.loai(m)?.be === 'tuong') { let gan = .3; for (const t of this.tuong) { if (t.phong !== g.userData.phong) continue; const c = t.nhom.position, d = Math.abs((m.x - c.x) * t.ra[0] + (m.z - c.z) * t.ra[2]); if (d < gan) { gan = d; g.userData.tuong = t; } } } g.traverse((o) => { if (o.name === 'den') o.visible = true; }); this.sang(m, g); }
   /** Đèn tắt thì bóng đèn chuyển màu nguội. */
   private sang(m: Mon3, g: T.Group) { const l = g.getObjectByName('lua'); if (l) l.visible = !m.tat; const den = g.children.find((c) => c.name === 'den') as T.Mesh | undefined; if (!den) return; if (m.tat) { tia ??= new T.MeshBasicMaterial({ vertexColors: true, color: '#8d8478' }); den.userData.bat ??= den.material; den.material = tia; } else if (den.userData.bat) den.material = den.userData.bat; }
+  /** Quầng sáng của mọi đèn đang bật trong nhà. */
+  quang(): Quang[] { const r: Quang[] = []; for (const m of this.tt().nha3.mon) { if (m.tat || !DEN[m.id] || !this.nhom.get(m.i)?.visible) continue; const c = Math.cos(m.a), s = Math.sin(m.a), them = (x: number, y: number, z: number, b: number, mau: string, k: number) => r.push({ x: m.x + (x * c + z * s) * m.co, y: SAN + m.y + y * m.co, z: m.z + (-x * s + z * c) * m.co, r: b, mau, k }); if (m.id === 'day-den') for (let i = 1; i < 12; i++) them(-1.1 + i / 12 * 2.2, -.24 * Math.sin(i / 12 * Math.PI) - .045, .06, .15, '#ffcf85', .5); else if (m.id === 'den-cay') them(.29, 1.36, .21, .62, '#ffc27a', .5); else if (m.id === 'den-nam') them(0, .15, .06, .42, '#ffb978', .5); else them(0, .42, .3, .85, '#ff9a55', .42); } return r; }
   den(): Den[] { return this.tt().nha3.mon.filter((m) => DEN[m.id] && !m.tat).map((m) => { const d = DEN[m.id], c = Math.cos(m.a), s = Math.sin(m.a); return { p: new T.Vector3(m.x + d.p[0] * c + d.p[2] * s, SAN + m.y + d.p[1], m.z - d.p[0] * s + d.p[2] * c), mau: d.mau, luc: d.luc, xa: d.xa }; }); }
 }
 
