@@ -34,6 +34,9 @@ function latDung(g: T.BufferGeometry) {
   let doi = false; for (let i = 0; i < ix.count; i += 3) if (v.get(goc(ix.getX(i)))! < 0) { const b = ix.getX(i + 1); ix.setX(i + 1, ix.getX(i + 2)); ix.setX(i + 2, b); doi = true; } if (!doi) return; for (let i = 0; i < p.count; i++) if (v.get(goc(i))! < 0) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); ix.needsUpdate = n.needsUpdate = true;
 }
 
+/** Thu da quanh nách và bắp tay trên vào trong tay áo, giơ tay không lòi da qua vải. */
+function thuNach(x: T.SkinnedMesh, vai: T.Vector3[]) { const g = x.geometry, p = g.getAttribute('position'), n = g.getAttribute('normal'), v = new T.Vector3(), m = new T.Vector3(), nm = new T.Matrix3().getNormalMatrix(x.matrixWorld), nghich = x.matrixWorld.clone().invert(); if (!n) return; for (let i = 0; i < p.count; i++) { x.getVertexPosition(i, v); v.applyMatrix4(x.matrixWorld); for (const q of vai) { const d = v.distanceTo(q); if (d > .1 || Math.abs(v.x) < Math.abs(q.x) * .55 || v.y > q.y + .012) continue; m.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); const k = .017 * T.MathUtils.smoothstep(.1 - d, 0, .045), a = new T.Vector3().fromBufferAttribute(p, i).applyMatrix4(x.matrixWorld).addScaledVector(m, -k).applyMatrix4(nghich); p.setXYZ(i, a.x, a.y, a.z); break; } } p.needsUpdate = true; }
+
 export class NguoiMoi {
   readonly goc = new T.Group();
   readonly luoi = new Map<string, T.Object3D>();
@@ -46,6 +49,10 @@ export class NguoiMoi {
   /** Máy yếu: bỏ nét viền và bóng đổ của tóc, hình vẫn nét. */
   nhe(b = true) { this.dong.nhe = b; for (const x of this.vien) x.visible = !b; for (const x of this.toc) x.castShadow = !b; }
 
+  private matGhe = [new T.Plane(new T.Vector3(0, 1, 0), 1e4), new T.Plane(new T.Vector3(0, 0, 1), 1e4)];
+  /** Mặt ghế đang ngồi: độ cao, chỗ hông, hướng ngồi, khoảng từ hông ra mép ghế. Không ngồi thì gọi với null. */
+  ghe(g: { x: number; y: number; z: number; a: number; mep: number } | null) { const [p, q] = this.matGhe; if (!g) { p.constant = q.constant = 1e4; return; } const s = Math.sin(g.a), c = Math.cos(g.a); p.constant = -g.y; q.normal.set(s, 0, c); q.constant = -(s * g.x + c * g.z + g.mep); }
+
   static async nap(n: NguoiMac): Promise<NguoiMoi> {
     const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [g, ...anh] = await Promise.all([l.loadAsync(GOC + 'nhan-vat.glb'), ...LOP.map((k) => napAnh(GOC + 'mat/' + k + '.webp'))]);
     const o = new NguoiMoi(); LOP.forEach((k, i) => { o.lop[k] = anh[i]; }); o.goc.add(g.scene); g.scene.updateMatrixWorld(true);
@@ -55,6 +62,9 @@ export class NguoiMoi {
     { const ds: T.Mesh[] = []; g.scene.traverse((x) => { if (x instanceof T.Mesh) ds.push(x); }); for (const x of ds) { const t = (x.material as T.Material).name, v = VIEN.find((q) => q[0].test(t)); if (v) o.vien.push(netVien(x, v[1], v[2], t === 'mat_mat' ? .045 : .014)); if (t === 'toc') o.toc.push(x); } }
     for (const x of g.scene.children[0]?.name === 'xuong' ? g.scene.children[0].children : g.scene.children) if (!(x as T.Bone).isBone) o.luoi.set(x.name, x);
     g.scene.traverse((x) => { if (x instanceof T.SkinnedMesh || (x.type === 'Group' && x !== g.scene)) { if (x.name && !o.luoi.has(x.name) && x.parent?.name !== x.name && boDo3.some((b) => b.luoi.includes(x.name) || b.luoi.includes(x.name.replace(/__tay$/, '')))) o.luoi.set(x.name, x); } });
+    // vải chìm vào mặt ghế khi ngồi: chỉ cắt phần vừa thấp hơn mặt ghế vừa nằm sau mép ghế
+    o.luoi.forEach((x, k) => { if (/^(vay_|ao_)/.test(k)) x.traverse((y) => { if (y instanceof T.Mesh) { const m = y.material as T.Material; m.clippingPlanes = o.matGhe; m.clipIntersection = true; } }); });
+    { const than = o.luoi.get('than'); o.goc.updateMatrixWorld(true); than?.traverse((x) => { if (x instanceof T.SkinnedMesh) thuNach(x, ['L', 'R'].map((q) => o.xuong.get('arm_' + q)!.getWorldPosition(new T.Vector3()))); }); }
     o.dong = new ChuyenDong(o.goc, g.scene, g.animations);
     const t = () => { const x = new T.CanvasTexture(giay(1024)); x.colorSpace = T.SRGBColorSpace; x.flipY = false; x.anisotropy = 8; return x; }; o.mat = { mo: t(), nham: t(), cuoi: t() }; o.vatMat.map = o.mat.mo; o.vatMat.needsUpdate = true;
     o.thay(n); return o;
@@ -71,7 +81,7 @@ export class NguoiMoi {
   /** Mặc theo tủ đồ. */
   thay(n: NguoiMac, mat = true) {
     if (mat) this.veMat(n); const hien = new Set(['than', 'dau', 'mi_mo']); const ds: [MonMac3, string][] = []; const lay = (id: string | undefined, mau: string | undefined) => { const m = boDo3.find((b) => b.id === id); if (m) { ds.push([m, mau ?? m.mau[0] ?? '']); for (const l of m.luoi) { hien.add(l); if (!n.khoac) hien.add(l + '__tay'); } } };
-    lay(n.vay.id, n.vay.mau); if (n.khoac) lay(n.khoac.id, n.khoac.mau); lay(n.toc.id, n.toc.mau); lay(n.giay.id, n.giay.mau); for (const p of n.phuKien) lay(p.id, p.mau);
+    if (this.dong) this.dong.taDai = n.vay.id === 'ao-dai'; lay(n.vay.id, n.vay.mau); if (n.khoac) lay(n.khoac.id, n.khoac.mau); lay(n.toc.id, n.toc.mau); lay(n.giay.id, n.giay.mau); for (const p of n.phuKien) lay(p.id, p.mau);
     this.luoi.forEach((o, k) => { o.visible = hien.has(k); }); this.doiMi();
     this.vatMat.color.set(n.da).multiply(new T.Color(1, 1, 1)); const daM = n.da; this.goc.traverse((o) => { if (o instanceof T.Mesh && (o.material as T.Material).name === 'da') { const q = o.material as T.MeshStandardMaterial; q.color.set(daM); q.emissive.set('#d9805f'); q.emissiveIntensity = .03; } }); this.vatMat.emissive.set('#d9805f'); this.vatMat.emissiveIntensity = .03;
     for (const [m, mau] of ds) for (const l of m.luoi) for (const ten of [l, l + '__tay']) this.luoi.get(ten)?.traverse((o) => { if (!(o instanceof T.Mesh)) return; const v = o.material as T.MeshStandardMaterial, cach = m.doi?.find((d) => d.vat === v.name); if (!cach) return;

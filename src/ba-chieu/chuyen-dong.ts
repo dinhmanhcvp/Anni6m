@@ -39,6 +39,15 @@ interface Chuoi { dot: T.Object3D[]; loai: 'toc' | 'vay'; lui: LoXo[]; ngang: Lo
 const TRON_VONG = new Set(['dung_yen', 'di', 'chay', 'ngoi', 'om_hoa', 'tuoi_hoa', 'vay_tay']);
 const _q = new T.Quaternion(), _p = new T.Quaternion(), _r = new T.Quaternion(), _a = new T.Vector3(), _b = new T.Vector3(), _c = new T.Vector3(), _d = new T.Vector3(), _e = new T.Vector3(), _f = new T.Vector3(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1);
 
+/** Sửa động tác lúc nạp: dời khung đầu về giây 0 (không thì mỗi vòng lặp khựng một khung), và làm mềm tóc, váy ở chỗ đổi hướng gắt. */
+function suaClip(a: T.AnimationClip) {
+  const t0 = Math.min(...a.tracks.map((k) => k.times[0])); if (t0 > 0) { for (const k of a.tracks) k.times = k.times.map((t) => Math.max(0, t - t0)); a.duration -= t0; }
+  const vong = TRON_VONG.has(a.name), D = a.duration, N = Math.max(8, Math.round(D * 60)), G = [.05, .1, .14, .16, .1]; // cửa sổ mềm chừng 0,12 giây
+  a.tracks = a.tracks.map((k) => { if (!/^(toc|vay)[\w]*\.quaternion$/.test(k.name)) return k; const f = (k as unknown as { createInterpolant(): { evaluate(t: number): ArrayLike<number> } }).createInterpolant(), m: number[][] = []; for (let i = 0; i <= N; i++) { const v = f.evaluate(D * i / N), l = Math.hypot(v[0], v[1], v[2], v[3]); m.push([v[0] / l, v[1] / l, v[2] / l, v[3] / l]); }
+    const t = new Float32Array(N + 1), v = new Float32Array((N + 1) * 4), lay = (i: number) => m[vong ? ((i % N) + N) % N : kep(i, 0, N)]; for (let i = 0; i <= N; i++) { t[i] = D * i / N; const g = m[vong ? i % N : i], q = [0, 0, 0, 0]; for (let j = -4; j <= 4; j++) { const r = !vong && (i + j < 0 || i + j > N) ? g : lay(i + j), w = G[4 - Math.abs(j)] * (g[0] * r[0] + g[1] * r[1] + g[2] * r[2] + g[3] * r[3] < 0 ? -1 : 1); for (let c = 0; c < 4; c++) q[c] += r[c] * w; } const l = Math.hypot(...q); for (let c = 0; c < 4; c++) v[i * 4 + c] = q[c] / l; }
+    return new T.QuaternionKeyframeTrack(k.name, t as unknown as number[], v as unknown as number[]); });
+}
+
 export class ChuyenDong {
   private may: T.AnimationMixer; private dt = new Map<string, T.AnimationAction>(); private w = new Map<string, [number, number]>();
   private xuong = new Map<string, T.Object3D>(); private giu: { x: T.Object3D; q: T.Quaternion; p: T.Vector3 }[] = []; private chuoi: Chuoi[] = [];
@@ -49,12 +58,16 @@ export class ChuyenDong {
   private vTruoc = new T.Vector2(); private aLoc = new T.Vector2(); private nhinLuc = 0; private nhinKieu: 'thang' | 'may' | 'vat' = 'thang'; private gio = 0; private tho = 0;
   /** Máy yếu: bỏ tính chân theo nền và lò xo đốt ngọn. */
   nhe = false;
+  /** Tóc và váy đã đung đưa sẵn trong động tác: lò xo chỉ thêm phần do tăng tốc và xoay người. */
+  private coSan = false;
+  /** Đang mặc áo dài: tà sau bay ra thêm lúc đi và chạy để gót không chạm vải. */
+  taDai = false;
   /** Độ cao hông khi ngồi. */
   hong = .4;
 
   constructor(private goc: T.Object3D, canh: T.Object3D, clips: T.AnimationClip[]) {
     this.may = new T.AnimationMixer(canh); canh.traverse((x) => { if ((x as T.Bone).isBone) this.xuong.set(x.name, x); });
-    for (const a of clips) { const q = this.may.clipAction(a); q.play(); if (!TRON_VONG.has(a.name)) { q.setLoop(T.LoopOnce, 1); q.clampWhenFinished = true; } q.setEffectiveWeight(a.name === 'dung_yen' ? 1 : 0); this.dt.set(a.name, q); this.w.set(a.name, a.name === 'dung_yen' ? [1, 1] : [0, 0]); }
+    this.coSan = this.xuong.has('toc_BL1'); for (const a of clips) { suaClip(a); const q = this.may.clipAction(a); q.play(); if (!TRON_VONG.has(a.name)) { q.setLoop(T.LoopOnce, 1); q.clampWhenFinished = true; } q.setEffectiveWeight(a.name === 'dung_yen' ? 1 : 0); this.dt.set(a.name, q); this.w.set(a.name, a.name === 'dung_yen' ? [1, 1] : [0, 0]); }
     this.doBuoc(); this.dungChuoi();
     const dong = ['hips', 'spine', 'chest', 'neck', 'head', 'leg_L', 'shin_L', 'foot_L', 'leg_R', 'shin_R', 'foot_R', 'arm_L', 'arm_R', ...this.chuoi.flatMap((c) => c.dot.map((d) => d.name))];
     this.may.update(0); for (const t of new Set(dong)) { const x = this.xuong.get(t); if (x) this.giu.push({ x, q: x.quaternion.clone(), p: x.position.clone() }); }
@@ -130,9 +143,9 @@ export class ChuyenDong {
     if (!this.nhe || ng) this.chan(dt, n, ng, tru, hong);
 
     // ---- 6. Tóc và váy: phần đưa thêm theo đà, chặn để không xuyên người ----
-    const gio = Math.sin(this.gio * 1.6) * .014 + Math.sin(this.gio * .67 + 1) * .011, xoc = Math.sin(this.pha * Math.PI * 4) * .02 * di;
-    for (const c of this.chuoi) { const toc_ = c.loai === 'toc', m = toc_ ? 1 : .8, giam = toc_ ? 1 : 1 - .85 * Math.max(ng, this.lam?.ten === 'ngoi' ? 1 : 0), dL = (this.aLoc.y * .017 + lz * .02 + gio + xoc) * m, dN = (-this.aLoc.x * .017 - lx * .03 - n.quay * .034 + gio * .6) * m; let tL = 0, tN = 0;
-      c.dot.forEach((x, i) => { if (this.nhe && i > 0) return; const l = c.lui[i].toi(dL * (1 + i * .3), dt), q = c.ngang[i].toi(dN * (1 + i * .3), dt), f = i ? 1.35 : 1, L = chan(l, c.gLui[0] * f, c.gLui[1] * f) * giam, N = chan(q, c.gNgang[0] * f, c.gNgang[1] * f) * giam; this.xoay(x, X, L - tL * .5); this.xoay(x, Z, N - tN * .5); tL = L; tN = N; }); }
+    const gio = Math.sin(this.gio * 1.6) * .014 + Math.sin(this.gio * .67 + 1) * .011, s0 = this.coSan ? .3 : 1, xoc = this.coSan ? 0 : Math.sin(this.pha * Math.PI * 4) * .02 * di;
+    for (const c of this.chuoi) { const toc_ = c.loai === 'toc', m = toc_ ? 1 : .8, giam = toc_ ? 1 : 1 - .85 * Math.max(ng, this.lam?.ten === 'ngoi' ? 1 : 0), dL = (this.aLoc.y * .017 + lz * .02 * s0 + gio * (.4 + .6 * s0) + xoc) * m, dN = (-this.aLoc.x * .017 - lx * .03 * s0 - n.quay * .034 + gio * .6) * m; const ta = this.taDai && c.dot[0].name.startsWith('vay_B') ? di * (.05 + .17 * chay) * (1 - ng) : 0; let tL = 0, tN = 0;
+      c.dot.forEach((x, i) => { if (this.nhe && i > 0) return; const l = c.lui[i].toi(dL * (1 + i * .3), dt), q = c.ngang[i].toi(dN * (1 + i * .3), dt), f = i ? 1.35 : 1, L = chan(l, c.gLui[0] * f, c.gLui[1] * f) * giam + ta * (i ? 1.5 : 1), N = chan(q, c.gNgang[0] * f, c.gNgang[1] * f) * giam; this.xoay(x, X, L - tL * .5); this.xoay(x, Z, N - tN * .5); tL = L; tN = N; }); }
   }
   /** Nhịp ngồi: chậm lúc bắt đầu và lúc chạm ghế. */
   nua(k: number) { return k * k * k * (k * (k * 6 - 15) + 10); }

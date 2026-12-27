@@ -17,7 +17,7 @@ export function anhNen(tt: { co(x: number, z: number): T.Color; loi(x: number, z
     const n1 = B(i, j), n2 = B((i >> 1) + 9, j >> 1), m = .955 + n1 * .05 + n2 * .05; let R = L(0) * m, G = L(1) * (m + .012), Bl = L(2) * m;
     const l = L(3) + (n1 - .5) * .05 + (n2 - .5) * .05, t = 1 - T.MathUtils.smoothstep(l, .6, .78), mep = Math.exp(-Math.pow((l - .72) / .1, 2)) * .2;
     if (t > 0) { const e = T.MathUtils.clamp((l - .1) / .6, 0, 1) * .7 + n2 * .15, hs = .96 + n1 * .07; R += ((cat.r + (cat2.r - cat.r) * e) * hs - R) * t; G += ((cat.g + (cat2.g - cat.g) * e) * hs - G) * t; Bl += ((cat.b + (cat2.b - cat.b) * e) * hs - Bl) * t; }
-    const f = 1 - mep; R *= f; G *= f; Bl *= f; const d = L(4); if (d > 0) { const hs = .85 + n2 * .3; R += (dat.r * hs - R) * d; G += (dat.g * hs - G) * d; Bl += (dat.b * hs - Bl) * d; }
+    const f = 1 - mep; R *= f; G *= f; Bl *= f; const d = L(4); if (d > 0) { const hs = .94 + n1 * .06 + n2 * .06; R += (dat.r * hs - R) * d; G += (dat.g * hs - G) * d; Bl += (dat.b * hs - Bl) * d; }
     const c = (j * W + i) * 3; mau[c] = R; mau[c + 1] = G; mau[c + 2] = Bl;
   }
   const to = (v: VetToi) => { const co = v.goc ? Math.cos(v.goc) : 1, si = v.goc ? Math.sin(v.goc) : 0, tam = Math.hypot(v.r, v.d ?? 0) + v.mem, i0 = Math.max(0, Math.floor((v.x - tam - VUNG.x0) / mx)), i1 = Math.min(W - 1, Math.ceil((v.x + tam - VUNG.x0) / mx)), j0 = Math.max(0, Math.floor((v.z - tam - VUNG.z0) / mz)), j1 = Math.min(H - 1, Math.ceil((v.z + tam - VUNG.z0) / mz));
