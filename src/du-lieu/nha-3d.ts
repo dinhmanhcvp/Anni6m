@@ -55,6 +55,8 @@ export const san3: [string, string][] = [['go', 'Gỗ mật ong'], ['go-sang', '
 
 const N = Math.PI / 2; let dem = 0;
 const m = (id: string, x: number, z: number, a = 0, mau?: string, y = 0, co = 1): Mon3 => ({ i: 5000 + dem++, id, x, y, z, a, mau: mau ?? timDo3.get(id)?.mau[0] ?? '#ffffff', co });
+/** Số món trong cách bày mặc định trước ngày 28/12. */
+export const SO_MON_CU = 44;
 export function nha3MacDinh(): Nha3 {
   dem = 0;
   return {
@@ -66,6 +68,8 @@ export function nha3MacDinh(): Nha3 {
       m('giuong', -5.75, -1.4), m('tu-dau-giuong', -7.0, -2.32), m('tu-dau-giuong', -4.5, -2.32), m('den-nam', -7.0, -2.32, 0, undefined, .54), m('chau-nho', -4.55, -2.34, 0, undefined, .54), m('gau-bong', -6.12, -1.5, .3, undefined, .56), m('tham-det', -5.6, .55, 0, '#6f9a86', 0, .72),
       m('tu-quan-ao', -7.62, -1.5, N), m('ban-trang-diem', -7.28, .98, N), m('dep-bong', -4.62, -.62, .5), m('day-den', -5.75, -2.54, 0, undefined, 2.3), m('khung-anh', -6.95, -2.59, 0, '#fbead6', 1.62), m('khung-anh', -4.45, -2.59, 0, '#fbead6', 1.62), m('cay-la', -3.92, 1.42, .4, '#a9bfd3', 0, .85),
       m('tham-det', 5.94, .5, .4, '#cc5f6b', 0, .82), m('day-den', 4.75, -2.54, 0, undefined, 2.5), m('day-den', 7.13, -2.54, 0, undefined, 2.5), m('pouf-len', 7.35, .75, 0, '#e9b9b3'), m('cay-la', 8.0, 1.4, .8, '#e9b9b3', 0, .9),
+      // thêm 28/12: nhà của ai chưa dời đồ thì cũng có (xem docNha3)
+      m('ke-treo', -3.55, .62, -N, '#fbead6', 1.5), m('pouf-len', -4.15, .5, 0, '#a9bfd3', 0, .8), m('chong-sach', -4.55, .98, -.5), m('khung-anh', 8.33, 1.3, -N, '#d8a06a', 1.65, .85), m('khung-anh', 3.55, -.55, N, '#fbead6', 1.7, .9), m('khung-anh', 3.55, -1.35, N, '#d8a06a', 1.55, .72),
     ],
   };
 }

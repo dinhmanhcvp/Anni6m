@@ -6,7 +6,7 @@
 import lz from 'lz-string';
 import { cacPhong } from './du-lieu/phong';
 import type { Manh, Net, Trang } from './du-lieu/so';
-import { nha3MacDinh } from './du-lieu/nha-3d';
+import { SO_MON_CU, nha3MacDinh } from './du-lieu/nha-3d';
 
 export const PHIEN_BAN = 1;
 export interface Mon { i: number; id: string; x: number; y: number; mau: number; lat?: 1; co: number; lop: number; bat?: 1; tren?: number; }
@@ -84,7 +84,10 @@ function docMac3(v: unknown): NguoiMac {
 function docNha3(v: unknown): Nha3 {
   const g = nha3MacDinh(); if (!laObj(v) || !Array.isArray(v.mon)) return g;
   const vo = laObj(v.vo) ? v.vo : {};
-  return { mon: mang(v.mon).slice(0, 260).map((m) => ({ i: so(m.i, 0, 1e9, 0), id: chu(m.id, ''), x: so(m.x, -12, 12, 0), y: so(m.y, 0, 3, 0), z: so(m.z, -4, 4, 0), a: so(m.a, -7, 7, 0), mau: hex(m.mau, '#ffffff'), co: so(m.co, .5, 1.6, 1), ...(m.tat ? { tat: 1 as const } : {}) })), vo: Object.fromEntries(Object.entries(g.vo).map(([k, d]) => { const o = laObj(vo[k]) ? (vo[k] as Record<string, unknown>) : {}; return [k, { tuong: chu(o.tuong, d.tuong), san: chu(o.san, d.san) }]; })) };
+  const r: Nha3 = { mon: mang(v.mon).slice(0, 260).map((m) => ({ i: so(m.i, 0, 1e9, 0), id: chu(m.id, ''), x: so(m.x, -12, 12, 0), y: so(m.y, 0, 3, 0), z: so(m.z, -4, 4, 0), a: so(m.a, -7, 7, 0), mau: hex(m.mau, '#ffffff'), co: so(m.co, .5, 1.6, 1), ...(m.tat ? { tat: 1 as const } : {}) })), vo: Object.fromEntries(Object.entries(g.vo).map(([k, d]) => { const o = laObj(vo[k]) ? (vo[k] as Record<string, unknown>) : {}; return [k, { tuong: chu(o.tuong, d.tuong), san: chu(o.san, d.san) }]; })) };
+  // nhà còn nguyên cách bày cũ thì nhận thêm các món mới của cách bày mặc định
+  if (r.mon.length === SO_MON_CU && r.mon.every((m, k) => { const d = g.mon[k]; return m.i === d.i && m.id === d.id && m.mau === d.mau && Math.abs(m.x - d.x) + Math.abs(m.y - d.y) + Math.abs(m.z - d.z) + Math.abs(m.a - d.a) < .001; })) r.mon.push(...g.mon.slice(SO_MON_CU));
+  return r;
 }
 
 function docPhong(v: unknown, goc: PhongLuu): PhongLuu {
