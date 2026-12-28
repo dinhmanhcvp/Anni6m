@@ -24,24 +24,32 @@ export const phongTai = (x: number, z: number, tang = 0) => (tang ? phongTren : 
 export const cuaTrong = { bep: { x: -3.37, z: -1.2, w: 1 }, hoa: { x: 3.37, z: 1.1, w: 1 } };
 
 export type Be3 = 'san' | 'tham' | 'tuong' | 'nho' | 'tran';
-export interface LoaiDo3 { id: string; ten: string; nhom: 'ngoi' | 'ban' | 'den' | 'tuong' | 'nho' | 'cay'; be: Be3; mau: string[]; w: number; d: number; tron?: 1; mat?: { y: number; w: number; d: number }; }
+export interface LoaiDo3 { id: string; ten: string; nhom: 'ngoi' | 'ban' | 'den' | 'tuong' | 'nho' | 'cay'; be: Be3; mau: string[]; w: number; d: number; tron?: 1; mat?: { y: number; w: number; d: number }; /** Bộ chất liệu đổi được. */ chat?: BoChat; /** Các dáng khác của món; dáng đầu là chính món này. */ kieu?: KieuDo[]; tenKieu?: string }
+export type BoChat = 'vai' | 'go' | 'may' | 'vang' | 'kim';
+export interface KieuDo { ten: string; mau: string[]; w?: number; d?: number; tron?: 1 | 0; mat?: { y: number; w: number; d: number }; chat?: BoChat }
+/** Tên các chất liệu trong mỗi bộ, chất đầu là chất gốc của món. */
+export const chat3: Record<BoChat, string[]> = { vai: ['Vải thô', 'Nhung', 'Satin'], go: ['Vân gỗ', 'Sơn bóng', 'Sơn mờ'], may: ['Mây mật', 'Mây trắng', 'Mây nâu'], vang: ['Viền vàng', 'Viền bạc', 'Vàng hồng'], kim: ['Đồng', 'Bạc', 'Vàng hồng'] };
+/** Món theo đúng dáng đang chọn: cỡ, màu, mặt bàn lấy theo dáng đó. */
+const khoKieu = new Map<string, LoaiDo3>();
+export function theoKieu(l: LoaiDo3, kieu = 0): LoaiDo3 { const q = kieu ? l.kieu?.[kieu - 1] : undefined; if (!q) return l; const k = l.id + kieu; let r = khoKieu.get(k); if (!r) { r = { ...l, ...q, ten: l.ten, tron: (q.tron ?? l.tron) || undefined, chat: q.chat ?? l.chat } as LoaiDo3; khoKieu.set(k, r); } return r; }
+const maySac = ['#b9cba3', '#efb3ad', '#a9c3dd', '#f3d28c', '#cdb7e2', '#fff1dd'], vangSac = ['#f2b4bc', '#d6c0e2', '#a9c9b6', '#a8c2e2', '#f3d694', '#fff1e2'];
 const tint = ['#ffffff', '#f6c9cb', '#cfe3cd', '#c9dcec', '#f8e2b4', '#ddcdea'];
 const vai = ['#d98a86', '#8fb2a4', '#8fb0c4', '#eebc6e', '#b9a0cc', '#fdeedb'], go = ['#c08a5e', '#8a5a3f', '#e9c9a0', '#fbead6', '#a5bb9f', '#d9a7a0'];
 export const do3: LoaiDo3[] = [
-  { id: 'sofa-nhung', ten: 'Sofa nhung', nhom: 'ngoi', be: 'san', mau: vai, w: 2.05, d: .9 },
+  { id: 'sofa-nhung', ten: 'Sofa', tenKieu: 'Lưng cong', nhom: 'ngoi', be: 'san', mau: vai, w: 2.05, d: .9, chat: 'vai', kieu: [{ ten: 'Vỏ sò', mau: vai, w: 2.0, d: .92, chat: 'vai' }, { ten: 'Khung mây', mau: vai, w: 1.96, d: .84, chat: 'vai' }] },
   { id: 'ghe-may-trung', ten: 'Ghế mây trứng', nhom: 'ngoi', be: 'san', mau: tint, w: .86, d: .84, tron: 1 },
-  { id: 'pouf-len', ten: 'Pouf len', nhom: 'ngoi', be: 'san', mau: vai, w: .66, d: .66, tron: 1 },
-  { id: 'giuong', ten: 'Giường chăn ghép hoa', nhom: 'ngoi', be: 'san', mau: tint, w: 1.65, d: 2.32 },
-  { id: 'tham-det', ten: 'Thảm hoa', nhom: 'ngoi', be: 'tham', mau: ['#cc5f6b', '#6f9a86', '#6f8fb0', '#c98a4c'], w: 2.8, d: 2.8, tron: 1 },
+  { id: 'pouf-len', ten: 'Ghế đôn', tenKieu: 'Pouf len', nhom: 'ngoi', be: 'san', mau: vai, w: .66, d: .66, tron: 1, kieu: [{ ten: 'Đôn mây', mau: maySac, w: .42, d: .42, chat: 'may' }, { ten: 'Đôn vỏ sò', mau: vangSac, w: .42, d: .42, chat: 'vang' }] },
+  { id: 'giuong', ten: 'Giường', tenKieu: 'Chăn ghép hoa', nhom: 'ngoi', be: 'san', mau: tint, w: 1.65, d: 2.32, kieu: [{ ten: 'Giường mây', mau: maySac, w: 1.56, d: 2.3, chat: 'may' }, { ten: 'Giường màn', mau: vangSac, w: 1.56, d: 2.34, chat: 'vang' }] },
+  { id: 'tham-det', ten: 'Thảm', tenKieu: 'Dệt hoa', nhom: 'ngoi', be: 'tham', mau: ['#cc5f6b', '#6f9a86', '#6f8fb0', '#c98a4c'], w: 2.8, d: 2.8, tron: 1, kieu: [{ ten: 'Bông hoa', mau: ['#efaeb0', '#a9c9b6', '#a9c3dd', '#f0cd8e', '#cdb7e2'], w: 2.7, d: 2.7 }, { ten: 'Ô vuông', mau: ['#e79a9c', '#8fb79f', '#8fb0cf', '#e3b46c', '#b79ccc'], w: 2.8, d: 1.8, tron: 0 }] },
   { id: 'gau-bong', ten: 'Gấu bông', nhom: 'ngoi', be: 'nho', mau: ['#c9925f', '#fbe6cf', '#e8b0ab', '#a9bfd3'], w: .3, d: .28 },
-  { id: 'ban-tra', ten: 'Bàn trà tròn', nhom: 'ban', be: 'san', mau: ['#b9835a', '#8a5a3f', '#f2dfc6'], w: .9, d: .9, tron: 1, mat: { y: .478, w: .8, d: .8 } },
-  { id: 'ke-sach', ten: 'Kệ sách', nhom: 'ban', be: 'san', mau: go, w: .95, d: .34 },
-  { id: 'tu-thap', ten: 'Tủ mây thấp', nhom: 'ban', be: 'san', mau: ['#e9c9a0', '#c08a5e', '#fbead6', '#a5bb9f', '#d9a7a0'], w: 1.08, d: .46, mat: { y: .637, w: 1, d: .38 } },
-  { id: 'tu-quan-ao', ten: 'Tủ quần áo', nhom: 'ban', be: 'san', mau: tint, w: 1.16, d: .6 },
-  { id: 'ban-trang-diem', ten: 'Bàn trang điểm', nhom: 'ban', be: 'san', mau: tint, w: 1, d: .84 },
-  { id: 'tu-dau-giuong', ten: 'Tủ đầu giường', nhom: 'ban', be: 'san', mau: ['#fbead6', '#e9b9b3', '#c08a5e', '#a5bb9f'], w: .5, d: .42, mat: { y: .54, w: .46, d: .38 } },
+  { id: 'ban-tra', ten: 'Bàn trà', tenKieu: 'Ba chân', nhom: 'ban', be: 'san', mau: ['#b9835a', '#8a5a3f', '#f2dfc6'], w: .9, d: .9, tron: 1, mat: { y: .478, w: .8, d: .8 }, chat: 'go', kieu: [{ ten: 'Trống mây', mau: ['#c89464', '#8a5a3f', '#f2dfc6'], chat: 'go' }, { ten: 'Mặt đá', mau: ['#fffaf3', '#f3c3bd', '#b9d2c2', '#b9cde2'], chat: 'kim' }] },
+  { id: 'ke-sach', ten: 'Kệ sách', tenKieu: 'Gỗ chạm hoa', nhom: 'ban', be: 'san', mau: go, w: .95, d: .34, chat: 'go', kieu: [{ ten: 'Vòm khung vàng', mau: ['#fbead6', '#f3c3bd', '#b9d2c2', '#b9cde2', '#c08a5e'], w: .95, d: .32, chat: 'kim' }] },
+  { id: 'tu-thap', ten: 'Tủ mây thấp', nhom: 'ban', be: 'san', mau: ['#e9c9a0', '#c08a5e', '#fbead6', '#a5bb9f', '#d9a7a0'], w: 1.08, d: .46, mat: { y: .637, w: 1, d: .38 }, chat: 'go' },
+  { id: 'tu-quan-ao', ten: 'Tủ quần áo', tenKieu: 'Sơn kem', nhom: 'ban', be: 'san', mau: tint, w: 1.16, d: .6, kieu: [{ ten: 'Tủ mây', mau: maySac, w: 1.28, d: .62, chat: 'may' }, { ten: 'Cửa kính', mau: vangSac, w: 1.28, d: .62, chat: 'vang' }] },
+  { id: 'ban-trang-diem', ten: 'Bàn trang điểm', tenKieu: 'Sơn kem', nhom: 'ban', be: 'san', mau: tint, w: 1, d: .84, kieu: [{ ten: 'Bàn mây', mau: maySac, w: 1.04, d: .84, chat: 'may' }, { ten: 'Ba gương', mau: vangSac, w: 1.04, d: .84, chat: 'vang' }] },
+  { id: 'tu-dau-giuong', ten: 'Tủ đầu giường', tenKieu: 'Gỗ sơn', nhom: 'ban', be: 'san', mau: ['#fbead6', '#e9b9b3', '#c08a5e', '#a5bb9f'], w: .5, d: .42, mat: { y: .54, w: .46, d: .38 }, chat: 'go', kieu: [{ ten: 'Tủ mây', mau: maySac, w: .46, d: .46, mat: { y: .53, w: .4, d: .4 }, chat: 'may' }, { ten: 'Mặt đá', mau: [], w: .5, d: .4, mat: { y: .54, w: .46, d: .34 }, chat: 'vang' }] },
   { id: 'lo-suoi', ten: 'Lò sưởi', nhom: 'ban', be: 'san', mau: ['#fbead6', '#e9b9b3', '#a5bb9f', '#a9bfd3'], w: 1.5, d: .5 },
-  { id: 'den-cay', ten: 'Đèn cây', nhom: 'den', be: 'san', mau: ['#f2c98f', '#e9a9a4', '#a9c3b4', '#a9bfd3'], w: .36, d: .36, tron: 1 },
+  { id: 'den-cay', ten: 'Đèn cây', tenKieu: 'Cổ cong', nhom: 'den', be: 'san', mau: ['#f2c98f', '#e9a9a4', '#a9c3b4', '#a9bfd3'], w: .36, d: .36, tron: 1, chat: 'kim', kieu: [{ ten: 'Đèn mây', mau: [], w: .44, d: .44, chat: 'may' }, { ten: 'Tua rua', mau: vangSac, w: .44, d: .44, chat: 'vang' }] },
   { id: 'den-nam', ten: 'Đèn nấm', nhom: 'den', be: 'nho', mau: ['#e58f86', '#f0c98a', '#a9c3b4', '#c2afd6'], w: .26, d: .26 },
   { id: 'day-den', ten: 'Dây đèn', nhom: 'den', be: 'tuong', mau: [], w: 2.2, d: .1 },
   { id: 'khung-anh', ten: 'Tranh hoa', nhom: 'tuong', be: 'tuong', mau: ['#b0764e', '#d8a06a', '#fbead6', '#7a4f3a'], w: .5, d: .06 },

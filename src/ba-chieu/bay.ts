@@ -1,16 +1,16 @@
 // Bày đồ trong nhà 3D: chạm để chọn, kéo để dời, khay đồ ở dưới, hoàn tác từng bước.
 import * as T from 'three';
 import type { Mon3, TienTrinh } from '../luu';
-import { do3, moiPhong, nhomDo3, san3, tuong3, type LoaiDo3 } from '../du-lieu/nha-3d';
+import { chat3, do3, moiPhong, theoKieu, timDo3, nhomDo3, san3, tuong3, type LoaiDo3 } from '../du-lieu/nha-3d';
 import { amThanh } from '../am-thanh';
 import { cacTab, h, hangMau, nut } from '../giao-dien/chung';
 import { CAO, type Tuong } from './nha';
 import type { DoNha } from './do-dat';
 
-export interface NoiBay { tt: () => TienTrinh; doNha: DoNha; tuong: Tuong[]; phong: () => string; /** Độ cao sàn và số tầng đang bày. */ san: number; tang: 0 | 1; maMoi(): number; daDoi(): void; veVo(): void; dong(): void; bao(s: string): void; chup(l: LoaiDo3, mau: string): HTMLCanvasElement }
+export interface NoiBay { tt: () => TienTrinh; doNha: DoNha; tuong: Tuong[]; phong: () => string; /** Độ cao sàn và số tầng đang bày. */ san: number; tang: 0 | 1; maMoi(): number; daDoi(): void; veVo(): void; dong(): void; bao(s: string): void; chup(l: LoaiDo3, mau: string, kieu?: number, chat?: number): HTMLCanvasElement }
 export class BayDo {
   chon: number | null = null; readonly goc: HTMLElement; private lichSu: string[] = []; private keo: { i: number; con: { i: number; x: number; z: number; y: number }[]; m0: Mon3; lech: T.Vector2; da: boolean; truoc: string } | null = null;
-  private than = h('div', { class: 'khay3-than' }); private nutLui: HTMLButtonElement; private tab: string = 'ngoi'; readonly vien = new T.BoxHelper(new T.Object3D(), '#a4594f');
+  private than = h('div', { class: 'khay3-than' }); private nutLui: HTMLButtonElement; private tab: string = 'ngoi'; private tabMon: 'kieu' | 'mau' | 'chat' = 'kieu'; readonly vien = new T.BoxHelper(new T.Object3D(), '#a4594f');
   constructor(private noi: NoiBay) { this.nutLui = nut('lui', 'Hoàn tác', () => this.lui()); this.nutLui.disabled = true; this.goc = h('section', { class: 'khay3 bay', 'aria-label': 'Bày đồ' }, h('header', {}, h('span', { class: 'ten-tay' }, 'Bày đồ'), this.nutLui, nut('xong', 'Xong', noi.dong, 'chinh')), this.than); (this.vien.material as T.LineBasicMaterial).depthTest = false; this.vien.visible = false; this.ve(); }
   private chup() { return JSON.stringify(this.noi.tt().nha3); }
   private nho(s: string) { if (s === this.chup()) return; this.lichSu.push(s); if (this.lichSu.length > 80) this.lichSu.shift(); this.nutLui.disabled = false; this.noi.daDoi(); }
@@ -34,14 +34,32 @@ export class BayDo {
   len() { const k = this.keo; this.keo = null; if (!k?.da) return; amThanh.phat('dat'); this.nho(k.truoc); this.noi.doNha.capNhat(); this.veVien(); }
   dangKeo() { return !!this.keo; }
 
-  private them(l: LoaiDo3, mau: string) { this.sua(() => { const p = moiPhong.find((q) => q.id === this.noi.phong()) ?? moiPhong[0], cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2, m: Mon3 = { i: this.noi.maMoi(), id: l.id, x: cx, y: 0, z: cz + .5, a: 0, mau, co: 1, ...(this.noi.tang ? { tang: 1 as const } : {}) };
+  private them(l: LoaiDo3, mau: string, kieu = 0, chat = 0) { this.sua(() => { const p = moiPhong.find((q) => q.id === this.noi.phong()) ?? moiPhong[0], cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2, m: Mon3 = { i: this.noi.maMoi(), id: l.id, x: cx, y: 0, z: cz + .5, a: 0, mau, co: 1, ...(kieu ? { kieu } : {}), ...(chat ? { chat } : {}), ...(this.noi.tang ? { tang: 1 as const } : {}) };
     if (l.be === 'tuong') { const t = this.noi.tuong.find((q) => q.phong === p.id && q.nhom.visible && q.ra[2] < -.5) ?? this.noi.tuong.find((q) => q.phong === p.id)!; m.x = t.nhom.position.x - t.ra[0] * .01 + (t.ra[2] ? .6 : 0); m.z = t.nhom.position.z - t.ra[2] * .01; m.y = 1.65; m.a = Math.atan2(-t.ra[0], -t.ra[2]); }
     else for (let k = 0; k < 40; k++) { const a = k * 2.4, r = .16 * Math.sqrt(k) * 1.6, x = cx + Math.cos(a) * r, z = cz + .4 + Math.sin(a) * r; if (l.be === 'tham' || !(this.noi.tang ? this.noi.doNha.vatTren : this.noi.doNha.vat).some((v) => Math.hypot(v.x - x, v.z - z) < (v.r ?? Math.max(v.w, v.d) / 2) + Math.min(l.w, l.d) / 2)) { m.x = x; m.z = z; break; } }
     if (l.be !== 'tuong') this.trongPhong(m, l); this.noi.tt().nha3.mon.push(m); this.chon = m.i; amThanh.phat('dat'); }); }
 
+  /** Đổi dáng: giữ chỗ, hướng, màu gần nhất; đồ đang đặt bên trên theo mặt bàn mới. */
+  private doiKieu(m: Mon3, k: number) { const cu = this.noi.doNha.loai(m)!, goc = timDo3.get(m.id)!, moi = theoKieu(goc, k); this.sua(() => {
+    const tren = this.doTren(m, cu), y0 = (cu.mat?.y ?? 0) * m.co, y1 = (moi.mat?.y ?? 0) * m.co; if (k) m.kieu = k; else delete m.kieu; if (moi.chat !== cu.chat) delete m.chat;
+    if (moi.mau.length && !moi.mau.includes(m.mau)) { const i = cu.mau.indexOf(m.mau), a = new T.Color(m.mau), xa = (c: string) => { const b = new T.Color(c); return (a.r - b.r) ** 2 + (a.g - b.g) ** 2 + (a.b - b.b) ** 2; }; m.mau = i === 0 ? moi.mau[0] : [...moi.mau].sort((p, q) => xa(p) - xa(q))[0]; }
+    if (cu.mat && moi.mat) for (const q of tren) q.y += y1 - y0; this.trongPhong(m, moi); }); }
+  /** Đồ nhỏ đang nằm trên một món. */
+  private doTren(m: Mon3, l: LoaiDo3) { if (!l.mat) return []; return this.noi.tt().nha3.mon.filter((q) => { if (q.i === m.i || (q.tang ?? 0) !== this.noi.tang || q.y < .05 || this.noi.doNha.loai(q)?.be !== 'nho') return false; const dx = q.x - m.x, dz = q.z - m.z, c = Math.cos(m.a), s = Math.sin(m.a); return Math.abs(dx * c - dz * s) < l.w / 2 * m.co && Math.abs(dx * s + dz * c) < l.d / 2 * m.co; }); }
+  /** Ba thẻ của món đang chọn: Kiểu, Màu, Chất liệu; chỉ hiện thẻ món đó có. */
+  private chinh(m: Mon3, l: LoaiDo3): HTMLElement {
+    const goc = timDo3.get(m.id)!, co: [('kieu' | 'mau' | 'chat'), string][] = []; if (goc.kieu) co.push(['kieu', 'Kiểu']); if (l.mau.length) co.push(['mau', 'Màu']); if (l.chat) co.push(['chat', 'Chất liệu']); if (!co.length) return h('span', {});
+    const t = co.some((c) => c[0] === this.tabMon) ? this.tabMon : co[0][0]; let than: HTMLElement;
+    const o = (ten: string, dang: boolean, hinh: () => HTMLCanvasElement, f: () => void) => { const e = h('button', { type: 'button', class: 'o', 'aria-pressed': String(dang) }, h('span', { class: 'o-hinh' }), h('span', { class: 'o-ten' }, ten)); requestAnimationFrame(() => e.firstElementChild!.append(hinh())); e.addEventListener('click', () => { if (!dang) { amThanh.phat('vai'); f(); } }); return e; };
+    if (t === 'kieu') than = h('div', { class: 'day' }, ...[goc.tenKieu ?? goc.ten, ...goc.kieu!.map((k) => k.ten)].map((ten, i) => { const q = theoKieu(goc, i), dang = (m.kieu ?? 0) === i, mau = dang ? m.mau : q.mau[0] ?? '#ffffff'; return o(ten, dang, () => this.noi.chup(q, mau, i, dang ? m.chat : 0), () => this.doiKieu(m, i)); }));
+    else if (t === 'mau') than = hangMau(l.mau, m.mau, (c) => this.sua(() => { m.mau = c; }));
+    else than = h('div', { class: 'day' }, ...chat3[l.chat!].map((ten, i) => o(ten, (m.chat ?? 0) === i, () => this.noi.chup(l, m.mau, m.kieu, i), () => this.sua(() => { if (i) m.chat = i; else delete m.chat; }))));
+    return h('div', { class: 'chinh-mon' }, co.length > 1 ? cacTab(co, t, (k) => { this.tabMon = k; this.ve(); }) : h('span', {}), than);
+  }
+
   ve() {
     const m = this.chon === null ? null : this.noi.doNha.tim(this.chon), l = m && this.noi.doNha.loai(m);
-    if (m && l) { const N = Math.PI / 4; this.than.replaceChildren(h('div', { class: 'khay3-ten' }, l.ten, h('button', { type: 'button', class: 'nut-dai phu', onclick: () => this.chonMon(null) }, 'Bỏ chọn')), l.mau.length ? hangMau(l.mau, m.mau, (c) => this.sua(() => { m.mau = c; })) : h('span', {}), h('div', { class: 'hang-nut' }, ...(l.be === 'tuong' ? [] : [nut('xoay', 'Xoay', () => this.sua(() => { m.a = ((m.a + N + Math.PI) % (Math.PI * 2)) - Math.PI; if (Math.abs(m.a) < .01) m.a = 0; this.trongPhong(m, l); }))]), nut('bot', 'Nhỏ', () => this.sua(() => { m.co = Math.max(.6, +(m.co - .1).toFixed(2)); })), nut('them', 'To', () => this.sua(() => { m.co = Math.min(1.5, +(m.co + .1).toFixed(2)); })), nut('doi', 'Thêm nữa', () => this.them(l, m.mau)), nut('cat', 'Cất', () => { amThanh.phat('cat'); this.sua(() => { const n = this.noi.tt().nha3; n.mon = n.mon.filter((q) => q.i !== m.i); this.chon = null; }); }))); return; }
+    if (m && l) { const N = Math.PI / 4; this.than.replaceChildren(h('div', { class: 'khay3-ten' }, l.ten, h('button', { type: 'button', class: 'nut-dai phu', onclick: () => this.chonMon(null) }, 'Bỏ chọn')), this.chinh(m, l), h('div', { class: 'hang-nut' }, ...(l.be === 'tuong' ? [] : [nut('xoay', 'Xoay', () => this.sua(() => { m.a = ((m.a + N + Math.PI) % (Math.PI * 2)) - Math.PI; if (Math.abs(m.a) < .01) m.a = 0; this.trongPhong(m, l); }))]), nut('bot', 'Nhỏ', () => this.sua(() => { m.co = Math.max(.6, +(m.co - .1).toFixed(2)); })), nut('them', 'To', () => this.sua(() => { m.co = Math.min(1.5, +(m.co + .1).toFixed(2)); })), nut('doi', 'Thêm nữa', () => this.them(l, m.mau, m.kieu, m.chat)), nut('cat', 'Cất', () => { amThanh.phat('cat'); this.sua(() => { const n = this.noi.tt().nha3; n.mon = n.mon.filter((q) => q.i !== m.i); this.chon = null; }); }))); return; }
     const day = h('div', { class: 'day' }); const vo = (this.noi.tt().nha3.vo[this.noi.phong()] ??= { tuong: 'la', san: 'go' });
     if (this.tab === 'tuong-nha' || this.tab === 'san-nha') { const k = this.tab === 'tuong-nha' ? 'tuong' : 'san'; day.append(...(k === 'tuong' ? tuong3 : san3).map(([id, ten]) => { const o = h('button', { type: 'button', class: 'o', 'aria-pressed': String(vo?.[k] === id) }, h('span', { class: `o-hinh vo-${id}` }), h('span', { class: 'o-ten' }, ten)); o.addEventListener('click', () => { amThanh.phat('vai'); this.sua(() => { this.noi.tt().nha3.vo[this.noi.phong()][k] = id; }); }); return o; })); }
     else day.append(...do3.filter((d) => d.nhom === this.tab).map((d) => { const o = h('button', { type: 'button', class: 'o' }, h('span', { class: 'o-hinh' }), h('span', { class: 'o-ten' }, d.ten)); requestAnimationFrame(() => o.firstElementChild!.append(this.noi.chup(d, d.mau[0] ?? '#ffffff'))); o.addEventListener('click', () => this.them(d, d.mau[0] ?? '#ffffff')); return o; }));

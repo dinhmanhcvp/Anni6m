@@ -21,6 +21,8 @@ export const boDo3: MonMac3[] = [
   { id: 'ao-tap-de', ten: 'Áo đen, tạp dề be', nhom: 'vay', luoi: ['ao_tap_de'], mau: [], them: true },
   { id: 'vay-den-v', ten: 'Váy đen cổ V', nhom: 'vay', luoi: ['vay_den_v'], mau: [], them: true },
   { id: 'ao-be-vai', ten: 'Trễ vai, váy trắng', nhom: 'vay', luoi: ['ao_be_vai'], mau: [], them: true },
+  { id: 'vay-trang-phong', ten: 'Váy trắng phồng', nhom: 'vay', luoi: ['vay_trang_phong'], mau: [], them: true },
+  { id: 'vay-cham-nho', ten: 'Chấm bi dây bèo', nhom: 'vay', luoi: ['vay_cham_nho'], mau: [], them: true },
   { id: 'khoac-len-trang', ten: 'Cardigan trắng', nhom: 'khoac', luoi: ['khoac_len_trang'], mau: [], them: true },
   { id: 'khoac-voan', ten: 'Khoác voan trắng', nhom: 'khoac', luoi: ['khoac_voan'], mau: [], them: true },
   { id: 'khoac-ren-den', ten: 'Cardigan ren đen', nhom: 'khoac', luoi: ['khoac_ren_den'], mau: [], them: true },

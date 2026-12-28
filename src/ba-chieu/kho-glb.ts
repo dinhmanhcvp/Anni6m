@@ -6,13 +6,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const may = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kho = new Map<string, T.Group>(), cho = new Map<string, Promise<T.Group>>();
 export function napGlb(ten: string): Promise<T.Group> {
-  let p = cho.get(ten); if (!p) { p = may.loadAsync(`./mo-hinh/${ten}.glb`).then((g) => { g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (!(o instanceof T.Mesh)) return; o.castShadow = o.receiveShadow = true; const m = o.material as T.MeshStandardMaterial; if (m.map) m.map.anisotropy = 4; if (m.name === 'guong') { m.metalness = .15; m.roughness = .18; m.color.set('#dfeaec'); m.emissive.set('#9fb4ba'); m.emissiveIntensity = .25; } if (m.name === 'lua' || m.name === 'den_hat') { m.emissive.set('#ffc766'); m.emissiveIntensity = 1.4; } }); kho.set(ten, g.scene); return g.scene; }); cho.set(ten, p); p.catch(() => cho.delete(ten)); }
+  let p = cho.get(ten); if (!p) { p = may.loadAsync(`./mo-hinh/${ten}.glb`).then((g) => { g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (!(o instanceof T.Mesh)) return; o.castShadow = o.receiveShadow = true; const m = o.material as T.MeshStandardMaterial; if (m.map) m.map.anisotropy = 4; if (m.name === 'guong') { m.metalness = .15; m.roughness = .18; m.color.set('#dfeaec'); m.emissive.set('#9fb4ba'); m.emissiveIntensity = .25; } if (m.name === 'lua' || m.name === 'den_hat') { m.emissive.set('#ffc766'); m.emissiveIntensity = 1.4; } if (m.name === 'chup_den') { m.emissive.set('#ffbe7a'); m.emissiveIntensity = .75; } if (m.name === 'voan_man') { m.transparent = true; m.opacity = .5; m.depthWrite = false; m.side = T.DoubleSide; m.emissive.set('#fff0e8'); m.emissiveIntensity = .22; o.castShadow = false; } if (m.name === 'kinh') { m.transparent = true; m.opacity = .2; m.depthWrite = false; o.castShadow = false; } }); kho.set(ten, g.scene); return g.scene; }); cho.set(ten, p); p.catch(() => cho.delete(ten)); }
   return p;
 }
 export const coGlb = (ten: string) => kho.has(ten);
 /** Bản sao dùng chung hình; vật liệu chỉ sao khi cần đổi màu. */
-export function saoGlb(ten: string, mau = '#ffffff', nhuom: RegExp | null = null): T.Group {
-  const g = new T.Group(), goc = kho.get(ten); if (!goc) return g; const s = goc.clone(true); const c = new T.Color(mau), sao = new Map<T.Material, T.Material>();
+export function saoGlb(ten: string, mau = '#ffffff', nhuom: RegExp | null = null, nut: string[] | null = null): T.Group {
+  const g = new T.Group(), goc = kho.get(ten); if (!goc) return g; let s: T.Object3D; if (nut) { s = new T.Group(); for (const n of nut) { const o = goc.getObjectByName(n); if (o) s.add(o.clone(true)); } } else s = goc.clone(true); const c = new T.Color(mau), sao = new Map<T.Material, T.Material>();
   if (nhuom && c.getHex() !== 0xffffff) s.traverse((o) => { if (!(o instanceof T.Mesh)) return; const m = o.material as T.MeshStandardMaterial; if (!nhuom.test(m.name)) return; let k = sao.get(m); if (!k) { k = m.clone(); (k as T.MeshStandardMaterial).color.multiply(c); sao.set(m, k); } o.material = k; });
   g.add(s); g.userData.chung = true; return g;
 }

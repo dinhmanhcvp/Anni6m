@@ -54,7 +54,7 @@ export class PhongThayDo {
     // khung ảnh hoa và bệ hoa ở góc trước
     k.nhom({ at: [2.36, 1.52, .22], xoay: [0, -nua, 0] }, () => { k.hop(.5, .62, .03, { mau: VANG, vl: 'kim', bo: .012 }); k.hop(.42, .54, .034, { mau: '#fff6ea', bo: .004 }); hoaHong(k, .06, '#e58f95', { at: [0, .04, .02], xoay: [nua, 0, 0] }); hoaHong(k, .042, '#f3c0b4', { at: [-.09, -.05, .02], xoay: [nua, 0, 0] }); hoaNho(k, .04, '#fffaf0', { at: [.09, -.04, .02], xoay: [nua, 0, 0] }); });
     const than = k.ra(); g.add(than);
-    for (const [id, m, x, z, a] of [['tu-quan-ao', '#ffffff', 2.06, 1.32, -nua], ['ban-trang-diem', '#ffffff', 1.98, -.72, -nua], ['pouf-len', '#eab0aa', .95, 1.72, 0], ['cay-la', '#e9b9b3', -2.02, 1.78, .5]] as const) { const o = dungMon(id, m); o.position.set(x, 0, z); o.rotation.y = a; o.traverse((q) => { if (q instanceof T.Mesh) q.castShadow = q.receiveShadow = true; }); g.add(o); }
+    for (const [id, m, x, z, a] of [['tu-quan-ao', '#ffffff', 2.06, 1.32, -nua], ['ban-trang-diem', '#ffffff', 1.98, -.72, -nua], ['pouf-len', '#eab0aa', .95, 1.72, 0], ['cay-la', '#e9b9b3', -2.02, 1.78, .5]] as const) { this.doc.push([id, m, x, z, a]); this.datDo(id, m, x, z, a); }
     // gương: vẽ lại căn phòng một lần cho cả ba tấm; máy yếu thì thay bằng tấm bạc mờ
     const gop = new T.BufferGeometry(); { const p: number[] = [], n: number[] = [], u: number[] = [], ix: number[] = []; for (const q of kinh) { const o = p.length / 3; p.push(...q.getAttribute('position').array); n.push(...q.getAttribute('normal').array); u.push(...q.getAttribute('uv').array); ix.push(...Array.from(q.index!.array, (i) => i + o)); } gop.setAttribute('position', new T.Float32BufferAttribute(p, 3)); gop.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); gop.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); gop.setIndex(ix); }
     this.guongMo = new T.Mesh(gop, new T.MeshStandardMaterial({ color: '#e9dcd6', roughness: .2, metalness: .1, emissive: '#c9a79c', emissiveIntensity: .25 })); this.guongMo.position.z = -2.137; g.add(this.guongMo);
@@ -63,6 +63,10 @@ export class PhongThayDo {
     const w = (x: number, z: number, W: number, D: number, r?: number): Vat => ({ x: TAM.x + x, z: TAM.z + z, w: W, d: D, a: 0, ...(r ? { r } : {}) });
     this.vat = [w(0, 0, 0, 0, .98), w(0, -2.12, 4.6, .16), w(-2.02, -1.22, .5, 1.36), w(2.06, 1.32, .66, 1.24), w(1.98, -.72, .84, 1.02), w(.95, 1.72, 0, 0, .3), w(-2.02, 1.78, 0, 0, .28)];
   }
+  private doc: [string, string, number, number, number][] = []; private doRoi = new Map<string, T.Group>();
+  private datDo(id: string, m: string, x: number, z: number, a: number, kieu = 0) { const cu = this.doRoi.get(id); if (cu) this.nhom.remove(cu); const o = dungMon(id, m, 0, kieu); o.position.set(x, 0, z); o.rotation.y = a; if (!kieu) o.traverse((q) => { if (q instanceof T.Mesh) q.castShadow = q.receiveShadow = true; }); this.doRoi.set(id, o); this.nhom.add(o); }
+  /** Tệp các dáng thêm đã nạp: tủ, bàn trang điểm và đôn đổi sang dáng viền vàng cho hợp phòng. */
+  doiDo() { for (const [id, , x, z, a] of this.doc) if (id !== 'cay-la') this.datDo(id, '#f4b7bd', x, z, a, 2); }
   private yeu = false;
   /** Máy yếu: thôi soi gương. */
   nhe() { this.yeu = true; }

@@ -1,0 +1,37 @@
+// Dáng và chất liệu của từng món đồ. Dáng nặn sẵn nằm trong mo-hinh/do/phong_ngu_them.glb, mỗi món một nút; dáng nặn bằng mã ở do-kieu.ts.
+import * as T from 'three';
+import type { BoChat } from '../du-lieu/nha-3d';
+import { vienMem } from './chat-lieu';
+
+export interface DangGlb { nut: string[]; co: number; nhuom?: RegExp; z?: number; /** Món nhỏ đi kèm, đặt trước món chính. */ kem?: { nut: string; z: number; x?: number } }
+export const TEP_KIEU = 'do/phong_ngu_them';
+const VAI_MAY = /^(vai_xanh_la|chan_kem)$/, VAI_VANG = /^(vai_tim|chan_trang_hong|voan_man)$/;
+/** Khoá là mã món và số dáng. */
+export const DANG_GLB: Record<string, DangGlb> = {
+  'giuong#1': { nut: ['giuong_may'], co: 1.17, nhuom: VAI_MAY }, 'giuong#2': { nut: ['giuong_man'], co: 1.17, nhuom: VAI_VANG },
+  'tu-dau-giuong#1': { nut: ['tu_dau_giuong_may'], co: 1.02, nhuom: VAI_MAY }, 'tu-dau-giuong#2': { nut: ['tu_dau_giuong_vang'], co: 1.02 },
+  'ban-trang-diem#1': { nut: ['ban_trang_diem_may'], co: 1.08, nhuom: VAI_MAY, z: -.2, kem: { nut: 'don_may', z: .27 } }, 'ban-trang-diem#2': { nut: ['ban_trang_diem_vang'], co: 1.08, nhuom: VAI_VANG, z: -.2, kem: { nut: 'don_voso', z: .27 } },
+  'pouf-len#1': { nut: ['don_may'], co: 1.08, nhuom: VAI_MAY }, 'pouf-len#2': { nut: ['don_voso'], co: 1.08, nhuom: VAI_VANG },
+  'tu-quan-ao#1': { nut: ['tu_quan_ao_may', 'tu_ao_may_cua_trai', 'tu_ao_may_cua_phai'], co: 1.12, nhuom: VAI_MAY }, 'tu-quan-ao#2': { nut: ['tu_quan_ao_man', 'tu_ao_man_cua_trai', 'tu_ao_man_cua_phai'], co: 1.12, nhuom: VAI_VANG },
+  'den-cay#1': { nut: ['den_cay_may'], co: 1.06 }, 'den-cay#2': { nut: ['den_cay_man'], co: 1.06, nhuom: VAI_VANG },
+};
+
+const khoMau = new Map<string, T.Material>();
+/** Nhuộm vải của một dáng: vải chính lấy đúng màu đã chọn, chăn và màn nhạt hơn. */
+export function nhuomDang<G extends T.Object3D>(g: G, re: RegExp | undefined, mau: string): G {
+  if (re) g.traverse((o) => { if (!(o instanceof T.Mesh)) return; const m = o.material as T.MeshStandardMaterial; if (!re.test(m.name)) return; const k = m.uuid + mau; let r = khoMau.get(k) as T.MeshStandardMaterial | undefined; if (!r) { r = m.clone(); r.color.set(mau); const t = m.name === 'chan_kem' ? .62 : m.name === 'chan_trang_hong' ? .5 : m.name === 'voan_man' ? .72 : 0; if (t) r.color.lerp(new T.Color('#fff6ec'), t); khoMau.set(k, r); } o.material = r; }); return g;
+}
+
+const kho = new Map<string, T.Material>(), KIM = ['', '#d9dee6', '#e5a08c'], MAY: [string, number][] = [['', 0], ['#fff4e2', .82], ['#6b4129', .72]];
+/** Đổi chất liệu các lưới của một món; vật liệu đã đổi được giữ lại để món sau dùng chung. */
+export function thayChat(g: T.Object3D, bo: BoChat | undefined, i: number) {
+  if (!bo || !i) return; g.traverse((o) => { if (!(o instanceof T.Mesh)) return; const m = o.material as T.MeshStandardMaterial; if (Array.isArray(m) || !m.isMeshStandardMaterial) return; const ten = m.name || o.name; let loai = '';
+    if (bo === 'vai' && /^(vai|len)/.test(ten)) loai = 'vai'; else if (bo === 'go' && /^go/.test(ten)) loai = 'go'; else if (bo === 'may' && /^(may|may_dam|dan_may|go_mau)$/.test(ten)) loai = 'may'; else if ((bo === 'vang' || bo === 'kim') && /^(dong|kim)$/.test(ten)) loai = 'kim'; if (!loai) return;
+    const k = m.uuid + loai + i; let r = kho.get(k) as T.MeshStandardMaterial | undefined; if (!r) { r = m.clone(); r.name = ten;
+      if (loai === 'vai') { if (i === 1) { r.bumpMap = null; r.map = null; r.roughness = 1; r.color.multiplyScalar(.86); vienMem(r, 1.5, '#fff1e6'); } else { r.bumpMap = null; r.map = null; r.roughness = .3; r.metalness = .12; vienMem(r, .5, '#ffffff'); } }
+      else if (loai === 'go') { r.map = null; r.bumpMap = null; r.roughness = i === 1 ? .2 : .95; r.color.lerp(new T.Color('#ffffff'), .3); }
+      else if (loai === 'may') { const [c, t] = MAY[i]; r.color.lerp(new T.Color(c), t); if (ten === 'may_dam') r.color.multiplyScalar(.86); }
+      else { r.color.set(KIM[i]); if (r.vertexColors) { r.vertexColors = false; } r.metalness = i === 1 ? .55 : .6; r.roughness = .28; }
+      kho.set(k, r); }
+    o.material = r; });
+}

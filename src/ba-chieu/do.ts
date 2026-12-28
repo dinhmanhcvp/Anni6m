@@ -1,6 +1,7 @@
 // Đồ đạc 3D. Mỗi món là một hàm nặn, gốc toạ độ ở giữa chân món đồ, mặt trước hướng +Z.
 import * as T from 'three';
 import { nan2 } from './do-ngu';
+import { nan3 } from './do-kieu';
 import { bong, goi, Khoi, matCong, ngau, phien, tron, type V2, type V3 } from './khoi';
 
 const GO = '#b9835a', GO_DAM = '#8a5a3f', VANG = '#e2ad55';
@@ -115,5 +116,5 @@ export const nan: Record<string, Nan> = {
 export function tachTra(k: Khoi) { k.tien([[0, 0], [.05, 0], [.085, .008], [.09, .013], [.082, .013], [.045, .006], [0, .006]], { mau: '#fffaf0', vl: 'bong', seg: 28 }); k.tien([[.078, .0125], [.082, .0145], [.086, .0135]], { mau: '#d9697e', vl: 'bong', seg: 28 }); k.tien([[0, .006], [.028, .006], [.032, .014], [.046, .04], [.052, .075], [.049, .076], [.043, .042], [.03, .02], [0, .018]], { mau: '#fffaf0', vl: 'bong', seg: 28 }); k.tru(.047, .002, { at: [0, .064, 0], mau: '#a8633f', vl: 'bong', seg: 24 }); k.ong([[.046, .064, 0], [.075, .064, 0], [.078, .038, 0], [.042, .03, 0]], .005, { mau: '#fffaf0', vl: 'bong', seg: 8 }); k.tien([[.0505, .068], [.0525, .07], [.0515, .072]], { mau: '#d9697e', vl: 'bong', seg: 28 }); for (const a of [0, .6, -.6]) hoaNho(k, a ? .009 : .014, a ? '#8fae7e' : '#d9697e', { at: [Math.sin(a) * .049, .042, Math.cos(a) * .049], xoay: [nua - .25, a, 0] }); }
 
 /** Dựng một món thành nhóm lưới. */
-export function dungDo(id: string, mau = '#ffffff', hat = 0): T.Group { const k = new Khoi(); (nan[id] ?? nan2[id] ?? ((q) => q.hop(.3, .3, .3, { at: [0, .15, 0], mau: '#e8b4ae' })))(k, mau, hat); const n = k.ra(); n.name = id; return n; }
+export function dungDo(id: string, mau = '#ffffff', hat = 0): T.Group { const k = new Khoi(); (nan[id] ?? nan2[id] ?? nan3[id] ?? ((q) => q.hop(.3, .3, .3, { at: [0, .15, 0], mau: '#e8b4ae' })))(k, mau, hat); const n = k.ra(); n.name = id; return n; }
 void goi; void bong; type _x = V2; export type { _x };

@@ -15,7 +15,7 @@ import { moSo } from '../giao-dien/so';
 import { caiDat, moTam } from '../giao-dien/tam';
 import { moTrangDiem3, moTuDo3 } from './guong';
 import { cuaTren, cuaTrong, moiPhong, phong3, phongTai, phongTren, THANG } from '../du-lieu/nha-3d';
-import { DoNha, dungMon, MayChup, napDoGlb, type Vat } from './do-dat';
+import { coDang, DoNha, dungMon, MayChup, napDang, napDoGlb, type Vat } from './do-dat';
 import { PhongBoHoa } from './phong-bo-hoa';
 import { BayDo } from './bay';
 import { chatLieu, dongHo, gio } from './chat-lieu';
@@ -49,7 +49,7 @@ const DEN_VUON: [number, number, number][] = [[CUA.x, RZ + DAY + 1, 2], [2.55, 5
 async function batDau() {
   const goc = document.getElementById('khung')!, cv = document.getElementById('canh') as HTMLCanvasElement;
   const man = h('div', { class: 'man-che' }, 'Đang mở cửa'); goc.append(man); await new Promise((r) => setTimeout(r, 30));
-  document.documentElement.dataset.cho = '1'; let tt: TienTrinh = await moBanLuu(); const napNguoi = NguoiMoi.nap(tt.mac3); napNguoi.catch(() => {}); const napDo = napDoGlb(); let loiLuu = false;
+  document.documentElement.dataset.cho = '1'; let tt: TienTrinh = await moBanLuu(); const napNguoi = NguoiMoi.nap(tt.mac3); napNguoi.catch(() => {}); const napDo = Promise.all([napDoGlb(), tt.nha3.mon.some((m) => m.kieu) ? napDang().catch(() => null) : null]); let loiLuu = false;
   const ghi = () => { if (!luu(tt) && !loiLuu) { loiLuu = true; bao('Trình duyệt này không cho lưu. Mở bằng Safari hoặc Chrome thường nhé.'); } };
   const thamSo = new URLSearchParams(location.search);
 
@@ -108,7 +108,7 @@ async function batDau() {
   let leo: { t: number; len: boolean } | null = null; const caoThang = (x: number) => { const k = kep((THANG.x0 - x) / (THANG.x0 - THANG.x1), 0, 1) * THANG.bac, b = Math.floor(k), f = k - b; return SAN + (b + muot(f, .15, .6)) / THANG.bac * (SAN2 - SAN); }; const cao = (x: number, z: number) => { if (leo ? z < THANG.z1 + .2 && x < -3.5 : !tang && z < THANG.z1 && x < THANG.x0 && x > THANG.x1) return caoThang(x); if (tang) return SAN2 + caoBuc(x, z); if (trongNha(x, z)) return SAN; if (Math.abs(x - 1.35) < 1.28 && z >= RZ && z < 4.75) return z < 4.1 ? .2 : z < 4.5 ? T.MathUtils.lerp(.2, .1, muot(z, 4.08, 4.22)) : T.MathUtils.lerp(.1, 0, muot(z, 4.45, 4.62)); return caoTiem(x, z) ?? caoDat(x, z) + .024 * (1 - T.MathUtils.smoothstep(xaLoi(x, z), .4, .72)); };
 
   // ---------- Nhân vật ----------
-  const nguoi = await napNguoi; canh.add(nguoi.goc); setTimeout(() => void nguoi.themTep('tu-do-them'), 2500); const vt = new T.Vector3(1.3, 0, 7.6), v = new T.Vector3(), muonDi = new T.Vector2(); let gocNguoi = Math.PI, xoayToi: number | null = null, dich: T.Vector3 | null = null, ket = 0; nguoi.goc.rotation.y = gocNguoi;
+  const nguoi = await napNguoi; canh.add(nguoi.goc); setTimeout(() => void nguoi.themTep('tu-do-them'), 2500); setTimeout(() => void napDang().then(() => { thay.doiDo(); xepLai(); }).catch(() => {}), 4000); const vt = new T.Vector3(1.3, 0, 7.6), v = new T.Vector3(), muonDi = new T.Vector2(); let gocNguoi = Math.PI, xoayToi: number | null = null, dich: T.Vector3 | null = null, ket = 0; nguoi.goc.rotation.y = gocNguoi;
   if (thamSo.has('o')) { const [x, z] = thamSo.get('o')!.split(',').map(Number); vt.set(x, 0, z); }
   if (thamSo.has('huong')) gocNguoi = Number(thamSo.get('huong'));
 
@@ -153,7 +153,7 @@ async function batDau() {
   // ---------- Giao diện ----------
   const lopMan = h('div', {}), lopNhac = h('div', {}); let hen = 0; const bao = (s: string, ms = 3200) => { clearTimeout(hen); const e = h('div', { class: 'nhac kinh', role: 'status' }, s); lopNhac.replaceChildren(e); hen = window.setTimeout(() => { e.style.opacity = '0'; setTimeout(() => e.remove(), 500); }, ms); };
   const lopPhu = h('div', {}), dongPhu = () => lopPhu.replaceChildren(); const maMoi = () => tt.dem++;
-  const chupDo = (l: { id: string }, mau: string) => mayChup.chup(l.id + mau, () => { const g = dungMon(l.id, mau); return { vat: g, hop: new T.Box3().setFromObject(g), xong: () => g.userData.chung || g.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose(); }) }; }, -.5);
+  const chupDo = (l: { id: string }, mau: string, kieu = 0, chat = 0) => mayChup.chup(`${l.id}${mau}#${kieu}#${chat}${coDang() ? '' : 'c'}`, () => { const g = dungMon(l.id, mau, 0, kieu, chat); return { vat: g, hop: new T.Box3().setFromObject(g), xong: () => g.userData.chung || g.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose(); }) }; }, -.5);
   const dong = () => { lopMan.replaceChildren(); soi = null; if (phoi) { phoi = false; quayYaw = null; if (dangCuoi()) { vt.set(TAM.x, SAN2, TAM.z + 1.22); gocNguoi = yaw; } void cam(); } phongBo.thoi(); moTuDich = 0; if (bay) { canh.remove(bay.vien); bay = null; xepLai(); } goc.classList.remove('mo-khay'); };
   const noiGuong = { tt: () => tt, daDoi: () => ghi(), dong, bao, soi: (k: 'than' | 'mat' | 'toc' | 'chan') => { if (!soi) { dungDay(); xoayToi = yaw; } soi = k; }, mac: (cuoi = true) => { nguoi.thay(tt.mac3); if (tang) capGia(); if (cuoi) nguoi.cuoi(1.8); }, veMat: () => nguoi.veMat(tt.mac3), chup: (m: MonMac3, mau: string) => mayChup.chup('mac:' + m.id + mau, () => { const cu = new Map([...nguoi.luoi].map(([k, o]) => [k, o.visible])), q = nguoi.goc.rotation.y, v = nguoi.goc.position.clone(), giu = structuredClone(tt.mac3); nguoi.goc.rotation.y = 0; nguoi.goc.position.set(0, 0, 0); const x = { ...structuredClone(giu), phuKien: [] } as typeof giu; delete x.khoac; if (m.nhom === 'phu-kien') x.phuKien = [{ id: m.id, mau }]; else x[m.nhom] = { id: m.id, mau }; nguoi.thay(x, false); nguoi.luoi.forEach((o, k) => { o.visible = m.luoi.includes(k.replace(/__tay$/, '')); }); nguoi.goc.updateMatrixWorld(true); const b = new T.Box3(); nguoi.luoi.forEach((o) => { if (o.visible) o.traverse((s) => { if (s instanceof T.SkinnedMesh) { s.computeBoundingBox(); b.union(s.boundingBox!.clone().applyMatrix4(s.matrixWorld)); } }); }); return { vat: nguoi.goc, hop: b, xong: () => { nguoi.goc.rotation.y = q; nguoi.goc.position.copy(v); nguoi.thay(giu, false); nguoi.luoi.forEach((o, k) => { o.visible = cu.get(k)!; }); } }; }, .35) };
   const mo = (k: 'tu' | 'guong' | 'so') => { dich = null; loTrinh = []; if (k === 'so') { amThanh.phat('giay'); lopMan.replaceChildren(moSo({ tt: () => tt, daDoi: () => ghi(), dong, bao, maMoi })); return; } amThanh.phat('vai'); if (k === 'tu') { void nguoi.themTep('tu-do-them'); moTuDich = 1; canhTu = [...doNha.nhom.values()].map((g) => g.getObjectByName('canh_trai')).filter((g) => !!g); } goc.classList.add('mo-khay'); lopMan.replaceChildren(k === 'tu' ? moTuDo3(noiGuong) : moTrangDiem3(noiGuong)); };
