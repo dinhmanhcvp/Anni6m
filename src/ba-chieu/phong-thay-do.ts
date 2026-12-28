@@ -54,17 +54,20 @@ export class PhongThayDo {
     // khung ảnh hoa và bệ hoa ở góc trước
     k.nhom({ at: [2.36, 1.52, .22], xoay: [0, -nua, 0] }, () => { k.hop(.5, .62, .03, { mau: VANG, vl: 'kim', bo: .012 }); k.hop(.42, .54, .034, { mau: '#fff6ea', bo: .004 }); hoaHong(k, .06, '#e58f95', { at: [0, .04, .02], xoay: [nua, 0, 0] }); hoaHong(k, .042, '#f3c0b4', { at: [-.09, -.05, .02], xoay: [nua, 0, 0] }); hoaNho(k, .04, '#fffaf0', { at: [.09, -.04, .02], xoay: [nua, 0, 0] }); });
     const than = k.ra(); g.add(than);
-    for (const [id, m, x, z, a] of [['tu-quan-ao', '#ffffff', 2.06, 1.32, -nua], ['ban-trang-diem', '#ffffff', 1.98, -.72, -nua], ['pouf-len', '#eab0aa', 1.32, -.72, 0], ['cay-la', '#e9b9b3', -2.02, 1.78, .5]] as const) { const o = dungMon(id, m); o.position.set(x, 0, z); o.rotation.y = a; o.traverse((q) => { if (q instanceof T.Mesh) q.castShadow = q.receiveShadow = true; }); g.add(o); }
+    for (const [id, m, x, z, a] of [['tu-quan-ao', '#ffffff', 2.06, 1.32, -nua], ['ban-trang-diem', '#ffffff', 1.98, -.72, -nua], ['pouf-len', '#eab0aa', .95, 1.72, 0], ['cay-la', '#e9b9b3', -2.02, 1.78, .5]] as const) { const o = dungMon(id, m); o.position.set(x, 0, z); o.rotation.y = a; o.traverse((q) => { if (q instanceof T.Mesh) q.castShadow = q.receiveShadow = true; }); g.add(o); }
     // gương: vẽ lại căn phòng một lần cho cả ba tấm; máy yếu thì thay bằng tấm bạc mờ
     const gop = new T.BufferGeometry(); { const p: number[] = [], n: number[] = [], u: number[] = [], ix: number[] = []; for (const q of kinh) { const o = p.length / 3; p.push(...q.getAttribute('position').array); n.push(...q.getAttribute('normal').array); u.push(...q.getAttribute('uv').array); ix.push(...Array.from(q.index!.array, (i) => i + o)); } gop.setAttribute('position', new T.Float32BufferAttribute(p, 3)); gop.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); gop.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); gop.setIndex(ix); }
     this.guongMo = new T.Mesh(gop, new T.MeshStandardMaterial({ color: '#e9dcd6', roughness: .2, metalness: .1, emissive: '#c9a79c', emissiveIntensity: .25 })); this.guongMo.position.z = -2.137; g.add(this.guongMo);
     try { const r = new Reflector(gop, { textureWidth: 640, textureHeight: 640, multisample: 0, clipBias: .003, color: '#eee2da' }); r.position.z = -2.135; const cu = r.onBeforeRender; r.onBeforeRender = (...a) => { const tra = anKhiSoi(), b2 = ve.localClippingEnabled; try { cu.apply(r, a); } finally { ve.localClippingEnabled = b2; tra(); } }; this.guong = r; g.add(r); this.guongMo.visible = false; } catch (e) { console.warn('Không dựng được gương', e); }
     this.gia.scale.setScalar(1.12); this.gia.position.y = BUC; g.add(this.gia);
     const w = (x: number, z: number, W: number, D: number, r?: number): Vat => ({ x: TAM.x + x, z: TAM.z + z, w: W, d: D, a: 0, ...(r ? { r } : {}) });
-    this.vat = [w(0, 0, 0, 0, .98), w(0, -2.3, 5, .4), w(-2.02, -1.22, .5, 1.36), w(2.06, 1.32, .66, 1.24), w(1.98, -.72, .84, 1.02), w(1.32, -.72, 0, 0, .3), w(-2.02, 1.78, 0, 0, .28), w(0, 2.38, 5.2, .36), w(2.58, 0, .36, 4.8), w(-2.58, 0, .36, 4.8)];
+    this.vat = [w(0, 0, 0, 0, .98), w(0, -2.12, 4.6, .16), w(-2.02, -1.22, .5, 1.36), w(2.06, 1.32, .66, 1.24), w(1.98, -.72, .84, 1.02), w(.95, 1.72, 0, 0, .3), w(-2.02, 1.78, 0, 0, .28)];
   }
+  private yeu = false;
   /** Máy yếu: thôi soi gương. */
-  nhe() { if (this.guong) this.guong.visible = false; this.guongMo.visible = true; }
+  nhe() { this.yeu = true; }
+  /** Chỉ soi gương khi đứng trong phòng. */
+  soi(trong: boolean) { const s = trong && !this.yeu && !!this.guong; if (this.guong) this.guong.visible = s; this.guongMo.visible = !s; }
   quang(): Quang[] { return this.bongDen.map(([x, y, z, r]) => ({ x: TAM.x + x, y: SAN2 + y, z: TAM.z + z, r, mau: '#ffcf86', k: .5 })); }
   /** Đèn điểm ở vòng treo và ở gương. */
   den() { return [{ p: new T.Vector3(TAM.x, SAN2 + 2.1, TAM.z + .35), mau: '#ffe9d2', luc: 1.6, xa: 5.5, deu: true }, { p: new T.Vector3(TAM.x, SAN2 + 1.3, TAM.z - 1.55), mau: '#ffcf94', luc: 1.1, xa: 3.6, deu: true }]; }

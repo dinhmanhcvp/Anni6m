@@ -6,7 +6,7 @@
 import lz from 'lz-string';
 import { cacPhong } from './du-lieu/phong';
 import type { Manh, Net, Trang } from './du-lieu/so';
-import { SO_MON_CU, nha3MacDinh } from './du-lieu/nha-3d';
+import { nha3Cu, SO_MON_CU, nha3MacDinh } from './du-lieu/nha-3d';
 
 export const PHIEN_BAN = 1;
 export interface Mon { i: number; id: string; x: number; y: number; mau: number; lat?: 1; co: number; lop: number; bat?: 1; tren?: number; }
@@ -22,8 +22,8 @@ export const cuoiMacDinh = (): BoCuoi => ({ than: 'cuoi_than_ren', chan: 'cuoi_c
 /** Cách ăn mặc và trang điểm của nhân vật bản 3D. */
 export interface NguoiMac { da: string; toc: Mac; vay: Mac; khoac?: Mac; giay: Mac; phuKien: Mac[]; ma: { mau: string; dam: number }; mat: { mau: string; dam: number }; moi: { mau: string; dam: number }; cuoi?: BoCuoi }
 /** Một món trong nhà 3D: toạ độ mét theo căn nhà, a là góc xoay, y là độ cao so với sàn. */
-export interface Mon3 { i: number; id: string; x: number; y: number; z: number; a: number; mau: string; co: number; tat?: 1 }
-export interface Nha3 { mon: Mon3[]; vo: Record<string, { tuong: string; san: string }> }
+export interface Mon3 { i: number; id: string; x: number; y: number; z: number; a: number; mau: string; co: number; tat?: 1; /** 1 là tầng trên. */ tang?: 1 }
+export interface Nha3 { /** Đã theo căn nhà hai tầng. */ hai?: 1; mon: Mon3[]; vo: Record<string, { tuong: string; san: string }> }
 export interface PhongLuu { tuong: { id: string; mau: string }; san: { id: string; mau: string }; mon: Mon[] }
 export interface TienTrinh {
   phienBan: number; luc: number; daMoThu: boolean; dem: number;
@@ -88,9 +88,11 @@ const docCuoi = (v: Record<string, unknown>): BoCuoi => { const g = cuoiMacDinh(
 function docNha3(v: unknown): Nha3 {
   const g = nha3MacDinh(); if (!laObj(v) || !Array.isArray(v.mon)) return g;
   const vo = laObj(v.vo) ? v.vo : {};
-  const r: Nha3 = { mon: mang(v.mon).slice(0, 260).map((m) => ({ i: so(m.i, 0, 1e9, 0), id: chu(m.id, ''), x: so(m.x, -12, 12, 0), y: so(m.y, 0, 3, 0), z: so(m.z, -4, 4, 0), a: so(m.a, -7, 7, 0), mau: hex(m.mau, '#ffffff'), co: so(m.co, .5, 1.6, 1), ...(m.tat ? { tat: 1 as const } : {}) })), vo: Object.fromEntries(Object.entries(g.vo).map(([k, d]) => { const o = laObj(vo[k]) ? (vo[k] as Record<string, unknown>) : {}; return [k, { tuong: chu(o.tuong, d.tuong), san: chu(o.san, d.san) }]; })) };
-  // nhà còn nguyên cách bày cũ thì nhận thêm các món mới của cách bày mặc định
-  if (r.mon.length === SO_MON_CU && r.mon.every((m, k) => { const d = g.mon[k]; return m.i === d.i && m.id === d.id && m.mau === d.mau && Math.abs(m.x - d.x) + Math.abs(m.y - d.y) + Math.abs(m.z - d.z) + Math.abs(m.a - d.a) < .001; })) r.mon.push(...g.mon.slice(SO_MON_CU));
+  const r: Nha3 = { mon: mang(v.mon).slice(0, 260).map((m) => ({ i: so(m.i, 0, 1e9, 0), id: chu(m.id, ''), x: so(m.x, -12, 12, 0), y: so(m.y, 0, 3, 0), z: so(m.z, -4, 4, 0), a: so(m.a, -7, 7, 0), mau: hex(m.mau, '#ffffff'), co: so(m.co, .5, 1.6, 1), ...(m.tat ? { tat: 1 as const } : {}), ...(m.tang ? { tang: 1 as const } : {}) })), vo: Object.fromEntries(Object.entries(g.vo).map(([k, d]) => { const o = laObj(vo[k]) ? (vo[k] as Record<string, unknown>) : {}; return [k, { tuong: chu(o.tuong, d.tuong), san: chu(o.san, d.san) }]; })) };
+  if (v.hai) { r.hai = 1; return r; }
+  // bản lưu của căn nhà một tầng: chưa dời món nào thì nhận cách bày mới; dời rồi thì phòng ngủ cũ chuyển lên phòng ngủ to ở tầng trên, giãn theo cỡ phòng
+  const c = nha3Cu().mon; if ((r.mon.length === SO_MON_CU || r.mon.length === c.length) && r.mon.every((m, k) => { const d = c[k]; return m.i === d.i && m.id === d.id && m.mau === d.mau && Math.abs(m.x - d.x) + Math.abs(m.y - d.y) + Math.abs(m.z - d.z) + Math.abs(m.a - d.a) < .001; })) return { ...g, vo: r.vo };
+  for (const m of r.mon) if (m.x < -3.4) { m.x = Math.max(-3.19, Math.min(3.19, (m.x + 5.74) * 6.4 / 4.4)); m.z = Math.max(-2.59, Math.min(2.59, (m.z + .4) * 5.2 / 4.4)); m.tang = 1; } r.mon.push(...g.mon.filter((m) => m.tang && m.x < -3.4)); r.hai = 1;
   return r;
 }
 

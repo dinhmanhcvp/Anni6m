@@ -5,15 +5,23 @@ import type { Mon3, Nha3 } from '../luu';
 export interface Phong3 { id: string; ten: string; x0: number; x1: number; z0: number; z1: number }
 export const phong3: Phong3[] = [
   { id: 'khach', ten: 'Phòng khách', x0: -3.2, x1: 3.2, z0: -2.6, z1: 2.6 },
-  { id: 'ngu', ten: 'Phòng ngủ', x0: -7.94, x1: -3.54, z0: -2.6, z1: 1.8 },
+  { id: 'bep', ten: 'Bếp', x0: -7.94, x1: -3.54, z0: -2.6, z1: 1.8 },
   { id: 'hoa', ten: 'Phòng hoa', x0: 3.54, x1: 8.34, z0: -2.6, z1: 1.8 },
 ];
-/** Phòng ở tầng trên, cùng khung với phòng ngay bên dưới. */
-export const phongTren: Phong3[] = [{ id: 'thay', ten: 'Phòng thay đồ', x0: 3.54, x1: 8.34, z0: -2.6, z1: 1.8 }];
-export const CUA_THAY = { x: 3.37, z: -.2, w: 1.2 };
+/** Phòng ở tầng trên, cùng khung với phòng ngay bên dưới; ban công nằm trước phòng ngủ. */
+export const phongTren: Phong3[] = [
+  { id: 'ngu', ten: 'Phòng ngủ', x0: -3.2, x1: 3.2, z0: -2.6, z1: 2.6 },
+  { id: 'thay', ten: 'Phòng thay đồ', x0: 3.54, x1: 8.34, z0: -2.6, z1: 1.8 },
+  { id: 'doc', ten: 'Góc đọc sách', x0: -7.94, x1: -3.54, z0: -2.6, z1: 1.8 },
+  { id: 'bancong', ten: 'Ban công', x0: -2.3, x1: 2.3, z0: 2.8, z1: 3.66 },
+];
+export const moiPhong = [...phong3, ...phongTren];
+export const cuaTren = { doc: { x: -3.37, z: -.6, w: 1.1 }, thay: { x: 3.37, z: -.2, w: 1.2 }, bancong: { x: 0, z: 2.68, w: 1.3 } };
+/** Cầu thang sát tường bắc: chân thang ở x0 (tầng dưới), đầu thang ở x1. */
+export const THANG = { x0: -4.0, x1: -7.3, z0: -2.6, z1: -1.62, bac: 14 };
 export const phongTai = (x: number, z: number, tang = 0) => (tang ? phongTren : phong3).find((p) => x > p.x0 - .18 && x < p.x1 + .18 && z > p.z0 - .1 && z < p.z1 + .18) ?? null;
 /** Cửa thông phòng, trên tường trái và phải của phòng khách. */
-export const cuaTrong = { ngu: { x: -3.37, z: -1.2, w: 1 }, hoa: { x: 3.37, z: 1.1, w: 1 } };
+export const cuaTrong = { bep: { x: -3.37, z: -1.2, w: 1 }, hoa: { x: 3.37, z: 1.1, w: 1 } };
 
 export type Be3 = 'san' | 'tham' | 'tuong' | 'nho' | 'tran';
 export interface LoaiDo3 { id: string; ten: string; nhom: 'ngoi' | 'ban' | 'den' | 'tuong' | 'nho' | 'cay'; be: Be3; mau: string[]; w: number; d: number; tron?: 1; mat?: { y: number; w: number; d: number }; }
@@ -53,14 +61,28 @@ export const do3: LoaiDo3[] = [
 ];
 export const timDo3 = new Map(do3.map((d) => [d.id, d]));
 export const nhomDo3: [LoaiDo3['nhom'], string][] = [['ngoi', 'Ngồi, nằm'], ['ban', 'Bàn, tủ'], ['den', 'Đèn'], ['tuong', 'Treo tường'], ['nho', 'Đồ nhỏ'], ['cay', 'Cây']];
-export const tuong3: [string, string][] = [['hoa-hong', 'Hoa hồng'], ['hoa-xanh', 'Hoa xanh'], ['soc', 'Sọc kem'], ['la', 'Lá nhỏ'], ['bi', 'Chấm bi']];
+export const tuong3: [string, string][] = [['hoa-hong', 'Hoa hồng'], ['hoa-xanh', 'Hoa xanh'], ['soc', 'Sọc kem'], ['la', 'Lá nhỏ'], ['bi', 'Chấm bi'], ['cuoi', 'Dải hồng']];
 export const san3: [string, string][] = [['go', 'Gỗ mật ong'], ['go-sang', 'Gỗ sáng'], ['go-dam', 'Gỗ óc chó']];
 
 const N = Math.PI / 2; let dem = 0;
-const m = (id: string, x: number, z: number, a = 0, mau?: string, y = 0, co = 1): Mon3 => ({ i: 5000 + dem++, id, x, y, z, a, mau: mau ?? timDo3.get(id)?.mau[0] ?? '#ffffff', co });
+const m = (id: string, x: number, z: number, a = 0, mau?: string, y = 0, co = 1, tang?: 1): Mon3 => ({ i: 5000 + dem++, id, x, y, z, a, mau: mau ?? timDo3.get(id)?.mau[0] ?? '#ffffff', co, ...(tang ? { tang } : {}) }), t = (id: string, x: number, z: number, a = 0, mau?: string, y = 0, co = 1) => m(id, x, z, a, mau, y, co, 1);
 /** Số món trong cách bày mặc định trước ngày 28/12. */
 export const SO_MON_CU = 44;
+const VO0: Nha3['vo'] = { khach: { tuong: 'hoa-hong', san: 'go' }, ngu: { tuong: 'hoa-xanh', san: 'go-sang' }, hoa: { tuong: 'soc', san: 'go' }, bep: { tuong: 'la', san: 'go-sang' }, doc: { tuong: 'la', san: 'go' }, thay: { tuong: 'cuoi', san: 'go-sang' } };
+/** Cách bày của căn nhà hai tầng lúc mới vào. */
 export function nha3MacDinh(): Nha3 {
+  const cu = nha3Cu().mon.filter((q) => q.x > -3.4); dem = 200;
+  return { hai: 1, vo: structuredClone(VO0), mon: [...cu,
+    // phòng ngủ to
+    t('giuong', 0, -1.42, 0, undefined, 0, 1.1), t('tu-dau-giuong', -1.32, -2.32), t('tu-dau-giuong', 1.32, -2.32), t('den-nam', -1.32, -2.32, 0, undefined, .54), t('chau-nho', 1.28, -2.34, 0, undefined, .54), t('gau-bong', -.42, -1.5, .3, undefined, .6), t('tham-det', 0, .85, 0, '#6f9a86', 0, .95),
+    t('tu-quan-ao', -2.86, -1.96, N), t('ban-trang-diem', -2.62, 1.0, N), t('dep-bong', 1.12, -.7, .5), t('day-den', 0, -2.54, 0, undefined, 2.45), t('sofa-nhung', 2.68, 1.42, -N, '#8fb2a4', 0, .95), t('den-cay', 2.8, .22, -.6), t('cay-la', 2.78, -2.2, .4, '#a9bfd3'), t('pouf-len', 1.5, 1.35, 0, '#e9b9b3', 0, .9), t('khung-anh', 0, -2.59, 0, '#fbead6', 1.78, 1.1), t('khung-anh', 3.19, 1.2, -N, '#d8a06a', 1.7), t('khung-anh', 3.19, 1.85, -N, '#fbead6', 1.55, .7), t('cay-la', -2.8, 2.25, 1.2, '#e9b9b3', 0, .8),
+    // góc đọc sách
+    t('ke-sach', -7.7, .12, N), t('ke-sach', -7.7, 1.12, N, '#fbead6'), t('ghe-may-trung', -6.35, .85, .9), t('tham-det', -5.75, .45, 0, '#6f8fb0', 0, .82), t('tu-thap', -4.0, 1.0, -N), t('cuon-so', -4.0, .82, -N, '#8fb2a4', .637), t('chau-nho', -4.02, 1.32, 0, undefined, .637), t('den-cay', -7.0, 1.5, .7, '#a9c3b4'), t('chong-sach', -5.7, 1.1, .4), t('pouf-len', -5.2, .1, 0, '#eebc6e', 0, .9), t('khung-anh', -3.55, 1.0, -N, '#d8a06a', 1.65), t('khung-anh', -7.93, -1.05, N, '#fbead6', 1.6, .8), t('gio-len', -5.0, 1.45, .3),
+  ] };
+}
+/** Cách bày của căn nhà một tầng trước ngày 28/12, để nhận ra bản lưu chưa dời món nào. */
+export function nha3Cu(): Nha3 {
+  dem = 0;
   dem = 0;
   return {
     vo: { khach: { tuong: 'hoa-hong', san: 'go' }, ngu: { tuong: 'hoa-xanh', san: 'go-sang' }, hoa: { tuong: 'soc', san: 'go' } },
