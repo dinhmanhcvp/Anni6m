@@ -18,6 +18,10 @@ export const boDo3: MonMac3[] = [
   { id: 'ao-ren-trang', ten: 'Áo ren trắng', nhom: 'vay', luoi: ['ao_ren_trang'], mau: [], them: true },
   { id: 'ao-vang', ten: 'Áo vàng, quần short', nhom: 'vay', luoi: ['ao_vang'], mau: [], them: true },
   { id: 'ao-nau', ten: 'Áo nâu, váy đen', nhom: 'vay', luoi: ['ao_nau'], mau: [], them: true },
+  { id: 'ao-tap-de', ten: 'Áo đen, tạp dề be', nhom: 'vay', luoi: ['ao_tap_de'], mau: [], them: true },
+  { id: 'vay-den-v', ten: 'Váy đen cổ V', nhom: 'vay', luoi: ['vay_den_v'], mau: [], them: true },
+  { id: 'ao-be-vai', ten: 'Trễ vai, váy trắng', nhom: 'vay', luoi: ['ao_be_vai'], mau: [], them: true },
+  { id: 'khoac-len-trang', ten: 'Cardigan trắng', nhom: 'khoac', luoi: ['khoac_len_trang'], mau: [], them: true },
   { id: 'khoac-voan', ten: 'Khoác voan trắng', nhom: 'khoac', luoi: ['khoac_voan'], mau: [], them: true },
   { id: 'khoac-ren-den', ten: 'Cardigan ren đen', nhom: 'khoac', luoi: ['khoac_ren_den'], mau: [], them: true },
   { id: 'ao-len', ten: 'Áo len', nhom: 'khoac', luoi: ['ao_len'], mau: ['#ffffff', '#f3b8b0', '#bcd3ae', '#a9c3da', '#f3dc9c', '#b08a72'], doi: [{ vat: 'ao_len', kieu: 'nhan' }, { vat: 'ao_len_vien', kieu: 'nhan' }] },
@@ -29,6 +33,7 @@ export const boDo3: MonMac3[] = [
   { id: 'giay-sneaker', ten: 'Sneaker', nhom: 'giay', luoi: ['giay_sneaker'], mau: ['#fff6ea', '#f3c1ba', '#b7cbdc', '#b9cfae', '#f2dca0'], doi: [{ vat: 'giay_sneaker_mui', kieu: 'thay' }] },
   { id: 'kep-hoa', ten: 'Kẹp hoa', nhom: 'phu-kien', luoi: ['kep_hoa'], mau: [] },
   { id: 'no-toc', ten: 'Nơ trắng', nhom: 'phu-kien', luoi: ['no_toc'], mau: [], them: true },
+  { id: 'tui-xam', ten: 'Túi xám đeo chéo', nhom: 'phu-kien', luoi: ['tui_xam'], mau: [], them: true },
   { id: 'day-chuyen', ten: 'Dây chuyền', nhom: 'phu-kien', luoi: ['day_chuyen'], mau: [] },
   { id: 'vong-tay', ten: 'Vòng tay', nhom: 'phu-kien', luoi: ['vong_tay'], mau: [] },
 ];

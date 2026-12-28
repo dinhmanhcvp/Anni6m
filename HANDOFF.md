@@ -7,7 +7,7 @@ Cập nhật: 27/12/2026. Đọc file này trước, rồi `README.md` (cách ch
 Game có hai bản trong cùng repo:
 
 - **Bản 2D** (`index.html`, `src/main.ts`): chạy trọn vẹn, giữ làm dự phòng. Phòng khách, bày đồ, thay đồ, trang điểm, vườn, scrapbook, phòng hoa, tự lưu, mã lưu, file sao lưu.
-- **Bản 3D** (`the-gioi.html`, `src/ba-chieu/`): bản chính. Đi liền mạch vườn, phòng khách, phòng ngủ, phòng hoa, tiệm hoa cuối lối đá. Có thay đồ, trang điểm, bày đồ, trồng hoa, xem 14 bó hoa, xích đu, bốn kiểu trời, mưa, cài đặt, mã lưu.
+- **Bản 3D** (`the-gioi.html`, `src/ba-chieu/`): bản chính. Nhà hai tầng: phòng khách, phòng hoa, bếp ở dưới; phòng ngủ to, phòng thay đồ váy cưới, góc đọc sách, ban công ở trên; ngoài nhà là vườn và tiệm hoa cuối lối đá. Có thay đồ, trang điểm, bày đồ, trồng hoa, xem 14 bó hoa, xích đu, bốn kiểu trời, mưa, cài đặt, mã lưu.
 
 Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 
@@ -29,7 +29,10 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `gieo.ts` | Luống hoa: `LuongHoa` vẽ và cho lớn, `ChamVuon` là màn chăm vườn; dùng chung `tt.vuon` với bản 2D | hoa hiếm, hái cắm lọ |
 | `phong-bo-hoa.ts` | Phòng hoa: hai kệ, bệ giữa, lọ trống, màn ngắm từng bó. Danh sách ở `boHoa3` | ngày và lời là chữ tạm |
 | `tiem-hoa.ts` | Tiệm hoa từ `mo-hinh/pho/`; tự tách mặt tiền, trần, vách để ẩn khi vào trong | mua hoa, tự bó, người bán |
-| `nha.ts` | Vỏ nhà ba phòng, mái, hiên, cửa, rèm; `du-lieu/nha-3d.ts` là cỡ phòng, danh mục đồ, cách xếp ban đầu | |
+| `phong-thay-do.ts`, `phan-cuoi.ts` | Phòng thay đồ: bục, đèn, gương (`Reflector`, chỉ soi khi đứng trong phòng, máy chậm thì tắt), giá treo, màn phối váy cưới (`moPhoiVay`). Phần váy ở `public/mo-hinh/vay-cuoi.glb`, danh sách ở `du-lieu/vay-cuoi.ts`, bộ đang phối ở `mac3.cuoi` | mép khăn voan |
+| `bep.ts` | Cầu thang, lan can, ban công, bếp cố định | bếp chưa dời được |
+| `kieu-nha.ts` | Đổi màu mặt ngoài căn nhà (`sonNha`), lưu ở `nha3.kieu` | dáng mái khác |
+| `nha.ts` | Vỏ nhà hai tầng (`SAN`, `SAN2`; `goc` là tầng dưới, `tren` là tầng trên), mái, hiên, cửa, rèm; `du-lieu/nha-3d.ts` là cỡ phòng, danh mục đồ, cách xếp ban đầu | |
 | `dat.ts` | Mặt đất, lối đá, rào, cây, cỏ, hoa; `caoDat(x,z)`, `LUONG`, `TIEM` | |
 | `kiem-mat.ts` | Mở `the-gioi.html?kiem-mat`: vẽ thử mặt không cần WebGL, ghi lớp nào hỏng | |
 | `the-gioi.ts` | Ánh sáng (`TROI`), camera, điều khiển, va chạm, tìm đường, nút theo chỗ đứng, mưa, xích đu | |
@@ -40,11 +43,11 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 
 ## Việc tiếp theo, theo thứ tự
 
-1. Nhận nhận xét của người đặt game về mặt, phòng khách, độ mượt trên điện thoại; sửa trước.
-2. Tủ đồ: thêm 10 món theo ảnh khi có mô hình (danh sách ở phần thiết kế).
-3. Vườn: hoa hiếm, vườn bí mật, đom đóm; hái hoa cắm lọ.
-4. Phố: mặt đường, cây trong bồn, người bán hoa. Tự bó hoa chờ duyệt.
-5. Kỷ niệm, phong bì mở đầu, lá thư, ảnh và chữ thật khi repo đã riêng tư.
+1. Nhận nhận xét của người đặt game về mặt, nhà hai tầng, phòng váy cưới, độ mượt trên điện thoại; sửa trước.
+2. Nội thất nhiều kiểu: thêm `kieu` cho món đồ và hàng Kiểu trong khay; phòng ngủ và phòng thay đồ trước, rồi phòng khách.
+3. Tóc buộc, tóc tết; mép khăn voan; bậc thềm và dáng mái cho các kiểu nhà.
+4. Kỷ niệm, phong bì mở đầu, lá thư, ảnh và chữ thật khi repo đã riêng tư.
+5. Vườn: hoa hiếm, vườn bí mật, đom đóm. Phần phố còn lại: đề xuất dời sau 9/1, chờ trả lời.
 
 Mốc: mọi nơi xong trước 6/1, 6 đến 8/1 chỉ thử và sửa, tặng 9/1/2027.
 
@@ -79,7 +82,9 @@ node tools/thu/chup-3d.mjs hinh.png "buoi=ngay&o=1.2,7&huong=0" 440 700 6
 
 - 28/12 mặt trống trên iPhone: máy chủ xem thử (raw.githack) chuyển ảnh sang tên miền khác, nên khung vẽ mặt bị khoá và không đưa lên WebGL được. Trang `?kiem-mat` trên chính máy chủ đó xác nhận: cách nạp cũ bị khoá (SecurityError), cách mới đọc được. Chưa thử trên iPhone thật. Nay các lớp mặt nằm trong mã; `soatMat()` đọc lại mặt vừa vẽ, hỏng thì dùng ảnh `mat_day_du` trong tệp `.glb` và hiện một dòng tên lớp thiếu. Đổi lớp mặt thì vẽ lại cả ảnh đó.
 - 28/12 góc nhìn: mở game thấy gần mặt (`ngam`, `hetNgam`, `GAN`), khoảng 4 giây rồi lùi; đứng yên hơn 3 giây thì quay lại phía máy; nút Ngắm gần hoặc chạm vào nhân vật để lại gần, bước đi là lùi ra.
-- Nhà hai tầng: hiện `nha.ts`, va chạm, tìm đường, `phongTai()` và cách bày đồ đều chỉ biết x, z. Thêm tầng thì mỗi chỗ đó cần thêm số tầng, và bản lưu cần thêm trường tầng cho từng món.
+- 28/12 nhà hai tầng: người chơi có biến `tang` (0 hoặc 1); `phongTai(x, z, tang)`, `cao()`, `vat` và lưới tìm đường đều theo tầng, đổi trong `xepLai()`. Cầu thang là đoạn tự bước (`leo`, `sangTang`), giữa đường thì đổi tầng. Món đồ có `tang: 1` là ở tầng trên. Bản lưu cũ (không có `nha3.hai`): chưa dời món nào thì nhận cách bày mới, dời rồi thì phòng ngủ cũ giãn ra thành phòng ngủ to ở tầng trên (`docNha3`).
+- 28/12 tủ đồ: món có `them: true` nằm ở `tu-do-them.glb`, nạp sau khi vào game 2,5 giây hoặc lúc mở tủ (`NguoiMoi.themTep`). Chưa nạp kịp thì tạm mặc váy hoa nhí.
+- 28/12 ngoài vườn khoảng 2,07 triệu tam giác, 416 lượt vẽ (trước là 1,81 triệu, 381), phòng ngủ 514 lượt; chưa đo trên điện thoại thật. Thử phòng trên lầu bằng `?tang=1&o=x,z`.
 - 28/12 nhà: bóng mềm dưới chân đồ nằm trong `do-dat.ts` (`tamBong`), bóng góc tường trong `nha.ts` (`bongTuong`). Cách bày mặc định có thêm sáu món; `docNha3` trong `luu.ts` chỉ thêm chúng cho nhà chưa dời món nào. Trong nhà khoảng 420 đến 460 lượt vẽ, 1,4 triệu tam giác (trước là 1,6: cây vườn thôi đổ bóng khi đứng trong nhà); nếu máy chậm, gom các tấm bóng thành một lượt vẽ là chỗ dễ giảm nhất.
 - 28/12: mô hình trong `public/mo-hinh/` lúc đó là bản B; nay là bản C2. Đã soi từng khung ở 30 và 60 hình một giây: đi, chạy, đổi hướng gấp, bậc thềm, sofa, xích đu, vẫy tay. Thử lại: `BUOC=33.3 CHUP=20,24,28 node tools/thu/chup-3d.mjs ra.png "thu&buoi=ngay" 300 420 60 "js"`.
 - 28/12 vườn: `la-cay.ts` phủ lá và hoa lên khối tán (`phuTan`, gió `gioTan`), hoa dại ít mặt `hoaDep`, cánh rơi `canhDao`; `nen-dat.ts` vẽ một ảnh nền 832 × 936 cho mặt đất quanh nhà, vật mới đặt trong vườn thì thêm bóng chân bằng `chan()` hoặc `hopToi()` trong `dat.ts`. Đứng ở lối vào: 381 lượt vẽ, 1,81 triệu mặt (trước 377 và 1,82). Chưa đo trên máy thật. Ghép ảnh trước và sau bằng `tools/thu/truoc-sau.mjs`.

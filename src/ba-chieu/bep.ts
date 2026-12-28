@@ -26,7 +26,7 @@ export function lanCanThang(k: Khoi, y: number) { const z = THANG.z1 + .04, n = 
 export function dungBanCong(k: Khoi, y: number, x0: number, x1: number, z0: number, z1: number) {
   const W = x1 - x0 + .28, D = z1 - z0 + .3, cz = (z0 + z1) / 2 + .02; k.hop(W, .1, D, { at: [(x0 + x1) / 2, y - .055, cz], mau: KEM, bo: .02 }); for (let i = 0; i < 7; i++) k.hop(W - .1, .016, D / 7 - .012, { at: [(x0 + x1) / 2, y + .002, z0 - .1 + (i + .5) * D / 7], mau: tron(GO, '#b9835a', (i * 3 % 4) / 5), vl: 'go', bo: .004 });
   const zr = z1 + .12, xs = [x0 - .08, x1 + .08]; const doan = (a: V3, b: V3) => { const L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.round(L / .135); for (let i = 0; i <= n; i++) { const t = i / n, x = a[0] + (b[0] - a[0]) * t, z = a[2] + (b[2] - a[2]) * t; if (i === 0 || i === n) tru(k, x, y, z, .8); else conTien(k, x, y, z, .68); } k.ong([[a[0], y + .7, a[2]], [b[0], y + .7, b[2]]], .03, { mau: KEM, seg: 10, doan: 1 }); };
-  doan([xs[0], 0, zr], [0, 0, zr]); doan([0, 0, zr], [xs[1], 0, zr]); for (const x of xs) doan([x, 0, z0], [x, 0, zr]);
+  doan([xs[0], 0, zr], [xs[1], 0, zr]); for (const x of xs) doan([x, 0, z0], [x, 0, zr]);
   for (const s of [-1, 1]) k.nhom({ at: [s * 1.18, y + .62, zr + .13] }, () => bonHoa(k, 1.5, 21 + s)); for (const s of [-1, 1]) k.nhom({ at: [s * (x1 + .02), y - .3, z0 - .02], xoay: [0, 0, 0] }, () => k.ong([[0, -.35, 0], [0, -.08, .1], [0, .2, .55]], .03, { mau: KEM, seg: 8 }));
 }
 
