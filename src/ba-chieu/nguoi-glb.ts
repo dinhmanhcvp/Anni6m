@@ -10,7 +10,9 @@ import { boDo3, type MonMac3 } from '../du-lieu/tu-do-3d';
 const kep = T.MathUtils.clamp, GOC = import.meta.env.BASE_URL + 'mo-hinh/';
 export type NetMat = 'mo' | 'nham' | 'cuoi';
 const LOP = ['ma', 'phan_mat', 'mui', 'mat_mo', 'mat_nham', 'mat_cuoi', 'may', 'mieng_ha', 'mieng_cuoi', 'son'] as const;
-const napAnh = (u: string) => new Promise<HTMLImageElement | null>((x) => { const i = new Image(); i.onload = () => x(i); i.onerror = () => x(null); i.src = u; });
+/** Các lớp mặt nằm thẳng trong mã: không tải riêng, nên không lớp nào về trễ, bị chặn hay bị coi là ảnh của trang khác. */
+const TEP = import.meta.glob('../anh-mat/*.webp', { query: '?inline', import: 'default', eager: true }) as Record<string, string>;
+const napAnh = (k: string) => new Promise<HTMLImageElement | null>((x) => { const u = TEP[`../anh-mat/${k}.webp`]; if (!u) return x(null); const i = new Image(); i.onload = () => x(i); i.onerror = () => x(null); i.src = u; });
 const giay = (n: number) => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
 const NEN_DA = '#ffe6db';
 /** Vật liệu nào có nét viền, màu nét, độ dày. */
@@ -54,7 +56,7 @@ export class NguoiMoi {
   ghe(g: { x: number; y: number; z: number; a: number; mep: number } | null) { const [p, q] = this.matGhe; if (!g) { p.constant = q.constant = 1e4; return; } const s = Math.sin(g.a), c = Math.cos(g.a); p.constant = -g.y; q.normal.set(s, 0, c); q.constant = -(s * g.x + c * g.z + g.mep); }
 
   static async nap(n: NguoiMac): Promise<NguoiMoi> {
-    const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [g, ...anh] = await Promise.all([l.loadAsync(GOC + 'nhan-vat.glb'), ...LOP.map((k) => napAnh(GOC + 'mat/' + k + '.webp'))]);
+    const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [g, ...anh] = await Promise.all([l.loadAsync(GOC + 'nhan-vat.glb'), ...LOP.map(napAnh)]);
     const o = new NguoiMoi(); LOP.forEach((k, i) => { o.lop[k] = anh[i]; }); o.goc.add(g.scene); g.scene.updateMatrixWorld(true);
     const soi = new Set<T.Material>();
     g.scene.traverse((x) => { if ((x as T.Bone).isBone) { o.xuong.set(x.name, x); } if (x instanceof T.Mesh) { x.castShadow = true; x.receiveShadow = true; x.frustumCulled = false; const m = x.material as T.MeshStandardMaterial; if (m.side !== T.DoubleSide) latDung(x.geometry); if (!soi.has(m)) { soi.add(m); o.anhGoc.set(m, m.map); o.mauGoc.set(m, m.color.clone()); if (m.map) m.map.anisotropy = 4; if (m.name === 'mat_mat') sacNguoi(m, 'mat'); else if (m.name === 'da') sacNguoi(m, 'da'); else if (m.name === 'toc') sacNguoi(m, 'toc'); else if (!/^(vang|bac|da_hong)$/.test(m.name)) sacNguoi(m, 'vai'); } if (m.name === 'mat_mat') o.vatMat = m; } });
@@ -70,13 +72,26 @@ export class NguoiMoi {
     o.thay(n); return o;
   }
 
+  /** Lý do mặt vẽ không được, để hiện một dòng trên trang. Rỗng là ổn. */
+  loiMat = '';
+  /** Đọc lại ảnh vừa vẽ: phải có con ngươi sẫm và môi đỏ. Không có thì dùng ảnh mặt vẽ sẵn trong tệp mô hình. */
+  private soatMat() {
+    const thieu = LOP.filter((k) => !this.lop[k]); let loi = thieu.length ? 'thiếu ' + thieu.join(', ') : '';
+    try { const g = (this.mat.mo.image as HTMLCanvasElement).getContext('2d')!, sam = (x: number, y: number, d: (r: number, g: number, b: number) => boolean) => { const a = g.getImageData(x, y, 60, 60).data; for (let i = 0; i < a.length; i += 4) if (d(a[i], a[i + 1], a[i + 2])) return true; return false; }; if (!sam(342, 482, (r) => r < 90)) loi ||= 'không có mắt'; } catch (e) { loi = 'không đọc được ảnh: ' + (e as Error).name; }
+    this.loiMat = loi; const san = this.anhGoc.get(this.vatMat) ?? null; if (loi && san && (thieu.includes('mat_mo') || !thieu.length)) { san.colorSpace = T.SRGBColorSpace; this.mat = { mo: san as T.CanvasTexture, nham: san as T.CanvasTexture, cuoi: san as T.CanvasTexture }; this.matSan = true; this.vatMat.map = san; }
+  }
+  private matSan = false;
+  khungMat() { return this.mat.mo.image as HTMLCanvasElement; }
+
   veMat(n: NguoiMac) {
+    if (this.matSan) return;
     const nhuom = (k: 'phan_mat' | 'son' | 'ma', mau: string) => { const c = giay(1024), g = c.getContext('2d')!, i = this.lop[k]; if (!i) return c; g.drawImage(i, 0, 0, 1024, 1024); g.globalCompositeOperation = 'source-in'; g.fillStyle = mau; g.fillRect(0, 0, 1024, 1024); return c; };
     const son = nhuom('son', n.moi.mau), phan = nhuom('phan_mat', n.mat.mau), ma = n.ma.mau ? nhuom('ma', n.ma.mau) : null;
     for (const k of ['mo', 'nham', 'cuoi'] as const) {
       const g = (this.mat[k].image as HTMLCanvasElement).getContext('2d')!, ve = (i: CanvasImageSource | null | undefined, a = 1) => { if (!i || a <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(i, 0, 0, 1024, 1024); g.globalAlpha = 1; };
       g.globalAlpha = 1; g.fillStyle = NEN_DA; g.fillRect(0, 0, 1024, 1024); ve(ma ?? this.lop.ma, n.ma.dam); ve(phan, n.mat.dam); ve(this.lop.mui); ve(this.lop[('mat_' + k) as 'mat_mo']); ve(this.lop.may); ve(this.lop[k === 'cuoi' ? 'mieng_ha' : 'mieng_cuoi']); if (k !== 'cuoi') ve(son, n.moi.dam); this.mat[k].needsUpdate = true;
     }
+    this.soatMat();
   }
   /** Mặc theo tủ đồ. */
   thay(n: NguoiMac, mat = true) {
@@ -88,7 +103,7 @@ export class NguoiMoi {
       if (cach.kieu === 'nhan') v.color.copy(this.mauGoc.get(v)!).multiply(new T.Color(mau)).multiplyScalar(v.name === 'vai_ao_dai' ? .86 : 1); /* lụa trắng khỏi cháy sáng */ else if (cach.kieu === 'thay') v.color.set(mau).multiplyScalar(cach.sang ?? 1); else { const g = this.anhGoc.get(v); if (!g) return; const k = v.name + mau; let a = this.anhMau.get(k); if (!a) { if (mau === m.mau[0]) a = g; else { a = g.clone(); a.image = doiSac(g.image as HTMLCanvasElement, mau, m.mau[0]); a.needsUpdate = true; } this.anhMau.set(k, a); } v.map = a; } });
   }
   /** Mở mắt thì hiện lông mi, nhắm hoặc cười thì hiện nắp mắt. */
-  private doiMi() { const mo = this.vatMat.map !== this.mat.nham && this.vatMat.map !== this.mat.cuoi, a = this.luoi.get('mi_mo'), b = this.luoi.get('mi_nham'); if (a) a.visible = mo; if (b) b.visible = !mo; }
+  private doiMi() { const mo = this.matSan || this.vatMat.map !== this.mat.nham && this.vatMat.map !== this.mat.cuoi, a = this.luoi.get('mi_mo'), b = this.luoi.get('mi_nham'); if (a) a.visible = mo; if (b) b.visible = !mo; }
   cuoi(giay = 2) { this.vui = giay; }
   /** Làm một động tác trong vài giây rồi trở về bình thường. 0 là giữ tới khi gọi thoi(). */
   private _tay = new T.Vector3();

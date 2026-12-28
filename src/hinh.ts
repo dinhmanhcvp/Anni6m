@@ -13,6 +13,7 @@ export function taiHinh(k: string): Promise<HTMLImageElement | null> {
     h = new Promise((xong) => {
       if (!coHinh(k)) return xong(null);
       const im = new Image();
+      im.crossOrigin = 'anonymous'; // máy chủ có thể chuyển ảnh sang tên miền khác; không xin phép thì không đọc lại được khung vẽ
       im.onload = () => xong(im);
       im.onerror = () => { console.warn('Không nạp được hình', k); kho.delete(k); xong(null); };
       im.src = import.meta.env.BASE_URL + danhSach[k];

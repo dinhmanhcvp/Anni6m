@@ -22,7 +22,7 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `do-dat.ts` | Đồ trong nhà theo bản lưu (`tt.nha3`), món dùng `.glb` ở `MON_GLB`, đèn, lửa, bóng chân tường, chụp hình nhỏ cho khay | |
 | `bay.ts` | Màn bày đồ: chọn, kéo, xoay, cỡ, màu, hoàn tác, tường, sàn | kéo nhiều món cùng lúc chưa có |
 | `guong.ts` | Tủ đồ và trang điểm trên nhân vật 3D | thêm món: `src/du-lieu/tu-do-3d.ts` |
-| `nguoi-glb.ts` | Nhân vật từ `public/mo-hinh/nhan-vat.glb` và lớp mặt trong `mat/`; tự lật mảnh ngược mặt; nét viền (`VIEN`, `netVien`), `nhe()` bỏ nét viền và bóng tóc khi máy chậm | động tác ôm hoa chưa dùng; tóc buộc cao, tóc tết đang ẩn; áo dài chưa ngồi được (`ngoiDuoc` trong `the-gioi.ts`) |
+| `nguoi-glb.ts` | Nhân vật từ `public/mo-hinh/nhan-vat.glb` và lớp mặt trong `src/anh-mat/` (nằm thẳng trong mã, không tải riêng); tự lật mảnh ngược mặt; nét viền (`VIEN`, `netVien`), `nhe()` bỏ nét viền và bóng tóc khi máy chậm | động tác ôm hoa chưa dùng; tóc buộc cao, tóc tết đang ẩn; áo dài chưa ngồi được (`ngoiDuoc` trong `the-gioi.ts`) |
 | `quang.ts` | Quầng sáng quanh bóng đèn, một lượt vẽ cho mọi đèn; độ sáng theo giờ | |
 | `chuyen-dong.ts` | Chuyển động: hoà động tác (tổng trọng số bằng 1), nhịp bước theo tốc độ đo từ động tác, ghim bàn chân xuống đất bằng hai khớp, lò xo tóc và váy (tự tìm chuỗi xương theo tên), thở, chớp mắt, ngoái nhìn, đổi chân trụ, ngồi xuống và đứng lên. Mọi phép mượt tính theo thời gian | mắt chưa đưa theo hướng nhìn vì vẽ liền trên ảnh mặt |
 | `sac-nguoi.ts` | Cách nhân vật bắt sáng: da ấm ở ranh giới sáng tối, quầng sáng mềm trên tóc, tính lại pháp tuyến (file `.glb` chỉ có 8 bit nên bị gãy bậc), màn sáng sau lưng lúc thay đồ | mô hình mới vẫn dùng được nếu giữ tên vật liệu `da`, `mat_mat`, `toc` |
@@ -31,6 +31,7 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `tiem-hoa.ts` | Tiệm hoa từ `mo-hinh/pho/`; tự tách mặt tiền, trần, vách để ẩn khi vào trong | mua hoa, tự bó, người bán |
 | `nha.ts` | Vỏ nhà ba phòng, mái, hiên, cửa, rèm; `du-lieu/nha-3d.ts` là cỡ phòng, danh mục đồ, cách xếp ban đầu | |
 | `dat.ts` | Mặt đất, lối đá, rào, cây, cỏ, hoa; `caoDat(x,z)`, `LUONG`, `TIEM` | |
+| `kiem-mat.ts` | Mở `the-gioi.html?kiem-mat`: vẽ thử mặt không cần WebGL, ghi lớp nào hỏng | |
 | `the-gioi.ts` | Ánh sáng (`TROI`), camera, điều khiển, va chạm, tìm đường, nút theo chỗ đứng, mưa, xích đu | |
 
 Đơn vị là mét, +Y lên trên, mặt trước hướng +Z. Nhà ở gốc toạ độ, cửa hướng +Z, cổng vườn ở z = 13, lối đá kéo tiếp về phía đông nam cho con phố. Nhân vật đi được trong vòng 21 m quanh vườn và 8 m quanh tiệm (cuối hàm `day`).
@@ -76,6 +77,9 @@ node tools/thu/chup-3d.mjs hinh.png "buoi=ngay&o=1.2,7&huong=0" 440 700 6
 
 ## Lỗi và chỗ chưa chắc
 
+- 28/12 mặt trống trên iPhone: máy chủ xem thử (raw.githack) chuyển ảnh sang tên miền khác, nên khung vẽ mặt bị khoá và không đưa lên WebGL được. Đây là suy luận từ cách máy chủ trả ảnh, chưa thấy lại trên iPhone thật. Nay các lớp mặt nằm trong mã; `soatMat()` đọc lại mặt vừa vẽ, hỏng thì dùng ảnh `mat_day_du` trong tệp `.glb` và hiện một dòng tên lớp thiếu. Đổi lớp mặt thì vẽ lại cả ảnh đó.
+- 28/12 góc nhìn: mở game thấy gần mặt (`ngam`, `hetNgam`, `GAN`), khoảng 4 giây rồi lùi; đứng yên hơn 3 giây thì quay lại phía máy; nút Ngắm gần hoặc chạm vào nhân vật để lại gần, bước đi là lùi ra.
+- Nhà hai tầng: hiện `nha.ts`, va chạm, tìm đường, `phongTai()` và cách bày đồ đều chỉ biết x, z. Thêm tầng thì mỗi chỗ đó cần thêm số tầng, và bản lưu cần thêm trường tầng cho từng món.
 - 28/12 nhà: bóng mềm dưới chân đồ nằm trong `do-dat.ts` (`tamBong`), bóng góc tường trong `nha.ts` (`bongTuong`). Cách bày mặc định có thêm sáu món; `docNha3` trong `luu.ts` chỉ thêm chúng cho nhà chưa dời món nào. Trong nhà khoảng 420 đến 460 lượt vẽ, 1,4 triệu tam giác (trước là 1,6: cây vườn thôi đổ bóng khi đứng trong nhà); nếu máy chậm, gom các tấm bóng thành một lượt vẽ là chỗ dễ giảm nhất.
 - 28/12: mô hình trong `public/mo-hinh/` lúc đó là bản B; nay là bản C2. Đã soi từng khung ở 30 và 60 hình một giây: đi, chạy, đổi hướng gấp, bậc thềm, sofa, xích đu, vẫy tay. Thử lại: `BUOC=33.3 CHUP=20,24,28 node tools/thu/chup-3d.mjs ra.png "thu&buoi=ngay" 300 420 60 "js"`.
 - 28/12 vườn: `la-cay.ts` phủ lá và hoa lên khối tán (`phuTan`, gió `gioTan`), hoa dại ít mặt `hoaDep`, cánh rơi `canhDao`; `nen-dat.ts` vẽ một ảnh nền 832 × 936 cho mặt đất quanh nhà, vật mới đặt trong vườn thì thêm bóng chân bằng `chan()` hoặc `hopToi()` trong `dat.ts`. Đứng ở lối vào: 381 lượt vẽ, 1,81 triệu mặt (trước 377 và 1,82). Chưa đo trên máy thật. Ghép ảnh trước và sau bằng `tools/thu/truoc-sau.mjs`.
