@@ -3,6 +3,7 @@ import * as T from 'three';
 import { Khoi, ngau, tron } from './khoi';
 import { TIEM } from './dat';
 import { napGlb, saoGlb } from './kho-glb';
+import { gomBong } from './nhe';
 import type { Vat } from './do-dat';
 
 const SX = TIEM.x, ZT = TIEM.z + 2.2, NEN2 = .06; // ZT: mặt tiền; lòng tiệm 6 x 5 m về phía -Z
@@ -26,12 +27,15 @@ export class TiemHoa {
     { const k = new Khoi(); // biển chỉ đường cạnh cổng
       k.nhom({ at: [2.05, 0, 14.7], xoay: [0, -.25, 0] }, () => { k.hop(.07, 1.05, .07, { at: [0, .52, 0], mau: '#fffaf2', bo: .015 }); k.cau(.05, { at: [0, 1.08, 0], mau: '#fffaf2' }); const s = new T.Shape(); s.moveTo(-.36, -.13); s.lineTo(.3, -.13); s.lineTo(.44, 0); s.lineTo(.3, .13); s.lineTo(-.36, .13); s.closePath(); k.tam(s, .03, { at: [.06, .82, .04], mau: '#e8c49a', vl: 'go', vat: .006 }); }); this.nhom.add(k.ra()); const b = bang('Tiệm hoa', .54, .19, 210, '#e8c49a', '#8a4a40'); (b.material as T.MeshStandardMaterial).transparent = false; b.position.set(2.05 + .02, .82, 14.7 + .082); b.rotation.y = -.25; this.nhom.add(b); this.vat.push({ x: 2.05, z: 14.7, w: 0, d: 0, a: 0, r: .1 }); }
     for (const [x0, z0, x1, z1] of [[-3, 0, -2.84, -5], [2.84, 0, 3, -5], [-3, -4.84, 3, -5], [-3, .02, -.56, -.14], [.56, .02, 3, -.14]]) hop((x0 + x1) / 2, (z0 + z1) / 2, Math.abs(x1 - x0), Math.abs(z1 - z0)); for (const [, x, z, a, w, d] of MON) hop(x, z, w, d, a);
-    void this.nap().catch(() => {});
+    this.xong = this.nap().catch(() => {});
   }
+  xong: Promise<void> = Promise.resolve();
   private async nap() {
     await Promise.all([...new Set(['tiem_hoa', ...MON.map((m) => m[0])])].map((f) => napGlb('pho/' + f))); const g = saoGlb('pho/tiem_hoa'); g.position.set(SX, 0, ZT); this.nhom.add(g); this.nhom.updateMatrixWorld(true); this.tach(g); this.cua = g.getObjectByName('canh_cua') ?? null; const hien = g.getObjectByName('mai_hien'); if (hien) this.phan.push({ o: hien, ra: null });
-    for (const [f, x, z, a] of MON) { const m = saoGlb('pho/' + f); m.position.set(SX + x, z < 0 ? .03 : .03, ZT + z); m.rotation.y = a; this.quanh.add(m); } this.nhom.add(this.quanh);
+    for (const [f, x, z, a] of MON) { const m = saoGlb('pho/' + f); m.position.set(SX + x, z < 0 ? .03 : .03, ZT + z); m.rotation.y = a; this.quanh.add(m); } this.nhom.add(this.quanh); this.nheBot();
   }
+  private nheBot() { const k = [...this.phan.map((p) => p.o), this.quanh, ...(this.cua ? [this.cua] : [])]; for (const g of k) g.userData.bongRieng = true; for (const g of [...k, this.nhom]) gomBong(g, .05); this.khiXong(this.nhom); }
+  khiXong: (g: T.Group) => void = () => {};
   /** Chia lưới căn tiệm theo chỗ đứng của từng tam giác: phía trên, mặt tiền, ba vách, còn lại. */
   private tach(g: T.Group) {
     const luoi: T.Mesh[] = []; g.traverse((o) => { if (o instanceof T.Mesh && !this.cuaCua(o)) luoi.push(o); }); const nh: [string, [number, number] | null][] = [['tren', null], ['truoc', [0, 1]], ['trai', [-1, 0]], ['phai', [1, 0]], ['sau', [0, -1]]], cum = new Map(nh.map(([k, ra]) => { const o = new T.Group(); this.nhom.add(o); this.phan.push({ o, ra }); return [k, o]; })); const v = [new T.Vector3(), new T.Vector3(), new T.Vector3()];

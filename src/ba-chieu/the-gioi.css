@@ -30,3 +30,8 @@
 .hang-cuoi .nut { flex: 1; max-width: 190px; justify-content: center; }
 .khong { display: block; width: 46%; aspect-ratio: 1; border-radius: 50%; border: 2px dashed #d9b9a8; }
 .o-hinh:has(.khong) { display: grid; place-items: center; }
+
+/* Bản 3D: không làm mờ nền sau nút, vì điện thoại phải tính lại lớp mờ mỗi khung hình */
+.kinh { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.can, .can i { will-change: transform; }
+.do-so { position: absolute; left: 10px; top: calc(var(--tren, env(safe-area-inset-top, 0px)) + 64px); z-index: 20; padding: 6px 10px; border-radius: 12px; background: rgba(60, 40, 34, .78); color: #fff8ee; font: 600 12px/1.45 ui-monospace, Menlo, monospace; white-space: pre; pointer-events: none; }

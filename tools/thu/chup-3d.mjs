@@ -2,7 +2,7 @@
 import { JSDOM } from 'jsdom'; import fs from 'fs'; 
 import { createCanvas, loadImage, Path2D, DOMMatrix } from '@napi-rs/canvas';
 const createGL=(await import('gl')).default;
-const D=new URL('../../dist/',import.meta.url).pathname;const [,,ten,query='',W=450,H=900,soKhung=4,them='']=process.argv;const w=+W,h=+H;
+const D=process.env.DIST||new URL('../../dist/',import.meta.url).pathname;const [,,ten,query='',W=450,H=900,soKhung=4,them='']=process.argv;const w=+W,h=+H;
 const html=fs.readFileSync(D+'the-gioi.html','utf8');const js=html.match(/src="\.\/(assets\/[^"]+)"/)[1];
 const dom=new JSDOM('<main id="khung"><canvas id="canh"></canvas></main>',{url:'https://nha.test/the-gioi.html?'+query,pretendToBeVisual:false});const win=dom.window;
 const G=globalThis;for(const k of['window','document','location','HTMLElement','HTMLCanvasElement','HTMLTextAreaElement','Element','Node','getComputedStyle','MutationObserver','HTMLImageElement','Event','MouseEvent','CustomEvent','localStorage'])G[k]=k==='window'?win:win[k];

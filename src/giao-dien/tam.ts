@@ -27,7 +27,7 @@ export function theKyNiem(k: { tieuDe: string; loi: string }, dong: () => void):
   return h('div', { class: 'the', role: 'dialog', 'aria-label': k.tieuDe }, h('div', { class: 'anh' }, hinhNho('tim'), 'Ảnh của hai đứa'), h('div', { class: 'ten-tay' }, k.tieuDe), h('div', { class: 'loi' }, k.loi), h('button', { type: 'button', class: 'nut-dai phu', onclick: () => { amThanh.phat('giay'); dong(); } }, 'Cất vào sổ'));
 }
 
-export interface NoiCai { tt: () => TienTrinh; daDoi(): void; doiBuoi(b: TienTrinh['cai']['buoi']): void; thay(t: TienTrinh): void; lamLai(): void; dong(): void; bao(s: string): void }
+export interface NoiCai { tt: () => TienTrinh; daDoi(): void; doiBuoi(b: TienTrinh['cai']['buoi']): void; thay(t: TienTrinh): void; lamLai(): void; dong(): void; bao(s: string): void; hienSo?: { dang(): boolean; doi(co: boolean): void } }
 export function caiDat(noi: NoiCai): HTMLElement {
   const c = noi.tt().cai;
   const nam = h('div', { class: 'nam', role: 'group', 'aria-label': 'Trời trong game' });
@@ -54,11 +54,12 @@ export function caiDat(noi: NoiCai): HTMLElement {
     noi.thay(t);
   });
   const lai = chac(h('button', { type: 'button', class: 'nut-dai phu' }, 'Làm lại từ đầu'), 'Xoá hết và làm lại?', noi.lamLai);
+  const so = noi.hienSo, chuSo = () => (so?.dang() ? 'Tắt số đo khung hình' : 'Hiện số đo khung hình'), oSo = h('button', { type: 'button', class: 'nut-dai phu' }, chuSo()); oSo.addEventListener('click', () => { so?.doi(!so.dang()); oSo.textContent = chuSo(); });
   return h('div', { class: 'tam', role: 'dialog', 'aria-label': 'Cài đặt' },
     h('header', {}, h('h2', {}, 'Cài đặt'), nut('dong', 'Đóng', noi.dong)),
     h('section', {}, h('h3', {}, 'Trời trong game'), nam),
     h('section', {}, h('h3', {}, 'Âm thanh'), thanhKeo('Nhạc nền', c.nhac, (v) => { noi.tt().cai.nhac = v; amThanh.muc(v, noi.tt().cai.tieng); }, () => noi.daDoi()), thanhKeo('Tiếng động', c.tieng, (v) => { noi.tt().cai.tieng = v; amThanh.muc(noi.tt().cai.nhac, v); }, () => { amThanh.phat('nhac-len'); noi.daDoi(); })),
     h('section', {}, h('h3', {}, 'Lưu nhà'), h('p', {}, 'Game tự lưu trên máy này sau mỗi thao tác. Muốn mang nhà sang máy khác hoặc giữ một bản dự phòng thì chép mã dưới đây. Ảnh bạn tự thêm vào sổ chỉ có trong file sao lưu.'), oMa, h('div', { class: 'chia' }, chep, tai)),
     h('section', {}, h('h3', {}, 'Mở nhà đã lưu'), oDan, file, h('div', { class: 'chia' }, h('button', { type: 'button', class: 'nut-dai phu', onclick: () => file.click() }, 'Chọn file'), mo)),
-    h('section', {}, h('h3', {}, 'Giữ nhà cho chắc'), h('p', {}, 'Thêm trang này ra màn hình chính rồi mở từ đó, máy sẽ ít khi tự xoá dữ liệu hơn.'), lai));
+    h('section', {}, h('h3', {}, 'Giữ nhà cho chắc'), h('p', {}, 'Thêm trang này ra màn hình chính rồi mở từ đó, máy sẽ ít khi tự xoá dữ liệu hơn.'), lai), so ? h('section', {}, h('h3', {}, 'Khi thấy game bị giật'), h('p', {}, 'Bật số đo, đi lại một lúc rồi chụp màn hình.'), oSo) : '');
 }

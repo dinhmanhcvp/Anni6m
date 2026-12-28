@@ -138,7 +138,7 @@ Nhân vật là hình minh hoạ gốc, không mô phỏng khuôn mặt người
 | NH-15 | Ban công | Trên hiên, trước phòng ngủ | P3 | vào game 28/12: bước ra được từ phòng ngủ | |
 | NH-16 | Ba kiểu nhà trên cùng khung | Ngói đỏ, gỗ trắng mái xanh, gạch hồng mái dốc | P1 | vào game 28/12: bốn kiểu màu mái, tường, cửa, đổi ngoài vườn; dáng mái khác chưa | sau NH-12 |
 | NH-17 | Cảnh núi nhìn từ ban công | Núi mây kiểu Tam Đảo, núi đá vôi kiểu Ninh Bình; lớp phẳng nhẹ, mây trôi chậm | P2 | vào game 28/12: ba đỉnh núi mây có thị trấn nhỏ, dãy núi đá vôi và dòng sông có thuyền, nút Ngắm núi; chưa đi tới được | từ 29/12 |
-| NH-18 | Nhà hiện đại ấm cúng | Tường kem, gỗ ấm, kính lớn, sân thượng có giàn hoa, sân nhiều cây hoa và xích đu; giữ mặt bằng 6 phòng | P1 | hình xem trước đã gửi 28/12, chờ duyệt | sau NH-12 |
+| NH-18 | Nhà hiện đại ấm cúng | Tường kem, gỗ ấm, kính lớn, sân thượng có giàn hoa, sân nhiều cây hoa và xích đu; giữ mặt bằng 6 phòng | P1 | đã duyệt 29/12; mô hình nhà và sân sẵn sàng, chờ ghép vào game | sau NH-12 |
 
 ## 8. Đồ trong nhà (DO)
 
@@ -284,7 +284,7 @@ Mỗi cảnh: một món đồ, một động tác tay, ảnh thật hiện ra, 
 | TN-18 | Mưa | | P2 | vào game | B10 |
 | TN-19 | Nhạc nền, tiếng động | Tắt được, bật sau cú chạm đầu | P1 | vào game: có nút chỉnh ở cả hai bản | B9 |
 | TN-20 | Mèo dẫn đường | | P2 | chưa | B10 |
-| TN-21 | Chạy mượt trên điện thoại | Từ 30 khung hình mỗi giây trên máy tầm trung | P1 | đang: tự hạ độ nét khi máy yếu; chưa đo trên máy thật | B11 |
+| TN-21 | Chạy mượt trên điện thoại | Từ 30 khung hình mỗi giây trên máy tầm trung | P1 | đang: 29/12 cảnh nhẹ còn khoảng một nửa, mọi khung nặng như nhau, vuốt đi liền mạch, tự hạ nét, có số đo trong Cài đặt; chờ thử trên iPhone thật | B11 |
 | TN-22 | Đưa lên Vercel | Mở được bằng link, có noindex | P1 | chưa | B12 |
 | TN-23 | Phối váy cưới tại bục | Chọn từng phần, mặc thử hoặc trưng trên giá | P1 | vào game 28/12 |  |
 | TN-24 | Đổi kiểu dáng từng món đồ | Hàng Kiểu trong khay bày đồ, giữ chỗ và góc quay | P1 | vào game 28/12: ba thẻ Kiểu, Màu, Chất liệu; giữ chỗ, hướng, màu gần nhất, đồ đặt bên trên |  |

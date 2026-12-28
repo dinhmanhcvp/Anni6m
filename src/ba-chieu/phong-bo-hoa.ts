@@ -1,5 +1,6 @@
 // Phòng hoa 3D: hai kệ lớn giữ các bó đã tặng, bó đặc biệt trên bệ giữa phòng, một lọ trống chờ bó kế tiếp.
 import * as T from 'three';
+import { gomBong } from './nhe';
 import { boHoa3, type BoHoa3 } from '../du-lieu/phong-hoa';
 import { h, nut } from '../giao-dien/chung';
 import { amThanh } from '../am-thanh';
@@ -22,6 +23,7 @@ export class PhongBoHoa {
     return (this.xongNhe ??= (async () => {
       await Promise.all(['do/ke_hoa', 'do/be_trung_bay', 'do/lo_trong', 'do/the_loi_nhan'].map(napGlb)); for (const [x, z] of KE) { const g = saoGlb('do/ke_hoa'); g.position.set(x, SAN, z); this.nhom.add(g); } const b = saoGlb('do/be_trung_bay'); b.scale.set(1.12, 1.3, 1.12); b.position.set(BE.x, SAN, BE.z); this.nhom.add(b);
       await Promise.all(this.cho.map(async (c, i) => { const g = new T.Group(); g.position.set(c.x, c.y, c.z); if (c.bo) { await napGlb(`bo-hoa/bo-${c.bo.ma}-nhe`); const m = new T.Mesh(gopGlb(`bo-hoa/bo-${c.bo.ma}-nhe`), this.vl); m.castShadow = m.receiveShadow = true; m.name = 'nhe'; g.add(m); g.scale.setScalar(c.bo.giua ? 1.18 : c.bo.ma === 'l' ? .8 : .9); const the = saoGlb('do/the_loi_nhan'); the.position.set(c.x + (c.bo.giua ? .3 : .19), c.y + .01, c.z + (c.bo.giua ? .3 : .14)); the.rotation.y = -.25; if (!c.bo.giua) this.nhom.add(the); } else { g.add(saoGlb('do/lo_trong')); g.scale.setScalar(1.5); } this.hinh[i] = g; this.nhom.add(g); }));
+      for (const c of this.nhom.children) if (!c.userData.bongRieng) { gomBong(c, .03); c.userData.bongRieng = true; }
     })());
   }
   cham(tia: T.Raycaster): number { const c = tia.intersectObjects(this.tay, false)[0]; return c ? c.object.userData.cho : -1; }

@@ -1,6 +1,7 @@
 // Phòng thay đồ váy cưới: bục tròn giữa phòng có đèn quanh, vòng đèn treo, ba gương vòm soi được, giá treo áo, chỗ trang điểm.
 // Váy trên giá và váy mặc trên người dùng chung một bộ lưới (tệp vay-cuoi.glb), mỗi phần một lưới nên phối tự do.
 import * as T from 'three';
+import { LOP_GUONG } from './nhe';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { BUC_CUOI, CHAN_CUOI, HOA_CUOI, KHAN_CUOI, MAU_CUOI, TAY_CUOI, THAN_CUOI, type PhanCuoi } from '../du-lieu/vay-cuoi';
 import type { BoCuoi } from '../luu';
@@ -61,7 +62,7 @@ export class PhongThayDo {
     // gương: vẽ lại căn phòng một lần cho cả ba tấm; máy yếu thì thay bằng tấm bạc mờ
     const gop = new T.BufferGeometry(); { const p: number[] = [], n: number[] = [], u: number[] = [], ix: number[] = []; for (const q of kinh) { const o = p.length / 3; p.push(...q.getAttribute('position').array); n.push(...q.getAttribute('normal').array); u.push(...q.getAttribute('uv').array); ix.push(...Array.from(q.index!.array, (i) => i + o)); } gop.setAttribute('position', new T.Float32BufferAttribute(p, 3)); gop.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); gop.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); gop.setIndex(ix); }
     this.guongMo = new T.Mesh(gop, new T.MeshStandardMaterial({ color: '#e9dcd6', roughness: .2, metalness: .1, emissive: '#c9a79c', emissiveIntensity: .25 })); this.guongMo.position.z = -2.137; g.add(this.guongMo);
-    try { const r = new Reflector(gop, { textureWidth: 640, textureHeight: 640, multisample: 0, clipBias: .003, color: '#eee2da' }); r.position.z = -2.135; const cu = r.onBeforeRender; r.onBeforeRender = (...a) => { const tra = anKhiSoi(), b2 = ve.localClippingEnabled; try { cu.apply(r, a); } finally { ve.localClippingEnabled = b2; tra(); } }; this.guong = r; g.add(r); this.guongMo.visible = false; } catch (e) { console.warn('Không dựng được gương', e); }
+    try { const r = new Reflector(gop, { textureWidth: 640, textureHeight: 640, multisample: 0, clipBias: .003, color: '#eee2da' }); r.position.z = -2.135; const lay = r.getReflectionCamera.bind(r); r.getReflectionCamera = (c: T.Camera) => { const q = lay(c); q.layers.set(LOP_GUONG); return q; }; const nen = new T.Color('#f7d9cf'), nenCu = new T.Color(); const cu = r.onBeforeRender; r.onBeforeRender = (...a) => { const tra = anKhiSoi(), b2 = ve.localClippingEnabled, a2 = ve.getClearAlpha(); ve.getClearColor(nenCu); ve.setClearColor(nen, 1); try { cu.apply(r, a); } finally { ve.localClippingEnabled = b2; ve.setClearColor(nenCu, a2); tra(); } }; this.guong = r; g.add(r); this.guongMo.visible = false; } catch (e) { console.warn('Không dựng được gương', e); }
     this.gia.scale.setScalar(1.12); this.gia.position.y = BUC; g.add(this.gia);
     const w = (x: number, z: number, W: number, D: number, r?: number): Vat => ({ x: TAM.x + x, z: TAM.z + z, w: W, d: D, a: 0, ...(r ? { r } : {}) });
     this.vat = [w(0, 0, 0, 0, .98), w(0, -2.12, 4.6, .16), w(-2.02, -1.22, .5, 1.36), w(2.06, 1.32, .66, 1.24), w(1.98, -.72, .84, 1.02), w(.95, 1.72, 0, 0, .3), w(-2.02, 1.78, 0, 0, .28)];
