@@ -25,13 +25,13 @@ export function caoDat(x: number, z: number): number {
   const l = xaLoi(x, z), pha = Math.min(1, Math.max(0, (l - 1.2) / 4)); const doi = Math.min(1, d / 26); const bangP = T.MathUtils.smoothstep(Math.hypot(Math.max(0, Math.abs(x - TIEM.x) - 4.4), Math.max(0, Math.abs(z - TIEM.z - .6) - 3.4)), .2, 3.5);
   return (nhieu(x * .06 + 9, z * .06) * 3.4 * doi + (nhieu(x * .16, z * .16 + 4) - .5) * .5 * Math.min(1, d / 5) + Math.max(0, d - 14) * .1) * pha * bangP - .035 * (1 - bangP) + (nhieu(x * .35, z * .35) - .5) * .05;
 }
-const trongNen = (x: number, z: number, le = 0) => Math.abs(x - TIEM.x) < 5.2 + le && z > TIEM.z - 2.9 - le && z < TIEM.z + 4 + le || Math.abs(x) < 3.6 + le && Math.abs(z) < 3 + le || x > -8.3 - le && x < 8.7 + le && z > -3 - le && z < 2.15 + le || Math.abs(x - 1.35) < 1.35 + le && z > 0 && z < 4.5 + le;
+let nenMoi = false; const trongNen = (x: number, z: number, le = 0) => nenMoi && Math.abs(x) < 3.5 + le && z > 0 && z < 4.12 + le || Math.abs(x - TIEM.x) < 5.2 + le && z > TIEM.z - 2.9 - le && z < TIEM.z + 4 + le || Math.abs(x) < 3.6 + le && Math.abs(z) < 3 + le || x > -8.3 - le && x < 8.7 + le && z > -3 - le && z < 2.15 + le || Math.abs(x - 1.35) < 1.35 + le && z > 0 && z < 4.5 + le;
 const trongLuong = (x: number, z: number, le = 0) => Math.abs(x - LUONG.x) < LUONG.w / 2 + le && Math.abs(z - LUONG.z) < LUONG.d / 2 + le;
 
 const XANH = ['#86b35f', '#9cc56d', '#74a457'], CAT = '#e8cfa2';
 export const mauCo = (x: number, z: number) => { const a = nhieu(x * .22, z * .22), b = nhieu(x * .9 + 5, z * .9); return new T.Color(XANH[0]).lerp(new T.Color(XANH[1]), a).lerp(new T.Color(XANH[2]), b * .5).lerp(new T.Color('#c3cf74'), Math.max(0, nhieu(x * .13 + 30, z * .13) - .6) * 1.1); };
 
-export function dungVuon() {
+export function dungVuon(moi = false) { nenMoi = moi;
   const goc = new T.Group(); goc.name = 'vuon'; const toi: VetToi[] = [], khomCay: Khom[] = [], khomBui: Khom[] = [];
   const chan = (x: number, z: number, r: number, mem = .16, dam = .5) => toi.push({ x, z, r, mem, dam }), hopToi = (x: number, z: number, r: number, d: number, goc = 0, mem = .2, dam = .45) => toi.push({ x, z, r, d, goc, mem, dam });
   // ---------- Mặt đất: lưới dày ở gần, thưa ở xa ----------
@@ -60,7 +60,7 @@ export function dungVuon() {
 
   // ---------- Bồn, luống, ghế, đèn ----------
   { const k = new Khoi(), r = ngau(66);
-    k.nhom({ at: [-1.35, 0, 3.36] }, () => { bonDat(k, 3.6, .8, r); }); hopToi(-1.35, 3.36, 1.8, .4, 0, .28, .5); hopToi(0, 0, 3.42, 2.82, 0, .55, .5); hopToi(.2, -.42, 8.2, 2.3, 0, .55, .5); hopToi(LUONG.x, LUONG.z, LUONG.w / 2 + .05, LUONG.d / 2 + .05, 0, .22, .5);
+    if (moi) hopToi(0, 3.45, 3.5, .66, 0, .3, .5); else { k.nhom({ at: [-1.35, 0, 3.36] }, () => { bonDat(k, 3.6, .8, r); }); hopToi(-1.35, 3.36, 1.8, .4, 0, .28, .5); } hopToi(0, 0, 3.42, 2.82, 0, .55, .5); hopToi(.2, -.42, 8.2, 2.3, 0, .55, .5); hopToi(LUONG.x, LUONG.z, LUONG.w / 2 + .05, LUONG.d / 2 + .05, 0, .22, .5);
     // luống trồng, viền gạch
     { const { x, z, w, d } = LUONG; const vien = (cx: number, cz: number, dai: number, doc: boolean) => { const n = Math.round(dai / .27); for (let i = 0; i < n; i++) { const q = -dai / 2 + (i + .5) * dai / n; k.nhom({ at: [cx + (doc ? 0 : q), .05, cz + (doc ? q : 0)], xoay: [0, doc ? nua : 0, 0] }, () => k.hop(dai / n - .014, .15, .11, { mau: tron('#d98d6d', '#b8674f', r()), vl: 'vua', bo: .022, toi: .25 })); } }; vien(x, z - d / 2, w, false); vien(x, z + d / 2, w, false); vien(x - w / 2, z, d, true); vien(x + w / 2, z, d, true); for (let i = 0; i < 6; i++) { const zz = z - d / 2 + .4 + i * .72; k.ong([[x - w / 2 + .22, 0, zz], [x, 0, zz], [x + w / 2 - .22, 0, zz]], .25, { mau: '#6b4531', mauTren: '#946548', vl: 'vua', seg: 12, doan: 18, co: [1, .27, 1], at: [0, .01, 0] }); for (let q = 0; q < 34; q++) { const xx = x - w / 2 + .3 + r() * (w - .6), R = .018 + r() * r() * .05; k.them(bong(R, q + i * 40, .3, 0, .8), { at: [xx, .05 + r() * .012, zz + (r() - .5) * .3], mau: tron('#6d4630', '#a87855', r()), vl: 'vua' }); } } }
     // ghế dài dưới gốc cây
@@ -69,14 +69,14 @@ export function dungVuon() {
     // bóng chân xích đu
     for (const a of [-.94, .94]) for (const b of [-.5, .5]) chan(6.4 + a, 9.9 + b, .06, .2, .6); hopToi(6.4, 9.9, .72, .2, 0, .5, .3);
     // đèn vườn
-    for (const [x, z] of [[2.55, 5.6], [-1.35, 9.6], [1.75, 11.4]] as V2[]) { denVuon(k, x, z); chan(x, z, .08, .22, .62); }
+    if (!moi) for (const [x, z] of [[2.55, 5.6], [-1.35, 9.6], [1.75, 11.4]] as V2[]) { denVuon(k, x, z); chan(x, z, .08, .22, .62); }
     // chậu hoa hai bên bậc
     for (const s of [-1, 1]) k.nhom({ at: [1.35 + s * 1.05, 0, 4.62] }, () => { chan(1.35 + s * 1.05, 4.62, .13, .22, .6); k.tien([[0, 0], [.13, 0], [.2, .24], [.225, .25], [.225, .3], [.19, .3], [.18, .27], [0, .27]], { mau: '#cf7f5e', vl: 'vua', toi: .2, seg: 22 }); bonTron(k, .2, .28, 40 + s); });
     goc.add(k.ra()); }
 
   // ---------- Cây ----------
   goc.add(cayHoa(CAY_HOA[0], CAY_HOA[1], 1));
-  { const k = new Khoi(); for (const [x, z, s, h] of [[-9.2, 4.7, 1.05, 3], [-8.6, -5.0, 1.2, 8], [9.0, -5.0, 1.15, 5], [9, 11.4, .9, 12], [-9, 12, .85, 14]] as const) { cayTron(k, x, z, s, h, khomCay); chan(x, z, .16 * s, .6, .6); } for (const [x, z, h] of [[4.5, 2.75, 1], [8.15, 2.7, 2], [2.2, -3.7, 3], [-4.45, 2.75, 4], [-7.8, 2.7, 5]] as const) { bui(k, x, z, h, khomBui); chan(x, z, .42, .4, .6); } goc.add(k.ra()); chan(CAY_HOA[0], CAY_HOA[1], .3, .7, .62);
+  if (!moi) { const k = new Khoi(); for (const [x, z, s, h] of [[-9.2, 4.7, 1.05, 3], [-8.6, -5.0, 1.2, 8], [9.0, -5.0, 1.15, 5], [9, 11.4, .9, 12], [-9, 12, .85, 14]] as const) { cayTron(k, x, z, s, h, khomCay); chan(x, z, .16 * s, .6, .6); } for (const [x, z, h] of [[4.5, 2.75, 1], [8.15, 2.7, 2], [2.2, -3.7, 3], [-4.45, 2.75, 4], [-7.8, 2.7, 5]] as const) { bui(k, x, z, h, khomBui); chan(x, z, .42, .4, .6); } goc.add(k.ra()); chan(CAY_HOA[0], CAY_HOA[1], .3, .7, .62);
     for (let i = 0; i < khomCay.length; i += 6) { const la = phuTan(khomCay.slice(i, i + 6), chumLa(.205, .125), 48, ['#5b9a52', '#67a557', '#4f8d50'], ['#a9d470', '#bfe083', '#94c866'], 311 + i, { co: [.75, 1.35] }); la.name = 'la-cay'; goc.add(la); } const lb = phuTan(khomBui, chumLa(.125, .078), 95, ['#5b9a52', '#67a557'], ['#a5d070', '#badd86'], 313, { co: [.75, 1.3], luc: .02 }); lb.name = 'la-bui'; goc.add(lb); }
   // rừng thông, cây xa
   { const g = thongHinh(), tr: T.Matrix4[] = [], mc: T.Color[] = [], r = ngau(91); let n = 0; while (tr.length < 170 && n++ < 4000) { const a = r() * nua * 4, R = 27 + r() * r() * 46, x = Math.cos(a) * R, z = 6 + Math.sin(a) * R; if (xaLoi(x, z) < 3.2 || xaSong(x, z) < 5) continue; const s = .7 + r() * .8; tr.push(new T.Matrix4().compose(new T.Vector3(x, caoDat(x, z) - .1, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), r() * 7), new T.Vector3(s, s * (.9 + r() * .4), s))); mc.push(new T.Color(tron('#7fb37c', '#b2d6ac', Math.min(1, (R - 24) / 40 + r() * .25)))); } const im = new T.InstancedMesh(g, chatLieu('mo'), tr.length); tr.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, mc[i]); }); im.name = 'thong'; goc.add(im); }

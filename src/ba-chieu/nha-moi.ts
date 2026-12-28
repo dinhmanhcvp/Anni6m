@@ -1,0 +1,40 @@
+// Nhà hiện đại ấm cúng: vỏ nhà và cây sân từ mô hình; sáu phòng bên trong vẫn do nha.ts dựng, chỉ đổi lỗ cửa cho khớp.
+import * as T from 'three';
+import { napGlb } from './kho-glb';
+import { LOP_BONG } from './nhe';
+
+export interface LoCua { x: number; y: number; w: number; h: number; vom?: boolean }
+/** Lỗ cửa của từng mảng tường ngoài, trong toạ độ riêng của mảng tường (theo nha_moi_lo.json). */
+export const LO_MOI: Record<string, LoCua[]> = {
+  tang1_tuong_nam_khach: [{ x: 0, y: 0, w: 5.5, h: 2.42 }], tang1_tuong_nam_bep: [{ x: 0, y: .8, w: 3, h: 1.55 }], tang1_tuong_nam_hoa: [{ x: 0, y: .42, w: 4, h: 2 }],
+  tang1_tuong_tay_bep: [{ x: -.6, y: .9, w: 1.1, h: 1.2 }], tang1_tuong_dong_hoa: [{ x: 0, y: .86, w: 1.45, h: 1.4, vom: true }], tang1_tuong_bac_khach: [{ x: 0, y: .86, w: 1.75, h: 1.55, vom: true }], tang1_tuong_bac_bep: [], tang1_tuong_bac_hoa: [],
+  tang2_tuong_nam_ngu: [{ x: 0, y: 0, w: 5, h: 2.36 }], tang2_tuong_nam_doc: [{ x: .71, y: .62, w: 2.2, h: 1.65 }], tang2_tuong_nam_thay: [{ x: 1.05, y: .35, w: 2.1, h: 1.91, vom: true }, { x: -1.35, y: .35, w: 1.4, h: 1.9 }],
+  tang2_tuong_tay_doc: [{ x: -.45, y: .9, w: 1.1, h: 1.2 }], tang2_tuong_dong_thay: [], tang2_tuong_bac_ngu: [{ x: -1.9, y: .9, w: .95, h: 1.3, vom: true }, { x: 1.9, y: .9, w: .95, h: 1.3, vom: true }], tang2_tuong_bac_doc: [], tang2_tuong_bac_thay: [],
+};
+/** Hiên gỗ trước nhà và bậc đá. */
+export const HIEN = { x: 3.45, z0: 2.6, z1: 4.09, y: .19 }, BAC = { x0: .33, x1: 2.38, z0: 4.09, z1: 4.44, y: .1 };
+export type ChoCay = Record<string, [number, number, number, number][]>;
+
+/** Lá hai mặt giữ pháp tuyến đã dựng, để tán lá không có mảng nâu tối. */
+const giuPhap = (m: T.Material) => { if (!/^la_/.test(m.name) || m.userData.giu) return; m.userData.giu = true; m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0;\n vec3 normal = normalize( vNormal );\n vec3 nonPerturbedNormal = normal;'); }; m.customProgramCacheKey = () => 'la-giu-phap'; m.needsUpdate = true; };
+
+export class NhaMoi {
+  readonly nha = new T.Group(); readonly san = new T.Group(); cho: ChoCay = {}; private nut = new Map<string, T.Object3D>(); private kinh: T.Mesh | null = null; private kinhDuoi: T.Mesh | null = null; private cua: T.Object3D | null = null; private hat: T.MeshStandardMaterial[] = [];
+  async nap(cao: (x: number, z: number) => number) {
+    const [nha, san, cho] = await Promise.all([napGlb('nha/nha_moi'), napGlb('nha/san_moi'), fetch('./mo-hinh/nha/san_moi.json').then((r) => r.json() as Promise<ChoCay>)]); this.nha.name = 'nha-moi'; this.san.name = 'san-moi'; this.nha.add(nha);
+    const vat = (m: T.MeshStandardMaterial) => { giuPhap(m); if (m.name === 'kinh_nha' && !m.emissiveMap) { m.emissiveMap = m.map; m.emissive = new T.Color('#fff'); m.color.set('#8a8a8a'); m.needsUpdate = true; } if (m.name === 'den_hat' && !this.hat.includes(m)) this.hat.push(m); };
+    nha.traverse((o) => { if (!(o instanceof T.Mesh)) return; const m = o.material as T.MeshStandardMaterial; vat(m); o.castShadow = false; o.receiveShadow = m.name === 'vo_nha'; if (o.name === 'nha_bong') { o.castShadow = true; o.layers.set(LOP_BONG); o.material = new T.MeshBasicMaterial(); } if (o.name === 'kinh') this.kinh = o; });
+    if (this.kinh) { /* tách kính tầng dưới, để đứng trên lầu nhìn xuống vẫn thấy cửa kính */ const g = this.kinh.geometry, y = g.getAttribute('position'), a: number[] = [], b: number[] = [], v = new T.Vector3(); this.kinh.updateWorldMatrix(true, false); const x = g.index!; for (let i = 0; i < x.count; i += 3) { const t = [x.getX(i), x.getX(i + 1), x.getX(i + 2)]; (v.fromBufferAttribute(y, t[0]).applyMatrix4(this.kinh.matrixWorld).y < 3 ? a : b).push(...t); } const d = g.clone(), c = g.clone(); d.setIndex(a); c.setIndex(b); this.kinhDuoi = new T.Mesh(d, this.kinh.material); this.kinhDuoi.position.copy(this.kinh.position); this.kinhDuoi.quaternion.copy(this.kinh.quaternion); this.kinhDuoi.scale.copy(this.kinh.scale); this.kinhDuoi.name = 'kinh_duoi'; this.kinh.geometry = c; nha.add(this.kinhDuoi); }
+    for (const o of nha.children) this.nut.set(o.name, o); const c0 = nha.getObjectByName('cua_chinh'); this.cua = c0 ?? null; for (const [ten, o] of [...this.nut]) if (!o.name) this.nut.delete(ten);
+    const mt = new T.Matrix4(), q = new T.Quaternion(), tr = new T.Vector3(0, 1, 0), p = new T.Vector3(), co = new T.Vector3(); san.updateMatrixWorld(true);
+    for (const [ten, ds] of Object.entries(cho)) { if (!Array.isArray(ds)) continue; this.cho[ten] = ds; for (const n of [ten, ten + '_den', ten + '_bong']) { const l = san.getObjectByName(n) as T.Mesh | undefined; if (!l) continue; const bong = n.endsWith('_bong'); if (!bong) vat(l.material as T.MeshStandardMaterial);
+      const im = new T.InstancedMesh(l.geometry, bong ? new T.MeshBasicMaterial() : (l.material as T.Material), ds.length); ds.forEach(([x, z, a, s], i) => { mt.compose(p.set(x, cao(x, z), z), q.setFromAxisAngle(tr, a), co.set(s, s, s)).multiply(l.matrixWorld); im.setMatrixAt(i, mt); }); im.name = n; im.castShadow = bong; im.receiveShadow = !bong && !n.startsWith('cay'); if (bong) { im.layers.set(LOP_BONG); im.raycast = () => {}; } im.computeBoundingSphere(); this.san.add(im); } }
+  }
+  /** Chỗ các đèn cọc và đèn tường, để đặt quầng sáng. */
+  den(): [number, number, number][] { return [...(this.cho.den_coc ?? []).map(([x, z]): [number, number, number] => [x, z, .56]), [-2.97, 2.95, 4.64], [2.97, 2.95, 4.64]]; }
+  /** Ngoài sân: vỏ nhà kèm kính vẽ sẵn. Trong nhà: chỉ mảng tường nào phòng đang hiện thì vỏ ngoài mới hiện theo. */
+  cap(tt: { ngoai: boolean; kinh: boolean; tang: number; tuong: (ma: string) => boolean; truoc: boolean; mo: number; toi: number; dem: number }) {
+    for (const [ten, o] of this.nut) { let v = true; if (ten === 'nha_bong') v = tt.ngoai; else if (ten === 'kinh') v = tt.ngoai && tt.kinh; else if (ten === 'kinh_duoi') v = tt.ngoai ? tt.kinh : tt.tang === 1; else if (!tt.ngoai) { if (/^(mai|san_thuong|day_den|cua_tum)/.test(ten)) v = false; else if (/^tang[12]_/.test(ten)) v = (tt.tang === 1 || ten[4] === '1') && tt.tuong(ten.replace(/_la$/, '')); else if (/^(ban_cong|dai_giua|den_tuong)/.test(ten)) v = tt.tang === 1; else if (ten === 'cua_chinh') v = tt.truoc; } o.visible = v; }
+    if (this.cua) this.cua.rotation.y = tt.mo * 1.75; if (this.kinh) (this.kinh.material as T.MeshStandardMaterial).emissiveIntensity = T.MathUtils.lerp(.35, .82, tt.toi); for (const m of this.hat) { m.emissive.copy(m.color); m.emissiveIntensity = T.MathUtils.lerp(.25, 1.1, tt.toi); }
+  }
+}

@@ -136,9 +136,9 @@ Nhân vật là hình minh hoạ gốc, không mô phỏng khuôn mặt người
 | NH-13 | Bếp và bàn ăn | Chỗ phòng ngủ cũ, tầng dưới | P2 | vào game 28/12: một bộ cố định, chưa dời được | |
 | NH-14 | Góc đọc sách, dán scrapbook | Tầng trên, cạnh cầu thang | P2 | vào game 28/12 | |
 | NH-15 | Ban công | Trên hiên, trước phòng ngủ | P3 | vào game 28/12: bước ra được từ phòng ngủ | |
-| NH-16 | Ba kiểu nhà trên cùng khung | Ngói đỏ, gỗ trắng mái xanh, gạch hồng mái dốc | P1 | vào game 28/12: bốn kiểu màu mái, tường, cửa, đổi ngoài vườn; dáng mái khác chưa | sau NH-12 |
+| NH-16 | Ba kiểu nhà trên cùng khung | Ngói đỏ, gỗ trắng mái xanh, gạch hồng mái dốc | P1 | vào game 28/12: bốn kiểu màu mái, tường, cửa, đổi ngoài vườn; thêm kiểu nhà hiện đại 29/12 | sau NH-12 |
 | NH-17 | Cảnh núi nhìn từ ban công | Núi mây kiểu Tam Đảo, núi đá vôi kiểu Ninh Bình; lớp phẳng nhẹ, mây trôi chậm | P2 | vào game 28/12: ba đỉnh núi mây có thị trấn nhỏ, dãy núi đá vôi và dòng sông có thuyền, nút Ngắm núi; chưa đi tới được | từ 29/12 |
-| NH-18 | Nhà hiện đại ấm cúng | Tường kem, gỗ ấm, kính lớn, sân thượng có giàn hoa, sân nhiều cây hoa và xích đu; giữ mặt bằng 6 phòng | P1 | đã duyệt 29/12; mô hình nhà và sân sẵn sàng, chờ ghép vào game | sau NH-12 |
+| NH-18 | Nhà hiện đại ấm cúng | Tường kem, gỗ ấm, kính lớn, sân thượng có giàn hoa, sân nhiều cây hoa và xích đu; giữ mặt bằng 6 phòng | P1 | vào game 29/12: vỏ nhà, ban công, sân nhiều cây hoa, đèn cọc, đủ 6 phòng, là kiểu mặc định; chưa lên được sân thượng | sau NH-12 |
 
 ## 8. Đồ trong nhà (DO)
 
