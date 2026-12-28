@@ -3,13 +3,13 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { vienMem } from './chat-lieu';
-import { napGlb, napHoat, saoGlb } from './kho-glb';
+import { napHoat } from './kho-glb';
 
 export type DangMeo = 'di' | 'dung' | 'ngoi' | 'ngu' | 'vuot';
 export interface NoiMeo { /** Ô bị chặn của lưới tìm đường đang dùng. */ chan: Uint8Array; NX: number; NZ: number; O: number; X0: number; Z0: number; phongTai(x: number, z: number, tang: number): string | null; cao(tang: number): number }
 export interface Nem { x: number; y: number; z: number; tang: number; a: number }
 const TEN: Record<DangMeo, RegExp> = { di: /^(di|walk)/i, dung: /^(dung|idle|stand)/i, ngoi: /^(ngoi|sit)/i, ngu: /^(ngu|sleep)/i, vuot: /^(vuot|pet)/i };
-const TOC = .42;
+const TOC = .38, TOC_CLIP = .25; // tốc độ bước mà động tác đi được vẽ, ở cỡ gốc
 /** Gộp các lưới trong một khớp thành nhiều nhất ba lưới: lông, mắt bóng, bảng tên; màu nằm ở đỉnh. */
 function gonKhop(g: T.Object3D) {
   g.updateMatrixWorld(true); const goc = g.matrixWorld.clone().invert(), nhom = new Map<string, T.BufferGeometry[]>(), bo: T.Mesh[] = [];
@@ -21,20 +21,20 @@ const VL = { long: vl('long', () => vienMem(new T.MeshStandardMaterial({ vertexC
 
 export class MeoCon {
   readonly goc = new T.Group(); san = false; tang = 0; dang: DangMeo = 'ngu'; readonly p = new T.Vector3(); a = 0;
-  private than = new T.Group(); private roi = new Map<DangMeo, T.Object3D>(); private chan4: { o: T.Object3D; pha: number }[] = []; private duoi: T.Object3D[] = []; private dau: T.Object3D[] = []; private tron: T.AnimationMixer | null = null; private clip = new Map<DangMeo, T.AnimationAction>(); private dangClip: T.AnimationAction | null = null;
+  private than = new T.Group(); private roi = new Map<DangMeo, T.Object3D>(); private dau: T.Object3D[] = []; private tron = new Map<string, T.AnimationMixer>(); private nhin = 0; private clip = new Map<DangMeo, T.AnimationAction>(); private dangClip: T.AnimationAction | null = null;
   private duong: T.Vector2[] = []; private cho = 6; private t = 0; private nhay: { tu: T.Vector3; den: T.Vector3; k: number; sau: DangMeo } | null = null; private denNem = false; private luot = 0; private aNem = 0; private doiTang = 0; private r = 1 + Math.floor(Math.random() * 99999);
   private tim: T.Sprite[] = []; private timT = 0; co = 1.2;
   constructor(private noi: NoiMeo) { this.goc.name = 'meo-con'; this.goc.add(this.than); this.goc.visible = false; }
 
   async nap() {
-    const g = await napHoat('meo/meo_con').catch(() => null);
-    if (g) { this.than.add(g.scene); g.scene.traverse((o) => { if (o instanceof T.Mesh) { o.castShadow = o.receiveShadow = true; o.layers.enable(2); o.frustumCulled = false; } }); this.tron = new T.AnimationMixer(g.scene); for (const k of Object.keys(TEN) as DangMeo[]) { const c = g.animations.find((q) => TEN[k].test(q.name)); if (c) this.clip.set(k, this.tron.clipAction(c)); } }
-    else { await Promise.all(['dung', 'ngoi', 'ngu'].map((k) => napGlb('meo/meo_' + k))); for (const k of ['dung', 'ngoi', 'ngu'] as const) { const o = saoGlb('meo/meo_' + k); o.visible = false; this.than.add(o); this.roi.set(k, o); for (const t of ['than', 'than_long', 'dau', 'duoi', 'chan_truoc_L', 'chan_truoc_R', 'chan_sau_L', 'chan_sau_R']) { const q = o.getObjectByName(t); if (!q) continue; gonKhop(q); q.userData.y = q.position.y; if (t === 'duoi') this.duoi.push(q); if (t === 'dau') this.dau.push(q); } }
-      this.roi.set('di', this.roi.get('dung')!); this.roi.set('vuot', this.roi.get('ngoi')!); const d = this.roi.get('dung')!; [['chan_truoc_L', 0], ['chan_sau_R', .25], ['chan_truoc_R', Math.PI], ['chan_sau_L', Math.PI + .25]].forEach(([ten, pha]) => { const o = d.getObjectByName(ten as string); if (!o) return; this.chan4.push({ o, pha: pha as number }); }); }
+    const ba = await Promise.all((['dung', 'ngoi', 'ngu'] as const).map(async (k) => [k, await napHoat('meo/meo_' + k)] as const));
+    for (const [k, g] of ba) { const o = g.scene; o.visible = false; this.than.add(o); this.roi.set(k, o); for (const t of ['than', 'than_long', 'dau', 'duoi', 'chan_truoc_L', 'chan_truoc_R', 'chan_sau_L', 'chan_sau_R']) { const q = o.getObjectByName(t); if (!q) continue; gonKhop(q); if (t === 'dau' && k !== 'ngu') { const x = new T.Group(); x.add(...q.children); q.add(x); this.dau.push(x); } }
+      const m = new T.AnimationMixer(o); this.tron.set(k, m); for (const c of g.animations) for (const d of Object.keys(TEN) as DangMeo[]) if (TEN[d].test(c.name)) { this.roi.set(d, o); this.clip.set(d, m.clipAction(c)); } }
+    this.clip.get('di')?.setEffectiveTimeScale(TOC / (TOC_CLIP * this.co));
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!; x.fillStyle = '#ef7f8e'; x.beginPath(); x.moveTo(32, 56); x.bezierCurveTo(-8, 28, 12, 2, 32, 20); x.bezierCurveTo(52, 2, 72, 28, 32, 56); x.fill(); const m = new T.CanvasTexture(c); m.colorSpace = T.SRGBColorSpace; for (let i = 0; i < 4; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: m, transparent: true, depthWrite: false })); s.visible = false; s.raycast = () => {}; this.tim.push(s); this.goc.add(s); }
     this.san = true; this.datDang(this.dang);
   }
-  private datDang(k: DangMeo) { this.dang = k; if (this.tron) { const a = this.clip.get(k) ?? this.clip.get('ngoi') ?? this.clip.get('dung'); if (a && a !== this.dangClip) { a.reset().fadeIn(.3).play(); this.dangClip?.fadeOut(.3); this.dangClip = a; } } else { const o = this.roi.get(k); for (const q of new Set(this.roi.values())) q.visible = q === o; } }
+  private datDang(k: DangMeo) { this.dang = k; const o = this.roi.get(k); if (!o) return; const doi = !o.visible; for (const q of new Set(this.roi.values())) q.visible = q === o; const a = this.clip.get(k); if (a && a !== this.dangClip) { a.reset(); if (doi) { this.dangClip?.stop(); a.play(); } else { a.fadeIn(.25).play(); this.dangClip?.fadeOut(.25); } this.dangClip = a; } }
   private so() { this.r = (this.r * 16807) % 2147483647; return this.r / 2147483647; }
 
   /** Đường đi ngắn nhất trên lưới trống, trong cùng một phòng hoặc qua cửa. */
@@ -63,10 +63,8 @@ export class MeoCon {
     this.ve(dt, o);
   }
   private ve(dt: number, o: { x: number; z: number }) {
-    const t = this.t; this.goc.position.copy(this.p); this.than.rotation.y = this.a; this.than.scale.setScalar(this.co); this.tron?.update(dt);
-    if (!this.tron) { const di = this.dang === 'di', w = t * 11; for (const c of this.chan4) { c.o.rotation.x = di ? Math.sin(w + c.pha) * .42 : c.o.rotation.x * .85; c.o.position.y = c.o.userData.y + (di ? Math.max(0, Math.cos(w + c.pha)) * .008 : 0); } this.than.position.y = di ? Math.abs(Math.sin(w)) * .006 : 0; const thoTho = this.dang === 'ngu' ? 1 + Math.sin(t * 1.7) * .018 : 1 + Math.sin(t * 2.6) * .006; this.than.scale.set(this.co, this.co * thoTho, this.co);
-      for (const d of this.duoi) { d.rotation.z = Math.sin(t * (di ? 3.4 : 1.5)) * (this.dang === 'ngu' ? .02 : .16); d.rotation.x = Math.sin(t * 1.1 + 1) * (this.dang === 'ngu' ? 0 : .06); }
-      let q = 0, n = 0; if (this.dang === 'ngoi' || this.dang === 'dung' || this.dang === 'vuot') { q = Math.atan2(o.x - this.p.x, o.z - this.p.z) - this.a; q = Math.atan2(Math.sin(q), Math.cos(q)); q = Math.abs(q) > 1.9 ? 0 : T.MathUtils.clamp(q, -.75, .75); n = -.16; } for (const d of this.dau) { d.rotation.y += (q - d.rotation.y) * Math.min(1, dt * 4); d.rotation.x += ((this.timT > 0 && this.dang !== 'ngu' ? -.24 : n) - d.rotation.x) * Math.min(1, dt * 4); d.rotation.z = this.timT > 0 && this.dang !== 'ngu' ? Math.sin(t * 3.2) * .14 : d.rotation.z * .9; } }
+    this.goc.position.copy(this.p); this.than.rotation.y = this.a; this.than.scale.setScalar(this.co); for (const [k, m] of this.tron) if (this.roi.get(k as DangMeo)?.visible) m.update(dt);
+    { let q = 0; if (this.dang === 'ngoi' || this.dang === 'dung' || this.dang === 'vuot') { q = Math.atan2(o.x - this.p.x, o.z - this.p.z) - this.a; q = Math.atan2(Math.sin(q), Math.cos(q)); q = Math.abs(q) > 1.9 ? 0 : T.MathUtils.clamp(q, -.75, .75); } this.nhin += (q - this.nhin) * Math.min(1, dt * 4); for (const d of this.dau) d.rotation.set(-.1 * Math.min(1, Math.abs(this.nhin) * 3), this.nhin, 0); }
     if (this.timT > 0) this.timT -= dt; this.tim.forEach((s, i) => { const k = (2.4 - this.timT) / 1.5 - i * .22; s.visible = this.timT > 0 && k > 0 && k < 1; if (s.visible) { s.position.set(Math.sin(i * 2.1 + k * 3) * .1, .42 + k * .34, Math.cos(i * 1.7) * .06); s.scale.setScalar(.115 * Math.sin(Math.min(1, k * 3) * 1.57)); s.material.opacity = 1 - k * k; } });
   }
 }

@@ -7,7 +7,7 @@ Bản 2, 26/12/2026. File này là nguồn chung để biết phải làm gì v�
 | Phần | Số mục | Xong | Đang làm hoặc đã vào game | Chưa làm |
 | --- | --- | --- | --- | --- |
 | Nhân vật (NV) | 16 | 0 | 14 | 2 |
-| Nhà và phòng (NH) | 17 | 0 | 17 | 0 |
+| Nhà và phòng (NH) | 18 | 0 | 18 | 0 |
 | Đồ trong nhà (DO) | 35 | 0 | 30 | 5 |
 | Phòng hoa (PHH) | 4 | 0 | 4 | 0 |
 | Vườn (VU) | 20 | 0 | 20 | 0 |

@@ -21,7 +21,7 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `do.ts`, `do-ngu.ts` | Đồ nặn bằng mã: `dungDo(id, mau)` | |
 | `do-dat.ts` | Đồ trong nhà theo bản lưu (`tt.nha3`), món dùng `.glb` ở `MON_GLB`, đèn, lửa, bóng chân tường, chụp hình nhỏ cho khay | |
 | `kieu-do.ts`, `do-kieu.ts` | Các dáng thêm: `DANG_GLB` trỏ tới nút trong `do/phong_ngu_them.glb`, `do/phong_thay_do.glb`; `nan3` là dáng nặn bằng mã, khoá `mã món#số dáng`. `nhuomDang` nhuộm vải, `thayChat` đổi chất liệu theo bộ (`chat3`) | |
-| `meo-con.ts` | Mèo con: tự chọn đi, ngồi, về nệm ngủ (món `meo` nay là nệm), tìm đường trên lưới `chan`, theo người chơi lên xuống tầng sau 7 giây, `vuot()`. Ba tệp dáng ở `mo-hinh/meo/`, có `meo_con.glb` kèm động tác thì tự dùng | tên trên bảng cổ |
+| `meo-con.ts` | Mèo con: tự chọn đi, ngồi, về nệm ngủ (món `meo` nay là nệm), tìm đường trên lưới `chan`, theo người chơi lên xuống tầng sau 7 giây, `vuot()`. Ba tệp ở `mo-hinh/meo/`, mỗi tệp có động tác riêng (`di`, `dung`, `ngoi`, `vuot`, `ngu`) và một bộ chạy; đầu quay theo Ngọc Anh | tên trên bảng cổ |
 | `canh-xa.ts` | Núi xa, sông, thuyền, mây; màu theo `uTroi`, không sương, không bóng | chưa đi tới được |
 | `nhe.ts` | Làm nhẹ cảnh: `rut` gộp đỉnh theo ô, `gomBong` lưới bóng thô, `chiaO` và `chiaCum` chia ô để bỏ phần ngoài khung hình, `GanXa` gần đẹp xa thưa, `Nhip` đo nhịp và làm đều bước thời gian | |
 | `nha-moi.ts` | Nhà hiện đại ấm cúng (kiểu mặc định `moi`): vỏ nhà, kính vẽ sẵn, cây sân từ `mo-hinh/nha/`; `LO_MOI` là lỗ cửa cho tường trong | chưa lên được sân thượng |
