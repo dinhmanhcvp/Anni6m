@@ -65,7 +65,7 @@ export const do3: LoaiDo3[] = [
   { id: 'banh-kem', ten: 'Bánh kem hoa lan', nhom: 'nho', be: 'nho', mau: [], w: .34, d: .34 },
   { id: 'cay-la', ten: 'Cây lá to', nhom: 'cay', be: 'san', mau: ['#ffffff', '#e9b9b3', '#a9bfd3', '#f0cd92'], w: .5, d: .5, tron: 1 },
   { id: 'chau-nho', ten: 'Chậu cây nhỏ', nhom: 'cay', be: 'nho', mau: ['#f7d9d0', '#fff3e0', '#a9bfd3', '#f0cd92'], w: .16, d: .16 },
-  { id: 'meo', ten: 'Mèo ngủ', nhom: 'nho', be: 'nho', mau: [], w: .45, d: .42 },
+  { id: 'meo', ten: 'Nệm mèo', nhom: 'nho', be: 'nho', mau: ['#f3c3bd', '#b9d2c2', '#b9cde2', '#f3dba6', '#d8c6ea'], w: .45, d: .42 },
 ];
 export const timDo3 = new Map(do3.map((d) => [d.id, d]));
 export const nhomDo3: [LoaiDo3['nhom'], string][] = [['ngoi', 'Ngồi, nằm'], ['ban', 'Bàn, tủ'], ['den', 'Đèn'], ['tuong', 'Treo tường'], ['nho', 'Đồ nhỏ'], ['cay', 'Cây']];
@@ -79,7 +79,7 @@ export const SO_MON_CU = 44;
 const VO0: Nha3['vo'] = { khach: { tuong: 'hoa-hong', san: 'go' }, ngu: { tuong: 'hoa-xanh', san: 'go-sang' }, hoa: { tuong: 'soc', san: 'go' }, bep: { tuong: 'la', san: 'go-sang' }, doc: { tuong: 'la', san: 'go' }, thay: { tuong: 'cuoi', san: 'go-sang' } };
 /** Cách bày của căn nhà hai tầng lúc mới vào. */
 export function nha3MacDinh(): Nha3 {
-  const cu = nha3Cu().mon.filter((q) => q.x > -3.4); dem = 200;
+  const cu = nha3Cu().mon.filter((q) => q.x > -3.4).map((q) => (q.id === 'meo' ? { ...q, mau: '#f3c3bd' } : q)); dem = 200;
   return { hai: 1, vo: structuredClone(VO0), mon: [...cu,
     // phòng ngủ to
     t('giuong', 0, -1.42, 0, undefined, 0, 1.1), t('tu-dau-giuong', -1.32, -2.32), t('tu-dau-giuong', 1.32, -2.32), t('den-nam', -1.32, -2.32, 0, undefined, .54), t('chau-nho', 1.28, -2.34, 0, undefined, .54), t('gau-bong', -.42, -1.5, .3, undefined, .6), t('tham-det', 0, .85, 0, '#6f9a86', 0, .95),
@@ -95,7 +95,7 @@ export function nha3Cu(): Nha3 {
   return {
     vo: { khach: { tuong: 'hoa-hong', san: 'go' }, ngu: { tuong: 'hoa-xanh', san: 'go-sang' }, hoa: { tuong: 'soc', san: 'go' } },
     mon: [
-      m('tham-det', .05, .35), m('sofa-nhung', 0, -1.75), m('ban-tra', .02, -.05, .3), m('ghe-may-trung', -1.72, .1, .85), m('meo', -1.66, .15, .75, undefined, .425), m('pouf-len', 1.35, .62, 0, '#8fb2a4'), m('den-cay', 1.42, -2.12, -.2),
+      m('tham-det', .05, .35), m('sofa-nhung', 0, -1.75), m('ban-tra', .02, -.05, .3), m('ghe-may-trung', -1.72, .1, .85), m('meo', -1.66, .15, .75, '#ffffff', .425), m('pouf-len', 1.35, .62, 0, '#8fb2a4'), m('den-cay', 1.42, -2.12, -.2),
       m('cay-la', -2.72, -2.25), m('cay-la', 2.78, 2.2, 1.2, '#e9b9b3', 0, .82), m('ke-sach', -3.0, 1.55, N), m('lo-suoi', 2.98, -.55, -N), m('tu-thap', 2.45, -2.33), m('may-hat', 2.3, -2.33, 0, undefined, .637), m('lo-hoa', 2.78, -2.36, 0, undefined, .637), m('gio-len', -1.05, .95, .3), m('chong-sach', -2.35, .72, .4), m('cuon-so', .2, .12, -.2, undefined, .478), m('khay-tra', -.12, .02, .35, undefined, .478),
       m('khung-anh', -1.75, -2.59, 0, undefined, 1.72), m('ke-treo', 1.86, -2.59, 0, undefined, 1.62), m('day-den', -1.95, -2.54, 0, undefined, 2.42), m('day-den', 1.95, -2.54, 0, undefined, 2.42), m('khung-anh', -3.19, .15, N, '#d8a06a', 1.75), m('khung-anh', -3.19, -.42, N, '#fbead6', 1.55, .66), m('khung-anh', -3.19, .68, N, '#7a4f3a', 1.95, .6),
       m('giuong', -5.75, -1.4), m('tu-dau-giuong', -7.0, -2.32), m('tu-dau-giuong', -4.5, -2.32), m('den-nam', -7.0, -2.32, 0, undefined, .54), m('chau-nho', -4.55, -2.34, 0, undefined, .54), m('gau-bong', -6.12, -1.5, .3, undefined, .56), m('tham-det', -5.6, .55, 0, '#6f9a86', 0, .72),

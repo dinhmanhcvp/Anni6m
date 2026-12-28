@@ -1,5 +1,5 @@
 // Tiếng và nhạc nền được tạo ngay trong trình duyệt, chưa cần file. Khi có nhạc thật thì thay ở choiNhac().
-export type Tieng = 'cham' | 'dat' | 'nhac-len' | 'vai' | 'nuoc' | 'no' | 'giay' | 'cat' | 'den' | 'gieo';
+export type Tieng = 'cham' | 'dat' | 'nhac-len' | 'vai' | 'nuoc' | 'no' | 'giay' | 'cat' | 'den' | 'gieo' | 'meo' | 'gu';
 const nota = (m: number) => 440 * 2 ** ((m - 69) / 12);
 class AmThanh {
   private ac: AudioContext | null = null;
@@ -73,6 +73,8 @@ class AmThanh {
     if (k === 'nuoc') this.not(78 + Math.random() * 12, t, .1, .09, 'sine', r);
     if (k === 'gieo') { this.on(t, .12, 1200, .3); this.not(67, t + .04, .2, .1, 'sine', r); }
     if (k === 'den') { this.not(64, t, .07, .16, 'triangle', r); this.not(88, t + .03, .5, .04, 'sine', r); }
+    if (k === 'meo') { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(560, t); o.frequency.linearRampToValueAtTime(860, t + .13); o.frequency.exponentialRampToValueAtTime(480, t + .46); f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(1900, t + .16); f.frequency.linearRampToValueAtTime(800, t + .46); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.11, t + .07); g.gain.exponentialRampToValueAtTime(.0001, t + .48); o.connect(f); f.connect(g); g.connect(r); o.start(t); o.stop(t + .52); }
+    if (k === 'gu') { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), f = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = 52; f.type = 'lowpass'; f.frequency.value = 420; l.frequency.value = 23; lg.gain.value = .09; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.12, t + .3); g.gain.linearRampToValueAtTime(.0001, t + 2.3); l.connect(lg); lg.connect(g.gain); o.connect(f); f.connect(g); g.connect(r); for (const q of [o, l]) { q.start(t); q.stop(t + 2.35); } }
     if (k === 'no') [72, 76, 79, 84].forEach((m, i) => { this.not(m, t + i * .09, 1.3, .12, 'sine', r); this.not(m, t + i * .09, 1.3, .05, 'sine', this.nhac); });
   }
   dung() { clearInterval(this.hen); }
