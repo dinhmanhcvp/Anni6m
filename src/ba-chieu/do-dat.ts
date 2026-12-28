@@ -8,7 +8,7 @@ import { SAN, SAN2, type Tuong } from './nha';
 import { dongHo } from './chat-lieu';
 import type { Quang } from './quang';
 import { nan3 } from './do-kieu';
-import { DANG_GLB, nhuomDang, TEP_KIEU, thayChat } from './kieu-do';
+import { DANG_GLB, nhuomDang, TEP_KIEU, TEP_THAY, thayChat } from './kieu-do';
 
 export interface Vat { x: number; z: number; w: number; d: number; a: number; r?: number }
 export interface Den { p: T.Vector3; mau: string; luc: number; xa: number }
@@ -25,11 +25,11 @@ const tamBong = (w: number, d: number, tron: boolean, le: number, dam: number) =
 const MON_GLB: Record<string, { f: string; co: number; nhuom?: RegExp; z?: number }> = { giuong: { f: 'do/giuong', co: 1.17, nhuom: /vai_mau/ }, 'tu-quan-ao': { f: 'do/tu_quan_ao', co: 1.14, nhuom: /son_kem/ }, 'ban-trang-diem': { f: 'do/ban_trang_diem', co: 1.08, nhuom: /son_kem/, z: -.19 }, 'ghe-may-trung': { f: 'do/ghe_may', co: 1.1, nhuom: /vai_mau|chan_mau/, z: .05 }, 'khay-tra': { f: 'do/bo_tra', co: .84 }, 'banh-kem': { f: 'do/banh_kem', co: 1 } };
 export const napDoGlb = () => Promise.allSettled(Object.values(MON_GLB).map((m) => napGlb(m.f)));
 /** Nạp tệp các dáng thêm; đợi trước khi vào nhà nếu bản lưu đang dùng, còn lại nạp sau. */
-export const napDang = () => napGlb(TEP_KIEU); export const coDang = () => coGlb(TEP_KIEU);
+export const napDang = () => Promise.all([napGlb(TEP_KIEU), napGlb(TEP_THAY)]); export const coDang = () => coGlb(TEP_KIEU) && coGlb(TEP_THAY); export const canDang = (m: Mon3) => !!DANG_GLB[`${m.id}#${m.kieu ?? 0}`];
 export function dungMon(id: string, mau: string, hat = 0, kieu = 0, chat = 0): T.Group {
-  const q = kieu ? DANG_GLB[`${id}#${kieu}`] : undefined, m = MON_GLB[id]; let g: T.Group;
+  const q = DANG_GLB[`${id}#${kieu}`], m = MON_GLB[id]; let g: T.Group;
   if (kieu && nan3[`${id}#${kieu}`]) { g = dungDo(`${id}#${kieu}`, mau, hat); g.name = id; }
-  else if (q && coDang()) { g = new T.Group(); const s = nhuomDang(saoGlb(TEP_KIEU, '#ffffff', null, q.nut), q.nhuom, mau); s.scale.setScalar(q.co); s.position.z = q.z ?? 0; g.add(s); if (q.kem) { const b = nhuomDang(saoGlb(TEP_KIEU, '#ffffff', null, [q.kem.nut]), q.nhuom, mau); b.position.set(q.kem.x ?? 0, 0, q.kem.z); g.add(b); } g.name = id; g.userData.chung = true; }
+  else if (q && coDang()) { g = new T.Group(); const s = nhuomDang(saoGlb(q.f ?? TEP_KIEU, '#ffffff', null, q.nut), q.nhuom, mau); s.scale.setScalar(q.co); s.position.z = q.z ?? 0; g.add(s); if (q.kem) { const b = nhuomDang(saoGlb(TEP_KIEU, '#ffffff', null, [q.kem.nut]), q.nhuom, mau); b.position.set(q.kem.x ?? 0, 0, q.kem.z); g.add(b); } g.name = id; g.userData.chung = true; }
   else if (!m || !coGlb(m.f)) { const l = timDo3.get(id); g = dungDo(id, l && kieu && q && !l.mau.includes(mau) ? l.mau[0] ?? mau : mau, hat); }
   else { g = new T.Group(); const s = saoGlb(m.f, mau, m.nhuom ?? null); s.scale.setScalar(m.co); s.position.z = m.z ?? 0; g.add(s); g.name = id; g.userData.chung = true; }
   thayChat(g, theoKieu(timDo3.get(id)!, kieu)?.chat, chat); return g; }
@@ -51,7 +51,7 @@ export class DoNha {
   /** Dựng lại những gì đã đổi so với lần trước. */
   capNhat() {
     const con = new Set<number>(); this.vat = []; this.vatTren = [];
-    for (const m of this.tt().nha3.mon) { const l = this.loai(m); if (!l) continue; con.add(m.i); const kh = `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${m.kieu && coDang() ? 'x' : ''}`; let g = this.nhom.get(m.i);
+    for (const m of this.tt().nha3.mon) { const l = this.loai(m); if (!l) continue; con.add(m.i); const kh = `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${canDang(m) && coDang() ? 'x' : ''}`; let g = this.nhom.get(m.i);
       if (!g || this.hinh.get(m.i) !== kh) { if (g) this.bo(g); g = dungMon(m.id, m.mau, m.i, m.kieu, m.chat); g.userData.i = m.i; if (m.id === 'lo-suoi') g.add(lua()); if (l.be === 'san' || l.be === 'nho') { const san = l.be === 'san', o = san ? tamBong(l.w * .94, l.d * .94, !!l.tron, .2, .62) : tamBong(l.w * .8, l.d * .8, l.w === l.d, .045, .5); o.rotation.x = -Math.PI / 2; o.position.y = san ? .026 : .004; g.add(o); } else if (l.be === 'tuong' && m.id !== 'day-den') { const b = new T.Box3().setFromObject(g); if (m.id === 'ke-treo' && !m.kieu) { b.min.y = -.05; b.max.y = .06; } const o = tamBong(b.max.x - b.min.x, b.max.y - b.min.y, m.id === 'guong-tron' && m.kieu !== 1 || m.id === 'khung-anh' && m.kieu === 1 || m.id === 'ke-treo' && m.kieu === 1, .075, .42); o.position.set((b.max.x + b.min.x) / 2, (b.max.y + b.min.y) / 2 - .03, .006); g.add(o); } this.nhom.set(m.i, g); this.hinh.set(m.i, kh); this.goc.add(g); }
       this.xep(m, g); if (l.be === 'san') (m.tang ? this.vatTren : this.vat).push(l.tron ? { x: m.x, z: m.z, w: 0, d: 0, a: 0, r: l.w / 2 * m.co * .94 } : { x: m.x, z: m.z, w: l.w * m.co, d: l.d * m.co, a: m.a }); }
     for (const [i, g] of this.nhom) if (!con.has(i)) { this.bo(g); this.nhom.delete(i); this.hinh.delete(i); }

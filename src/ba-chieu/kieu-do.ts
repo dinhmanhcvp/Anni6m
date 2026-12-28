@@ -3,8 +3,8 @@ import * as T from 'three';
 import type { BoChat } from '../du-lieu/nha-3d';
 import { vienMem } from './chat-lieu';
 
-export interface DangGlb { nut: string[]; co: number; nhuom?: RegExp; z?: number; /** Món nhỏ đi kèm, đặt trước món chính. */ kem?: { nut: string; z: number; x?: number } }
-export const TEP_KIEU = 'do/phong_ngu_them';
+export interface DangGlb { /** Tệp chứa nút, mặc định là TEP_KIEU. */ f?: string; nut: string[]; co: number; nhuom?: RegExp; z?: number; /** Món nhỏ đi kèm, đặt trước món chính. */ kem?: { nut: string; z: number; x?: number } }
+export const TEP_KIEU = 'do/phong_ngu_them', TEP_THAY = 'do/phong_thay_do';
 const VAI_MAY = /^(vai_xanh_la|chan_kem)$/, VAI_VANG = /^(vai_tim|chan_trang_hong|voan_man)$/;
 /** Khoá là mã món và số dáng. */
 export const DANG_GLB: Record<string, DangGlb> = {
@@ -13,6 +13,7 @@ export const DANG_GLB: Record<string, DangGlb> = {
   'ban-trang-diem#1': { nut: ['ban_trang_diem_may'], co: 1.08, nhuom: VAI_MAY, z: -.2, kem: { nut: 'don_may', z: .27 } }, 'ban-trang-diem#2': { nut: ['ban_trang_diem_vang'], co: 1.08, nhuom: VAI_VANG, z: -.2, kem: { nut: 'don_voso', z: .27 } },
   'pouf-len#1': { nut: ['don_may'], co: 1.08, nhuom: VAI_MAY }, 'pouf-len#2': { nut: ['don_voso'], co: 1.08, nhuom: VAI_VANG },
   'tu-quan-ao#1': { nut: ['tu_quan_ao_may', 'tu_ao_may_cua_trai', 'tu_ao_may_cua_phai'], co: 1.12, nhuom: VAI_MAY }, 'tu-quan-ao#2': { nut: ['tu_quan_ao_man', 'tu_ao_man_cua_trai', 'tu_ao_man_cua_phai'], co: 1.12, nhuom: VAI_VANG },
+  'guong-dung#0': { f: TEP_THAY, nut: ['guong_vom'], co: .96 }, 'guong-dung#1': { f: TEP_THAY, nut: ['guong_hoa'], co: 1 }, 'guong-dung#2': { f: TEP_THAY, nut: ['guong_bau'], co: 1 },
   'den-cay#1': { nut: ['den_cay_may'], co: 1.06 }, 'den-cay#2': { nut: ['den_cay_man'], co: 1.06, nhuom: VAI_VANG },
 };
 
@@ -26,7 +27,7 @@ const kho = new Map<string, T.Material>(), KIM = ['', '#d9dee6', '#e5a08c'], MAY
 /** Đổi chất liệu các lưới của một món; vật liệu đã đổi được giữ lại để món sau dùng chung. */
 export function thayChat(g: T.Object3D, bo: BoChat | undefined, i: number) {
   if (!bo || !i) return; g.traverse((o) => { if (!(o instanceof T.Mesh)) return; const m = o.material as T.MeshStandardMaterial; if (Array.isArray(m) || !m.isMeshStandardMaterial) return; const ten = m.name || o.name; let loai = '';
-    if (bo === 'vai' && /^(vai|len)/.test(ten)) loai = 'vai'; else if (bo === 'go' && /^go/.test(ten)) loai = 'go'; else if (bo === 'may' && /^(may|may_dam|dan_may|go_mau)$/.test(ten)) loai = 'may'; else if ((bo === 'vang' || bo === 'kim') && /^(dong|kim)$/.test(ten)) loai = 'kim'; if (!loai) return;
+    if (bo === 'vai' && /^(vai|len)/.test(ten)) loai = 'vai'; else if (bo === 'go' && /^go/.test(ten)) loai = 'go'; else if (bo === 'may' && /^(may|may_dam|dan_may|go_mau)$/.test(ten)) loai = 'may'; else if ((bo === 'vang' || bo === 'kim') && /^(dong|kim|vang)$/.test(ten)) loai = 'kim'; if (!loai) return;
     const k = m.uuid + loai + i; let r = kho.get(k) as T.MeshStandardMaterial | undefined; if (!r) { r = m.clone(); r.name = ten;
       if (loai === 'vai') { if (i === 1) { r.bumpMap = null; r.map = null; r.roughness = 1; r.color.multiplyScalar(.86); vienMem(r, 1.5, '#fff1e6'); } else { r.bumpMap = null; r.map = null; r.roughness = .3; r.metalness = .12; vienMem(r, .5, '#ffffff'); } }
       else if (loai === 'go') { r.map = null; r.bumpMap = null; r.roughness = i === 1 ? .2 : .95; r.color.lerp(new T.Color('#ffffff'), .3); }

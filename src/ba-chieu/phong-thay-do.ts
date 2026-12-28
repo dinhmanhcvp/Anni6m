@@ -2,7 +2,7 @@
 // Váy trên giá và váy mặc trên người dùng chung một bộ lưới (tệp vay-cuoi.glb), mỗi phần một lưới nên phối tự do.
 import * as T from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { CHAN_CUOI, HOA_CUOI, KHAN_CUOI, MAU_CUOI, TAY_CUOI, THAN_CUOI, type PhanCuoi } from '../du-lieu/vay-cuoi';
+import { BUC_CUOI, CHAN_CUOI, HOA_CUOI, KHAN_CUOI, MAU_CUOI, TAY_CUOI, THAN_CUOI, type PhanCuoi } from '../du-lieu/vay-cuoi';
 import type { BoCuoi } from '../luu';
 import { amThanh } from '../am-thanh';
 import { cacTab, h, hangMau, nut } from '../giao-dien/chung';
@@ -11,7 +11,9 @@ import { hoaHong, hoaNho } from './do';
 import { dungMon, type Vat } from './do-dat';
 import { SAN2 } from './nha';
 import { phanCuoi } from './phan-cuoi';
+import { coGlb, saoGlb } from './kho-glb';
 import type { Quang } from './quang';
+import { TEP_THAY } from './kieu-do';
 import type { NguoiMoi } from './nguoi-glb';
 
 /** Tâm bục trong toạ độ nhà, và độ cao mặt bục so với sàn. */
@@ -30,9 +32,10 @@ export class PhongThayDo {
     const g = this.nhom; g.name = 'phong-thay-do'; g.position.set(TAM.x, SAN2, TAM.z); g.visible = false; const k = new Khoi(), b = (x: number, y: number, z: number, r = .021, quang = 0) => { k.cau(r, { at: [x, y, z], mau: SANG, vl: 'den', seg: 8 }); if (quang) this.bongDen.push([x, y, z, quang]); };
     // thảm tròn, bục hai bậc bọc satin, dải sáng dưới mép
     k.tien([[0, 0], [1.34, 0], [1.36, .006], [1.34, .012], [0, .013]], { mau: '#f0b6ae', vl: 'len', seg: 56 }); k.tien([[0, 0], [1.24, 0], [1.24, .004], [0, .004]], { at: [0, .012, 0], mau: '#fdeee0', vl: 'len', seg: 56 });
-    for (const [r, y0, y1, n] of [[.94, .012, .135, 30], [.68, .135, BUC, 22]] as const) {
+    { const k = new Khoi(), b = (x: number, y: number, z: number, r = .021, quang = 0) => { k.cau(r, { at: [x, y, z], mau: SANG, vl: 'den', seg: 8 }); if (quang) this.bongDen.push([x, y, z, quang]); }; for (const [r, y0, y1, n] of [[.94, .012, .135, 30], [.68, .135, BUC, 22]] as const) {
       k.tien([[r - .012, y0], [r - .012, y0 + .02], [r, y0 + .024], [r, y1 - .033]], { mau: '#f3b79a', mauTren: '#f7d3c0', vl: 'den', seg: 64 }); k.tien([[r, y1 - .035], [r + .018, y1 - .03], [r + .022, y1 - .015], [r + .012, y1], [0, y1]], { mau: '#f9ddd2', vl: 'vai', seg: 64 }); k.tien([[r + .002, y0 + .006], [r + .004, y0 + .018]], { mau: '#ffe3a6', vl: 'den', seg: 64 }); k.tien([[r + .019, y1 - .034], [r + .027, y1 - .022], [r + .019, y1 - .01]], { mau: VANG, vl: 'kim', seg: 64 });
       for (let i = 0; i < n; i++) { const a = (i + .5) / n * Math.PI * 2; b(Math.cos(a) * (r + .012), y0 + .062, Math.sin(a) * (r + .012), .019, i % 2 ? 0 : .13); } }
+      this.bucTron = k.ra(); g.add(this.bucTron); }
     // vòng đèn hai tầng treo trên váy
     for (const [r, y, n] of [[.6, 2.26, 22], [.34, 2.5, 13]] as const) { const v: V3[] = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; v.push([Math.cos(a) * r, y, Math.sin(a) * r]); } k.ong(v, .013, { mau: VANG, vl: 'kim', kin: true, doan: 72, seg: 8 });
       for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r; b(x, y - .035, z, .024, i % 2 ? 0 : .17); for (let j = 0; j < 3 + (i % 2); j++) k.cau(.0075 - j * .001, { at: [Math.cos(a + .14) * r, y - .03 - j * .026, Math.sin(a + .14) * r], mau: '#fff6e6', vl: 'bong', seg: 6 }); }
@@ -67,12 +70,16 @@ export class PhongThayDo {
   private datDo(id: string, m: string, x: number, z: number, a: number, kieu = 0) { const cu = this.doRoi.get(id); if (cu) this.nhom.remove(cu); const o = dungMon(id, m, 0, kieu); o.position.set(x, 0, z); o.rotation.y = a; if (!kieu) o.traverse((q) => { if (q instanceof T.Mesh) q.castShadow = q.receiveShadow = true; }); this.doRoi.set(id, o); this.nhom.add(o); }
   /** Tệp các dáng thêm đã nạp: tủ, bàn trang điểm và đôn đổi sang dáng viền vàng cho hợp phòng. */
   doiDo() { for (const [id, , x, z, a] of this.doc) if (id !== 'cay-la') this.datDo(id, '#f4b7bd', x, z, a, 2); }
+  private bucTron!: T.Group; private bucKhac: T.Group | null = null; private bucDang = '';
+  /** Đổi dáng bục giữa phòng. */
+  doiBuc(ten = '') { if (ten === this.bucDang) return; if (ten && !coGlb(TEP_THAY)) return; this.bucDang = ten; if (this.bucKhac) this.nhom.remove(this.bucKhac); this.bucKhac = null; this.bucTron.visible = !ten; if (ten) { this.bucKhac = saoGlb(TEP_THAY, '#ffffff', null, [ten]); this.bucKhac.scale.set(1.02, BUC / .25, 1.02); this.nhom.add(this.bucKhac); } }
+  hinhBuc(ten: string) { return ten ? (coGlb(TEP_THAY) ? saoGlb(TEP_THAY, '#ffffff', null, [ten]) : null) : this.bucTron.clone(true); }
   private yeu = false;
   /** Máy yếu: thôi soi gương. */
   nhe() { this.yeu = true; }
   /** Chỉ soi gương khi đứng trong phòng. */
   soi(trong: boolean) { const s = trong && !this.yeu && !!this.guong; if (this.guong) this.guong.visible = s; this.guongMo.visible = !s; }
-  quang(): Quang[] { return this.bongDen.map(([x, y, z, r]) => ({ x: TAM.x + x, y: SAN2 + y, z: TAM.z + z, r, mau: '#ffcf86', k: .5 })); }
+  quang(): Quang[] { return this.bongDen.filter((q) => !this.bucDang || q[1] > .4 || q[2] < -1.5).map(([x, y, z, r]) => ({ x: TAM.x + x, y: SAN2 + y, z: TAM.z + z, r, mau: '#ffcf86', k: .5 })); }
   /** Đèn điểm ở vòng treo và ở gương. */
   den() { return [{ p: new T.Vector3(TAM.x, SAN2 + 2.1, TAM.z + .35), mau: '#ffe9d2', luc: 1.6, xa: 5.5, deu: true }, { p: new T.Vector3(TAM.x, SAN2 + 1.3, TAM.z - 1.55), mau: '#ffcf94', luc: 1.1, xa: 3.6, deu: true }]; }
   xoay(dx: number) { this.xoayDich += dx * .012; }
@@ -91,12 +98,12 @@ export class PhongThayDo {
 export interface NoiCuoi { bo(): BoCuoi; dangMac(): boolean; mac(on: boolean): void; doi(): void; dong(): void; chup(ten: string): HTMLCanvasElement | null; co(ten: string): boolean }
 /** Tấm phối váy: năm hàng chọn, nút mặc thử và nút trưng lên giá. */
 export function moPhoiVay(noi: NoiCuoi): HTMLElement {
-  const HANG: [PhanCuoi | 'mau', string, { id: string; ten: string }[]][] = [['than', 'Thân váy', THAN_CUOI], ['chan', 'Chân váy', CHAN_CUOI], ['tay', 'Tay áo', TAY_CUOI], ['khan', 'Khăn voan', KHAN_CUOI], ['hoa', 'Hoa', HOA_CUOI], ['mau', 'Màu', []]];
-  let tab: PhanCuoi | 'mau' = 'than'; const day = h('div', { class: 'day' }), chan = h('div', { class: 'hang-cuoi' });
+  const HANG: [PhanCuoi | 'mau' | 'buc', string, { id: string; ten: string }[]][] = [['than', 'Thân váy', THAN_CUOI], ['chan', 'Chân váy', CHAN_CUOI], ['tay', 'Tay áo', TAY_CUOI], ['khan', 'Khăn voan', KHAN_CUOI], ['hoa', 'Hoa', HOA_CUOI], ['buc', 'Bục', BUC_CUOI], ['mau', 'Màu', []]];
+  let tab: PhanCuoi | 'mau' | 'buc' = 'than'; const day = h('div', { class: 'day' }), chan = h('div', { class: 'hang-cuoi' });
   const ve = () => {
     const b = noi.bo(), ds = HANG.find((x) => x[0] === tab)![2]; day.replaceChildren(); if (tab === 'mau') day.append(hangMau(MAU_CUOI, b.mau, (c) => { b.mau = c; noi.doi(); }));
-    else for (const o of ds) { if (tab !== 'hoa' && !noi.co(o.id)) continue; const k = tab, a = o.id ? noi.chup(tab === 'hoa' ? 'hoa:' + o.id : o.id) : null, e = h('button', { type: 'button', class: 'o', 'aria-pressed': String(b[k] === o.id) }, h('span', { class: 'o-hinh' }, ...(a ? [a] : [])), h('span', { class: 'o-ten' }, o.ten)); if (!a) (e.firstElementChild as HTMLElement).append(h('i', { class: 'khong' })); e.addEventListener('click', () => { b[k] = o.id; amThanh.phat('vai'); noi.doi(); ve(); }); day.append(e); }
+    else for (const o of ds) { if (tab !== 'hoa' && tab !== 'buc' && !noi.co(o.id)) continue; const k = tab, a = tab === 'buc' ? noi.chup('buc:' + o.id) : o.id ? noi.chup(tab === 'hoa' ? 'hoa:' + o.id : o.id) : null, e = h('button', { type: 'button', class: 'o', 'aria-pressed': String((b[k] ?? '') === o.id) }, h('span', { class: 'o-hinh' }, ...(a ? [a] : [])), h('span', { class: 'o-ten' }, o.ten)); if (!a) (e.firstElementChild as HTMLElement).append(h('i', { class: 'khong' })); e.addEventListener('click', () => { b[k] = o.id; amThanh.phat('vai'); noi.doi(); ve(); }); day.append(e); }
     const m = noi.dangMac(); chan.replaceChildren(nut(m ? 'xong' : 'ao', m ? 'Đang mặc' : 'Mặc thử', () => { if (!m) { amThanh.phat('vai'); noi.mac(true); ve(); } }, m ? '' : 'chinh'), nut('lui', 'Đặt lên giá', () => { if (m) { amThanh.phat('vai'); noi.mac(false); ve(); } }, m ? 'chinh' : ''));
   };
-  ve(); return h('section', { class: 'khay3', role: 'dialog', 'aria-label': 'Phối váy cưới' }, h('header', {}, h('span', { class: 'ten-tay' }, 'Phối váy cưới'), nut('xong', 'Xong', noi.dong)), h('div', { class: 'khay3-than' }, cacTab<PhanCuoi | 'mau'>(HANG.map(([a, b]) => [a, b]), tab, (t) => { tab = t; day.scrollLeft = 0; ve(); }), day, chan));
+  ve(); return h('section', { class: 'khay3', role: 'dialog', 'aria-label': 'Phối váy cưới' }, h('header', {}, h('span', { class: 'ten-tay' }, 'Phối váy cưới'), nut('xong', 'Xong', noi.dong)), h('div', { class: 'khay3-than' }, cacTab<PhanCuoi | 'mau' | 'buc'>(HANG.map(([a, b]) => [a, b]), tab, (t) => { tab = t; day.scrollLeft = 0; ve(); }), day, chan));
 }

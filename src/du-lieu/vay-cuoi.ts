@@ -7,4 +7,6 @@ export const TAY_CUOI = [{ id: '', ten: 'Không tay' }, { id: 'cuoi_tay_voan', t
 export const KHAN_CUOI = [{ id: '', ten: 'Không khăn' }, { id: 'cuoi_luoc_ngoc', ten: 'Lược ngọc' }, { id: 'cuoi_khan_ngan', ten: 'Khăn ngắn' }, { id: 'cuoi_khan_dai', ten: 'Khăn dài đính ngọc' }];
 /** Hoa cầm tay: mã bó trong phòng hoa. */
 export const HOA_CUOI = [{ id: '', ten: 'Không hoa' }, ...boHoa3.map((b) => ({ id: b.ma, ten: b.ten }))];
+/** Dáng bục trưng váy; tên nút trong mo-hinh/do/phong_thay_do.glb. */
+export const BUC_CUOI = [{ id: '', ten: 'Bục tròn' }, { id: 'buc_hoa', ten: 'Cánh hoa' }, { id: 'buc_tim', ten: 'Trái tim' }];
 export const MAU_CUOI = ['#ffffff', '#fff3df', '#ffe3dc', '#f3e7f4', '#e6eef6'];
