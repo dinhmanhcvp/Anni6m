@@ -6,13 +6,14 @@ Bản 2, 26/12/2026. File này là nguồn chung để biết phải làm gì v�
 
 | Phần | Số mục | Xong | Đang làm hoặc đã vào game | Chưa làm |
 | --- | --- | --- | --- | --- |
-| Nhân vật (NV) | 14 | 0 | 14 | 0 |
-| Nhà và phòng (NH) | 16 | 0 | 16 | 0 |
-| Đồ trong nhà (DO) | 35 | 0 | 27 | 8 |
+| Nhân vật (NV) | 16 | 0 | 14 | 2 |
+| Nhà và phòng (NH) | 17 | 0 | 17 | 0 |
+| Đồ trong nhà (DO) | 35 | 0 | 30 | 5 |
 | Phòng hoa (PHH) | 4 | 0 | 4 | 0 |
 | Vườn (VU) | 20 | 0 | 20 | 0 |
 | Phố và tiệm hoa (PH) | 18 | 0 | 9 | 9 |
-| Tính năng (TN) | 25 | 0 | 18 | 7 |
+| Tính năng (TN) | 25 | 0 | 19 | 6 |
+| Nơi tham quan (TG) | 1 | 0 | 0 | 1 |
 
 **Trạng thái của một mục:** `chưa` → `đang` → `dựng xong` (có file mô hình, đã xem ở cỡ điện thoại) → `vào game` → `xong` (qua hết phần kiểm tra của mục đó). Chỉ tính là Xong khi tới bước cuối.
 
@@ -97,20 +98,22 @@ Một bộ xương 24 khớp cho tất cả. Mỗi món đồ là một lưới 
 
 | Mã | Mục | Yêu cầu | Ưu tiên | Trạng thái | Buổi |
 | --- | --- | --- | --- | --- | --- |
-| NV-01 | Thân, tay, chân | Có đủ ngón tay, khớp gập không gãy | P1 | vào game: bản C4, cổ ngắn hơn, lưng thẳng, khớp và động tác làm lại (28/12) | B1 |
+| NV-01 | Thân, tay, chân | Có đủ ngón tay, khớp gập không gãy | P1 | vào game 28/12: bản C6, cổ theo mức người đặt game chọn, lưng thẳng, khớp và động tác làm lại | B1 |
 | NV-02 | Khuôn mặt nhiều lớp | Mắt mở, nhắm, cười; miệng cười, há, chữ o; lông mày; má; mỗi lớp là ảnh trong suốt 1024 px | P1 | vào game (mô hình `.glb`), dáng mặt bản A (27/12); góc nghiêng và tóc cạnh tai chờ người đặt game xem | B1 |
 | NV-03 | Trang điểm | Phấn mắt, má, son đổi màu và độ đậm được, 3 điểm nhấn | P1 | vào game (mô hình `.glb`) | B1 |
 | NV-04 | Tóc: dài gợn sóng, buộc cao, tết hai bên | Đổi màu được, đuôi tóc đung đưa | P1 | vào game: tóc dài; buộc cao và tết tạm ẩn, chờ làm lại theo dáng đầu mới | B1 |
 | NV-05 | Váy hoa nhí | Cổ trắng, nơ, ren gấu, nơ lưng | P1 | vào game (mô hình `.glb`) | B1 |
-| NV-06 | Váy trắng tay phồng | Vải thêu chìm, ren | P1 | vào game (mô hình `.glb`) | B1 |
-| NV-07 | Váy đen chấm bi | | P1 | vào game (mô hình `.glb`) | B1 |
+| NV-06 | Váy trắng tay phồng | Vải thêu chìm, ren | P1 | vào game (mô hình `.glb`); 28/12 có thêm váy may lại đúng ảnh, chờ chép vào game | B1 |
+| NV-07 | Váy đen chấm bi | | P1 | vào game (mô hình `.glb`); 28/12 có thêm váy may lại đúng ảnh, chờ chép vào game | B1 |
 | NV-08 | Áo dài trắng | Tà trước sau tách rời, quần lụa, thêu cành hoa | P1 | vào game (mô hình `.glb`); 28/12 ngồi được, tà bay khi chạy | B1 |
 | NV-09 | Áo khoác lông be, áo len trắng | Mặc ngoài váy, tay váy tự ẩn | P2 | vào game (mô hình `.glb`) | B1 |
 | NV-10 | Giày búp bê, sneaker | Kèm tất | P1 | vào game (mô hình `.glb`) | B1 |
 | NV-11 | Phụ kiện: kẹp hoa, dây chuyền, vòng tay | | P1 | vào game (mô hình `.glb`) | B1 |
 | NV-12 | Động tác | Đứng yên, đi, chạy, ngồi, vẫy tay, tưới hoa, ôm hoa. Vòng lặp không giật | P1 | vào game: đi, đứng, ngồi, vẫy tay, tưới hoa; ôm hoa dùng khi phối váy cưới | B1 |
 | NV-13 | Nhân vật thứ hai (người tặng) | Tóc ngắn đen, áo thun trắng, quần tối màu; đứng, đi, vẫy, ôm hoa. Xuất hiện ở đoạn kết | P1 | dựng xong | B8 |
-| NV-14 | Mèo | Ngủ, ngồi, đi, vuốt được; dẫn tới kỷ niệm | P1 | vào game: mèo ngủ, vuốt được; đã có file 3D cho ba dáng đứng đi, ngồi, ngủ | B8 |
+| NV-14 | Mèo | Ngủ, ngồi, đi, vuốt được; dẫn tới kỷ niệm | P1 | vào game 28/12: mèo con vằn xám tự đi lại, ngồi, về nệm ngủ, lên xuống tầng theo, vuốt được; tên trên vòng cổ đang chờ; dẫn tới kỷ niệm chưa | B8 |
+| NV-15 | Bộ trang điểm nhiều kiểu | Phấn mắt, má, son, cọ, gương; hộp chạm hoa nổi, hoa văn và tên tự nghĩ, không sao mẫu hãng nào | P2 | chưa | từ 29/12 |
+| NV-16 | Trang sức hoa pha lê | Hoa tai, vòng cổ, vòng tay, nhẫn, cài tóc; lấp lánh nhẹ khi xoay | P2 | chưa | từ 29/12 |
 
 Nhân vật là hình minh hoạ gốc, không mô phỏng khuôn mặt người thật.
 
@@ -134,6 +137,8 @@ Nhân vật là hình minh hoạ gốc, không mô phỏng khuôn mặt người
 | NH-14 | Góc đọc sách, dán scrapbook | Tầng trên, cạnh cầu thang | P2 | vào game 28/12 | |
 | NH-15 | Ban công | Trên hiên, trước phòng ngủ | P3 | vào game 28/12: bước ra được từ phòng ngủ | |
 | NH-16 | Ba kiểu nhà trên cùng khung | Ngói đỏ, gỗ trắng mái xanh, gạch hồng mái dốc | P1 | vào game 28/12: bốn kiểu màu mái, tường, cửa, đổi ngoài vườn; dáng mái khác chưa | sau NH-12 |
+| NH-17 | Cảnh núi nhìn từ ban công | Núi mây kiểu Tam Đảo, núi đá vôi kiểu Ninh Bình; lớp phẳng nhẹ, mây trôi chậm | P2 | vào game 28/12: ba đỉnh núi mây có thị trấn nhỏ, dãy núi đá vôi và dòng sông có thuyền, nút Ngắm núi; chưa đi tới được | từ 29/12 |
+| NH-18 | Nhà hiện đại ấm cúng | Tường kem, gỗ ấm, kính lớn, sân thượng có giàn hoa, sân nhiều cây hoa và xích đu; giữ mặt bằng 6 phòng | P1 | hình xem trước đã gửi 28/12, chờ duyệt | sau NH-12 |
 
 ## 8. Đồ trong nhà (DO)
 
@@ -173,9 +178,9 @@ Thứ tự dựng từ trên xuống, món người chơi thấy trước và g�
 | DO-30 | Ghế băng hiên, chuông gió | | P2 | chưa | B10 |
 | DO-31 | Ly nước dưa hấu, gương tay có nơ | Pha được, lau gương được, dùng cho cảnh K2 | P1 | dựng xong | B9 |
 | DO-32 | Góc chụp ảnh: rèm đổi 5 phông, máy in dải ảnh | Dùng cho cảnh K4 | P1 | chưa | B9 |
-| DO-33 | Ba kiểu mỗi món cho phòng ngủ, phòng thay đồ | Giường, tủ quần áo, bàn trang điểm, tủ đầu giường, ghế đôn, đèn, gương đứng, bục; đổi kiểu, màu, chất liệu | P1 | chưa; 18 mẫu mới, xong trước 6/1 | |
-| DO-34 | Hai kiểu mỗi món cho phòng khách | Sofa, bàn trà, kệ sách, thảm, ghế; kiểu thứ ba sau bản tặng | P1 | chưa; 5 mẫu mới, xong trước 6/1 | |
-| DO-35 | Váy cưới phối năm phần | Thân, chân váy, tay, khăn voan, hoa cầm tay | P1 | vào game 28/12: đủ kiểu của năm phần, mặc thử hoặc đặt lên giá; mép khăn voan cần làm mềm | |
+| DO-33 | Ba kiểu mỗi món cho phòng ngủ, phòng thay đồ | Giường, tủ quần áo, bàn trang điểm, tủ đầu giường, ghế đôn, đèn, gương đứng, bục; đổi kiểu, màu, chất liệu | P1 | vào game 28/12: đủ tám loại, mỗi loại ba dáng, đổi màu và chất liệu | |
+| DO-34 | Hai kiểu mỗi món cho phòng khách | Sofa, bàn trà, kệ sách, thảm, ghế; kiểu thứ ba sau bản tặng | P1 | vào game 28/12: sofa, bàn trà, thảm ba dáng; kệ sách, ghế bành hai dáng; thêm tủ thấp, đèn ngủ, tranh, gương, lọ hoa, cây, chậu nhỏ, thú bông, kệ treo | |
+| DO-35 | Váy cưới phối năm phần | Thân, chân váy, tay, khăn voan, hoa cầm tay | P1 | vào game 28/12: đủ kiểu của năm phần, khăn voan mới, ba dáng bục; mặc thử hoặc đặt lên giá | |
 
 ## 9. Phòng hoa (PHH)
 
@@ -265,7 +270,7 @@ Mỗi cảnh: một món đồ, một động tác tay, ảnh thật hiện ra, 
 | TN-04 | Tải từng nơi khi tới gần | Không khựng quá nửa giây | P1 | chưa | B2 |
 | TN-05 | Chạm để dùng đồ | Ngồi, bật đèn, mở tủ, vuốt mèo | P1 | vào game: sổ, mèo, máy hát, đèn, lò sưởi, ngồi, tủ đồ, bàn trang điểm | B2 |
 | TN-06 | Bày đồ trong nhà 3D | Kéo, xoay, đổi màu, cất, hoàn tác | P1 | vào game: kéo, xoay, cỡ, màu, nhân đôi, cất, hoàn tác, tường và sàn; thử bằng bản giả lập, chưa thử trên máy thật | B3 |
-| TN-07 | Thay đồ | Mọi món NV, đổi màu, lưu 4 bộ | P1 | vào game: 15 bộ váy áo, 6 áo khoác, giày, phụ kiện; hai kiểu tóc chờ mô hình | B3 |
+| TN-07 | Thay đồ | Mọi món NV, đổi màu, lưu 4 bộ | P1 | vào game: 17 bộ váy áo, 6 áo khoác, giày, phụ kiện; hai kiểu tóc chờ mô hình | B3 |
 | TN-08 | Trang điểm | Mọi lớp NV-02, NV-03; thấy ngay trên mặt | P1 | vào game: má, mắt, môi, điểm nhấn hiện trên mặt 3D | B3 |
 | TN-09 | Trồng, tưới, hoa lớn dần | Hoa lớn cả khi tắt game, không héo | P1 | vào game | B5 |
 | TN-10 | Hái hoa, cắm lọ | | P2 | chưa | B10 |
@@ -282,8 +287,9 @@ Mỗi cảnh: một món đồ, một động tác tay, ảnh thật hiện ra, 
 | TN-21 | Chạy mượt trên điện thoại | Từ 30 khung hình mỗi giây trên máy tầm trung | P1 | đang: tự hạ độ nét khi máy yếu; chưa đo trên máy thật | B11 |
 | TN-22 | Đưa lên Vercel | Mở được bằng link, có noindex | P1 | chưa | B12 |
 | TN-23 | Phối váy cưới tại bục | Chọn từng phần, mặc thử hoặc trưng trên giá | P1 | vào game 28/12 |  |
-| TN-24 | Đổi kiểu dáng từng món đồ | Hàng Kiểu trong khay bày đồ, giữ chỗ và góc quay | P1 | chưa |  |
+| TN-24 | Đổi kiểu dáng từng món đồ | Hàng Kiểu trong khay bày đồ, giữ chỗ và góc quay | P1 | vào game 28/12: ba thẻ Kiểu, Màu, Chất liệu; giữ chỗ, hướng, màu gần nhất, đồ đặt bên trên |  |
 | TN-25 | Đi hai tầng | Chạm thang tự lên xuống, máy quay theo tầng | P1 | vào game 28/12: chạm thang hoặc nút Lên tầng trên |  |
+| TG-01 | Góc Ninh Bình | Bến thuyền, sông, núi đá vôi; đi dạo và ngồi thuyền | P2 | chưa; làm sau cùng, chưa chắc kịp bản tặng |  |
 
 ## 14. Lịch
 

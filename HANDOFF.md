@@ -20,6 +20,9 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `kho-glb.ts` | Nạp `.glb` một lần, nhân bản, nhuộm màu theo tên vật liệu, gộp lưới chỉ có màu đỉnh | |
 | `do.ts`, `do-ngu.ts` | Đồ nặn bằng mã: `dungDo(id, mau)` | |
 | `do-dat.ts` | Đồ trong nhà theo bản lưu (`tt.nha3`), món dùng `.glb` ở `MON_GLB`, đèn, lửa, bóng chân tường, chụp hình nhỏ cho khay | |
+| `kieu-do.ts`, `do-kieu.ts` | Các dáng thêm: `DANG_GLB` trỏ tới nút trong `do/phong_ngu_them.glb`, `do/phong_thay_do.glb`; `nan3` là dáng nặn bằng mã, khoá `mã món#số dáng`. `nhuomDang` nhuộm vải, `thayChat` đổi chất liệu theo bộ (`chat3`) | |
+| `meo-con.ts` | Mèo con: tự chọn đi, ngồi, về nệm ngủ (món `meo` nay là nệm), tìm đường trên lưới `chan`, theo người chơi lên xuống tầng sau 7 giây, `vuot()`. Ba tệp dáng ở `mo-hinh/meo/`, có `meo_con.glb` kèm động tác thì tự dùng | tên trên bảng cổ |
+| `canh-xa.ts` | Núi xa, sông, thuyền, mây; màu theo `uTroi`, không sương, không bóng | chưa đi tới được |
 | `bay.ts` | Màn bày đồ: chọn, kéo, xoay, cỡ, màu, hoàn tác, tường, sàn | kéo nhiều món cùng lúc chưa có |
 | `guong.ts` | Tủ đồ và trang điểm trên nhân vật 3D | thêm món: `src/du-lieu/tu-do-3d.ts` |
 | `nguoi-glb.ts` | Nhân vật từ `public/mo-hinh/nhan-vat.glb` và lớp mặt trong `src/anh-mat/` (nằm thẳng trong mã, không tải riêng); tự lật mảnh ngược mặt; nét viền (`VIEN`, `netVien`), `nhe()` bỏ nét viền và bóng tóc khi máy chậm | động tác ôm hoa chưa dùng; tóc buộc cao, tóc tết đang ẩn; áo dài chưa ngồi được (`ngoiDuoc` trong `the-gioi.ts`) |
@@ -44,8 +47,8 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 ## Việc tiếp theo, theo thứ tự
 
 1. Nhận nhận xét của người đặt game về mặt, nhà hai tầng, phòng váy cưới, độ mượt trên điện thoại; sửa trước.
-2. Nội thất nhiều kiểu: thêm `kieu` cho món đồ và hàng Kiểu trong khay; phòng ngủ và phòng thay đồ trước, rồi phòng khách.
-3. Tóc buộc, tóc tết; mép khăn voan; bậc thềm và dáng mái cho các kiểu nhà.
+2. Nhà kiểu mới hiện đại ấm cúng và sân nhiều cây: chờ người đặt game duyệt hình rồi mới dựng. Bộ trang điểm và trang sức hoa pha lê; góc Ninh Bình đi dạo.
+3. Tóc buộc, tóc tết; bậc thềm và dáng mái cho các kiểu nhà.
 4. Kỷ niệm, phong bì mở đầu, lá thư, ảnh và chữ thật khi repo đã riêng tư.
 5. Vườn: hoa hiếm, vườn bí mật, đom đóm. Phần phố còn lại: đề xuất dời sau 9/1, chờ trả lời.
 
@@ -83,6 +86,8 @@ node tools/thu/chup-3d.mjs hinh.png "buoi=ngay&o=1.2,7&huong=0" 440 700 6
 - 28/12 mặt trống trên iPhone: máy chủ xem thử (raw.githack) chuyển ảnh sang tên miền khác, nên khung vẽ mặt bị khoá và không đưa lên WebGL được. Trang `?kiem-mat` trên chính máy chủ đó xác nhận: cách nạp cũ bị khoá (SecurityError), cách mới đọc được. Chưa thử trên iPhone thật. Nay các lớp mặt nằm trong mã; `soatMat()` đọc lại mặt vừa vẽ, hỏng thì dùng ảnh `mat_day_du` trong tệp `.glb` và hiện một dòng tên lớp thiếu. Đổi lớp mặt thì vẽ lại cả ảnh đó.
 - 28/12 góc nhìn: mở game thấy gần mặt (`ngam`, `hetNgam`, `GAN`), khoảng 4 giây rồi lùi; đứng yên hơn 3 giây thì quay lại phía máy; nút Ngắm gần hoặc chạm vào nhân vật để lại gần, bước đi là lùi ra.
 - 28/12 nhà hai tầng: người chơi có biến `tang` (0 hoặc 1); `phongTai(x, z, tang)`, `cao()`, `vat` và lưới tìm đường đều theo tầng, đổi trong `xepLai()`. Cầu thang là đoạn tự bước (`leo`, `sangTang`), giữa đường thì đổi tầng. Món đồ có `tang: 1` là ở tầng trên. Bản lưu cũ (không có `nha3.hai`): chưa dời món nào thì nhận cách bày mới, dời rồi thì phòng ngủ cũ giãn ra thành phòng ngủ to ở tầng trên (`docNha3`).
+- 28/12 khuya, thêm dáng cho một món: thêm phần tử vào `kieu` của món trong `du-lieu/nha-3d.ts` (tên, màu, cỡ, mặt bàn, bộ chất liệu), rồi một dòng ở `DANG_GLB` hoặc một hàm trong `nan3`. Bản lưu giữ `kieu`, `chat` theo số thứ tự nên chỉ thêm vào cuối, đừng đổi chỗ. `theoKieu()` trả về món theo đúng dáng, `DoNha.loai()` đã gọi sẵn. Tệp dáng nạp sau 4 giây, hoặc nạp ngay nếu bản lưu đang dùng.
+- 28/12 khuya, ngoài vườn 356 lượt vẽ, 2,03 triệu tam giác (đồ trong nhà ở xa được ẩn). Ba tệp nhân vật, tủ đồ, váy cưới phải cùng bản (đang là C6). Xem khay bày đồ không cần WebGL: `?kiem-khay=bay`.
 - 28/12 tủ đồ: món có `them: true` nằm ở `tu-do-them.glb`, nạp sau khi vào game 2,5 giây hoặc lúc mở tủ (`NguoiMoi.themTep`). Chưa nạp kịp thì tạm mặc váy hoa nhí.
 - 28/12 ngoài vườn khoảng 2,07 triệu tam giác, 416 lượt vẽ (trước là 1,81 triệu, 381), phòng ngủ 514 lượt; chưa đo trên điện thoại thật. Thử phòng trên lầu bằng `?tang=1&o=x,z`.
 - 28/12 nhà: bóng mềm dưới chân đồ nằm trong `do-dat.ts` (`tamBong`), bóng góc tường trong `nha.ts` (`bongTuong`). Cách bày mặc định có thêm sáu món; `docNha3` trong `luu.ts` chỉ thêm chúng cho nhà chưa dời món nào. Trong nhà khoảng 420 đến 460 lượt vẽ, 1,4 triệu tam giác (trước là 1,6: cây vườn thôi đổ bóng khi đứng trong nhà); nếu máy chậm, gom các tấm bóng thành một lượt vẽ là chỗ dễ giảm nhất.
