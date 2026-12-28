@@ -5,6 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { NguoiMac } from '../luu';
 import { minPhapTuyen, netVien, sacNguoi } from './sac-nguoi';
 import { ChuyenDong, type NhipDi } from './chuyen-dong';
+import { phanCuoi } from './phan-cuoi';
 import { boDo3, type MonMac3 } from '../du-lieu/tu-do-3d';
 
 const kep = T.MathUtils.clamp, GOC = import.meta.env.BASE_URL + 'mo-hinh/';
@@ -39,6 +40,9 @@ function latDung(g: T.BufferGeometry) {
 /** Thu da quanh nách và bắp tay trên vào trong tay áo, giơ tay không lòi da qua vải. */
 function thuNach(x: T.SkinnedMesh, vai: T.Vector3[]) { const g = x.geometry, p = g.getAttribute('position'), n = g.getAttribute('normal'), v = new T.Vector3(), m = new T.Vector3(), nm = new T.Matrix3().getNormalMatrix(x.matrixWorld), nghich = x.matrixWorld.clone().invert(); if (!n) return; for (let i = 0; i < p.count; i++) { x.getVertexPosition(i, v); v.applyMatrix4(x.matrixWorld); for (const q of vai) { const d = v.distanceTo(q); if (d > .1 || Math.abs(v.x) < Math.abs(q.x) * .55 || v.y > q.y + .012) continue; m.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); const k = .017 * T.MathUtils.smoothstep(.1 - d, 0, .045), a = new T.Vector3().fromBufferAttribute(p, i).applyMatrix4(x.matrixWorld).addScaledVector(m, -k).applyMatrix4(nghich); p.setXYZ(i, a.x, a.y, a.z); break; } } p.needsUpdate = true; }
 
+/** Voan: nhìn thẳng thì trong, nhìn nghiêng thì đục và sáng dần, nên khăn hiện rõ dáng mà không phủ xám lên tóc. */
+function vaiVoan(m: T.MeshStandardMaterial) { m.depthWrite = false; m.emissive.set('#fff6ee'); m.emissiveIntensity = .5; const cu = m.onBeforeCompile, ck = m.customProgramCacheKey?.() ?? ''; m.onBeforeCompile = (s, r) => { cu.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float ngV = 1. - abs(dot(normalize(vViewPosition), normal)); diffuseColor.a *= mix(.5, 2.4, ngV * ngV); diffuseColor.a = min(.94, diffuseColor.a);\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => ck + 'voan'; }
+
 export class NguoiMoi {
   readonly goc = new T.Group();
   readonly luoi = new Map<string, T.Object3D>();
@@ -58,18 +62,37 @@ export class NguoiMoi {
   static async nap(n: NguoiMac): Promise<NguoiMoi> {
     const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [g, ...anh] = await Promise.all([l.loadAsync(GOC + 'nhan-vat.glb'), ...LOP.map(napAnh)]);
     const o = new NguoiMoi(); LOP.forEach((k, i) => { o.lop[k] = anh[i]; }); o.goc.add(g.scene); g.scene.updateMatrixWorld(true);
-    const soi = new Set<T.Material>();
-    g.scene.traverse((x) => { if ((x as T.Bone).isBone) { o.xuong.set(x.name, x); } if (x instanceof T.Mesh) { x.castShadow = true; x.receiveShadow = true; x.frustumCulled = false; const m = x.material as T.MeshStandardMaterial; if (m.side !== T.DoubleSide) latDung(x.geometry); if (!soi.has(m)) { soi.add(m); o.anhGoc.set(m, m.map); o.mauGoc.set(m, m.color.clone()); if (m.map) m.map.anisotropy = 4; if (m.name === 'mat_mat') sacNguoi(m, 'mat'); else if (m.name === 'da') sacNguoi(m, 'da'); else if (m.name === 'toc') sacNguoi(m, 'toc'); else if (!/^(vang|bac|da_hong)$/.test(m.name)) sacNguoi(m, 'vai'); } if (m.name === 'mat_mat') o.vatMat = m; } });
-    { const d = o.xuong.get('head')!.getWorldPosition(new T.Vector3()); d.y += .13; g.scene.traverse((x) => { if (!(x instanceof T.SkinnedMesh)) return; const t = (x.material as T.Material).name; if (t === 'da' || /^(vai|ren_lot|ao_)/.test(t)) minPhapTuyen(x); else if (t === 'toc') minPhapTuyen(x, d, .15); }); }
-    { const ds: T.Mesh[] = []; g.scene.traverse((x) => { if (x instanceof T.Mesh) ds.push(x); }); for (const x of ds) { const t = (x.material as T.Material).name, v = VIEN.find((q) => q[0].test(t)); if (v) o.vien.push(netVien(x, v[1], v[2], t === 'mat_mat' ? .045 : .014)); if (t === 'toc') o.toc.push(x); } }
-    for (const x of g.scene.children[0]?.name === 'xuong' ? g.scene.children[0].children : g.scene.children) if (!(x as T.Bone).isBone) o.luoi.set(x.name, x);
-    g.scene.traverse((x) => { if (x instanceof T.SkinnedMesh || (x.type === 'Group' && x !== g.scene)) { if (x.name && !o.luoi.has(x.name) && x.parent?.name !== x.name && boDo3.some((b) => b.luoi.includes(x.name) || b.luoi.includes(x.name.replace(/__tay$/, '')))) o.luoi.set(x.name, x); } });
-    // vải chìm vào mặt ghế khi ngồi: chỉ cắt phần vừa thấp hơn mặt ghế vừa nằm sau mép ghế
-    o.luoi.forEach((x, k) => { if (/^(vay_|ao_)/.test(k)) x.traverse((y) => { if (y instanceof T.Mesh) { const m = y.material as T.Material; m.clippingPlanes = o.matGhe; m.clipIntersection = true; } }); });
+    o.soan(g.scene); g.scene.updateMatrixWorld(true);
     { const than = o.luoi.get('than'); o.goc.updateMatrixWorld(true); than?.traverse((x) => { if (x instanceof T.SkinnedMesh) thuNach(x, ['L', 'R'].map((q) => o.xuong.get('arm_' + q)!.getWorldPosition(new T.Vector3()))); }); }
     o.dong = new ChuyenDong(o.goc, g.scene, g.animations);
     const t = () => { const x = new T.CanvasTexture(giay(1024)); x.colorSpace = T.SRGBColorSpace; x.flipY = false; x.anisotropy = 8; return x; }; o.mat = { mo: t(), nham: t(), cuoi: t() }; o.vatMat.map = o.mat.mo; o.vatMat.needsUpdate = true;
-    o.thay(n); return o;
+    o.nac = n; if ([n.vay.id, n.khoac?.id, ...n.phuKien.map((p) => p.id)].some((i) => boDo3.find((b) => b.id === i)?.them)) await o.themTep('tu-do-them'); if (n.vay.id === 'vay-cuoi') await o.themTep('vay-cuoi'); o.thay(n); return o;
+  }
+
+  private nac!: NguoiMac; private tepDa = new Map<string, Promise<boolean>>(); private soiVat = new Set<T.Material>();
+  /** Nạp thêm một tệp quần áo và may vào xương đang có. Gọi nhiều lần vẫn chỉ tải một lần. */
+  themTep(ten: string): Promise<boolean> {
+    let p = this.tepDa.get(ten); if (p) return p;
+    p = (async () => { try {
+      const d = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(GOC + ten + '.glb'), cha = this.luoi.get('than')!.parent!, ds: T.SkinnedMesh[] = []; d.scene.traverse((o) => { if (o instanceof T.SkinnedMesh) ds.push(o); });
+      const nhom = new Set<T.Object3D>(ds.map((m) => (m.parent && m.parent.type === 'Group' && m.parent.name && m.parent !== d.scene && m.parent.name !== 'xuong' ? m.parent : m))), tam = new T.Group(); tam.name = 'them_' + ten;
+      // vị trí nghỉ của từng lưới, để trưng quần áo trên giá mà không cần xương
+      d.scene.updateMatrixWorld(true); for (const m of ds) m.userData.tinh = m.skeleton.bones[0].matrixWorld.clone().multiply(m.skeleton.boneInverses[0]).multiply(m.bindMatrix);
+      for (const m of ds) m.bind(new T.Skeleton(m.skeleton.bones.map((b) => this.xuong.get(b.name) as T.Bone), m.skeleton.boneInverses), m.bindMatrix);
+      for (const n of nhom) { n.visible = false; tam.add(n); } this.soan(tam); for (const n of [...tam.children]) { this.luoi.set(n.name, n); cha.add(n); } this.thay(this.nac, false); return true;
+    } catch (e) { console.warn('Không nạp được', ten, e); this.tepDa.delete(ten); return false; } })();
+    this.tepDa.set(ten, p); return p;
+  }
+  /** Sửa vật liệu, pháp tuyến, nét viền và ghi tên lưới cho một nhóm vừa nạp. */
+  private soan(g: T.Object3D) {
+    const o = this, soi = this.soiVat;
+    g.traverse((x) => { if ((x as T.Bone).isBone) { o.xuong.set(x.name, x); } if (x instanceof T.Mesh) { x.castShadow = true; x.receiveShadow = true; x.frustumCulled = false; const m = x.material as T.MeshStandardMaterial; if (m.side !== T.DoubleSide) latDung(x.geometry); if (!soi.has(m)) { soi.add(m); o.anhGoc.set(m, m.map); o.mauGoc.set(m, m.color.clone()); if (m.map) m.map.anisotropy = 4; if (m.name === 'mat_mat') sacNguoi(m, 'mat'); else if (m.name === 'da') sacNguoi(m, 'da'); else if (m.name === 'toc') sacNguoi(m, 'toc'); else if (!/^(vang|bac|da_hong)$/.test(m.name)) sacNguoi(m, 'vai'); if (m.name === 'khan_voan') vaiVoan(m); } if (m.name === 'mat_mat') o.vatMat = m; } });
+    { const d = o.xuong.get('head')!.getWorldPosition(new T.Vector3()); d.y += .13; g.traverse((x) => { if (!(x instanceof T.SkinnedMesh)) return; const t = (x.material as T.Material).name; if (t === 'da' || /^(vai|ren_lot|ao_)/.test(t)) minPhapTuyen(x); else if (t === 'toc') minPhapTuyen(x, d, .15); }); }
+    { const ds: T.Mesh[] = []; g.traverse((x) => { if (x instanceof T.Mesh) ds.push(x); }); for (const x of ds) { const t = (x.material as T.Material).name, v = VIEN.find((q) => q[0].test(t)); if (v) o.vien.push(netVien(x, v[1], v[2], t === 'mat_mat' ? .045 : .014)); if (t === 'toc') o.toc.push(x); } }
+    for (const x of g.children[0]?.name === 'xuong' ? g.children[0].children : g.children) if (!(x as T.Bone).isBone) o.luoi.set(x.name, x);
+    g.traverse((x) => { if (x instanceof T.SkinnedMesh || (x.type === 'Group' && x !== g)) { if (x.name && !o.luoi.has(x.name) && x.parent?.name !== x.name && boDo3.some((b) => b.luoi.includes(x.name) || b.luoi.includes(x.name.replace(/__tay$/, '')))) o.luoi.set(x.name, x); } });
+    // vải chìm vào mặt ghế khi ngồi: chỉ cắt phần vừa thấp hơn mặt ghế vừa nằm sau mép ghế
+    g.traverse((x) => { let k: T.Object3D | null = x; while (k && !o.luoi.has(k.name)) k = k.parent; if (x instanceof T.Mesh && k && /^(vay_|ao_|dam_|cuoi_chan)/.test(k.name)) { const m = x.material as T.Material; m.clippingPlanes = o.matGhe; m.clipIntersection = true; } });
   }
 
   /** Lý do mặt vẽ không được, để hiện một dòng trên trang. Rỗng là ổn. */
@@ -95,13 +118,22 @@ export class NguoiMoi {
   }
   /** Mặc theo tủ đồ. */
   thay(n: NguoiMac, mat = true) {
+    this.nac = n; const cuoi = n.vay.id === 'vay-cuoi' && n.cuoi && this.luoi.has(n.cuoi.than) ? n.cuoi : null; if (cuoi) n = { ...n, khoac: undefined, giay: n.giay.id === 'giay-bup-be' ? { id: 'giay-bup-be', mau: '#f6ece2' } : n.giay, phuKien: n.phuKien.filter((p) => !cuoi.khan || !/^(kep-hoa|no-toc)$/.test(p.id)) }; else if (!boDo3.find((b) => b.id === n.vay.id)?.luoi.every((l) => this.luoi.has(l))) n = { ...n, vay: { id: 'vay-hoa-nhi', mau: '#d8606c' } };
     if (mat) this.veMat(n); const hien = new Set(['than', 'dau', 'mi_mo']); const ds: [MonMac3, string][] = []; const lay = (id: string | undefined, mau: string | undefined) => { const m = boDo3.find((b) => b.id === id); if (m) { ds.push([m, mau ?? m.mau[0] ?? '']); for (const l of m.luoi) { hien.add(l); if (!n.khoac) hien.add(l + '__tay'); } } };
-    if (this.dong) this.dong.taDai = n.vay.id === 'ao-dai'; lay(n.vay.id, n.vay.mau); if (n.khoac) lay(n.khoac.id, n.khoac.mau); lay(n.toc.id, n.toc.mau); lay(n.giay.id, n.giay.mau); for (const p of n.phuKien) lay(p.id, p.mau);
+    if (this.dong) this.dong.taDai = n.vay.id === 'ao-dai'; if (!cuoi) lay(n.vay.id, n.vay.mau); if (n.khoac) lay(n.khoac.id, n.khoac.mau); lay(n.toc.id, n.toc.mau); lay(n.giay.id, n.giay.mau); for (const p of n.phuKien) lay(p.id, p.mau);
+    if (cuoi) for (const l of phanCuoi(cuoi)) hien.add(l); this.toCuoi(n.cuoi?.mau ?? '#ffffff');
     this.luoi.forEach((o, k) => { o.visible = hien.has(k); }); this.doiMi();
     this.vatMat.color.set(n.da).multiply(new T.Color(1, 1, 1)); const daM = n.da; this.goc.traverse((o) => { if (o instanceof T.Mesh && (o.material as T.Material).name === 'da') { const q = o.material as T.MeshStandardMaterial; q.color.set(daM); q.emissive.set('#d9805f'); q.emissiveIntensity = .03; } }); this.vatMat.emissive.set('#d9805f'); this.vatMat.emissiveIntensity = .03;
     for (const [m, mau] of ds) for (const l of m.luoi) for (const ten of [l, l + '__tay']) this.luoi.get(ten)?.traverse((o) => { if (!(o instanceof T.Mesh)) return; const v = o.material as T.MeshStandardMaterial, cach = m.doi?.find((d) => d.vat === v.name); if (!cach) return;
       if (cach.kieu === 'nhan') v.color.copy(this.mauGoc.get(v)!).multiply(new T.Color(mau)).multiplyScalar(v.name === 'vai_ao_dai' ? .86 : 1); /* lụa trắng khỏi cháy sáng */ else if (cach.kieu === 'thay') v.color.set(mau).multiplyScalar(cach.sang ?? 1); else { const g = this.anhGoc.get(v); if (!g) return; const k = v.name + mau; let a = this.anhMau.get(k); if (!a) { if (mau === m.mau[0]) a = g; else { a = g.clone(); a.image = doiSac(g.image as HTMLCanvasElement, mau, m.mau[0]); a.needsUpdate = true; } this.anhMau.set(k, a); } v.map = a; } });
   }
+  /** Nhuộm nhẹ vải váy cưới; váy trên giá và trên người dùng chung vật liệu. */
+  private toCuoi(mau: string) { this.luoi.forEach((o, k) => { if (!/^(cuoi_|khan_gia)/.test(k)) return; o.traverse((x) => { if (!(x instanceof T.Mesh)) return; const m = x.material as T.MeshStandardMaterial, g = this.mauGoc.get(m); if (g && m.name !== 'da' && !/vang|gia_vai/.test(m.name)) m.color.copy(g).multiply(new T.Color(mau)); }); }); }
+  /** Chân váy suông bó gối: chỉ đi, không chạy. */
+  get diNhe() { return this.nac.vay.id === 'vay-cuoi' && this.nac.cuoi?.chan === 'cuoi_chan_suong'; }
+  coLuoi(ten: string) { return this.luoi.has(ten); }
+  /** Bản đứng yên của các lưới có tên khớp, dùng chung hình và vật liệu với bản mặc trên người. */
+  phanTinh(ten: RegExp): [string, T.Object3D][] { const r: [string, T.Object3D][] = []; this.luoi.forEach((o, k) => { if (!ten.test(k)) return; const g = new T.Group(); o.traverse((x) => { if (!(x instanceof T.SkinnedMesh) || !x.userData.tinh || (x.material as T.Material).name === 'da') return; const m = new T.Mesh(x.geometry, x.material); m.matrixAutoUpdate = false; m.matrix.copy(x.userData.tinh as T.Matrix4); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); }); r.push([k, g]); }); return r; }
   /** Mở mắt thì hiện lông mi, nhắm hoặc cười thì hiện nắp mắt. */
   private doiMi() { const mo = this.matSan || this.vatMat.map !== this.mat.nham && this.vatMat.map !== this.mat.cuoi, a = this.luoi.get('mi_mo'), b = this.luoi.get('mi_nham'); if (a) a.visible = mo; if (b) b.visible = !mo; }
   cuoi(giay = 2) { this.vui = giay; }

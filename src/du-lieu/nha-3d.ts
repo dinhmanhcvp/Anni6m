@@ -8,7 +8,10 @@ export const phong3: Phong3[] = [
   { id: 'ngu', ten: 'Phòng ngủ', x0: -7.94, x1: -3.54, z0: -2.6, z1: 1.8 },
   { id: 'hoa', ten: 'Phòng hoa', x0: 3.54, x1: 8.34, z0: -2.6, z1: 1.8 },
 ];
-export const phongTai = (x: number, z: number) => phong3.find((p) => x > p.x0 - .18 && x < p.x1 + .18 && z > p.z0 - .1 && z < p.z1 + .18) ?? null;
+/** Phòng ở tầng trên, cùng khung với phòng ngay bên dưới. */
+export const phongTren: Phong3[] = [{ id: 'thay', ten: 'Phòng thay đồ', x0: 3.54, x1: 8.34, z0: -2.6, z1: 1.8 }];
+export const CUA_THAY = { x: 3.37, z: -.2, w: 1.2 };
+export const phongTai = (x: number, z: number, tang = 0) => (tang ? phongTren : phong3).find((p) => x > p.x0 - .18 && x < p.x1 + .18 && z > p.z0 - .1 && z < p.z1 + .18) ?? null;
 /** Cửa thông phòng, trên tường trái và phải của phòng khách. */
 export const cuaTrong = { ngu: { x: -3.37, z: -1.2, w: 1 }, hoa: { x: 3.37, z: 1.1, w: 1 } };
 

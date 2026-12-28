@@ -16,8 +16,11 @@ export interface NhanVat {
   da: string; toc: Mac; vay?: Mac; ao?: Mac; duoi?: Mac; khoac?: Mac; giay?: Mac; phuKien: Mac[];
   ma: { mau: string; dam: number }; mat: { mau: string; dam: number }; moi: { mau: string; dam: number }; diem: { id: string; mau: string };
 }
+/** Bộ váy cưới đang phối; mỗi phần là tên lưới, rỗng là không dùng. */
+export interface BoCuoi { than: string; chan: string; tay: string; khan: string; hoa: string; mau: string }
+export const cuoiMacDinh = (): BoCuoi => ({ than: 'cuoi_than_ren', chan: 'cuoi_chan_xoe', tay: 'cuoi_tay_voan', khan: 'cuoi_khan_dai', hoa: '', mau: '#ffffff' });
 /** Cách ăn mặc và trang điểm của nhân vật bản 3D. */
-export interface NguoiMac { da: string; toc: Mac; vay: Mac; khoac?: Mac; giay: Mac; phuKien: Mac[]; ma: { mau: string; dam: number }; mat: { mau: string; dam: number }; moi: { mau: string; dam: number } }
+export interface NguoiMac { da: string; toc: Mac; vay: Mac; khoac?: Mac; giay: Mac; phuKien: Mac[]; ma: { mau: string; dam: number }; mat: { mau: string; dam: number }; moi: { mau: string; dam: number }; cuoi?: BoCuoi }
 /** Một món trong nhà 3D: toạ độ mét theo căn nhà, a là góc xoay, y là độ cao so với sàn. */
 export interface Mon3 { i: number; id: string; x: number; y: number; z: number; a: number; mau: string; co: number; tat?: 1 }
 export interface Nha3 { mon: Mon3[]; vo: Record<string, { tuong: string; san: string }> }
@@ -26,7 +29,7 @@ export interface TienTrinh {
   phienBan: number; luc: number; daMoThu: boolean; dem: number;
   dangO: string; cacPhong: Record<string, PhongLuu>;
   nhanVat: NhanVat; boDo: (NhanVat | null)[];
-  nha3: Nha3; mac3: NguoiMac; boDo3: (NguoiMac | null)[];
+  nha3: Nha3; mac3: NguoiMac; boDo3: (NguoiMac | null)[]; /** Bộ đồ trước khi mặc thử váy cưới. */ truocCuoi?: NguoiMac;
   vuon: Cay[];
   kyNiem: number[];
   /** Scrapbook: chỉ giữ những trang người chơi đã sửa hoặc thêm. Ảnh nằm trong kho riêng, ở đây chỉ có mã ảnh. */
@@ -78,8 +81,9 @@ function docMac3(v: unknown): NguoiMac {
   const g = mac3MacDinh(); if (!laObj(v)) return g;
   const td = (k: 'ma' | 'mat' | 'moi') => { const o = laObj(v[k]) ? (v[k] as Record<string, unknown>) : {}; return { mau: k === 'ma' && o.mau === '' ? '' : hex(o.mau, g[k].mau), dam: so(o.dam, 0, 1, g[k].dam) }; };
   const kh = mac(v.khoac);
-  return { da: hex(v.da, g.da), toc: tocCo(mac(v.toc)) ?? g.toc, vay: mac(v.vay) ?? g.vay, giay: mac(v.giay) ?? g.giay, ...(kh ? { khoac: kh } : {}), phuKien: Array.isArray(v.phuKien) ? mang(v.phuKien).map((m) => mac(m)).filter((m): m is Mac => !!m).slice(0, 8) : g.phuKien, ma: td('ma'), mat: td('mat'), moi: td('moi') };
+  return { da: hex(v.da, g.da), toc: tocCo(mac(v.toc)) ?? g.toc, vay: mac(v.vay) ?? g.vay, giay: mac(v.giay) ?? g.giay, ...(kh ? { khoac: kh } : {}), phuKien: Array.isArray(v.phuKien) ? mang(v.phuKien).map((m) => mac(m)).filter((m): m is Mac => !!m).slice(0, 8) : g.phuKien, ma: td('ma'), mat: td('mat'), moi: td('moi'), ...(laObj(v.cuoi) ? { cuoi: docCuoi(v.cuoi) } : {}) };
 }
+const docCuoi = (v: Record<string, unknown>): BoCuoi => { const g = cuoiMacDinh(), t = (k: 'than' | 'chan' | 'tay' | 'khan', trong: boolean) => { const x = chu(v[k], g[k]); return (new RegExp(`^cuoi_${k}_[a-z]+$`).test(x) || (k === 'khan' && x === 'cuoi_luoc_ngoc')) || (trong && x === '') ? x : g[k]; }; return { than: t('than', false), chan: t('chan', false), tay: t('tay', true), khan: t('khan', true), hoa: /^[a-n]?$/.test(chu(v.hoa, '')) ? chu(v.hoa, '') : '', mau: hex(v.mau, g.mau) }; };
 
 function docNha3(v: unknown): Nha3 {
   const g = nha3MacDinh(); if (!laObj(v) || !Array.isArray(v.mon)) return g;

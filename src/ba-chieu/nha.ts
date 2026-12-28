@@ -4,11 +4,13 @@ import { bong, Khoi, matCong, ngau, phien, tron, type V3 } from './khoi';
 import { chatLieu } from './chat-lieu';
 import { canhLa, hoaHong, hoaNho } from './do';
 
+/** Độ cao sàn tầng trên. */
+export const SAN2 = 3.12;
 export const SAN = .2, RX = 3.2, RZ = 2.6, DAY = .17, CAO = 2.72; // nửa bề ngang, nửa bề sâu, bề dày tường, chiều cao
 export const CUA = { x: 1.35, w: 1.06, h: 2.12 };
 const nua = Math.PI / 2, KEM = '#fff3e0', VANG = '#e2ad55', NGOI = '#d9785a', VUA = '#fff0dc', GO = '#a9714c';
-import { cuaTrong, phong3 } from '../du-lieu/nha-3d';
-const VO = { khach: 'giay:hoa-hong', ngu: 'giay:hoa-xanh', hoa: 'giay:soc' } as const;
+import { CUA_THAY, cuaTrong, phong3, phongTren } from '../du-lieu/nha-3d';
+const VO = { khach: 'giay:hoa-hong', ngu: 'giay:hoa-xanh', hoa: 'giay:soc', thay: 'giay:cuoi' } as const;
 interface Lo { x: number; y: number; w: number; h: number; vom?: boolean }
 
 const khungLo = (l: Lo, them = 0): T.Path => { const p = new T.Path(), a = l.x - l.w / 2 - them, b = l.x + l.w / 2 + them, y0 = l.y - (l.y > .05 ? them : 0), y1 = l.y + l.h + them; p.moveTo(a, y0); p.lineTo(b, y0); if (l.vom) { const r = l.w / 2 + them, k = .62; p.lineTo(b, y1 - r * k); p.bezierCurveTo(b, y1 - r * k * .35, l.x + r * .6, y1, l.x, y1); p.bezierCurveTo(l.x - r * .6, y1, a, y1 - r * k * .35, a, y1 - r * k); } else { p.lineTo(b, y1); p.lineTo(a, y1); } p.closePath(); return p; };
@@ -39,7 +41,7 @@ export function dungNha() {
   // ---------- Bốn bức tường ----------
   const NAM: Lo[] = [{ x: -CUA.x, y: 0, w: CUA.w, h: CUA.h, vom: true }, { x: 1.35, y: .82, w: 1.5, h: 1.28 }];
   const BAC: Lo[] = [{ x: 0, y: .86, w: 1.75, h: 1.55, vom: true }], TAY: Lo[] = [{ x: -cuaTrong.ngu.z, y: 0, w: cuaTrong.ngu.w, h: 2.1, vom: true }], DONG: Lo[] = [{ x: cuaTrong.hoa.z, y: 0, w: cuaTrong.hoa.w, h: 2.1, vom: true }];
-  const tuong: Tuong[] = [];
+  const tuong: Tuong[] = [], tuongTren: Tuong[] = [], tren = new T.Group(); tren.name = 'tang-tren'; tren.visible = false; let cha = goc, dsT = tuong;
   const dung = (at: V3, xoay: number, dai: number, los: Lo[], ten: string, phong: keyof typeof VO = 'khach', kieu: 'ngoai' | 'trong' | 'thong' = 'ngoai') => { // trong: tấm mỏng áp mặt sau tường chung; thong: tường chung có cửa sang phòng bên
     const k = new Khoi(), L = dai / 2, ngoai = L + (ten === 'nam' || ten === 'bac' ? DAY : 0);
     const hinh = (m: number) => { const s = new T.Shape(); s.moveTo(-m, 0); s.lineTo(m, 0); s.lineTo(m, CAO); s.lineTo(-m, CAO); s.closePath(); for (const l of los) s.holes.push(khungLo({ ...l, y: l.y || .0001 })); return s; };
@@ -57,12 +59,18 @@ export function dungNha() {
     }
     if (kieu === 'ngoai' && (ten === 'dong' || ten === 'tay')) for (const s of [-1, 1]) gocDa(k, s * (L + DAY), ten);
     if (kieu === 'thong') gocDa(k, (ten === 'tay' ? -1 : 1) * (L + DAY), ten);
-    const n = k.ra(); n.add(bongTuong(L)); n.position.set(...at); n.rotation.y = xoay; n.name = 'tuong-' + ten; goc.add(n); tuong.push({ nhom: n, ra: [-Math.sin(xoay), 0, -Math.cos(xoay)], phong, giay: (n.children.find((c) => c.name.startsWith('giay')) as T.Mesh) ?? null });
+    const n = k.ra(); n.add(bongTuong(L)); n.position.set(...at); n.rotation.y = xoay; n.name = 'tuong-' + ten; cha.add(n); dsT.push({ nhom: n, ra: [-Math.sin(xoay), 0, -Math.cos(xoay)], phong, giay: (n.children.find((c) => c.name.startsWith('giay')) as T.Mesh) ?? null });
   };
   dung([0, SAN, -RZ], 0, RX * 2, BAC, 'bac'); dung([0, SAN, RZ], Math.PI, RX * 2, NAM, 'nam'); dung([-RX, SAN, 0], nua, RZ * 2, TAY, 'tay', 'khach', 'thong'); dung([RX, SAN, 0], -nua, RZ * 2, DONG, 'dong', 'khach', 'thong');
   for (const p of phong3.slice(1)) { const id = p.id as 'ngu' | 'hoa', cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2, W = p.x1 - p.x0, D = p.z1 - p.z0, c = cuaTrong[id].z; const so: Lo = { x: 0, y: .86, w: 1.45, h: 1.4, vom: true };
     dung([cx, SAN, p.z0], 0, W, id === 'ngu' ? [{ ...so, x: 0, w: 1.3 }] : [], 'bac', id); dung([cx, SAN, p.z1], Math.PI, W, [so], 'nam', id); const cua: Lo = { x: 0, y: 0, w: cuaTrong[id].w, h: 2.1, vom: true };
     if (id === 'ngu') { dung([p.x0, SAN, cz], nua, D, [{ ...so, x: -.6, y: .9, w: 1.1, h: 1.2, vom: false }], 'tay', id); dung([p.x1, SAN, cz], -nua, D, [{ ...cua, x: c - cz }], 'dong', id, 'trong'); } else { dung([p.x1, SAN, cz], -nua, D, [{ ...so, x: 0 }], 'dong', id); dung([p.x0, SAN, cz], nua, D, [{ ...cua, x: cz - c }], 'tay', id, 'trong'); } }
+  // ---------- Tầng trên: hiện mới có phòng thay đồ, đặt đúng chỗ của nó trong mặt bằng hai tầng ----------
+  { cha = tren; dsT = tuongTren; const p = phongTren[0], cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2, W = p.x1 - p.x0, D = p.z1 - p.z0; dung([cx, SAN2, p.z0], 0, W, [], 'bac', 'thay'); dung([cx, SAN2, p.z1], Math.PI, W, [{ x: 0, y: .86, w: 1.45, h: 1.4, vom: true }], 'nam', 'thay'); dung([p.x1, SAN2, cz], -nua, D, [], 'dong', 'thay', 'thong'); dung([p.x0, SAN2, cz], nua, D, [{ x: cz - CUA_THAY.z, y: 0, w: CUA_THAY.w, h: 2.1, vom: true }], 'tay', 'thay', 'thong'); cha = goc; dsT = tuong;
+    const k = new Khoi(); k.them(new T.PlaneGeometry(W + .3, D + .3), { at: [cx, SAN2, cz], xoay: [-nua, 0, 0], mau: '#ffffff', vl: 'san:go-sang' }); k.hop(W + DAY * 2 + .1, .2, D + DAY * 2 + .1, { at: [cx, SAN2 - .104, cz], mau: '#fffaf0', bo: .03 }); k.hop(W + DAY * 2, SAN2 - .3, D + DAY * 2, { at: [cx, (SAN2 - .2) / 2, cz], mau: VUA, vl: 'vua', bo: .02, toi: .15 }); k.hop(W + DAY * 2 + .06, .08, D + DAY * 2 + .06, { at: [cx, SAN2 - .24, cz], mau: KEM, bo: .02 });
+    // cánh cửa gỗ trắng về phòng ngủ
+    const w = CUA_THAY.w, hh = 2.1; k.nhom({ at: [p.x0 - .1, SAN2, CUA_THAY.z], xoay: [0, nua, 0] }, () => { k.tam(new T.Shape(khungLo({ x: 0, y: 0, w, h: hh, vom: true }).getPoints(18)), .05, { at: [0, 0, -.025], mau: '#fff3e6', vl: 'go', vat: .008 }); for (const s of [-1, 1]) for (const [y, h] of [[.16, .6], [.9, .72]] as const) { k.hop(w / 2 - .12, h, .014, { at: [s * w / 4, y + h / 2, .03], mau: '#fffaf2', vl: 'go', bo: .006 }); k.hop(w / 2 - .2, h - .09, .012, { at: [s * w / 4, y + h / 2, .036], mau: '#f9e2d6', vl: 'go', bo: .005 }); } k.hop(.012, hh - .3, .012, { at: [0, hh / 2 - .1, .032], mau: '#e8cdbd', bo: .002 }); for (const s of [-1, 1]) k.cau(.026, { at: [s * .06, .98, .06], mau: VANG, vl: 'kim' }); });
+    tren.add(k.ra()); }
   { const nam = tuong[1].nhom, k = new Khoi(); // chi tiết mặt tiền
     k.nhom({ at: [-CUA.x + .82, 1.75, -DAY - .02] }, () => denTuong(k)); k.nhom({ at: [-CUA.x - .82, 1.75, -DAY - .02] }, () => denTuong(k)); leoHong(k, [[-3.36, 0, -DAY - .05], [-3.3, .8, -DAY - .06], [-3.36, 1.7, -DAY - .06], [-3.1, 2.4, -DAY - .08], [-2.6, 2.62, -DAY - .1]], 7); leoHong(k, [[-.62, 0, -DAY - .05], [-.6, 1, -DAY - .05], [-.66, 1.9, -DAY - .05], [-.4, 2.5, -DAY - .08], [.3, 2.58, -DAY - .08], [1.2, 2.5, -DAY - .08]], 9);
     k.nhom({ at: [-CUA.x - .74, 1.2, -DAY - .02] }, () => { k.hop(.2, .3, .02, { mau: GO, vl: 'go', bo: .01 }); k.hop(.15, .1, .01, { at: [0, .06, -.012], mau: '#fff3dd', bo: .004 }); hoaNho(k, .025, '#d9697e', { at: [0, -.06, -.014], xoay: [-nua, 0, 0] }); }); nam.add(k.ra()); }
@@ -105,7 +113,7 @@ export function dungNha() {
     k.ong([[HX, 2.35, HZ + .6], [HX, 2.18, HZ + .6]], .006, { mau: VANG, vl: 'kim', doan: 1 }); k.nhom({ at: [HX, 2.02, HZ + .6] }, () => denLong(k)); hien.add(k.ra());
     const chen: T.Matrix4[] = [], r = ngau(9), mauN: T.Color[] = [], e = new T.Euler(), q = new T.Quaternion(); for (const s of [-1, 1]) for (let h = 0; h < 7; h++) for (let c = 0; c < 7; c++) { const l = (h + .4) * .214; e.set(-(nua - doc) - .1, s * nua, 0, 'YXZ'); q.setFromEuler(e); chen.push(new T.Matrix4().compose(new T.Vector3(HX + s * (w - l) * Math.cos(doc), 2.4 + Math.sin(doc) * l, HZ + 1.36 - c * .225 - (h % 2 ? .1 : 0)), q, new T.Vector3(1, 1, 1))); mauN.push(new T.Color(tron(NGOI, r() < .5 ? '#c4614a' : '#eb9a75', r() * .75))); } const im = new T.InstancedMesh(ngoiHinh(), chatLieu('vua'), chen.length); chen.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, mauN[i]); }); im.castShadow = im.receiveShadow = true; hien.add(im); }
 
-  return { goc, tuong, mai, hien, canhCua, san };
+  return { goc, tuong, tren, tuongTren, mai, hien, canhCua, san };
 }
 
 /** Một viên ngói vảy, bầu ở đuôi. */
