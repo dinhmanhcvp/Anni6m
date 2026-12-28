@@ -77,7 +77,7 @@ node tools/thu/chup-3d.mjs hinh.png "buoi=ngay&o=1.2,7&huong=0" 440 700 6
 
 ## Lỗi và chỗ chưa chắc
 
-- 28/12 mặt trống trên iPhone: máy chủ xem thử (raw.githack) chuyển ảnh sang tên miền khác, nên khung vẽ mặt bị khoá và không đưa lên WebGL được. Đây là suy luận từ cách máy chủ trả ảnh, chưa thấy lại trên iPhone thật. Nay các lớp mặt nằm trong mã; `soatMat()` đọc lại mặt vừa vẽ, hỏng thì dùng ảnh `mat_day_du` trong tệp `.glb` và hiện một dòng tên lớp thiếu. Đổi lớp mặt thì vẽ lại cả ảnh đó.
+- 28/12 mặt trống trên iPhone: máy chủ xem thử (raw.githack) chuyển ảnh sang tên miền khác, nên khung vẽ mặt bị khoá và không đưa lên WebGL được. Trang `?kiem-mat` trên chính máy chủ đó xác nhận: cách nạp cũ bị khoá (SecurityError), cách mới đọc được. Chưa thử trên iPhone thật. Nay các lớp mặt nằm trong mã; `soatMat()` đọc lại mặt vừa vẽ, hỏng thì dùng ảnh `mat_day_du` trong tệp `.glb` và hiện một dòng tên lớp thiếu. Đổi lớp mặt thì vẽ lại cả ảnh đó.
 - 28/12 góc nhìn: mở game thấy gần mặt (`ngam`, `hetNgam`, `GAN`), khoảng 4 giây rồi lùi; đứng yên hơn 3 giây thì quay lại phía máy; nút Ngắm gần hoặc chạm vào nhân vật để lại gần, bước đi là lùi ra.
 - Nhà hai tầng: hiện `nha.ts`, va chạm, tìm đường, `phongTai()` và cách bày đồ đều chỉ biết x, z. Thêm tầng thì mỗi chỗ đó cần thêm số tầng, và bản lưu cần thêm trường tầng cho từng món.
 - 28/12 nhà: bóng mềm dưới chân đồ nằm trong `do-dat.ts` (`tamBong`), bóng góc tường trong `nha.ts` (`bongTuong`). Cách bày mặc định có thêm sáu món; `docNha3` trong `luu.ts` chỉ thêm chúng cho nhà chưa dời món nào. Trong nhà khoảng 420 đến 460 lượt vẽ, 1,4 triệu tam giác (trước là 1,6: cây vườn thôi đổ bóng khi đứng trong nhà); nếu máy chậm, gom các tấm bóng thành một lượt vẽ là chỗ dễ giảm nhất.
