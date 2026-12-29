@@ -35,3 +35,4 @@
 .kinh { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .can, .can i { will-change: transform; }
 .do-so { position: absolute; left: 10px; top: calc(var(--tren, env(safe-area-inset-top, 0px)) + 64px); z-index: 20; padding: 6px 10px; border-radius: 12px; background: rgba(60, 40, 34, .78); color: #fff8ee; font: 600 12px/1.45 ui-monospace, Menlo, monospace; white-space: pre; pointer-events: none; }
+.loi-nho { margin: 0; padding: 0 20px 4px; font-size: 13px; line-height: 1.45; color: #9a7566; }

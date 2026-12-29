@@ -3,7 +3,10 @@
 export type NhomMac3 = 'vay' | 'khoac' | 'toc' | 'giay' | 'phu-kien';
 /** sac: đổi sắc của ảnh vải; nhan: nhân màu lên; thay: thay hẳn màu. */
 export interface DoiMau { vat: string; kieu: 'sac' | 'nhan' | 'thay'; sang?: number }
-export interface MonMac3 { id: string; ten: string; nhom: NhomMac3; luoi: string[]; mau: string[]; doi?: DoiMau[]; /** Nằm ở tệp quần áo thêm, nạp sau khi vào game. */ them?: boolean }
+export interface MonMac3 { id: string; ten: string; nhom: NhomMac3; luoi: string[]; mau: string[]; doi?: DoiMau[]; /** Nằm ở tệp quần áo thêm, nạp sau khi vào game. */ them?: boolean; /** Trưng ở thẻ trang sức. */ sang?: boolean; /** Chỗ đeo: hai món cùng chỗ thì món sau thay món trước. */ cho?: string }
+/** Ba màu hoa pha lê, mỗi màu một tệp trong mo-hinh/trang-suc/. */
+export const mauPhaLe = [{ k: 'hong', mau: '#f0a3b6' }, { k: 'bang', mau: '#b4c9ec' }, { k: 'tim', mau: '#bb9be0' }];
+const pl = mauPhaLe.map((m) => m.mau);
 const trang = ['#ffffff', '#ffdcd6', '#dfeeda', '#d6e6f2', '#fff0c4', '#e6daf2'];
 export const boDo3: MonMac3[] = [
   { id: 'vay-hoa-nhi', ten: 'Váy hoa nhí', nhom: 'vay', luoi: ['vay_hoa_nhi'], mau: ['#d8606c', '#e58f7e', '#6f9a78', '#5f86b0', '#8d74b4', '#c9924a'], doi: [{ vat: 'vai_hoa_nhi', kieu: 'sac' }, { vat: 'vay_hoa_nhi_no', kieu: 'thay', sang: .8 }] },
@@ -33,12 +36,24 @@ export const boDo3: MonMac3[] = [
   // chờ làm lại theo dáng đầu mới: { id: 'toc-tet', ten: 'Tết hai bên', nhom: 'toc', luoi: ['toc_tet'], mau: [], doi: [{ vat: 'toc', kieu: 'thay' }] },
   { id: 'giay-bup-be', ten: 'Giày búp bê', nhom: 'giay', luoi: ['giay_bup_be'], mau: ['#8f3345', '#3a2c2c', '#f1e3d3', '#d98f94', '#7a5740'], doi: [{ vat: 'giay_bup_be_mui', kieu: 'thay' }, { vat: 'giay_bup_be_de', kieu: 'thay', sang: .5 }] },
   { id: 'giay-sneaker', ten: 'Sneaker', nhom: 'giay', luoi: ['giay_sneaker'], mau: ['#fff6ea', '#f3c1ba', '#b7cbdc', '#b9cfae', '#f2dca0'], doi: [{ vat: 'giay_sneaker_mui', kieu: 'thay' }] },
-  { id: 'kep-hoa', ten: 'Kẹp hoa', nhom: 'phu-kien', luoi: ['kep_hoa'], mau: [] },
+  { id: 'kep-hoa', ten: 'Kẹp hoa', nhom: 'phu-kien', luoi: ['kep_hoa'], mau: [], cho: 'cai' },
   { id: 'no-toc', ten: 'Nơ trắng', nhom: 'phu-kien', luoi: ['no_toc'], mau: [], them: true },
   { id: 'tui-xam', ten: 'Túi xám đeo chéo', nhom: 'phu-kien', luoi: ['tui_xam'], mau: [], them: true },
-  { id: 'day-chuyen', ten: 'Dây chuyền', nhom: 'phu-kien', luoi: ['day_chuyen'], mau: [] },
-  { id: 'vong-tay', ten: 'Vòng tay', nhom: 'phu-kien', luoi: ['vong_tay'], mau: [] },
+  { id: 'day-chuyen', ten: 'Dây chuyền', nhom: 'phu-kien', luoi: ['day_chuyen'], mau: [], sang: true, cho: 'co' },
+  { id: 'vong-tay', ten: 'Vòng trái tim', nhom: 'phu-kien', luoi: ['vong_tay'], mau: [], sang: true, cho: 'tay' },
+  { id: 'pl-tai', ten: 'Hoa tai pha lê', nhom: 'phu-kien', luoi: [], mau: pl, sang: true, cho: 'tai' },
+  { id: 'pl-co', ten: 'Vòng cổ pha lê', nhom: 'phu-kien', luoi: [], mau: pl, sang: true, cho: 'co' },
+  { id: 'pl-cai', ten: 'Cài tóc pha lê', nhom: 'phu-kien', luoi: [], mau: pl, sang: true, cho: 'cai' },
+  { id: 'pl-tay', ten: 'Vòng tay pha lê', nhom: 'phu-kien', luoi: [], mau: pl, sang: true, cho: 'tay' },
+  { id: 'pl-nhan', ten: 'Nhẫn pha lê', nhom: 'phu-kien', luoi: [], mau: pl, sang: true, cho: 'nhan' },
 ];
 export const mauToc3 = ['#c4764f', '#a8593e', '#8a5a44', '#e0a071', '#c98079', '#6f5a52'];
 export const mauDa3 = ['#ffffff', '#fff0e4', '#f6dcc6', '#e6bd9c', '#c99a78'];
-export const nhom3: [NhomMac3 | 'da' | 'bo', string][] = [['vay', 'Váy'], ['khoac', 'Khoác'], ['toc', 'Tóc'], ['giay', 'Giày'], ['phu-kien', 'Phụ kiện'], ['da', 'Da'], ['bo', 'Bộ đã lưu']];
+export const nhom3: [NhomMac3 | 'trang-suc' | 'da' | 'bo', string][] = [['vay', 'Váy'], ['khoac', 'Khoác'], ['toc', 'Tóc'], ['giay', 'Giày'], ['trang-suc', 'Trang sức'], ['phu-kien', 'Phụ kiện'], ['da', 'Da'], ['bo', 'Bộ đã lưu']];
+/** Bộ trang điểm: k là tên tệp trong mo-hinh/trang-diem/, kèm màu đánh gợi ý. */
+export const boTrangDiem: { k: string; ten: string; moi: { mau: string; dam: number }; ma: { mau: string; dam: number }; mat: { mau: string; dam: number } }[] = [
+  { k: 'hong', ten: 'Vườn Trà Hồng', moi: { mau: '#d2505f', dam: .8 }, ma: { mau: '#e98c93', dam: .95 }, mat: { mau: '#d9908c', dam: .55 } },
+  { k: 'suong', ten: 'Sương Lưu Ly', moi: { mau: '#cf6a86', dam: .75 }, ma: { mau: '#e7a0b8', dam: .9 }, mat: { mau: '#a9b2d8', dam: .7 } },
+  { k: 'dem', ten: 'Đêm Mẫu Đơn', moi: { mau: '#a9324a', dam: .9 }, ma: { mau: '#d9797f', dam: .9 }, mat: { mau: '#a76c86', dam: .7 } },
+  { k: '', ten: 'Như lúc đầu', moi: { mau: '#cf3f4b', dam: .8 }, ma: { mau: '', dam: 1 }, mat: { mau: '#db7480', dam: .42 } },
+];

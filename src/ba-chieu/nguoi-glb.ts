@@ -7,6 +7,7 @@ import type { NguoiMac } from '../luu';
 import { minPhapTuyen, netVien, sacNguoi } from './sac-nguoi';
 import { ChuyenDong, type NhipDi } from './chuyen-dong';
 import { phanCuoi } from './phan-cuoi';
+import { TrangSuc } from './trang-suc';
 import { boDo3, type MonMac3 } from '../du-lieu/tu-do-3d';
 
 const kep = T.MathUtils.clamp, GOC = import.meta.env.BASE_URL + 'mo-hinh/';
@@ -60,11 +61,15 @@ export class NguoiMoi {
   /** Mặt ghế đang ngồi: độ cao, chỗ hông, hướng ngồi, khoảng từ hông ra mép ghế. Không ngồi thì gọi với null. */
   ghe(g: { x: number; y: number; z: number; a: number; mep: number } | null) { const [p, q] = this.matGhe; if (!g) { p.constant = q.constant = 1e4; return; } const s = Math.sin(g.a), c = Math.cos(g.a); p.constant = -g.y; q.normal.set(s, 0, c); q.constant = -(s * g.x + c * g.z + g.mep); }
 
+  /** Trang sức hoa pha lê, gắn vào xương. */
+  suc!: TrangSuc;
+
   static async nap(n: NguoiMac): Promise<NguoiMoi> {
     const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [g, ...anh] = await Promise.all([l.loadAsync(GOC + 'nhan-vat.glb'), ...LOP.map(napAnh)]);
     const o = new NguoiMoi(); LOP.forEach((k, i) => { o.lop[k] = anh[i]; }); o.goc.add(g.scene); g.scene.updateMatrixWorld(true);
     o.soan(g.scene); g.scene.updateMatrixWorld(true);
     { const than = o.luoi.get('than'); o.goc.updateMatrixWorld(true); than?.traverse((x) => { if (x instanceof T.SkinnedMesh) thuNach(x, ['L', 'R'].map((q) => o.xuong.get('arm_' + q)!.getWorldPosition(new T.Vector3()))); }); }
+    { const g0 = o.goc.matrixWorld.clone().invert(), nghi = new Map<string, T.Matrix4>(); for (const k of ['chest', 'head', 'forearm_L', 'hand_L']) { const b = o.xuong.get(k); if (b) nghi.set(k, g0.clone().multiply(b.matrixWorld).invert()); } { /* thân ở dáng gốc, chỉ để dò mặt vai */ let t: T.Mesh | null = null; const gs: T.BufferGeometry[] = []; o.luoi.get('than')?.traverse((x) => { if (!(x instanceof T.SkinnedMesh) || gs.length) return; const p = x.geometry.getAttribute('position'), r = new Float32Array(p.count * 3), v = new T.Vector3(); for (let i = 0; i < p.count; i++) { x.getVertexPosition(i, v).applyMatrix4(x.matrixWorld).applyMatrix4(g0); v.toArray(r, i * 3); } const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.BufferAttribute(r, 3)); g2.setIndex(x.geometry.index); gs.push(g2); t = new T.Mesh(g2, new T.MeshBasicMaterial({ side: T.DoubleSide })); }); o.suc = new TrangSuc(o.xuong, nghi, o.luoi.get('dau'), t); } }
     o.dong = new ChuyenDong(o.goc, g.scene, g.animations);
     const t = () => { const x = new T.CanvasTexture(giay(1024)); x.colorSpace = T.SRGBColorSpace; x.flipY = false; x.anisotropy = 8; return x; }; o.mat = { mo: t(), nham: t(), cuoi: t() }; o.vatMat.map = o.mat.mo; o.vatMat.needsUpdate = true;
     o.nac = n; if ([n.vay.id, n.khoac?.id, ...n.phuKien.map((p) => p.id)].some((i) => boDo3.find((b) => b.id === i)?.them)) await o.themTep('tu-do-them'); if (n.vay.id === 'vay-cuoi') await o.themTep('vay-cuoi'); o.thay(n); chungXuong(o.goc); return o;
@@ -124,7 +129,7 @@ export class NguoiMoi {
     if (mat) this.veMat(n); const hien = new Set(['than', 'dau', 'mi_mo']); const ds: [MonMac3, string][] = []; const lay = (id: string | undefined, mau: string | undefined) => { const m = boDo3.find((b) => b.id === id); if (m) { ds.push([m, mau ?? m.mau[0] ?? '']); for (const l of m.luoi) { hien.add(l); if (!n.khoac) hien.add(l + '__tay'); } } };
     if (this.dong) this.dong.taDai = n.vay.id === 'ao-dai'; if (!cuoi) lay(n.vay.id, n.vay.mau); if (n.khoac) lay(n.khoac.id, n.khoac.mau); lay(n.toc.id, n.toc.mau); lay(n.giay.id, n.giay.mau); for (const p of n.phuKien) lay(p.id, p.mau);
     if (cuoi) for (const l of phanCuoi(cuoi)) hien.add(l); this.giauDui(cuoi?.chan === 'cuoi_chan_suong'); this.toCuoi(n.cuoi?.mau ?? '#ffffff');
-    this.luoi.forEach((o, k) => { o.visible = hien.has(k); }); this.doiMi();
+    this.luoi.forEach((o, k) => { o.visible = hien.has(k); }); this.suc.thay(n); this.doiMi();
     this.vatMat.color.set(n.da).multiply(new T.Color(1, 1, 1)); const daM = n.da; this.goc.traverse((o) => { if (o instanceof T.Mesh && (o.material as T.Material).name === 'da') { const q = o.material as T.MeshStandardMaterial; q.color.set(daM); q.emissive.set('#d9805f'); q.emissiveIntensity = .03; } }); this.vatMat.emissive.set('#d9805f'); this.vatMat.emissiveIntensity = .03;
     for (const [m, mau] of ds) for (const l of m.luoi) for (const ten of [l, l + '__tay']) this.luoi.get(ten)?.traverse((o) => { if (!(o instanceof T.Mesh)) return; const v = o.material as T.MeshStandardMaterial, cach = m.doi?.find((d) => d.vat === v.name); if (!cach) return;
       if (cach.kieu === 'nhan') v.color.copy(this.mauGoc.get(v)!).multiply(new T.Color(mau)).multiplyScalar(v.name === 'vai_ao_dai' ? .86 : 1); /* lụa trắng khỏi cháy sáng */ else if (cach.kieu === 'thay') v.color.set(mau).multiplyScalar(cach.sang ?? 1); else { const g = this.anhGoc.get(v); if (!g) return; const k = v.name + mau; let a = this.anhMau.get(k); if (!a) { if (mau === m.mau[0]) a = g; else { a = g.clone(); a.image = doiSac(g.image as HTMLCanvasElement, mau, m.mau[0]); a.needsUpdate = true; } this.anhMau.set(k, a); } v.map = a; } });
