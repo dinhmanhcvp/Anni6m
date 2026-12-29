@@ -78,11 +78,20 @@ export class DoNha {
 export class MayChup {
   private canh = new T.Scene(); private may = new T.PerspectiveCamera(24, 1, .05, 40); private dich: T.WebGLRenderTarget; private kho = new Map<string, HTMLCanvasElement>(); private bang = new Uint8Array(256);
   constructor(private ve: T.WebGLRenderer, moiTruong: T.Texture | null, private co = 176) { this.dich = new T.WebGLRenderTarget(co, co); this.canh.environment = moiTruong; this.canh.environmentIntensity = .4; const n = new T.DirectionalLight('#fff0d8', 2.6); n.position.set(-2, 4, 5); this.canh.add(n, new T.HemisphereLight('#ffffff', '#e2bd9a', 1.7)); for (let i = 0; i < 256; i++) { const l = i / 255; this.bang[i] = Math.round((l <= .0031308 ? l * 12.92 : 1.055 * Math.pow(l, 1 / 2.4) - .055) * 255); } }
+  private hang = new Map<string, { lay: () => { vat: T.Object3D; hop: T.Box3; xong: () => void }; goc: number; ra: HTMLCanvasElement[] }>();
+  /** Trả ngay một khung trống, hình vẽ dần ở các khung sau: vẽ và đọc cả khay trong một lần làm màn hình khựng nửa giây. */
   chup(khoa: string, lay: () => { vat: T.Object3D; hop: T.Box3; xong: () => void }, goc = .45): HTMLCanvasElement {
-    const sao = (c: HTMLCanvasElement) => { const r = document.createElement('canvas'); r.width = c.width; r.height = c.height; r.getContext('2d')!.drawImage(c, 0, 0); return r; }; const cu = this.kho.get(khoa); if (cu) return sao(cu);
+    const r = document.createElement('canvas'); r.width = r.height = this.co; const cu = this.kho.get(khoa); if (cu) { r.getContext('2d')!.drawImage(cu, 0, 0); return r; }
+    r.style.opacity = '0'; r.style.transition = 'opacity .25s'; const j = this.hang.get(khoa); if (j) j.ra.push(r); else this.hang.set(khoa, { lay, goc, ra: [r] }); return r;
+  }
+  /** Dịch trước cách tô của một nhóm theo ánh sáng của khay, gọi lúc đứng yên. */
+  am(g: T.Object3D) { const v = this.ve, tt = v.getRenderTarget(); v.setRenderTarget(this.dich); v.compile(g, this.may, this.canh); v.setRenderTarget(tt); }
+  /** Mỗi khung hình vẽ một hình còn chờ; hình của khay đã đóng thì bỏ. */
+  lam() { for (const [khoa, j] of this.hang) { this.hang.delete(khoa); j.ra = j.ra.filter((c) => c.isConnected); if (!j.ra.length) continue; try { const c = this.ve1(khoa, j.lay, j.goc); for (const r of j.ra) { r.getContext('2d')!.drawImage(c, 0, 0); r.style.opacity = '1'; } } catch (e) { console.warn('hình khay', khoa, e); } return; } }
+  private ve1(khoa: string, lay: () => { vat: T.Object3D; hop: T.Box3; xong: () => void }, goc: number): HTMLCanvasElement {
     const { vat, hop, xong } = lay(), cha = vat.parent; this.canh.add(vat); vat.updateMatrixWorld(true); const s = hop.getBoundingSphere(new T.Sphere()), d = s.radius / Math.sin(T.MathUtils.degToRad(12)) * 1.02; this.may.position.set(s.center.x + Math.sin(goc) * d * .95, s.center.y + d * .28, s.center.z + Math.cos(goc) * d * .95); this.may.lookAt(s.center); this.may.updateMatrixWorld();
     const v = this.ve, tt = v.getRenderTarget(), bongTu = v.shadowMap.autoUpdate, m = new T.Color(), a = v.getClearAlpha(); v.getClearColor(m); v.shadowMap.autoUpdate = false; v.setClearColor('#000000', 0); v.setRenderTarget(this.dich); v.clear(); v.render(this.canh, this.may); const b = new Uint8Array(this.co * this.co * 4); v.readRenderTargetPixels(this.dich, 0, 0, this.co, this.co, b); v.setRenderTarget(tt); v.setClearColor(m, a); v.shadowMap.autoUpdate = bongTu;
-    this.canh.remove(vat); if (cha) cha.add(vat); xong(); const c = document.createElement('canvas'); c.width = c.height = this.co; const g = c.getContext('2d')!, im = g.createImageData(this.co, this.co); for (let y = 0; y < this.co; y++) for (let x = 0; x < this.co; x++) { const i = (y * this.co + x) * 4, j = ((this.co - 1 - y) * this.co + x) * 4; for (let k = 0; k < 3; k++) im.data[i + k] = this.bang[b[j + k]]; im.data[i + 3] = b[j + 3]; } g.putImageData(im, 0, 0); this.kho.set(khoa, c); return sao(c);
+    this.canh.remove(vat); if (cha) cha.add(vat); xong(); const c = document.createElement('canvas'); c.width = c.height = this.co; const g = c.getContext('2d')!, im = g.createImageData(this.co, this.co); for (let y = 0; y < this.co; y++) for (let x = 0; x < this.co; x++) { const i = (y * this.co + x) * 4, j = ((this.co - 1 - y) * this.co + x) * 4; for (let k = 0; k < 3; k++) im.data[i + k] = this.bang[b[j + k]]; im.data[i + 3] = b[j + 3]; } g.putImageData(im, 0, 0); this.kho.set(khoa, c); return c;
   }
 }
 void phong3;
