@@ -12,7 +12,7 @@ import { no, SAN, SAN2 } from './nha';
 import { CONG, RAO } from './dat';
 import type { Quang } from './quang';
 
-export interface NoiKN { tt: () => TienTrinh; canh: T.Scene; nhomMon: (i: number) => T.Group | undefined; moi: boolean; cao: (x: number, z: number) => number; hien: number; sanNoc: number; nocNhom: T.Object3D | null }
+export interface NoiKN { tt: () => TienTrinh; canh: T.Scene; nhomMon: (i: number) => T.Group | undefined; moi: boolean; cao: (x: number, z: number) => number; hien: number; sanNoc: number }
 /** Tầng: 0 dưới đất và ngoài vườn, 1 trên lầu, 2 sân thượng. */
 export interface ChoKN { x: number; y: number; z: number; a: number; tang: 0 | 1 | 2 }
 export const CAY_THONG = { x: 3.0, z: 10.1 };
@@ -24,7 +24,7 @@ function daiAnh(): T.Group { const k = new Khoi(); k.hop(.075, .006, .25, { mau:
 function diaHat(): T.Group { const k = new Khoi(); k.nhom({ xoay: [-.22, 0, 0], at: [0, .155, 0] }, () => { k.hop(.31, .31, .008, { mau: '#f1dcc0', vl: 'vai', bo: .003 }); k.them(new T.CylinderGeometry(.15, .15, .004, 48), { at: [.075, 0, -.002], xoay: [Math.PI / 2, 0, 0], mau: '#3a3036', vl: 'bong' }); for (const r of [.075, .1, .125]) k.them(new T.TorusGeometry(r, .0009, 4, 48), { at: [.075, 0, .0015], mau: '#5b4e55', vl: 'bong' }); k.them(new T.CylinderGeometry(.045, .045, .005, 32), { at: [.075, 0, -.0015], xoay: [Math.PI / 2, 0, 0], mau: '#fffaf0' }); no(k, [-.09, .09, .012], .04, '#d9697e'); }); return k.ra(); }
 
 export class KyNiem {
-  readonly nhom = new T.Group(); private vat: (T.Object3D | null)[] = canhKyNiem.map(() => null); private cho: (ChoKN | null)[] = canhKyNiem.map(() => null); private sao = new T.Group(); private cot: T.Sprite; private lapLanh: T.Sprite[] = []; private no2 = 0; private den: T.MeshStandardMaterial | null = null; private sang = 0; private lac = 0; private tia = new T.Raycaster(); private khoa = '';
+  readonly nhom = new T.Group(); private vat: (T.Object3D | null)[] = canhKyNiem.map(() => null); private cho: (ChoKN | null)[] = canhKyNiem.map(() => null); private sao = new T.Group(); private cot: T.Sprite; private lapLanh: T.Sprite[] = []; private no2 = 0; private den: T.MeshStandardMaterial | null = null; private sang = 0; private lac = 0; private tia = new T.Raycaster(); private khoa = ''; private daN = -1; private dem = 1; private cu = new Map<number, ChoKN | null>();
   constructor(private noi: NoiKN) {
     this.nhom.name = 'ky-niem'; noi.canh.add(this.nhom, this.sao); const v = (o: number) => new T.SpriteMaterial({ map: anhSao(), transparent: true, depthWrite: false, opacity: o, blending: T.AdditiveBlending, fog: false });
     this.cot = new T.Sprite(v(.5)); this.sao.add(this.cot); for (let i = 0; i < 6; i++) { const s = new T.Sprite(v(.9)); this.lapLanh.push(s); this.sao.add(s); } this.sao.traverse((o) => { o.raycast = () => {}; }); this.sao.visible = false;
@@ -37,7 +37,7 @@ export class KyNiem {
   async nap() {
     const dat = (i: number, o: T.Object3D) => { const g = new T.Group(); g.add(o); batBong(g); const ds: T.Mesh[] = []; g.traverse((q) => { if (q instanceof T.Mesh) ds.push(q); }); const dem2 = (q: T.Mesh) => (q.geometry.index?.count ?? 0); ds.sort((a, b) => dem2(b) - dem2(a)).slice(1).forEach((q) => q.layers.disable(LOP_BONG)); g.visible = false; this.vat[i] = g; this.nhom.add(g); };
     dat(3, daiAnh()); dat(4, diaHat()); const lam = [napGlb('bo-hoa/bo-f-nhe').then(() => { const m = new T.Mesh(gopGlb('bo-hoa/bo-f-nhe'), new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .8 })); m.castShadow = true; dat(0, m); }), napGlb('ky-niem/ly_dua_hau').then(() => { const g = saoGlb('ky-niem/ly_dua_hau'); g.scale.setScalar(1.35); dat(1, g); }), napGlb('ky-niem/cay_thong').then(() => { const g = saoGlb('ky-niem/cay_thong'); g.traverse((o) => { if (!(o instanceof T.Mesh)) return; const m = o.material as T.MeshStandardMaterial; if (o.name.startsWith('den_day')) { this.den = m; m.emissive.set('#ffbe5c'); m.emissiveIntensity = 0; o.castShadow = false; } }); dat(2, g); }), napGlb('ky-niem/qua_cau').then(() => { const g = saoGlb('ky-niem/qua_cau'); g.scale.setScalar(1.5); dat(5, g); })];
-    await Promise.allSettled(lam); this.khoa = '';
+    await Promise.allSettled(lam); this.daN = -1; this.cu.clear();
   }
   /** Mặt trên của một món đồ ở đúng chỗ đang đứng, để đặt vật lên. */
   private mat(m: Mon3, x: number, z: number): ChoKN | null { const g = this.noi.nhomMon(m.i); if (!g) return null; const c = Math.cos(m.a), s = Math.sin(m.a), X = m.x + (x * c + z * s) * m.co, Z = m.z + (-x * s + z * c) * m.co, san = m.tang ? SAN2 : SAN; g.updateMatrixWorld(true); this.tia.set(new T.Vector3(X, san + 1.15, Z), new T.Vector3(0, -1, 0)); const q = this.tia.intersectObject(g, true).find((e) => e.object.name !== 'bong-tho' && e.object.name !== 'bong'); return { x: X, y: q?.point.y ?? san, z: Z, a: m.a, tang: m.tang ? 1 : 0 }; }
@@ -48,16 +48,17 @@ export class KyNiem {
     if (id === 'thong') return { x: CAY_THONG.x, y: n.cao(CAY_THONG.x, CAY_THONG.z) - .02, z: CAY_THONG.z, a: .4, tang: 0 };
     if (id === 'anh') { const m = mon('tu-dau-giuong', 1); if (!m) return san(0, 1.0, 1); const c = this.mat(m, .02, .13); if (c) c.a += 1.42; return c; }
     if (id === 'dia') { const q = mon('may-hat', 0), ke = ds.filter((o) => o.id === 'tu-thap' && !o.tang).sort((a, b) => (q ? Math.hypot(a.x - q.x, a.z - q.z) - Math.hypot(b.x - q.x, b.z - q.z) : 0))[0]; return ke ? this.mat(ke, q && (q.x - ke.x) * Math.cos(ke.a) - (q.z - ke.z) * Math.sin(ke.a) > .05 ? .32 : -.3, .31) : san(1.6, -2.2, 0); }
-    if (n.moi) { this.tia.set(new T.Vector3(.3, n.sanNoc + 1, 1.75), new T.Vector3(0, -1, 0)); const q = n.nocNhom && this.tia.intersectObject(n.nocNhom, true)[0]; return { x: .3, y: q ? q.point.y : n.sanNoc + .45, z: 1.75, a: 0, tang: 2 }; }
+    if (n.moi) return { x: .3, y: n.sanNoc + .357, z: 1.75, a: 0, tang: 2 };
     const m = mon('tu-thap', 1); return m ? this.mat(m, .3, 0) : san(-5.6, .6, 1);
   }
   /** Xếp lại vật theo tiến trình; gọi thưa vì có dò mặt bàn. */
-  dat() { const n = this.xong, k = n + JSON.stringify(this.noi.tt().nha3.mon.filter((m) => /^(ban-tra|tu-dau-giuong|may-hat|tu-thap)$/.test(m.id)).map((m) => [m.x, m.z, m.a, m.y, m.co, m.kieu])); if (k === this.khoa) return; this.khoa = k; for (let i = 0; i < canhKyNiem.length; i++) { const con = i === n || (i < n && !/^(hoa|anh)$/.test(canhKyNiem[i].id)); this.cho[i] = con ? this.tim(i) : null; const v = this.vat[i], c = this.cho[i]; if (v && c) { v.position.set(c.x, c.y, c.z); v.rotation.y = c.a; } } }
+  dat() { const n = this.xong; if (n === this.daN && !--this.dem) { const k = JSON.stringify(this.noi.tt().nha3.mon.filter((m) => /^(ban-tra|tu-dau-giuong|may-hat|tu-thap)$/.test(m.id)).map((m) => [m.x, m.z, m.a, m.y, m.co, m.kieu])); this.dem = 4; if (k !== this.khoa) { this.khoa = k; this.cu.clear(); } else return; } else if (n === this.daN) return; this.daN = n; this.dem ||= 4;
+    for (let i = 0; i < canhKyNiem.length; i++) { const con = i === n || (i < n && !/^(hoa|anh)$/.test(canhKyNiem[i].id)); if (con && !this.cu.has(i)) this.cu.set(i, this.tim(i)); this.cho[i] = con ? this.cu.get(i)! : null; const v = this.vat[i], c = this.cho[i]; if (v && c) { v.position.set(c.x, c.y, c.z); v.rotation.y = c.a; } } }
   /** Cảnh đang chờ, nếu đứng gần và cùng tầng. */
   gan(x: number, z: number, tang: number): number { const n = this.xong, c = this.cho[n]; return c && this.vat[n] && c.tang === tang && Math.hypot(c.x - x, c.z - z) < (canhKyNiem[n].id === 'thong' ? 2 : 1.6) ? n : -1; }
   ganThu(x: number, z: number) { return Math.hypot(HOM_THU.x - x, HOM_THU.z - z) < 1.5; }
   noiDung(i: number) { const g = goiRieng()?.kyNiem?.[i], c = canhKyNiem[i]; return { tieuDe: g?.tieuDe || c.ten, ngay: g?.ngay ?? '', loi: g?.loi || c.loi, anh: g?.anh }; }
-  giu(i: number) { const k = this.noi.tt().kyNiem; if (!k.includes(100 + i)) k.push(100 + i); this.khoa = ''; }
+  giu(i: number) { const k = this.noi.tt().kyNiem; if (!k.includes(100 + i)) k.push(100 + i); }
   cho3(i: number) { return this.cho[i]; }
   bungSang() { this.no2 = 1; if (canhKyNiem[this.xong]?.id === 'cau') this.lac = 1.6; }
   quang(toi: number): Quang[] { const c = this.cho[2]; if (!c || this.xong < 3 || toi < .1) return []; return [[0, 1.9, 0, 1.1], [.3, .8, .3, .7], [-.35, .9, .1, .7], [.05, 1.3, .3, .6]].map(([x, y, z, r]) => ({ x: c.x + x, y: c.y + y, z: c.z + z, r: r * 1.35, mau: '#ffc277', k: .85 })); }

@@ -45,8 +45,8 @@
 .hoi-cau p { margin: 0; color: var(--muc-nhat); font-size: 15px; line-height: 1.5; }
 .hoi-cau input { width: 100%; height: 48px; border: 0; border-radius: 16px; padding: 0 16px; background: var(--giay-dam); box-shadow: inset 0 0 0 1px var(--vien); font: 500 17px var(--chu); color: var(--muc); text-align: center; user-select: text; -webkit-user-select: text; }
 .hoi-cau .sai { min-height: 22px; color: #b2574f; font-size: 14px; }
-.day-kn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.o-kn { aspect-ratio: 1 / 1.12; border-radius: 16px; display: grid; place-items: center; align-content: center; gap: 8px; padding: 8px 6px; background: var(--giay-dam); box-shadow: inset 0 0 0 1px var(--vien); color: var(--muc-nhat); font: 600 13px/1.25 var(--chu); text-align: center; }
+.hop-kn { grid-template-columns: minmax(0, 1fr); } .day-kn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.o-kn { height: 116px; min-width: 0; border-radius: 16px; display: grid; place-items: center; align-content: center; gap: 8px; padding: 8px 6px; background: var(--giay-dam); box-shadow: inset 0 0 0 1px var(--vien); color: var(--muc-nhat); font: 600 13px/1.25 var(--chu); text-align: center; }
 .o-kn i { width: 34px; height: 34px; } .o-kn svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.4; opacity: .5; }
 .o-kn.co { background: #fffdf8; color: var(--muc); box-shadow: 0 6px 16px rgba(120, 70, 50, .13); rotate: -1.2deg; } .o-kn.co:nth-child(even) { rotate: 1.4deg; } .o-kn.co svg { stroke: #d9697e; fill: #f7d5d6; opacity: 1; }
 .o-kn.cho { box-shadow: inset 0 0 0 1.5px #e3b06d; color: #94643a; } .o-kn.cho svg { opacity: .9; }
