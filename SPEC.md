@@ -66,7 +66,7 @@ Ba điều quan trọng nhất, theo thứ tự:
 | N7 | Buồng chụp ảnh trên phố (đề xuất) | 2 × 2 m | có | P3 |
 | N8 | Quán nhỏ trên phố (đề xuất) | 5 × 5 m | có | P3 |
 | N9 | Hai mặt tiền phụ: tiệm sách, tiệm bánh (đề xuất) | | không | P3 |
-| N10 | Sân khấu cưới: nạp riêng, đi vào từ phòng váy cưới; thảm lụa, hoa voan khổng lồ, đèn chùm, chim giấy, đồi hoa; tối lúc vào, bừng sáng khi tới giữa | 19 × 24 m | có | P1, hình mẫu 29/12, chờ duyệt |
+| N10 | Sân khấu cưới: nạp riêng, đi vào từ phòng váy cưới; thảm lụa, hoa voan khổng lồ, đèn chùm, chim giấy, đồi hoa; tối lúc vào, bừng sáng khi tới giữa | 19 × 24 m | có | P1, có trong game từ 30/12; còn thiếu nhân vật thứ hai (NV-13) |
 
 Tên tiệm và biển hiệu đều tự đặt, không dùng thương hiệu thật. Tiệm hoa làm trước. N7, N8, N9 chỉ làm khi còn giờ; hai cảnh kỷ niệm gắn với chúng đã có chỗ thay trong nhà.
 

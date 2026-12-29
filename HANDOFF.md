@@ -1,6 +1,6 @@
 # Bàn giao
 
-Cập nhật: 27/12/2026. Đọc file này trước, rồi `README.md` (cách chạy bản 2D) và `SPEC.md` (nội dung game, khi có).
+Cập nhật: 30/12/2026. Đọc file này trước, rồi `README.md` (cách chạy bản 2D) và `SPEC.md` (nội dung game, khi có).
 
 ## Đang ở đâu
 
@@ -27,6 +27,7 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `nhe.ts` | Làm nhẹ cảnh: `rut` gộp đỉnh theo ô, `gomBong` lưới bóng thô, `chiaO` và `chiaCum` chia ô để bỏ phần ngoài khung hình, `GanXa` gần đẹp xa thưa, `Nhip` đo nhịp và làm đều bước thời gian | |
 | `nha-moi.ts` | Nhà hiện đại ấm cúng (kiểu mặc định `moi`): vỏ nhà, kính vẽ sẵn, cây sân từ `mo-hinh/nha/`; `LO_MOI` là lỗ cửa cho tường trong; `dungThangNoc` là thang nhỏ ở góc đọc sách | |
 | `trang-suc.ts` | Trang sức hoa pha lê gắn vào xương (`TrangSuc`), lấp lánh trong shader, thử nghiệm chỗ đeo theo từng áo; `kinCo` là áo kín cổ thì ẩn vòng cổ; `napBoTrangDiem` cho bộ bày trên bàn (`TD_CHO` trong `the-gioi.ts`) | |
+| `san-khau.ts` | Sân khấu cưới, một `Scene` riêng chỉ nạp khi bấm "Ra sân khấu" ở phòng váy cưới và bỏ hết (`huy()`) khi về. Rèm, dải lụa, bục, hoa voan nặn bằng mã; thảm lụa, đèn chùm, chim giấy, đồi hoa lấy từ `mo-hinh/san-khau/`, chỗ đặt ở `du-lieu/san-khau.ts`. Tối hay sáng là sóng sáng trong shader (`uSang`, `phuToi`), bật khi z < 4. Trong `the-gioi.ts`: `sangSK(len)` để vào ra, `khungSK` vẽ mỗi khung thay cho nhà, biến `sk`. Toạ độ đặt xa nhà (`SK_Z` = 400). Số loại đèn giữ bằng cảnh nhà để nhân vật không phải dịch lại shader | nhân vật thứ hai đứng ở `CHO_DUNG.man`, chờ duyệt mặt |
 | `ky-niem.ts` | Sáu cảnh kỷ niệm: đặt vật theo chỗ đồ đang đứng (`tim`), ánh sao dẫn chỗ, thẻ ảnh, hộp kỷ niệm, lá thư, câu mật khẩu. Chữ tạm ở `du-lieu/ky-niem-3d.ts`; tiến trình là `tt.kyNiem` = 100 đến 105, 200 là đã đọc thư | hạt hoa hiếm, nhân vật thứ hai ở đoạn kết |
 | `dom-dom.ts` | Đom đóm, một lượt vẽ, chỉ hiện khi trời tối ở ngoài | |
 | `bay.ts` | Màn bày đồ: chọn, kéo, xoay, cỡ, màu, hoàn tác, tường, sàn | kéo nhiều món cùng lúc chưa có |
@@ -78,6 +79,8 @@ Lần đầu mở game sẽ hỏi câu mật khẩu, đúng thì nhớ trên má
 - `tinhLuoi` chỉ xét ô quanh từng vật; đừng quay lại cách quét cả lưới.
 
 ## Chạy, dựng, thử
+
+Sân khấu cưới: thêm `?san-khau` vào địa chỉ để vào thẳng (30/12: 72 lượt vẽ, 358 nghìn tam giác, bóng 67 nghìn; khu vườn là 121 và 382).
 
 ```
 npm install
