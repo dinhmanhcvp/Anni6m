@@ -5,9 +5,9 @@ import { tenBuoi } from '../phong-cach';
 import { amThanh } from '../am-thanh';
 import { h, hinhNho, nut, thanhKeo } from './chung';
 
-export function phongBi(vao: () => void): HTMLElement {
+export function phongBi(vao: () => void, ten?: string): HTMLElement {
   const tim = hinhNho('tim');
-  const bi = h('div', { class: 'phong-bi' }, h('i', { class: 'lung' }), h('i', { class: 'thu' }, loi.tenGame), h('i', { class: 'than-bi' }), h('i', { class: 'nap-bi' }), h('i', { class: 'dau' }, tim), h('i', { class: 'ten' }, 'Gửi ' + loi.nguoiNhan));
+  const bi = h('div', { class: 'phong-bi' }, h('i', { class: 'lung' }), h('i', { class: 'thu' }, loi.tenGame), h('i', { class: 'than-bi' }), h('i', { class: 'nap-bi' }), h('i', { class: 'dau' }, tim), h('i', { class: 'ten' }, 'Gửi ' + (ten || loi.nguoiNhan)));
   const duoi = h('div', { class: 'moi' }, loi.moThu);
   let buoc = 0;
   const nen = h('button', { type: 'button', class: 'mo-dau', 'aria-label': 'Mở phong bì' }, bi, duoi);

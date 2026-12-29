@@ -1,4 +1,5 @@
 // Phòng hoa 3D: hai kệ lớn giữ các bó đã tặng, bó đặc biệt trên bệ giữa phòng, một lọ trống chờ bó kế tiếp.
+import { goiRieng } from '../rieng';
 import * as T from 'three';
 import { gomBong } from './nhe';
 import { boHoa3, type BoHoa3 } from '../du-lieu/phong-hoa';
@@ -34,7 +35,7 @@ export class PhongBoHoa {
   thoi() { if (this.ngam < 0) return; const g = this.hinh[this.ngam], b = this.ngam === this.cho.length - 1; if (g) { if (!b) this.doi(g, false); g.rotation.y = 0; } this.ngam = -1; }
   cap(dt: number, t: number, ganBe: boolean) { if (this.ngam >= 0) { this.goc += (this.dich - this.goc) * Math.min(1, dt * 8); const g = this.hinh[this.ngam]; if (g) g.rotation.y = this.goc + Math.sin(t * .6) * .1; } void ganBe; }
   the(i: number, noi: { dong(): void; chon(i: number): void }): HTMLElement {
-    const c = this.cho[i], thu = [...boHoa3.map((b) => this.cho.findIndex((q) => q.bo === b)), this.cho.findIndex((q) => !q.bo)], k = thu.indexOf(i), n = thu.length, toi = (d: number) => { amThanh.phat('giay'); noi.chon(thu[(k + d + n) % n]); };
-    return h('section', { class: 'khay3 the-bo', role: 'dialog', 'aria-label': c.bo?.ten ?? 'Lọ hoa trống' }, h('header', {}, h('span', { class: 'ten-tay' }, c.bo?.ten ?? 'Chỗ cho bó tiếp theo'), nut('xong', 'Đóng', noi.dong, 'chinh')), h('div', { class: 'khay3-than' }, c.bo?.ngay ? h('p', { class: 'ngay-bo' }, c.bo.ngay) : '', h('p', { class: 'loi-bo' }, c.bo?.loi ?? 'Lọ này đang đợi một bó hoa mới.'), h('div', { class: 'hang-nut' }, h('button', { type: 'button', class: 'nut-dai phu', onclick: () => toi(-1) }, 'Bó trước'), h('span', { class: 'dem-hoa' }, c.bo ? `Bó thứ ${k + 1} trên ${boHoa3.length}` : ''), h('button', { type: 'button', class: 'nut-dai phu', onclick: () => toi(1) }, 'Bó sau'))));
+    const c = this.cho[i], rieng = c.bo ? goiRieng()?.hoa?.[c.bo.ma] : undefined, ngay = rieng?.ngay || c.bo?.ngay, thu = [...boHoa3.map((b) => this.cho.findIndex((q) => q.bo === b)), this.cho.findIndex((q) => !q.bo)], k = thu.indexOf(i), n = thu.length, toi = (d: number) => { amThanh.phat('giay'); noi.chon(thu[(k + d + n) % n]); };
+    return h('section', { class: 'khay3 the-bo', role: 'dialog', 'aria-label': c.bo?.ten ?? 'Lọ hoa trống' }, h('header', {}, h('span', { class: 'ten-tay' }, c.bo?.ten ?? 'Chỗ cho bó tiếp theo'), nut('xong', 'Đóng', noi.dong, 'chinh')), h('div', { class: 'khay3-than' }, ngay ? h('p', { class: 'ngay-bo' }, ngay) : '', h('p', { class: 'loi-bo' }, (rieng?.loi || c.bo?.loi) ?? 'Lọ này đang đợi một bó hoa mới.'), h('div', { class: 'hang-nut' }, h('button', { type: 'button', class: 'nut-dai phu', onclick: () => toi(-1) }, 'Bó trước'), h('span', { class: 'dem-hoa' }, c.bo ? `Bó thứ ${k + 1} trên ${boHoa3.length}` : ''), h('button', { type: 'button', class: 'nut-dai phu', onclick: () => toi(1) }, 'Bó sau'))));
   }
 }

@@ -1,0 +1,14 @@
+{
+  "goiY": "Câu gợi ý, ai cũng đọc được nên đừng để lộ đáp án",
+  "nguoiNhan": "tên người nhận", "nguoiGui": "tên người gửi",
+  "kyNiem": [
+    { "tieuDe": "tiêu đề cảnh 1, bó hoa", "ngay": "ngày", "loi": "một hai câu", "anh": "1.jpg" },
+    { "tieuDe": "cảnh 2, ly nước", "ngay": "", "loi": "", "anh": "" },
+    { "tieuDe": "cảnh 3, đêm treo đèn", "ngay": "", "loi": "", "anh": "" },
+    { "tieuDe": "cảnh 4, dải ảnh", "ngay": "", "loi": "", "anh": "" },
+    { "tieuDe": "cảnh 5, chiếc đĩa", "ngay": "", "loi": "", "anh": "" },
+    { "tieuDe": "cảnh 6, quả cầu kính", "ngay": "", "loi": "", "anh": "" }
+  ],
+  "hoa": { "a": { "ngay": "", "loi": "" } },
+  "thu": ["Đoạn 1 của lá thư", "Đoạn 2"]
+}

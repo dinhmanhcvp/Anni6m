@@ -1,0 +1,87 @@
+// Sáu cảnh kỷ niệm trong nhà và vườn: món đồ, ánh sao dẫn chỗ, thẻ ảnh, hộp kỷ niệm và lá thư trong hòm thư ngoài cổng.
+import * as T from 'three';
+import type { Mon3, TienTrinh } from '../luu';
+import { canhKyNiem, thuTam } from '../du-lieu/ky-niem-3d';
+import { goiRieng, moGoi } from '../rieng';
+import { h, hinhNho, nut } from '../giao-dien/chung';
+import { amThanh } from '../am-thanh';
+import { Khoi } from './khoi';
+import { gopGlb, napGlb, saoGlb } from './kho-glb';
+import { batBong, LOP_BONG } from './nhe';
+import { no, SAN, SAN2 } from './nha';
+import { CONG, RAO } from './dat';
+import type { Quang } from './quang';
+
+export interface NoiKN { tt: () => TienTrinh; canh: T.Scene; nhomMon: (i: number) => T.Group | undefined; moi: boolean; cao: (x: number, z: number) => number; hien: number; sanNoc: number; nocNhom: T.Object3D | null }
+/** Tầng: 0 dưới đất và ngoài vườn, 1 trên lầu, 2 sân thượng. */
+export interface ChoKN { x: number; y: number; z: number; a: number; tang: 0 | 1 | 2 }
+export const CAY_THONG = { x: 3.0, z: 10.1 };
+export const HOM_THU = { x: CONG.x + CONG.w / 2 + .55, z: RAO.z1 + .42 };
+let saoAnh: T.CanvasTexture | null = null;
+const anhSao = () => { if (saoAnh) return saoAnh; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!, r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,246,214,1)'); r.addColorStop(.25, 'rgba(255,226,160,.75)'); r.addColorStop(1, 'rgba(255,206,130,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); g.fillStyle = '#fffdf2'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, d = i % 2 ? 4 : 27; g.lineTo(32 + Math.sin(a) * d, 32 - Math.cos(a) * d); } g.closePath(); g.fill(); saoAnh = new T.CanvasTexture(c); saoAnh.colorSpace = T.SRGBColorSpace; return saoAnh; };
+
+function daiAnh(): T.Group { const k = new Khoi(); k.hop(.075, .006, .25, { mau: '#fffdf8', bo: .002 }); for (let i = 0; i < 4; i++) { k.hop(.061, .002, .05, { at: [0, .004, -.09 + i * .06], mau: ['#f3c8bd', '#c9dccb', '#f6dfae', '#cfc3e4'][i], bo: .001 }); for (const s of [-1, 1]) { k.cau(.011, { at: [s * .013, .006, -.093 + i * .06], co: [1, .25, 1], mau: '#fbe3d3', seg: 10 }); k.cau(.0125, { at: [s * .013, .0052, -.097 + i * .06], co: [1, .22, 1], mau: s < 0 ? '#5b3a30' : '#3b2b2a', seg: 10 }); } } k.hop(.02, .008, .03, { at: [.01, .008, -.122], xoay: [0, .2, 0], mau: '#e9b9b3', bo: .002 }); return k.ra(); }
+function diaHat(): T.Group { const k = new Khoi(); k.nhom({ xoay: [-.22, 0, 0], at: [0, .155, 0] }, () => { k.hop(.31, .31, .008, { mau: '#f1dcc0', vl: 'vai', bo: .003 }); k.them(new T.CylinderGeometry(.15, .15, .004, 48), { at: [.075, 0, -.002], xoay: [Math.PI / 2, 0, 0], mau: '#3a3036', vl: 'bong' }); for (const r of [.075, .1, .125]) k.them(new T.TorusGeometry(r, .0009, 4, 48), { at: [.075, 0, .0015], mau: '#5b4e55', vl: 'bong' }); k.them(new T.CylinderGeometry(.045, .045, .005, 32), { at: [.075, 0, -.0015], xoay: [Math.PI / 2, 0, 0], mau: '#fffaf0' }); no(k, [-.09, .09, .012], .04, '#d9697e'); }); return k.ra(); }
+
+export class KyNiem {
+  readonly nhom = new T.Group(); private vat: (T.Object3D | null)[] = canhKyNiem.map(() => null); private cho: (ChoKN | null)[] = canhKyNiem.map(() => null); private sao = new T.Group(); private cot: T.Sprite; private lapLanh: T.Sprite[] = []; private no2 = 0; private den: T.MeshStandardMaterial | null = null; private sang = 0; private lac = 0; private tia = new T.Raycaster(); private khoa = '';
+  constructor(private noi: NoiKN) {
+    this.nhom.name = 'ky-niem'; noi.canh.add(this.nhom, this.sao); const v = (o: number) => new T.SpriteMaterial({ map: anhSao(), transparent: true, depthWrite: false, opacity: o, blending: T.AdditiveBlending, fog: false });
+    this.cot = new T.Sprite(v(.5)); this.sao.add(this.cot); for (let i = 0; i < 6; i++) { const s = new T.Sprite(v(.9)); this.lapLanh.push(s); this.sao.add(s); } this.sao.traverse((o) => { o.raycast = () => {}; }); this.sao.visible = false;
+  }
+  /** Gợi ý chỗ của cảnh n; nhà kiểu cũ không có sân thượng nên quả cầu nằm trên lầu. */
+  goiY(n: number) { return canhKyNiem[n].id === 'cau' && !this.noi.moi ? 'Ở góc đọc sách trên lầu, trên chiếc tủ mây thấp.' : canhKyNiem[n].goiY; }
+  /** Số cảnh đã mở, theo thứ tự. */
+  get xong() { const k = this.noi.tt().kyNiem; let n = 0; while (n < canhKyNiem.length && k.includes(100 + n)) n++; return n; }
+  get docThu() { return this.noi.tt().kyNiem.includes(200); }
+  async nap() {
+    const dat = (i: number, o: T.Object3D) => { const g = new T.Group(); g.add(o); batBong(g); const ds: T.Mesh[] = []; g.traverse((q) => { if (q instanceof T.Mesh) ds.push(q); }); const dem2 = (q: T.Mesh) => (q.geometry.index?.count ?? 0); ds.sort((a, b) => dem2(b) - dem2(a)).slice(1).forEach((q) => q.layers.disable(LOP_BONG)); g.visible = false; this.vat[i] = g; this.nhom.add(g); };
+    dat(3, daiAnh()); dat(4, diaHat()); const lam = [napGlb('bo-hoa/bo-f-nhe').then(() => { const m = new T.Mesh(gopGlb('bo-hoa/bo-f-nhe'), new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .8 })); m.castShadow = true; dat(0, m); }), napGlb('ky-niem/ly_dua_hau').then(() => { const g = saoGlb('ky-niem/ly_dua_hau'); g.scale.setScalar(1.35); dat(1, g); }), napGlb('ky-niem/cay_thong').then(() => { const g = saoGlb('ky-niem/cay_thong'); g.traverse((o) => { if (!(o instanceof T.Mesh)) return; const m = o.material as T.MeshStandardMaterial; if (o.name.startsWith('den_day')) { this.den = m; m.emissive.set('#ffbe5c'); m.emissiveIntensity = 0; o.castShadow = false; } }); dat(2, g); }), napGlb('ky-niem/qua_cau').then(() => { const g = saoGlb('ky-niem/qua_cau'); g.scale.setScalar(1.5); dat(5, g); })];
+    await Promise.allSettled(lam); this.khoa = '';
+  }
+  /** Mặt trên của một món đồ ở đúng chỗ đang đứng, để đặt vật lên. */
+  private mat(m: Mon3, x: number, z: number): ChoKN | null { const g = this.noi.nhomMon(m.i); if (!g) return null; const c = Math.cos(m.a), s = Math.sin(m.a), X = m.x + (x * c + z * s) * m.co, Z = m.z + (-x * s + z * c) * m.co, san = m.tang ? SAN2 : SAN; g.updateMatrixWorld(true); this.tia.set(new T.Vector3(X, san + 1.15, Z), new T.Vector3(0, -1, 0)); const q = this.tia.intersectObject(g, true).find((e) => e.object.name !== 'bong-tho' && e.object.name !== 'bong'); return { x: X, y: q?.point.y ?? san, z: Z, a: m.a, tang: m.tang ? 1 : 0 }; }
+  private tim(i: number): ChoKN | null {
+    const n = this.noi, ds = n.tt().nha3.mon, mon = (id: string, tang: number) => ds.find((m) => m.id === id && (m.tang ?? 0) === tang), id = canhKyNiem[i].id, san = (x: number, z: number, tang: 0 | 1): ChoKN => ({ x, y: tang ? SAN2 : SAN, z, a: 0, tang });
+    if (id === 'hoa') return { x: n.moi ? .42 : 2.2, y: n.hien, z: n.moi ? 3.02 : 3.2, a: .5, tang: 0 };
+    if (id === 'ly') { const m = mon('ban-tra', 0); return m ? this.mat(m, .16, -.2) : san(0, 1.2, 0); }
+    if (id === 'thong') return { x: CAY_THONG.x, y: n.cao(CAY_THONG.x, CAY_THONG.z) - .02, z: CAY_THONG.z, a: .4, tang: 0 };
+    if (id === 'anh') { const m = mon('tu-dau-giuong', 1); if (!m) return san(0, 1.0, 1); const c = this.mat(m, .02, .13); if (c) c.a += 1.42; return c; }
+    if (id === 'dia') { const q = mon('may-hat', 0), ke = ds.filter((o) => o.id === 'tu-thap' && !o.tang).sort((a, b) => (q ? Math.hypot(a.x - q.x, a.z - q.z) - Math.hypot(b.x - q.x, b.z - q.z) : 0))[0]; return ke ? this.mat(ke, q && (q.x - ke.x) * Math.cos(ke.a) - (q.z - ke.z) * Math.sin(ke.a) > .05 ? .32 : -.3, .31) : san(1.6, -2.2, 0); }
+    if (n.moi) { this.tia.set(new T.Vector3(.3, n.sanNoc + 1, 1.75), new T.Vector3(0, -1, 0)); const q = n.nocNhom && this.tia.intersectObject(n.nocNhom, true)[0]; return { x: .3, y: q ? q.point.y : n.sanNoc + .45, z: 1.75, a: 0, tang: 2 }; }
+    const m = mon('tu-thap', 1); return m ? this.mat(m, .3, 0) : san(-5.6, .6, 1);
+  }
+  /** Xếp lại vật theo tiến trình; gọi thưa vì có dò mặt bàn. */
+  dat() { const n = this.xong, k = n + JSON.stringify(this.noi.tt().nha3.mon.filter((m) => /^(ban-tra|tu-dau-giuong|may-hat|tu-thap)$/.test(m.id)).map((m) => [m.x, m.z, m.a, m.y, m.co, m.kieu])); if (k === this.khoa) return; this.khoa = k; for (let i = 0; i < canhKyNiem.length; i++) { const con = i === n || (i < n && !/^(hoa|anh)$/.test(canhKyNiem[i].id)); this.cho[i] = con ? this.tim(i) : null; const v = this.vat[i], c = this.cho[i]; if (v && c) { v.position.set(c.x, c.y, c.z); v.rotation.y = c.a; } } }
+  /** Cảnh đang chờ, nếu đứng gần và cùng tầng. */
+  gan(x: number, z: number, tang: number): number { const n = this.xong, c = this.cho[n]; return c && this.vat[n] && c.tang === tang && Math.hypot(c.x - x, c.z - z) < (canhKyNiem[n].id === 'thong' ? 2 : 1.6) ? n : -1; }
+  ganThu(x: number, z: number) { return Math.hypot(HOM_THU.x - x, HOM_THU.z - z) < 1.5; }
+  noiDung(i: number) { const g = goiRieng()?.kyNiem?.[i], c = canhKyNiem[i]; return { tieuDe: g?.tieuDe || c.ten, ngay: g?.ngay ?? '', loi: g?.loi || c.loi, anh: g?.anh }; }
+  giu(i: number) { const k = this.noi.tt().kyNiem; if (!k.includes(100 + i)) k.push(100 + i); this.khoa = ''; }
+  cho3(i: number) { return this.cho[i]; }
+  bungSang() { this.no2 = 1; if (canhKyNiem[this.xong]?.id === 'cau') this.lac = 1.6; }
+  quang(toi: number): Quang[] { const c = this.cho[2]; if (!c || this.xong < 3 || toi < .1) return []; return [[0, 1.9, 0, 1.1], [.3, .8, .3, .7], [-.35, .9, .1, .7], [.05, 1.3, .3, .6]].map(([x, y, z, r]) => ({ x: c.x + x, y: c.y + y, z: c.z + z, r: r * 1.35, mau: '#ffc277', k: .85 })); }
+  cap(dt: number, t: number, o: { x: number; z: number; tang: number; trong: boolean; toi: number; may: T.Vector3 }) {
+    const n = this.xong; this.vat.forEach((v, i) => { const c = this.cho[i]; if (!v) return; v.visible = !!c && (c.tang === o.tang || (c.tang === 2 && !o.trong)) && (canhKyNiem[i].id === 'thong' || canhKyNiem[i].id === 'hoa' ? !o.trong : o.trong || c.tang === 2 || Math.hypot(o.x, o.z) < 6); });
+    this.sang += ((n >= 3 ? 1 : 0) - this.sang) * Math.min(1, dt * 1.4); if (this.den) this.den.emissiveIntensity = this.sang * (1.1 + 3.2 * o.toi) * (.9 + .1 * Math.sin(t * 3.1));
+    if (this.lac > 0) { this.lac -= dt; const v = this.vat[5]; if (v) v.rotation.z = this.lac > 0 ? Math.sin(t * 26) * .16 * Math.min(1, this.lac) : 0; }
+    this.no2 = Math.max(0, this.no2 - dt / 1.3); const thu = n >= canhKyNiem.length && !this.docThu, c = thu ? { x: HOM_THU.x, y: 1.0, z: HOM_THU.z, tang: 0 } : this.cho[n], cao = canhKyNiem[n]?.id === 'thong' ? 1.75 : thu ? .35 : .3; const v = !!c && c.tang === o.tang && (thu || canhKyNiem[n].id === 'thong' || canhKyNiem[n].id === 'hoa' ? !o.trong : o.trong || o.tang === 2); this.sao.visible = v; if (!v || !c) return;
+    const b = 1 - Math.pow(1 - this.no2, 3), xa = Math.min(1.7, Math.max(1, o.may.distanceTo(this.sao.position) / 5)); this.sao.position.set(c.x, c.y + cao, c.z); this.cot.scale.set(.34 * xa + b * .9, .5 * xa + b * 1.1, 1); this.cot.material.opacity = .34 + .16 * Math.sin(t * 2.2) + b * .4;
+    this.lapLanh.forEach((s, i) => { const p = (t * .32 + i / 6) % 1, a = i * 2.1 + t * .5, r = (.13 + .05 * Math.sin(i * 5)) * (1 + b * 2.4); s.position.set(Math.cos(a) * r, -.12 + p * .55 + b * .3, Math.sin(a) * r); const k = Math.sin(p * Math.PI) * (.055 + .02 * (i % 3)) * xa * (1 + b); s.scale.setScalar(k); s.material.rotation = t * .4 + i; });
+  }
+  // ---------- Giấy tờ ----------
+  the(i: number, moi: boolean, dong: () => void): HTMLElement { const c = this.noiDung(i); return h('div', { class: 'the the-kn', role: 'dialog', 'aria-label': c.tieuDe }, h('div', { class: 'anh' }, ...(c.anh ? [h('img', { src: c.anh, alt: c.tieuDe })] : [hinhNho('tim'), 'Ảnh của hai đứa'])), h('div', { class: 'ten-tay' }, c.tieuDe), c.ngay ? h('div', { class: 'ngay' }, c.ngay) : '', h('div', { class: 'loi' }, c.loi), h('button', { type: 'button', class: 'nut-dai ' + (moi ? 'chinh' : 'phu'), onclick: () => { amThanh.phat('giay'); dong(); } }, moi ? 'Cất vào hộp kỷ niệm' : 'Cất lại')); }
+  /** Hộp kỷ niệm: những gì đã gặp, gợi ý cho cái tiếp theo, và lá thư. */
+  hop(noi: { dong(): void; xem(i: number): void; thu(): void }): HTMLElement {
+    const n = this.xong, du = n >= canhKyNiem.length; return h('div', { class: 'tam hop-kn', role: 'dialog', 'aria-label': 'Hộp kỷ niệm' }, h('header', {}, h('h2', {}, 'Hộp kỷ niệm'), nut('dong', 'Đóng', noi.dong)),
+      h('p', {}, du ? this.docThu ? 'Đủ sáu kỷ niệm rồi. Muốn xem lại lúc nào cũng được.' : 'Đủ sáu kỷ niệm rồi. Ngoài cổng, hòm thư vừa có thư.' : this.goiY(n)), h('div', { class: 'day-kn' }, ...canhKyNiem.map((_, i) => { const co = i < n, b = h('button', { type: 'button', class: 'o-kn' + (co ? ' co' : i === n ? ' cho' : ''), disabled: !co }, h('i', {}, hinhNho(co ? 'tim' : i === n ? 'ngay' : 'dem')), h('span', {}, co ? this.noiDung(i).tieuDe : i === n ? 'Đang chờ' : 'Chưa tới')); if (co) b.addEventListener('click', () => { amThanh.phat('giay'); noi.xem(i); }); return b; })),
+      du && this.docThu ? h('button', { type: 'button', class: 'nut-dai chinh', onclick: () => { amThanh.phat('giay'); noi.thu(); } }, 'Đọc lại lá thư') : ''); }
+  thu(dong: () => void): HTMLElement { const g = goiRieng(), ds = g?.thu?.length ? g.thu : thuTam, k = this.noi.tt().kyNiem; if (!k.includes(200)) k.push(200); return h('div', { class: 'la-thu', role: 'dialog', 'aria-label': 'Lá thư' }, h('div', { class: 'giay-thu' }, ...(g?.nguoiNhan ? [h('p', { class: 'ten-tay' }, `Gửi ${g.nguoiNhan},`)] : []), ...ds.map((s, i) => h('p', { style: `animation-delay:${.6 + i * 1.5}s` }, s)), ...(g?.nguoiGui ? [h('p', { class: 'ky-ten', style: `animation-delay:${.6 + ds.length * 1.5}s` }, g.nguoiGui)] : []), h('button', { type: 'button', class: 'nut-dai phu', style: `animation-delay:${1.2 + ds.length * 1.5}s`, onclick: () => { amThanh.phat('giay'); dong(); } }, 'Gấp thư lại'))); }
+}
+/** Hỏi câu mật khẩu của hai đứa trước khi mở phong bì; để sau cũng được, game vẫn chạy với chữ tạm. */
+export function hoiCau(goiY: string, xong: () => void): HTMLElement {
+  const o = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Câu mật khẩu', placeholder: 'Gõ ở đây' }), sai = h('p', { class: 'sai', role: 'status' });
+  const f = h('form', { class: 'the hoi-cau' }, h('div', { class: 'ten-tay' }, 'Có một phong bì gửi riêng cho bạn'), h('p', {}, goiY || 'Câu mà chỉ hai đứa biết là gì nhỉ?'), o, sai, h('button', { type: 'submit', class: 'nut-dai chinh' }, 'Mở phong bì'), h('button', { type: 'button', class: 'nut-dai phu', onclick: xong }, 'Để sau'));
+  f.addEventListener('submit', (e) => { e.preventDefault(); amThanh.bat(); sai.textContent = 'Đang mở...'; void moGoi(o.value).then((g) => { if (g) { amThanh.phat('no'); xong(); } else sai.textContent = 'Chưa đúng rồi, thử lại nhé'; }); });
+  return h('div', { class: 'phu-mo giua mo-dau-nen' }, f);
+}
