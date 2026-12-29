@@ -1,8 +1,20 @@
 // Nhà hiện đại ấm cúng: vỏ nhà và cây sân từ mô hình; sáu phòng bên trong vẫn do nha.ts dựng, chỉ đổi lỗ cửa cho khớp.
 import * as T from 'three';
 import { napGlb } from './kho-glb';
-import { LOP_BONG } from './nhe';
+import { gomBong, LOP_BONG } from './nhe';
+import { Khoi } from './khoi';
+import { hoaHong } from './do';
+import { SAN2 } from './nha';
 
+/** Thang gỗ nhỏ dốc lên sân thượng, nép giữa lan can và tường phòng đọc sách. */
+export function dungThangNoc(): T.Group {
+  const k = new Khoi(), X = -3.77, z0 = -1.32, z1 = -2.38, y = SAN2, H = 2.72, W = .33, n = 9, L = Math.hypot(H, z1 - z0), ng = Math.atan2(z0 - z1, H);
+  for (const s of [-1, 1]) { k.hop(.035, L, .11, { at: [X + s * W / 2, y + H / 2, (z0 + z1) / 2], xoay: [-ng, 0, 0], mau: '#fffaf0', bo: .012 }); k.ong([[X + s * (W / 2 + .035), y + .75, z0 + .06], [X + s * (W / 2 + .035), y + H + .1, z1 + .18]], .016, { mau: '#e2ad55', vl: 'kim', seg: 8, doan: 2 }); for (const t of [.22, .5, .8]) k.ong([[X + s * (W / 2 + .01), y + H * t, z0 + (z1 - z0) * t + .04], [X + s * (W / 2 + .035), y + H * t + .16, z0 + (z1 - z0) * t + .13]], .008, { mau: '#e2ad55', vl: 'kim', seg: 6, doan: 1 }); }
+  for (let i = 1; i <= n; i++) { const t = i / (n + .4); k.hop(W, .03, .17, { at: [X, y + H * t, z0 + (z1 - z0) * t + .02], mau: i % 2 ? '#c79468' : '#bd8759', vl: 'go', bo: .01 }); }
+  // dây hoa quấn tay vịn, đôi giày đi trong nhà để ở bậc đầu cho có hơi người
+  for (let i = 0; i < 9; i++) { const t = .1 + i * .095, x = X - W / 2 - .04, p: [number, number, number] = [x + Math.sin(i * 2.3) * .02, y + .75 + (H - .65) * t, z0 + .06 + (z1 + .12 - z0) * t]; if (i % 3 === 1) hoaHong(k, .034, i % 2 ? '#f3c0b4' : '#e58f95', { at: [p[0] - .02, p[1], p[2] + .01], xoay: [Math.PI / 2, 0, 0] }); k.cau(.026, { at: p, co: [1.5, .5, 1], xoay: [i, i * 1.7, 0], mau: i % 2 ? '#7da56d' : '#94b983', seg: 8 }); }
+  const g = k.ra(); g.name = 'thang-noc'; gomBong(g, .05); return g;
+}
 export interface LoCua { x: number; y: number; w: number; h: number; vom?: boolean }
 /** Lỗ cửa của từng mảng tường ngoài, trong toạ độ riêng của mảng tường (theo nha_moi_lo.json). */
 export const LO_MOI: Record<string, LoCua[]> = {
