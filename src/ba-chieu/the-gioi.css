@@ -57,3 +57,7 @@
 @keyframes chu-hien { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .chip-kn { position: absolute; left: 14px; top: calc(var(--tren) + 74px); z-index: 3; min-height: 44px; padding: 0 15px 0 11px; border-radius: 22px; display: flex; align-items: center; gap: 7px; font: 700 14px var(--chu); color: var(--muc); }
 .chip-kn svg { width: 21px; height: 21px; fill: #f7d5d6; stroke: #d9697e; stroke-width: 1.5; } .chip-kn.sang { background: #fff1cf; } .mo-khay > .chip-kn { display: none; }
+
+.rem-cuoi { background: radial-gradient(120% 80% at 50% 40%, #6d3f4b, #33202a); pointer-events: auto; display: grid; place-items: center; transition-duration: .6s; }
+.rem-cuoi span { color: #fbe6df; font: 500 1.35rem/1.4 var(--tay, inherit); letter-spacing: .02em; }
+.o-san-khau .chip-kn { display: none; }

@@ -32,6 +32,8 @@ function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
       for (const x of [-1.35, 1.35]) mai.nhom({ at: [x, .1, -L * .5] }, () => { mai.hop(1.36, .12, 1.16, { mau: KEM, bo: .02 }); mai.hop(1.2, .03, 1.0, { at: [0, .06, 0], mau: '#ffe9b8', vl: 'san', bo: .006 }); for (const q of [-.2, .2]) mai.hop(.03, .035, 1.0, { at: [q, .068, 0], mau: KEM, bo: .006 }); mai.hop(1.2, .035, .03, { at: [0, .068, 0], mau: KEM, bo: .006 }); });
       mai.hop(W + .06, .1, .1, { at: [0, .02, -L - .02], mau: KEM, bo: .02 }); for (const s of [-1, 1]) mai.hop(.09, .13, L + .1, { at: [s * (W / 2 + .02), .015, -L / 2], mau: KEM, bo: .02 }); });
     for (const s of [-1, 1]) { const q = new T.Shape(); q.moveTo(0, 0); q.lineTo(0, y0 - 2.72); q.lineTo(-5.0, y1 - 2.72 + .06); q.lineTo(-5.0, 0); q.closePath(); mai.nhom({ at: [s * 3, 2.7, -.1], xoay: [0, -Math.PI / 2, 0] }, () => mai.tam(q, .05, { mau: '#f6e2c8', vl: 'vua', vat: 0 })); }
+    // nẹp góc trước, che chỗ ván mặt tiền giáp vách bên
+    for (const s of [-1, 1]) mai.hop(.07, 2.62, .2, { at: [s * 3.05, 1.41, -.17], mau: KEM, bo: .015 });
     // ống khói nhỏ đội chậu hoa
     mai.nhom({ at: [2.35, 3.2, -4.1] }, () => { mai.hop(.46, .95, .46, { at: [0, .3, 0], mau: '#d9a58f', vl: 'vua', bo: .02 }); mai.hop(.56, .08, .56, { at: [0, .8, 0], mau: KEM, bo: .02 }); mai.nhom({ at: [0, .84, 0] }, () => { chauHoa(mai, .13, .2, '#a9c4d6'); for (let i = 0; i < 9; i++) hoaNho(mai, .06, ['#fff4e6', '#f3b3ab', '#f6c06a'][i % 3], { at: [Math.sin(i * 2.4) * .12, .26 + (i % 3) * .05, Math.cos(i * 2.4) * .12], xoay: [.5, i, 0] }); }); });
     // vòng hoa treo lưng bảng hiệu

@@ -88,8 +88,11 @@ export class ChuyenDong {
       if (ten === 'di') this.tocDi = kep(v, .5, 2.2); else this.tocChay = kep(v, 1.4, 5);
     }
     if (this.co('ngoi')) { mot('ngoi', .5); this.hong = chanZ('hips').y - .09; }
+    if (this.co('om_hoa')) { mot('om_hoa', this.dai('om_hoa') * .5); this.xuong.forEach((x, k) => { if (/^(vai_|arm_|forearm_|hand_|nua_khuyu|nua_vai)/.test(k)) this.dangOm.push([x, x.quaternion.clone()]); }); }
     this.dt.forEach((a, k) => { a.setEffectiveWeight(k === 'dung_yen' ? 1 : 0); a.time = 0; });
   }
+  /** Hai tay ôm bó hoa trong lúc chân vẫn đi hay đứng. */
+  omHoa = false; private kOm = 0; private dangOm: [T.Object3D, T.Quaternion][] = [];
   /** Tìm các chuỗi xương tóc và váy theo tên, bao nhiêu đốt cũng được. */
   private dungChuoi() {
     const noi = (ten: string[]) => ten.map((t) => this.xuong.get(t)).filter((x): x is T.Object3D => !!x);
@@ -121,6 +124,7 @@ export class ChuyenDong {
     // ---- 2. Bước chân khớp mặt đất: đi và chạy dùng chung một pha ----
     { const wd = this.w.get('di')?.[1] ?? 0, wc = this.w.get('chay')?.[1] ?? 0, a = this.dt.get('di'), c = this.dt.get('chay'), dd = this.dai('di') || 1, dc = this.dai('chay') || 1; const q = wd + wc > .01 ? wc / (wd + wc) : 0, buoc = tron(this.tocDi * dd, this.tocChay * dc, q) * Math.max(.45, Math.min(1, wd + wc)); const nhip = kep(dong / Math.max(.2, buoc), 0, 2.7); this.ga.toi(nhip, dt); this.pha = (this.pha + this.ga.x * dt) % 1; this.buocW = wd + wc; if (wd + wc < .004) this.pha = this.pha > .25 && this.pha < .75 ? .5 : 0; for (const [x, l] of [[a, dd], [c, dc]] as const) if (x) { x.timeScale = 0; x.time = this.pha * l * .9999; } }
     for (const o of this.giu) { o.x.quaternion.copy(o.q); o.x.position.copy(o.p); } this.may.update(dt); for (const o of this.giu) { o.q.copy(o.x.quaternion.normalize()); o.p.copy(o.x.position); }
+    this.kOm += ((this.omHoa && !ng && !this.lam ? 1 : 0) - this.kOm) * dan(6, dt); if (this.kOm > .002) for (const [x, q] of this.dangOm) x.quaternion.slerp(q, this.kOm);
 
     // ---- 3. Phần cộng thêm lên thân ----
     const X_ = this.xuong, hong = X_.get('hips')!, nguc = X_.get('chest'), lung = X_.get('spine'), co_ = X_.get('neck'), dau = X_.get('head'), yen = kep(1 - toc * 3, 0, 1);

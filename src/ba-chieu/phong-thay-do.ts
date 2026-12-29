@@ -96,7 +96,7 @@ export class PhongThayDo {
   co(ten: string) { return ten === '' || this.phan.has(ten); }
   cap(dt: number) { this.gia.rotation.y += (this.xoayDich - this.gia.rotation.y) * Math.min(1, dt * 6); }
 }
-export interface NoiCuoi { bo(): BoCuoi; dangMac(): boolean; mac(on: boolean): void; doi(): void; dong(): void; chup(ten: string): HTMLCanvasElement | null; co(ten: string): boolean }
+export interface NoiCuoi { sanKhau: () => void; bo(): BoCuoi; dangMac(): boolean; mac(on: boolean): void; doi(): void; dong(): void; chup(ten: string): HTMLCanvasElement | null; co(ten: string): boolean }
 /** Tấm phối váy: năm hàng chọn, nút mặc thử và nút trưng lên giá. */
 export function moPhoiVay(noi: NoiCuoi): HTMLElement {
   const HANG: [PhanCuoi | 'mau' | 'buc', string, { id: string; ten: string }[]][] = [['than', 'Thân váy', THAN_CUOI], ['chan', 'Chân váy', CHAN_CUOI], ['tay', 'Tay áo', TAY_CUOI], ['khan', 'Khăn voan', KHAN_CUOI], ['hoa', 'Hoa', HOA_CUOI], ['buc', 'Bục', BUC_CUOI], ['mau', 'Màu', []]];
@@ -104,7 +104,7 @@ export function moPhoiVay(noi: NoiCuoi): HTMLElement {
   const ve = () => {
     const b = noi.bo(), ds = HANG.find((x) => x[0] === tab)![2]; day.replaceChildren(); if (tab === 'mau') day.append(hangMau(MAU_CUOI, b.mau, (c) => { b.mau = c; noi.doi(); }));
     else for (const o of ds) { if (tab !== 'hoa' && tab !== 'buc' && !noi.co(o.id)) continue; const k = tab, a = tab === 'buc' ? noi.chup('buc:' + o.id) : o.id ? noi.chup(tab === 'hoa' ? 'hoa:' + o.id : o.id) : null, e = h('button', { type: 'button', class: 'o', 'aria-pressed': String((b[k] ?? '') === o.id) }, h('span', { class: 'o-hinh' }, ...(a ? [a] : [])), h('span', { class: 'o-ten' }, o.ten)); if (!a) (e.firstElementChild as HTMLElement).append(h('i', { class: 'khong' })); e.addEventListener('click', () => { b[k] = o.id; amThanh.phat('vai'); noi.doi(); ve(); }); day.append(e); }
-    const m = noi.dangMac(); chan.replaceChildren(nut(m ? 'xong' : 'ao', m ? 'Đang mặc' : 'Mặc thử', () => { if (!m) { amThanh.phat('vai'); noi.mac(true); ve(); } }, m ? '' : 'chinh'), nut('lui', 'Đặt lên giá', () => { if (m) { amThanh.phat('vai'); noi.mac(false); ve(); } }, m ? 'chinh' : ''));
+    const m = noi.dangMac(); chan.replaceChildren(nut(m ? 'xong' : 'ao', m ? 'Đang mặc' : 'Mặc thử', () => { if (!m) { amThanh.phat('vai'); noi.mac(true); ve(); } }, m ? '' : 'chinh'), nut('lui', 'Đặt lên giá', () => { if (m) { amThanh.phat('vai'); noi.mac(false); ve(); } }, m ? 'chinh' : ''), ...(m ? [nut('hoa', 'Ra sân khấu', noi.sanKhau, 'chinh')] : []));
   };
   ve(); return h('section', { class: 'khay3', role: 'dialog', 'aria-label': 'Phối váy cưới' }, h('header', {}, h('span', { class: 'ten-tay' }, 'Phối váy cưới'), nut('xong', 'Xong', noi.dong)), h('div', { class: 'khay3-than' }, cacTab<PhanCuoi | 'mau' | 'buc'>(HANG.map(([a, b]) => [a, b]), tab, (t) => { tab = t; day.scrollLeft = 0; ve(); }), day, chan));
 }
