@@ -211,7 +211,7 @@ Mười bốn bó, mã A tới N như trong `danh-muc.json`; bó F (ly, cẩm ch
 | VU-11 | Hoa hướng dương | như trên | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B6 |
 | VU-12 | Hoa cẩm tú cầu | như trên | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B6 |
 | VU-13 | Hoa thược dược | như trên | P1 | dựng xong | B6 |
-| VU-14 | Sáu hoa hiếm | Mỗi bông một dáng, có phát sáng nhẹ | P1 | dựng xong | B6 |
+| VU-14 | Sáu hoa hiếm | Mỗi bông một dáng, có phát sáng nhẹ | P1 | 29/12 có hình mẫu mới (sao, trăng, đèn lồng, tim, bướm, pha lê), chờ duyệt, chưa vào game | B6 |
 | VU-15 | Cây hoa anh đào | Cánh rơi | P1 | vào game (nặn bằng mã, `src/ba-chieu`); 28/12 hoa năm cánh tròn, tán đưa theo gió | B5 |
 | VU-16 | Cây tròn, cây thông, bụi | | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |; 28/12 tán lá thật, thông mềm hơn
 | VU-17 | Xích đu gỗ đôi | Đu được | P1 | vào game (mô hình `.glb`), ngồi đung đưa được | B6 |

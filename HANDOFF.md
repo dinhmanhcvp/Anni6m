@@ -56,7 +56,7 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 2. Nội dung thật cho kỷ niệm và lá thư, đóng gói như mục dưới.
 3. Sân khấu cưới và nhân vật thứ hai: bên thiết kế làm hình, người đặt game duyệt rồi mới dựng vào game.
 4. Tóc buộc, tóc tết; tạp dề, túi xám; bậc thềm và dáng mái cho các kiểu nhà.
-5. Vườn: sáu hoa hiếm (mỗi kỷ niệm tặng một hạt), vườn bí mật.
+5. Vườn: sáu hoa hiếm (mỗi kỷ niệm tặng một hạt): hình mẫu đang chờ duyệt, mã mẫu nằm ngoài repo; vườn bí mật.
 6. Vercel. Góc nhỏ Ninh Bình để cuối.
 
 Mốc: mọi nơi xong trước 6/1, 6 đến 8/1 chỉ thử và sửa, tặng 9/1/2027.
