@@ -22,7 +22,9 @@ export const cuoiMacDinh = (): BoCuoi => ({ than: 'cuoi_than_ren', chan: 'cuoi_c
 /** Cách ăn mặc và trang điểm của nhân vật bản 3D. */
 export interface NguoiMac { da: string; toc: Mac; vay: Mac; khoac?: Mac; giay: Mac; phuKien: Mac[]; ma: { mau: string; dam: number }; mat: { mau: string; dam: number }; moi: { mau: string; dam: number }; cuoi?: BoCuoi; /** Bộ trang điểm đang bày trên bàn. */ boTD?: string }
 /** Một món trong nhà 3D: toạ độ mét theo căn nhà, a là góc xoay, y là độ cao so với sàn. */
-export interface Mon3 { i: number; id: string; x: number; y: number; z: number; a: number; mau: string; co: number; tat?: 1; /** 1 là tầng trên. */ tang?: 1; /** Dáng của món, 0 hoặc trống là dáng đầu. */ kieu?: number; /** Chất liệu của món. */ chat?: number }
+export interface Mon3 { i: number; id: string; x: number; y: number; z: number; a: number; mau: string; co: number; tat?: 1; /** 1 là tầng trên. */ tang?: 1; /** Dáng của món, 0 hoặc trống là dáng đầu. */ kieu?: number; /** Chất liệu của món. */ chat?: number; /** Hoa hái ngoài vườn đang cắm trong lọ. */ hoa?: HoaCat[] }
+/** Một nhành hoa đã hái. */
+export interface HoaCat { loai: string; mau: number }
 export interface Nha3 { /** Đã theo căn nhà hai tầng. */ hai?: 1; /** Kiểu mặt ngoài. */ kieu?: string; mon: Mon3[]; vo: Record<string, { tuong: string; san: string }> }
 export interface PhongLuu { tuong: { id: string; mau: string }; san: { id: string; mau: string }; mon: Mon[] }
 export interface TienTrinh {
@@ -30,7 +32,7 @@ export interface TienTrinh {
   dangO: string; cacPhong: Record<string, PhongLuu>;
   nhanVat: NhanVat; boDo: (NhanVat | null)[];
   nha3: Nha3; mac3: NguoiMac; boDo3: (NguoiMac | null)[]; /** Bộ đồ trước khi mặc thử váy cưới. */ truocCuoi?: NguoiMac;
-  vuon: Cay[];
+  vuon: Cay[]; /** Giỏ hoa đã hái, chờ mang vào cắm lọ. */ gio: HoaCat[];
   kyNiem: number[];
   /** Scrapbook: chỉ giữ những trang người chơi đã sửa hoặc thêm. Ảnh nằm trong kho riêng, ở đây chỉ có mã ảnh. */
   so: { sua: Record<string, Trang>; them: string[]; bia: string };
@@ -51,7 +53,7 @@ export function moi(): TienTrinh {
     },
     boDo: [null, null, null, null],
     nha3: nha3MacDinh(), mac3: mac3MacDinh(), boDo3: [null, null, null, null],
-    vuon: [],
+    vuon: [], gio: [],
     kyNiem: [], so: { sua: {}, them: [], bia: '#cf8f86' },
     cai: { buoi: 'that', nhac: .6, tieng: .8, goiY: [] },
   };
@@ -88,7 +90,7 @@ const docCuoi = (v: Record<string, unknown>): BoCuoi => { const g = cuoiMacDinh(
 function docNha3(v: unknown): Nha3 {
   const g = nha3MacDinh(); if (!laObj(v) || !Array.isArray(v.mon)) return g;
   const vo = laObj(v.vo) ? v.vo : {};
-  const r: Nha3 = { mon: mang(v.mon).slice(0, 260).map((m) => ({ i: so(m.i, 0, 1e9, 0), id: chu(m.id, ''), x: so(m.x, -12, 12, 0), y: so(m.y, 0, 3, 0), z: so(m.z, -4, 4, 0), a: so(m.a, -7, 7, 0), mau: hex(m.mau, '#ffffff'), co: so(m.co, .5, 1.6, 1), ...(m.tat ? { tat: 1 as const } : {}), ...(m.tang ? { tang: 1 as const } : {}), ...(m.kieu ? { kieu: Math.round(so(m.kieu, 0, 9, 0)) } : {}), ...(m.chat ? { chat: Math.round(so(m.chat, 0, 9, 0)) } : {}) })), vo: Object.fromEntries(Object.entries(g.vo).map(([k, d]) => { const o = laObj(vo[k]) ? (vo[k] as Record<string, unknown>) : {}; return [k, { tuong: chu(o.tuong, d.tuong), san: chu(o.san, d.san) }]; })) };
+  const r: Nha3 = { mon: mang(v.mon).slice(0, 260).map((m) => ({ i: so(m.i, 0, 1e9, 0), id: chu(m.id, ''), x: so(m.x, -12, 12, 0), y: so(m.y, 0, 3, 0), z: so(m.z, -4, 4, 0), a: so(m.a, -7, 7, 0), mau: hex(m.mau, '#ffffff'), co: so(m.co, .5, 1.6, 1), ...(m.tat ? { tat: 1 as const } : {}), ...(m.tang ? { tang: 1 as const } : {}), ...(m.kieu ? { kieu: Math.round(so(m.kieu, 0, 9, 0)) } : {}), ...(m.chat ? { chat: Math.round(so(m.chat, 0, 9, 0)) } : {}), ...(Array.isArray(m.hoa) && m.hoa.length ? { hoa: docHoa(m.hoa, 3) } : {}) })), vo: Object.fromEntries(Object.entries(g.vo).map(([k, d]) => { const o = laObj(vo[k]) ? (vo[k] as Record<string, unknown>) : {}; return [k, { tuong: chu(o.tuong, d.tuong), san: chu(o.san, d.san) }]; })) };
   if (typeof v.kieu === 'string' && /^[a-z]{2,6}$/.test(v.kieu)) r.kieu = v.kieu; if (v.hai) { r.hai = 1; for (const m of r.mon) if (m.id === 'meo' && m.mau === '#ffffff') m.mau = '#f3c3bd'; return r; }
   // bản lưu của căn nhà một tầng: chưa dời món nào thì nhận cách bày mới; dời rồi thì phòng ngủ cũ chuyển lên phòng ngủ to ở tầng trên, giãn theo cỡ phòng
   const c = nha3Cu().mon; if ((r.mon.length === SO_MON_CU || r.mon.length === c.length) && r.mon.every((m, k) => { const d = c[k]; return m.i === d.i && m.id === d.id && m.mau === d.mau && Math.abs(m.x - d.x) + Math.abs(m.y - d.y) + Math.abs(m.z - d.z) + Math.abs(m.a - d.a) < .001; })) return { ...g, vo: r.vo };
@@ -129,6 +131,7 @@ function docSo(v: unknown): TienTrinh['so'] {
   return { sua, them: (Array.isArray(o.them) ? o.them : []).filter((x): x is string => typeof x === 'string' && x in sua), bia: hex(o.bia, '#cf8f86') };
 }
 
+const docHoa = (v: unknown, n: number): HoaCat[] => mang(v).slice(0, n).map((c) => ({ loai: chu(c.loai, ''), mau: Math.round(so(c.mau, 0, 20, 0)) })).filter((c) => c.loai);
 /** Đọc một gói dữ liệu bất kỳ (bản lưu cũ, mã dán vào) thành tiến trình hợp lệ. Không phải bản lưu của game thì trả về null. */
 export function doc(v: unknown): TienTrinh | null {
   if (!laObj(v) || typeof v.phienBan !== 'number' || v.phienBan > PHIEN_BAN || !laObj(v.cacPhong)) return null;
@@ -143,6 +146,7 @@ export function doc(v: unknown): TienTrinh | null {
     mac3: docMac3(v.mac3), boDo3: [0, 1, 2, 3].map((i) => { const b = Array.isArray(v.boDo3) ? v.boDo3[i] : null; return laObj(b) ? docMac3(b) : null; }),
     nha3: docNha3(v.nha3),
     boDo: [0, 1, 2, 3].map((i) => { const b = Array.isArray(v.boDo) ? v.boDo[i] : null; return laObj(b) ? docNhanVat(b, g.nhanVat) : null; }),
+    gio: docHoa(v.gio, 24),
     vuon: mang(v.vuon).slice(0, 400).map((c) => ({ i: so(c.i, 0, 1e9, 0), loai: chu(c.loai, ''), mau: so(c.mau, 0, 20, 0), x: so(c.x, 0, 1, .5), y: so(c.y, 0, 1, .5), chang: so(c.chang, 0, 3, 0), luc: so(c.luc, 0, 9e15, Date.now()) })),
     kyNiem: (Array.isArray(v.kyNiem) ? v.kyNiem : []).filter((n): n is number => typeof n === 'number'),
     so: docSo(v.so),

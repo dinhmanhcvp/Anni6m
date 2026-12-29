@@ -1,12 +1,14 @@
 // Đồ trong nhà 3D: dựng từ bản lưu, tính chỗ đứng để tránh va, đèn, bóng dưới chân, chụp hình nhỏ cho khay.
 import * as T from 'three';
 import { gomBong, gonMon } from './nhe';
-import type { Mon3, TienTrinh } from '../luu';
+import type { HoaCat, Mon3, TienTrinh } from '../luu';
+import { timHoa } from '../du-lieu/vuon';
+import { hoaCat } from './gieo';
 import { phong3, phongTren, phongTai, theoKieu, timDo3, type LoaiDo3 } from '../du-lieu/nha-3d';
 import { dungDo } from './do';
 import { coGlb, napGlb, saoGlb } from './kho-glb';
 import { SAN, SAN2, type Tuong } from './nha';
-import { dongHo } from './chat-lieu';
+import { dongHo, vienMem } from './chat-lieu';
 import type { Quang } from './quang';
 import { nan3 } from './do-kieu';
 import { DANG_GLB, nhuomDang, TEP_KIEU, TEP_THAY, thayChat } from './kieu-do';
@@ -27,6 +29,12 @@ const MON_GLB: Record<string, { f: string; co: number; nhuom?: RegExp; z?: numbe
 export const napDoGlb = () => Promise.allSettled(Object.values(MON_GLB).map((m) => napGlb(m.f)));
 /** Nạp tệp các dáng thêm; đợi trước khi vào nhà nếu bản lưu đang dùng, còn lại nạp sau. */
 export const napDang = () => Promise.all([napGlb(TEP_KIEU), napGlb(TEP_THAY)]); export const coDang = () => coGlb(TEP_KIEU) && coGlb(TEP_THAY); export const canDang = (m: Mon3) => !!DANG_GLB[`${m.id}#${m.kieu ?? 0}`];
+let vlCat: T.Material | null = null;
+/** Lọ cắm hoa hái ngoài vườn: thân lọ như cũ, nhành hoa xoè ra từ miệng lọ. */
+function loCam(mau: string, hoa: HoaCat[]): T.Group {
+  const g = dungDo('lo-hoa#trong', mau, 0); g.name = 'lo-hoa'; vlCat ??= vienMem(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .75 }), .3);
+  hoa.forEach((c, i) => { const l = timHoa.get(c.loai); if (!l) return; const m = new T.Mesh(hoaCat(l.id, l.mau[c.mau % l.mau.length]), vlCat!), a = i * 2.1 + .5, n = hoa.length > 1 ? .24 : 0; m.position.set(Math.cos(a) * n * -.13, 0, Math.sin(a) * n * -.13); m.rotation.set(Math.sin(a) * n, l.id === 'huong-duong' ? .4 - i * .5 : i * 1.7, -Math.cos(a) * n, 'XZY'); m.castShadow = m.receiveShadow = true; g.add(m); }); g.userData.chung = true; return g;
+}
 export function dungMon(id: string, mau: string, hat = 0, kieu = 0, chat = 0): T.Group {
   const q = DANG_GLB[`${id}#${kieu}`], m = MON_GLB[id]; let g: T.Group;
   if (kieu && nan3[`${id}#${kieu}`]) { g = dungDo(`${id}#${kieu}`, mau, hat); g.name = id; }
@@ -52,8 +60,8 @@ export class DoNha {
   /** Dựng lại những gì đã đổi so với lần trước. */
   capNhat() {
     const con = new Set<number>(); this.vat = []; this.vatTren = [];
-    for (const m of this.tt().nha3.mon) { const l = this.loai(m); if (!l) continue; con.add(m.i); const kh = `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${canDang(m) && coDang() ? 'x' : ''}`; let g = this.nhom.get(m.i);
-      if (!g || this.hinh.get(m.i) !== kh) { if (g) this.bo(g); g = dungMon(m.id, m.mau, m.i, m.kieu, m.chat); if (!g.userData.chung) gonMon(g); gomBong(g, .022); g.userData.i = m.i; if (m.id === 'lo-suoi') g.add(lua()); if (l.be === 'san' || l.be === 'nho') { const san = l.be === 'san', o = san ? tamBong(l.w * .94, l.d * .94, !!l.tron, .2, .62) : tamBong(l.w * .8, l.d * .8, l.w === l.d, .045, .5); o.rotation.x = -Math.PI / 2; o.position.y = san ? .026 : .004; g.add(o); } else if (l.be === 'tuong' && m.id !== 'day-den') { const b = new T.Box3().setFromObject(g); if (m.id === 'ke-treo' && !m.kieu) { b.min.y = -.05; b.max.y = .06; } const o = tamBong(b.max.x - b.min.x, b.max.y - b.min.y, m.id === 'guong-tron' && m.kieu !== 1 || m.id === 'khung-anh' && m.kieu === 1 || m.id === 'ke-treo' && m.kieu === 1, .075, .42); o.position.set((b.max.x + b.min.x) / 2, (b.max.y + b.min.y) / 2 - .03, .006); g.add(o); } this.nhom.set(m.i, g); this.hinh.set(m.i, kh); this.goc.add(g); }
+    for (const m of this.tt().nha3.mon) { const l = this.loai(m); if (!l) continue; con.add(m.i); const kh = `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${m.hoa && !m.kieu ? JSON.stringify(m.hoa) : ''}${canDang(m) && coDang() ? 'x' : ''}`; let g = this.nhom.get(m.i);
+      if (!g || this.hinh.get(m.i) !== kh) { if (g) this.bo(g); g = m.id === 'lo-hoa' && m.hoa?.length && !m.kieu ? loCam(m.mau, m.hoa) : dungMon(m.id, m.mau, m.i, m.kieu, m.chat); if (!g.userData.chung) gonMon(g); gomBong(g, .022); g.userData.i = m.i; if (m.id === 'lo-suoi') g.add(lua()); if (l.be === 'san' || l.be === 'nho') { const san = l.be === 'san', o = san ? tamBong(l.w * .94, l.d * .94, !!l.tron, .2, .62) : tamBong(l.w * .8, l.d * .8, l.w === l.d, .045, .5); o.rotation.x = -Math.PI / 2; o.position.y = san ? .026 : .004; g.add(o); } else if (l.be === 'tuong' && m.id !== 'day-den') { const b = new T.Box3().setFromObject(g); if (m.id === 'ke-treo' && !m.kieu) { b.min.y = -.05; b.max.y = .06; } const o = tamBong(b.max.x - b.min.x, b.max.y - b.min.y, m.id === 'guong-tron' && m.kieu !== 1 || m.id === 'khung-anh' && m.kieu === 1 || m.id === 'ke-treo' && m.kieu === 1, .075, .42); o.position.set((b.max.x + b.min.x) / 2, (b.max.y + b.min.y) / 2 - .03, .006); g.add(o); } this.nhom.set(m.i, g); this.hinh.set(m.i, kh); this.goc.add(g); }
       this.xep(m, g); if (l.be === 'san') (m.tang ? this.vatTren : this.vat).push(l.tron ? { x: m.x, z: m.z, w: 0, d: 0, a: 0, r: l.w / 2 * m.co * .94 } : { x: m.x, z: m.z, w: l.w * m.co, d: l.d * m.co, a: m.a }); }
     for (const [i, g] of this.nhom) if (!con.has(i)) { this.bo(g); this.nhom.delete(i); this.hinh.delete(i); }
   }
