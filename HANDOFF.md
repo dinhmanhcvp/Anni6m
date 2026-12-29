@@ -25,16 +25,19 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `canh-xa.ts` | Sông, thuyền nan, sen nhìn từ ban công | chưa đi tới được |
 | `nui-xa.ts` | Núi xa (ảnh `mo-hinh/nha/nui_xa.webp`, hai dải cong bán kính 130 m, 1 lượt vẽ) và chín đám mây trôi (`may_troi.webp`, 1 lượt vẽ); màu theo `uTroi`; ảnh lỗi thì bỏ qua, game vẫn mở | |
 | `nhe.ts` | Làm nhẹ cảnh: `rut` gộp đỉnh theo ô, `gomBong` lưới bóng thô, `chiaO` và `chiaCum` chia ô để bỏ phần ngoài khung hình, `GanXa` gần đẹp xa thưa, `Nhip` đo nhịp và làm đều bước thời gian | |
-| `nha-moi.ts` | Nhà hiện đại ấm cúng (kiểu mặc định `moi`): vỏ nhà, kính vẽ sẵn, cây sân từ `mo-hinh/nha/`; `LO_MOI` là lỗ cửa cho tường trong | chưa lên được sân thượng |
+| `nha-moi.ts` | Nhà hiện đại ấm cúng (kiểu mặc định `moi`): vỏ nhà, kính vẽ sẵn, cây sân từ `mo-hinh/nha/`; `LO_MOI` là lỗ cửa cho tường trong; `dungThangNoc` là thang nhỏ ở góc đọc sách | |
+| `trang-suc.ts` | Trang sức hoa pha lê gắn vào xương (`TrangSuc`), lấp lánh trong shader, thử nghiệm chỗ đeo theo từng áo; `kinCo` là áo kín cổ thì ẩn vòng cổ; `napBoTrangDiem` cho bộ bày trên bàn (`TD_CHO` trong `the-gioi.ts`) | |
+| `ky-niem.ts` | Sáu cảnh kỷ niệm: đặt vật theo chỗ đồ đang đứng (`tim`), ánh sao dẫn chỗ, thẻ ảnh, hộp kỷ niệm, lá thư, câu mật khẩu. Chữ tạm ở `du-lieu/ky-niem-3d.ts`; tiến trình là `tt.kyNiem` = 100 đến 105, 200 là đã đọc thư | hạt hoa hiếm, nhân vật thứ hai ở đoạn kết |
+| `dom-dom.ts` | Đom đóm, một lượt vẽ, chỉ hiện khi trời tối ở ngoài | |
 | `bay.ts` | Màn bày đồ: chọn, kéo, xoay, cỡ, màu, hoàn tác, tường, sàn | kéo nhiều món cùng lúc chưa có |
 | `guong.ts` | Tủ đồ và trang điểm trên nhân vật 3D | thêm món: `src/du-lieu/tu-do-3d.ts` |
 | `nguoi-glb.ts` | Nhân vật từ `public/mo-hinh/nhan-vat.glb` và lớp mặt trong `src/anh-mat/` (nằm thẳng trong mã, không tải riêng); tự lật mảnh ngược mặt; nét viền (`VIEN`, `netVien`), `nhe()` bỏ nét viền và bóng tóc khi máy chậm | động tác ôm hoa chưa dùng; tóc buộc cao, tóc tết đang ẩn; áo dài chưa ngồi được (`ngoiDuoc` trong `the-gioi.ts`) |
 | `quang.ts` | Quầng sáng quanh bóng đèn, một lượt vẽ cho mọi đèn; độ sáng theo giờ | |
 | `chuyen-dong.ts` | Chuyển động: hoà động tác (tổng trọng số bằng 1), nhịp bước theo tốc độ đo từ động tác, ghim bàn chân xuống đất bằng hai khớp, lò xo tóc và váy (tự tìm chuỗi xương theo tên), thở, chớp mắt, ngoái nhìn, đổi chân trụ, ngồi xuống và đứng lên. Mọi phép mượt tính theo thời gian | mắt chưa đưa theo hướng nhìn vì vẽ liền trên ảnh mặt |
 | `sac-nguoi.ts` | Cách nhân vật bắt sáng: da ấm ở ranh giới sáng tối, quầng sáng mềm trên tóc, tính lại pháp tuyến (file `.glb` chỉ có 8 bit nên bị gãy bậc), màn sáng sau lưng lúc thay đồ | mô hình mới vẫn dùng được nếu giữ tên vật liệu `da`, `mat_mat`, `toc` |
-| `gieo.ts` | Luống hoa: `LuongHoa` vẽ và cho lớn, `ChamVuon` là màn chăm vườn; dùng chung `tt.vuon` với bản 2D | hoa hiếm, hái cắm lọ |
+| `gieo.ts` | Luống hoa: `LuongHoa` vẽ và cho lớn, `ChamVuon` là màn chăm vườn; dùng chung `tt.vuon` với bản 2D. Hái khóm đã nở vào `tt.gio`, cắm vào lọ thành `mon.hoa` (`hoaCat`, `loCam` trong `do-dat.ts`) | hoa hiếm |
 | `phong-bo-hoa.ts` | Phòng hoa: hai kệ, bệ giữa, lọ trống, màn ngắm từng bó. Danh sách ở `boHoa3` | ngày và lời là chữ tạm |
-| `tiem-hoa.ts` | Tiệm hoa từ `mo-hinh/pho/`; tự tách mặt tiền, trần, vách để ẩn khi vào trong | mua hoa, tự bó, người bán |
+| `tiem-hoa.ts` | Tiệm hoa từ `mo-hinh/pho/`; lưng tiệm nặn bằng mã (`lungTiem`), kính sáng đèn buổi tối; tự tách mặt tiền, trần, vách để ẩn khi vào trong | mua hoa, tự bó, người bán |
 | `phong-thay-do.ts`, `phan-cuoi.ts` | Phòng thay đồ: bục, đèn, gương (`Reflector`, chỉ soi khi đứng trong phòng, máy chậm thì tắt), giá treo, màn phối váy cưới (`moPhoiVay`). Phần váy ở `public/mo-hinh/vay-cuoi.glb`, danh sách ở `du-lieu/vay-cuoi.ts`, bộ đang phối ở `mac3.cuoi` | mép khăn voan |
 | `bep.ts` | Cầu thang, lan can, ban công, bếp cố định | bếp chưa dời được |
 | `kieu-nha.ts` | Đổi màu mặt ngoài căn nhà (`sonNha`), lưu ở `nha3.kieu` | dáng mái khác |
@@ -49,13 +52,30 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 
 ## Việc tiếp theo, theo thứ tự
 
-1. Nhận nhận xét của người đặt game về mặt, nhà hai tầng, phòng váy cưới, độ mượt trên điện thoại; sửa trước.
-2. Nhà kiểu mới hiện đại ấm cúng và sân nhiều cây: chờ người đặt game duyệt hình rồi mới dựng. Bộ trang điểm và trang sức hoa pha lê; góc Ninh Bình đi dạo.
-3. Tóc buộc, tóc tết; bậc thềm và dáng mái cho các kiểu nhà.
-4. Kỷ niệm, phong bì mở đầu, lá thư, ảnh và chữ thật khi repo đã riêng tư.
-5. Vườn: hoa hiếm, vườn bí mật, đom đóm. Phần phố còn lại: đề xuất dời sau 9/1, chờ trả lời.
+1. Nhận xét của người đặt game, nhất là còn khựng trên iPhone không (Cài đặt, Hiện số đo khung hình). Sửa trước.
+2. Nội dung thật cho kỷ niệm và lá thư, đóng gói như mục dưới.
+3. Sân khấu cưới và nhân vật thứ hai: bên thiết kế làm hình, người đặt game duyệt rồi mới dựng vào game.
+4. Tóc buộc, tóc tết; tạp dề, túi xám; bậc thềm và dáng mái cho các kiểu nhà.
+5. Vườn: sáu hoa hiếm (mỗi kỷ niệm tặng một hạt), vườn bí mật.
+6. Vercel. Góc nhỏ Ninh Bình để cuối.
 
 Mốc: mọi nơi xong trước 6/1, 6 đến 8/1 chỉ thử và sửa, tặng 9/1/2027.
+
+## Nội dung riêng (thư, lời, ảnh)
+
+Không bao giờ để bản gốc trong repo. Đặt nội dung ở thư mục `rieng-tu/` (đã có trong `.gitignore`), theo mẫu `tools/rieng/noi-dung.mau.json`, rồi chạy:
+
+```
+node tools/rieng/ma-hoa.mjs      # hỏi câu mật khẩu, ghi public/rieng/goi.json đã mã hoá
+```
+
+Lần đầu mở game sẽ hỏi câu mật khẩu, đúng thì nhớ trên máy đó; bấm Để sau thì chơi với chữ tạm. Repo công khai thì ai cũng tải được file mã hoá, nên câu mật khẩu cần dài và khó đoán (không dùng ngày kỷ niệm hay tên). Câu gợi ý hiện công khai.
+
+## Tránh khựng
+
+- Đồ tải sau thì gọi `raiAnh(nhóm)`: ảnh và cách tô được đưa lên máy vẽ rải ra, ba khung một món.
+- Hình trong khay (`MayChup.chup`) trả khung trống ngay, mỗi khung hình vẽ một cái.
+- `tinhLuoi` chỉ xét ô quanh từng vật; đừng quay lại cách quét cả lưới.
 
 ## Chạy, dựng, thử
 
