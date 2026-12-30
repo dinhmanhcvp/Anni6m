@@ -11,6 +11,8 @@ import { SAN, SAN2, type Tuong } from './nha';
 import { dongHo, vienMem } from './chat-lieu';
 import type { Quang } from './quang';
 import { nan3 } from './do-kieu';
+import { ganPhan } from './do-song';
+import { danAnh, hatKhung, khoaKhung } from './khung-tranh';
 import { DANG_GLB, nhuomDang, TEP_KIEU, TEP_THAY, thayChat } from './kieu-do';
 
 export interface Vat {
@@ -31,6 +33,7 @@ const DEN: Record<string, { p: [number, number, number]; mau: string; luc: numbe
   'den-cay': { p: [0.29, 1.33, 0.21], mau: '#ffc880', luc: 5, xa: 6 },
   'den-nam': { p: [0, 0.2, 0.1], mau: '#ffc27a', luc: 2.4, xa: 4 },
   'lo-suoi': { p: [0, 0.45, 0.5], mau: '#ff9d55', luc: 2.7, xa: 4.6 },
+  'banh-kem': { p: [0, 0.72, 0.12], mau: '#ffc98a', luc: 0.8, xa: 2.6 },
   'day-den': { p: [0, -0.2, 0.5], mau: '#ffd79a', luc: 1.6, xa: 3.6 },
 };
 /** Đèn theo dáng: đèn mây và đèn tua rua có bóng ở giữa. */
@@ -134,6 +137,7 @@ export function dungMon(id: string, mau: string, hat = 0, kieu = 0, chat = 0): T
     g.userData.chung = true;
   }
   thayChat(g, theoKieu(timDo3.get(id)!, kieu)?.chat, chat);
+  ganPhan(id, g);
   return g;
 }
 
@@ -241,10 +245,10 @@ export class DoNha {
   }
   private sanCo = new Map<number, { g: T.Group; kh: string }>();
   private khoa(m: Mon3) {
-    return `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${m.hoa && !m.kieu ? JSON.stringify(m.hoa) : ''}${canDang(m) && coDang() ? 'x' : ''}`;
+    return `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${m.hoa && !m.kieu ? JSON.stringify(m.hoa) : ''}${canDang(m) && coDang() ? 'x' : ''}${khoaKhung(m)}`;
   }
   private nanMon(m: Mon3) {
-    return m.id === 'lo-hoa' && m.hoa?.length && !m.kieu ? loCam(m.mau, m.hoa) : dungMon(m.id, m.mau, m.i, m.kieu, m.chat);
+    return m.id === 'lo-hoa' && m.hoa?.length && !m.kieu ? loCam(m.mau, m.hoa) : dungMon(m.id, m.mau, hatKhung(m), m.kieu, m.chat);
   }
   /** Như `dungMot` nhưng chia ba mẩu: nặn, gọn đỉnh, bóng. */
   async dungDan(i: number, lam: <R>(f: () => R) => Promise<R>) {
@@ -252,7 +256,7 @@ export class DoNha {
     if (m && this.loai(m)) {
       const kh = this.khoa(m),
         rieng = m.kieu ? `${m.id}#${m.kieu}` : m.id;
-      if (!(m.id === 'lo-hoa' && m.hoa?.length) && (m.kieu ? nan3[rieng] : !MON_GLB[m.id])) await lam(() => nanTruoc(rieng, m.mau, m.i));
+      if (!(m.id === 'lo-hoa' && m.hoa?.length) && (m.kieu ? nan3[rieng] : !MON_GLB[m.id])) await lam(() => nanTruoc(rieng, m.mau, hatKhung(m)));
       const g = await lam(() => this.nanMon(m));
       if (!g.userData.chung) await lam(() => gonMon(g));
       await lam(() => gomBong(g, 0.022));
@@ -317,6 +321,7 @@ export class DoNha {
           if (!g.userData.chung) gonMon(g);
           gomBong(g, 0.022);
         }
+        danAnh(g, m);
         g.userData.i = m.i;
         if (m.id === 'lo-suoi') g.add(lua());
         if (l.be === 'san' || l.be === 'nho') {
@@ -331,10 +336,14 @@ export class DoNha {
             b.min.y = -0.05;
             b.max.y = 0.06;
           }
+          if (m.id === 'cay-treo') {
+            b.min.set(-0.15, -0.2, 0);
+            b.max.set(0.15, 0.12, 0);
+          }
           const o = tamBong(
             b.max.x - b.min.x,
             b.max.y - b.min.y,
-            (m.id === 'guong-tron' && m.kieu !== 1) || (m.id === 'khung-anh' && m.kieu === 1) || (m.id === 'ke-treo' && m.kieu === 1),
+            (m.id === 'guong-tron' && m.kieu !== 1) || (m.id === 'khung-anh' && m.kieu === 1) || (m.id === 'ke-treo' && m.kieu === 1) || m.id === 'cay-treo',
             0.075,
             0.42,
           );
@@ -433,6 +442,7 @@ export class DoNha {
         for (let i = 1; i < 12; i++) them(-1.1 + (i / 12) * 2.2, -0.24 * Math.sin((i / 12) * Math.PI) - 0.045, 0.06, 0.15, '#ffcf85', 0.5);
       else if (m.id === 'den-cay' && m.kieu) them(0, 1.36, 0, 0.66, '#ffc27a', 0.5);
       else if (m.id === 'den-cay') them(0.29, 1.36, 0.21, 0.62, '#ffc27a', 0.5);
+      else if (m.id === 'banh-kem') them(0, 0.36, 0, 0.36, '#ffb45e', 0.42);
       else if (m.id === 'den-nam') them(0, 0.15, 0.06, 0.42, '#ffb978', 0.5);
       else them(0, 0.42, 0.3, 0.85, '#ff9a55', 0.42);
     }

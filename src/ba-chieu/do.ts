@@ -2,6 +2,8 @@
 import * as T from 'three';
 import { nan2 } from './do-ngu';
 import { nan3 } from './do-kieu';
+import { kinhMat } from './do-nho';
+import { no } from './nha';
 import { bong, goi, Khoi, matCong, ngau, phien, tron, type V2, type V3 } from './khoi';
 
 const GO = '#b9835a',
@@ -130,6 +132,137 @@ export function chauHoa(k: Khoi, r: number, h: number, mau: string, hoaTiet = '#
       R = r * 0.885;
     k.nhom({ at: [Math.sin(a) * R, h * 0.46, Math.cos(a) * R], xoay: [nua - 0.18, a, 0] }, () => hoaNho(k, h * 0.085, hoaTiet));
   }
+}
+
+/** Khung để trống chờ lồng ảnh; mẫu tranh đã chọn truyền vào là -1 đến -4, số khác là số thứ tự món. */
+export const KHUNG_TRONG = -9;
+export const mauTranh = (hat: number) => (hat < 0 ? (-1 - hat) % 4 : hat % 4);
+export const NEN_TRANH = ['#cfe3d8', '#f6e3cf', '#dde3f0', '#f7dcd6'];
+/** Bốn tranh nặn: hồng, oải hương, ngôi nhà trên đồi, bình tulip; nằm trong ô 0,31 × 0,44. */
+export function veTranh(k: Khoi, kieu: number, bau = false) {
+  if (kieu === 1) {
+    for (const [x, h, n] of [
+      [-0.075, 0.1, -0.12],
+      [0, 0.15, 0],
+      [0.075, 0.09, 0.12],
+    ] as const) {
+      k.ong(
+        [
+          [x * 0.25, -0.19, 0.05],
+          [x * 0.7, -0.06, 0.052],
+          [x, h - 0.02, 0.05],
+        ],
+        0.004,
+        { mau: '#7a9a6a' },
+      );
+      for (let i = 0; i < 9; i++)
+        k.cau(0.013 - i * 0.0008, {
+          at: [x + (i % 2 ? 0.011 : -0.011) + n * i * 0.01, h - 0.06 + i * 0.016, 0.054],
+          co: [1, 1.1, 0.6],
+          mau: tron('#a893cf', '#d6c4e8', i / 9),
+          seg: 8,
+        });
+    }
+    for (const [x, a] of [
+      [-0.03, 1.1],
+      [0.035, -1.1],
+      [0.01, 0.7],
+    ] as const)
+      k.them(phien(0.09, 0.02, 0.3), { at: [x, -0.13, 0.05], xoay: [0, 0, a], mau: '#94b088', vl: 'la' });
+    return;
+  }
+  if (kieu === 2) {
+    k.them(new T.CircleGeometry(0.034, 24), { at: [0.085, 0.15, 0.0485], mau: '#fff3cf' });
+    // hai lớp đồi phủ kín chân tranh, ôm theo khung vuông hoặc bầu dục
+    for (const [x0, y0, cong, c, z] of [
+      [0.13, -0.03, 1.5, '#bcd6ac', 0.0476],
+      [-0.06, -0.068, 1.9, '#a9c79b', 0.0482],
+      [0.1, -0.1, 2.6, '#93b78c', 0.0488],
+    ] as const) {
+      const X = bau ? 0.232 : 0.154,
+        tren: T.Vector2[] = [],
+        duoi: T.Vector2[] = [];
+      for (let i = 0; i <= 24; i++) {
+        const x = -X + (i / 24) * X * 2,
+          d = bau ? -0.294 * Math.sqrt(Math.max(0, 1 - (x / 0.236) ** 2)) : -0.219;
+        tren.push(new T.Vector2(x, Math.max(d, y0 - cong * (x - x0) ** 2)));
+        duoi.unshift(new T.Vector2(x, d));
+      }
+      k.them(new T.ShapeGeometry(new T.Shape([...tren, ...duoi])), { at: [0, 0, z], mau: c });
+    }
+    k.hop(0.11, 0.075, 0.012, { at: [-0.03, -0.045, 0.052], mau: '#fff3e0', bo: 0.003 });
+    k.tam(new T.Shape([new T.Vector2(-0.072, 0), new T.Vector2(0.072, 0), new T.Vector2(0, 0.062)]), 0.014, { at: [-0.03, -0.01, 0.046], mau: '#d9785a' });
+    k.hop(0.022, 0.036, 0.004, { at: [-0.03, -0.063, 0.059], mau: '#7fa68e', bo: 0.001 });
+    for (const x of [-0.063, 0.003]) k.hop(0.02, 0.02, 0.004, { at: [x, -0.04, 0.059], mau: '#f3c983', bo: 0.001 });
+    for (const [x, y] of [
+      [-0.11, -0.1],
+      [0.05, -0.1],
+      [0.1, -0.08],
+    ] as const) {
+      k.cau(0.024, { at: [x, y + 0.02, 0.052], co: [1, 1.15, 0.4], mau: '#7da073', seg: 12 });
+    }
+    return;
+  }
+  if (kieu === 3) {
+    k.tien(
+      [
+        [0, 0],
+        [0.03, 0],
+        [0.042, 0.02],
+        [0.046, 0.06],
+        [0.03, 0.1],
+        [0.026, 0.115],
+        [0.034, 0.125],
+      ],
+      { at: [0, -0.19, 0.055], mau: '#9db9d2', vl: 'bong', seg: 20 },
+    );
+    for (const [x, y, c] of [
+      [-0.07, 0.06, '#e58f8a'],
+      [0.0, 0.12, '#f0b98a'],
+      [0.072, 0.05, '#e9a9b8'],
+    ] as const) {
+      k.ong(
+        [
+          [x * 0.1, -0.07, 0.052],
+          [x * 0.7, 0, 0.054],
+          [x, y, 0.052],
+        ],
+        0.0045,
+        { mau: '#6f9a68' },
+      );
+      for (const q of [-1, 0, 1])
+        k.cau(0.021, {
+          at: [x + q * 0.013, y + 0.012 + (q ? 0 : 0.006), 0.056 - Math.abs(q) * 0.003],
+          co: [0.62, 1.35, 0.5],
+          mau: tron(c, '#fff', q ? 0.12 : 0),
+          xoay: [0, 0, -q * 0.22],
+          seg: 10,
+        });
+    }
+    for (const [x, a] of [
+      [-0.02, 0.8],
+      [0.03, -0.8],
+    ] as const)
+      k.them(phien(0.11, 0.03, 0.4), { at: [x, -0.07, 0.05], xoay: [0, 0, a], mau: '#8fb07e', vl: 'la' });
+    return;
+  }
+  k.ong(
+    [
+      [0, -0.19, 0.05],
+      [0.01, -0.05, 0.052],
+      [0, 0.06, 0.05],
+    ],
+    0.005,
+    { mau: '#5c8458' },
+  );
+  hoaHong(k, 0.06, '#d9697e', { at: [0, 0.07, 0.05], xoay: [nua, 0, 0] });
+  hoaNho(k, 0.035, '#fff6ea', { at: [0.07, 0.0, 0.05], xoay: [nua, 0, 0] });
+  for (const [x, y, a] of [
+    [-0.01, -0.08, 1],
+    [0.01, -0.12, -1],
+    [0, -0.03, 1.2],
+  ] as const)
+    k.them(phien(0.085, 0.045, 0.3), { at: [x, y, 0.05], xoay: [0, 0, a], mau: '#7da073', vl: 'la' });
 }
 
 // ---------- Món đồ ----------
@@ -823,6 +956,7 @@ export const nan: Record<string, Nan> = {
       });
       y += 0.043;
     }
+    kinhMat(k, [0.01, 0.1705, 0.012], -0.35);
   },
   'cuon-so': (k, m) => {
     k.nhom({ xoay: [0, 0.3, 0] }, () => {
@@ -916,120 +1050,11 @@ export const nan: Record<string, Nan> = {
   'khung-anh': (k, m, hat = 0) => {
     k.hop(0.5, 0.64, 0.035, { at: [0, 0, 0.02], mau: m, vl: 'go', bo: 0.012 });
     k.hop(0.41, 0.55, 0.03, { at: [0, 0, 0.028], mau: '#fff8ec', bo: 0.004 });
-    const kieu = hat % 4;
-    k.hop(0.31, 0.44, 0.01, { at: [0, 0, 0.042], mau: ['#cfe3d8', '#f6e3cf', '#dde3f0', '#f7dcd6'][kieu], bo: 0.002 });
     for (const x of [-1, 1]) for (const y of [-1, 1]) hoaNho(k, 0.03, tron(m, '#fff', 0.3), { at: [x * 0.22, y * 0.29, 0.042], xoay: [nua, 0, 0], nhuy: VANG });
-    if (kieu === 1) {
-      for (const [x, h, n] of [
-        [-0.075, 0.1, -0.12],
-        [0, 0.15, 0],
-        [0.075, 0.09, 0.12],
-      ] as const) {
-        k.ong(
-          [
-            [x * 0.25, -0.19, 0.05],
-            [x * 0.7, -0.06, 0.052],
-            [x, h - 0.02, 0.05],
-          ],
-          0.004,
-          { mau: '#7a9a6a' },
-        );
-        for (let i = 0; i < 9; i++)
-          k.cau(0.013 - i * 0.0008, {
-            at: [x + (i % 2 ? 0.011 : -0.011) + n * i * 0.01, h - 0.06 + i * 0.016, 0.054],
-            co: [1, 1.1, 0.6],
-            mau: tron('#a893cf', '#d6c4e8', i / 9),
-            seg: 8,
-          });
-      }
-      for (const [x, a] of [
-        [-0.03, 1.1],
-        [0.035, -1.1],
-        [0.01, 0.7],
-      ] as const)
-        k.them(phien(0.09, 0.02, 0.3), { at: [x, -0.13, 0.05], xoay: [0, 0, a], mau: '#94b088', vl: 'la' });
-      return;
-    }
-    if (kieu === 2) {
-      k.them(new T.CircleGeometry(0.034, 24), { at: [0.085, 0.15, 0.0485], mau: '#fff3cf' });
-      for (const [x, y, r, c] of [
-        [-0.05, -0.24, 0.2, '#a9c79b'],
-        [0.09, -0.27, 0.21, '#93b78c'],
-      ] as const)
-        k.them(new T.CircleGeometry(r, 30, 0.85, 1.45), { at: [x, y, 0.0484 + (x > 0 ? 0.0006 : 0)], mau: c });
-      k.hop(0.11, 0.075, 0.012, { at: [-0.03, -0.045, 0.052], mau: '#fff3e0', bo: 0.003 });
-      k.tam(new T.Shape([new T.Vector2(-0.072, 0), new T.Vector2(0.072, 0), new T.Vector2(0, 0.062)]), 0.014, { at: [-0.03, -0.01, 0.046], mau: '#d9785a' });
-      k.hop(0.022, 0.036, 0.004, { at: [-0.03, -0.063, 0.059], mau: '#7fa68e', bo: 0.001 });
-      for (const x of [-0.063, 0.003]) k.hop(0.02, 0.02, 0.004, { at: [x, -0.04, 0.059], mau: '#f3c983', bo: 0.001 });
-      for (const [x, y] of [
-        [-0.11, -0.1],
-        [0.05, -0.1],
-        [0.1, -0.08],
-      ] as const) {
-        k.cau(0.024, { at: [x, y + 0.02, 0.052], co: [1, 1.15, 0.4], mau: '#7da073', seg: 12 });
-      }
-      return;
-    }
-    if (kieu === 3) {
-      k.tien(
-        [
-          [0, 0],
-          [0.03, 0],
-          [0.042, 0.02],
-          [0.046, 0.06],
-          [0.03, 0.1],
-          [0.026, 0.115],
-          [0.034, 0.125],
-        ],
-        { at: [0, -0.19, 0.055], mau: '#9db9d2', vl: 'bong', seg: 20 },
-      );
-      for (const [x, y, c] of [
-        [-0.07, 0.06, '#e58f8a'],
-        [0.0, 0.12, '#f0b98a'],
-        [0.072, 0.05, '#e9a9b8'],
-      ] as const) {
-        k.ong(
-          [
-            [x * 0.1, -0.07, 0.052],
-            [x * 0.7, 0, 0.054],
-            [x, y, 0.052],
-          ],
-          0.0045,
-          { mau: '#6f9a68' },
-        );
-        for (const q of [-1, 0, 1])
-          k.cau(0.021, {
-            at: [x + q * 0.013, y + 0.012 + (q ? 0 : 0.006), 0.056 - Math.abs(q) * 0.003],
-            co: [0.62, 1.35, 0.5],
-            mau: tron(c, '#fff', q ? 0.12 : 0),
-            xoay: [0, 0, -q * 0.22],
-            seg: 10,
-          });
-      }
-      for (const [x, a] of [
-        [-0.02, 0.8],
-        [0.03, -0.8],
-      ] as const)
-        k.them(phien(0.11, 0.03, 0.4), { at: [x, -0.07, 0.05], xoay: [0, 0, a], mau: '#8fb07e', vl: 'la' });
-      return;
-    }
-    k.ong(
-      [
-        [0, -0.19, 0.05],
-        [0.01, -0.05, 0.052],
-        [0, 0.06, 0.05],
-      ],
-      0.005,
-      { mau: '#5c8458' },
-    );
-    hoaHong(k, 0.06, '#d9697e', { at: [0, 0.07, 0.05], xoay: [nua, 0, 0] });
-    hoaNho(k, 0.035, '#fff6ea', { at: [0.07, 0.0, 0.05], xoay: [nua, 0, 0] });
-    for (const [x, y, a] of [
-      [-0.01, -0.08, 1],
-      [0.01, -0.12, -1],
-      [0, -0.03, 1.2],
-    ] as const)
-      k.them(phien(0.085, 0.045, 0.3), { at: [x, y, 0.05], xoay: [0, 0, a], mau: '#7da073', vl: 'la' });
+    if (hat === KHUNG_TRONG) return;
+    const kieu = mauTranh(hat);
+    k.hop(0.31, 0.44, 0.01, { at: [0, 0, 0.042], mau: NEN_TRANH[kieu], bo: 0.002 });
+    veTranh(k, kieu);
   },
   'ke-treo': (k, m) => {
     k.hop(0.9, 0.04, 0.22, { at: [0, 0, 0.11], mau: m, vl: 'go', bo: 0.012 });
@@ -1101,35 +1126,52 @@ export const nan: Record<string, Nan> = {
       k.cau(0.017, { at: [x, y - 0.045, z], co: [1, 1.45, 1], mau: '#ffd88f', vl: 'den', seg: 10 });
     }
   },
+  // đĩa, cần kim và nốt nhạc là phần cử động, xem do-song.ts
   'may-hat': (k, m) => {
+    const toi = tron(m, '#6b2f38', 0.28);
     k.hop(0.42, 0.13, 0.36, { at: [0, 0.085, 0], mau: m, bo: 0.03, vl: 'vai', seg: 3 });
     for (const x of [-1, 1]) for (const z of [-1, 1]) k.tru(0.016, 0.025, { at: [x * 0.16, 0, z * 0.13], mau: VANG, vl: 'kim' });
+    // nẹp da và góc vàng quanh thân vali
+    k.hop(0.424, 0.012, 0.364, { at: [0, 0.128, 0], mau: toi, bo: 0.005 });
+    for (const x of [-1, 1]) k.hop(0.03, 0.05, 0.03, { at: [x * 0.198, 0.045, 0.168], mau: VANG, vl: 'kim', bo: 0.012 });
     k.hop(0.39, 0.012, 0.33, { at: [0, 0.152, 0], mau: '#fbead2', bo: 0.006 });
-    k.tru(0.135, 0.01, { at: [-0.04, 0.157, 0], mau: '#473a38', vl: 'bong', seg: 36 });
-    for (const r of [0.06, 0.085, 0.11])
-      k.tien(
-        [
-          [r, 0.1675],
-          [r + 0.002, 0.1685],
-          [r + 0.004, 0.1675],
-        ],
-        { at: [-0.04, 0, 0], mau: '#6b5a56', seg: 32, vl: 'bong' },
-      );
-    k.tru(0.045, 0.003, { at: [-0.04, 0.167, 0], mau: '#e58a8f', seg: 20 });
-    k.cau(0.006, { at: [-0.04, 0.172, 0], mau: VANG, vl: 'kim', seg: 8 });
-    k.ong(
-      [
-        [0.15, 0.165, -0.11],
-        [0.15, 0.195, -0.11],
-        [0.13, 0.195, 0],
-        [0.06, 0.178, 0.06],
-      ],
-      0.006,
-      { mau: VANG, vl: 'kim', seg: 6 },
-    );
-    for (const z of [0.03, 0.09]) k.tru(0.014, 0.014, { at: [0.155, 0.157, z], mau: VANG, vl: 'kim', seg: 12 });
-    k.nhom({ at: [0, 0.155, -0.165], xoay: [-1.15, 0, 0] }, () => {
-      k.hop(0.42, 0.05, 0.34, { at: [0, 0.025, 0.17 - 0.34], mau: m, bo: 0.025, vl: 'vai' });
+    k.tru(0.146, 0.004, { at: [-0.04, 0.1575, 0], mau: '#e9cfae', seg: 40, bo: 0.002 });
+    // màng loa vải kem, hai núm vặn ở mặt trước
+    k.hop(0.2, 0.066, 0.006, { at: [-0.075, 0.076, 0.18], mau: '#fbead2', vl: 'may', bo: 0.003, hoaVan: 0.5 });
+    for (const [w, h, x, y] of [
+      [0.21, 0.006, -0.075, 0.11],
+      [0.21, 0.006, -0.075, 0.042],
+      [0.006, 0.07, -0.178, 0.076],
+      [0.006, 0.07, 0.028, 0.076],
+    ] as const)
+      k.hop(w, h, 0.01, { at: [x, y, 0.182], mau: VANG, vl: 'kim', bo: 0.002 });
+    for (const x of [0.075, 0.125]) {
+      k.tru(0.016, 0.014, { at: [x, 0.076, 0.178], xoay: [nua, 0, 0], mau: VANG, vl: 'kim', seg: 16 });
+      k.hop(0.0025, 0.012, 0.002, { at: [x, 0.083, 0.1925], mau: '#7a4f3a', bo: 0.001 });
+    }
+    // bệ cần kim, giá đỡ cần
+    k.tru(0.021, 0.012, { at: [0.148, 0.157, -0.115], mau: '#fffaf0', vl: 'bong', seg: 20 });
+    k.tru(0.009, 0.03, { at: [0.148, 0.166, -0.115], mau: VANG, vl: 'kim', seg: 12 });
+    k.tru(0.004, 0.022, { at: [0.158, 0.157, 0.03], mau: VANG, vl: 'kim', seg: 8 });
+    // nắp vali mở, lót hoa nhí, túi ruy băng cài một vỏ đĩa
+    k.nhom({ at: [0, 0.15, -0.168], xoay: [1.4, 0, 0] }, () => {
+      k.hop(0.42, 0.045, 0.32, { at: [0, 0, -0.16], mau: m, bo: 0.02, vl: 'vai', seg: 3 });
+      k.hop(0.37, 0.006, 0.27, { at: [0, 0.0225, -0.16], mau: '#fff3e2', bo: 0.003 });
+      for (let i = 0; i < 5; i++)
+        for (let j = 0; j < 4; j++)
+          hoaNho(k, 0.011, (i + j) % 2 ? tron(m, '#fff', 0.3) : '#f3cf8f', {
+            at: [-0.148 + i * 0.074 + (j % 2 ? 0.018 : -0.018), 0.027, -0.052 - j * 0.072],
+            n: 4,
+            nhuy: '#fffaf0',
+          });
+      // vỏ đĩa cài sau dải ruy băng
+      k.nhom({ at: [-0.075, 0.031, -0.135], xoay: [0, 0.08, 0] }, () => {
+        k.hop(0.15, 0.006, 0.15, { mau: '#f6d9cf', bo: 0.002 });
+        k.tru(0.05, 0.002, { at: [0, 0.003, 0], mau: '#fffaf0', seg: 28, bo: 0.001 });
+        hoaHong(k, 0.03, '#e58a8f', { at: [0, 0.006, 0] });
+      });
+      k.hop(0.38, 0.004, 0.022, { at: [0, 0.0385, -0.095], mau: toi, bo: 0.002 });
+      no(k, [0.105, 0.043, -0.095], 0.032, toi, [-nua, 0, 0]);
     });
   },
   'tu-thap': (k, m) => {

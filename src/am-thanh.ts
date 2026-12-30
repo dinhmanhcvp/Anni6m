@@ -1,5 +1,5 @@
 // Tiếng và nhạc nền được tạo ngay trong trình duyệt, chưa cần file. Khi có nhạc thật thì thay ở choiNhac().
-export type Tieng = 'cham' | 'dat' | 'nhac-len' | 'vai' | 'nuoc' | 'no' | 'giay' | 'cat' | 'den' | 'gieo' | 'meo' | 'gu';
+export type Tieng = 'cham' | 'dat' | 'nhac-len' | 'vai' | 'nuoc' | 'no' | 'giay' | 'cat' | 'den' | 'gieo' | 'meo' | 'gu' | 'thoi' | 'keo-rem';
 const nota = (m: number) => 440 * 2 ** ((m - 69) / 12);
 class AmThanh {
   private ac: AudioContext | null = null;
@@ -230,6 +230,14 @@ class AmThanh {
         q.start(t);
         q.stop(t + 2.35);
       }
+    }
+    if (k === 'thoi') {
+      this.on(t, 0.5, 1500, 0.3, 0.5);
+      this.on(t + 0.12, 0.42, 820, 0.26, 0.6);
+    }
+    if (k === 'keo-rem') {
+      this.on(t, 0.62, 2100, 0.2, 0.6);
+      for (let i = 0; i < 6; i++) this.not(93 + (i % 3) * 2, t + 0.08 + i * 0.075, 0.07, 0.018, 'sine', r);
     }
     if (k === 'no')
       [72, 76, 79, 84].forEach((m, i) => {

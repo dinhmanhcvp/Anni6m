@@ -1,7 +1,8 @@
 // Các dáng thêm nặn bằng mã cho phòng khách: sofa, bàn trà, thảm, kệ sách. Khoá là mã món và số dáng.
 import * as T from 'three';
 import { matCong, ngau, phien, tron, type Khoi, type V3 } from './khoi';
-import { canhLa, chauHoa, hoaHong, hoaNho, sach, sachMau, type Nan } from './do';
+import { canhLa, chauHoa, hoaHong, hoaNho, KHUNG_TRONG, mauTranh, NEN_TRANH, sach, sachMau, type Nan, veTranh } from './do';
+import { nanNho } from './do-nho';
 
 const VANG = '#e6b45c',
   nua = Math.PI / 2,
@@ -37,6 +38,7 @@ const goiHoa = (k: Khoi, at: V3, xoay: V3, mau: string, hoa: string, w = 0.4) =>
   });
 
 export const nan3: Record<string, Nan> = {
+  ...nanNho,
   // sofa lưng vỏ sò, chân đồng
   'sofa-nhung#1': (k, m) => {
     const s = tron(m, '#fff', 0.12);
@@ -647,10 +649,10 @@ export const nan3: Record<string, Nan> = {
       );
   },
   // tranh khung bầu dục, bó hoa cổ điển
-  'khung-anh#1': (k, m) => {
+  'khung-anh#1': (k, m, hat = 0) => {
     const v = vongTron(0.27, 0, 28).map(([x, , z]): V3 => [x, z * 1.24, 0.02]);
     const s = new T.Shape(v.map((p) => new T.Vector2(p[0], p[1])));
-    k.tam(s, 0.016, { at: [0, 0, 0.004], mau: '#fff6e8', vat: 0, cong: 1 });
+    k.tam(s, 0.016, { at: [0, 0, 0.004], mau: hat < 0 && hat !== KHUNG_TRONG ? NEN_TRANH[mauTranh(hat)] : '#fff6e8', vat: 0, cong: 1 });
     k.ong(v, 0.02, { mau: m, vl: 'go', kin: true, doan: 64, seg: 10 });
     k.ong(
       v.map(([x, y]): V3 => [x * 0.9, y * 0.915, 0.026]),
@@ -658,6 +660,10 @@ export const nan3: Record<string, Nan> = {
       { mau: VANG, vl: 'kim', kin: true, doan: 60, seg: 6 },
     );
     no2(k, [0, 0.36, 0.03], 0.07, VANG);
+    if (hat < 0) {
+      if (hat !== KHUNG_TRONG) k.nhom({ at: [0, 0.01, -0.025], co: [0.98, 0.98, 1] }, () => veTranh(k, mauTranh(hat), true));
+      return;
+    }
     for (const [x, y, r, c] of [
       [0, 0.02, 0.06, '#e58a8f'],
       [-0.085, -0.03, 0.046, '#f6c9bd'],
@@ -687,7 +693,7 @@ export const nan3: Record<string, Nan> = {
       );
   },
   // ba tranh nhỏ treo cụm
-  'khung-anh#2': (k, m) => {
+  'khung-anh#2': (k, m, hat = 0) => {
     for (const [x, y, w, c, n, i] of [
       [-0.17, 0.06, 0.26, 0.34, '#f6e0d6', 0],
       [0.13, 0.15, 0.24, 0.24, '#d9e6d6', 1],
@@ -696,7 +702,13 @@ export const nan3: Record<string, Nan> = {
       k.nhom({ at: [x, y, 0] }, () => {
         k.hop(w, c, 0.026, { at: [0, 0, 0.014], mau: i === 1 ? VANG : m, vl: i === 1 ? 'kim' : 'go', bo: 0.008 });
         k.hop(w - 0.045, c - 0.045, 0.02, { at: [0, 0, 0.021], mau: '#fffaf0', bo: 0.003 });
-        k.hop(w - 0.1, c - 0.1, 0.008, { at: [0, 0, 0.03], mau: n, bo: 0.002 });
+        if (i === 0 && hat === KHUNG_TRONG) return;
+        const chon = i === 0 && hat < 0;
+        k.hop(w - 0.1, c - 0.1, 0.008, { at: [0, 0, 0.03], mau: chon ? NEN_TRANH[mauTranh(hat)] : n, bo: 0.002 });
+        if (chon) {
+          k.nhom({ at: [0, 0, 0.008], co: [0.52, 0.545, 0.6] }, () => veTranh(k, mauTranh(hat)));
+          return;
+        }
         if (i === 0) {
           k.ong(
             [

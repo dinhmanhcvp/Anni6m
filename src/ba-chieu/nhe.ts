@@ -426,7 +426,7 @@ export function batBong(g: T.Object3D) {
 /** Món đồ nặn bằng mã: gộp đỉnh trùng và chi tiết dưới 6 mm. */
 export function gonMon(g: T.Object3D, o = 0.006) {
   g.traverse((x) => {
-    if (!(x instanceof T.Mesh) || x instanceof T.InstancedMesh || tamGiac(x.geometry) < 1500) return;
+    if (!(x instanceof T.Mesh) || x instanceof T.InstancedMesh || x.userData.giuNet || tamGiac(x.geometry) < 1500) return;
     const c = x.geometry as T.BufferGeometry,
       r = rut(c, o, true);
     if (tamGiac(r) < tamGiac(c) * 0.85) {

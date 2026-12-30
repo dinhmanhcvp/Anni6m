@@ -95,6 +95,8 @@ export interface Mon3 {
   /** Dáng của món, 0 hoặc trống là dáng đầu. */ kieu?: number;
   /** Chất liệu của món. */ chat?: number;
   /** Hoa hái ngoài vườn đang cắm trong lọ. */ hoa?: HoaCat[];
+  /** Mẫu tranh đã chọn cho khung, 0 đến 3. */ tranh?: number;
+  /** Mã ảnh người chơi lồng vào khung, ảnh nằm trong kho riêng. */ anh?: string;
 }
 /** Một nhành hoa đã hái. */
 export interface HoaCat {
@@ -106,6 +108,8 @@ export interface Nha3 {
   /** Kiểu mặt ngoài. */ kieu?: string;
   mon: Mon3[];
   vo: Record<string, { tuong: string; san: string }>;
+  /** Mã các cửa sổ đang khép rèm. */ rem?: string[];
+  /** Số trên biển nhà cạnh cửa, trống thì là hoa. */ bien?: string;
 }
 export interface PhongLuu {
   tuong: { id: string; mau: string };
@@ -260,6 +264,13 @@ const docCuoi = (v: Record<string, unknown>): BoCuoi => {
   };
 };
 
+const laAnhMay = (v: unknown): v is string => typeof v === 'string' && /^may:[a-z0-9]{6,40}$/.test(v);
+/** Số nhà: chỉ giữ chữ số, chữ cái, gạch chéo, gạch nối; tối đa sáu ký tự. */
+export const docBien = (s: string) =>
+  s
+    .toUpperCase()
+    .replace(/[^0-9A-Z/-]/g, '')
+    .slice(0, 6);
 function docNha3(v: unknown): Nha3 {
   const g = nha3MacDinh();
   if (!laObj(v) || !Array.isArray(v.mon)) return g;
@@ -281,6 +292,8 @@ function docNha3(v: unknown): Nha3 {
         ...(m.kieu ? { kieu: Math.round(so(m.kieu, 0, 9, 0)) } : {}),
         ...(m.chat ? { chat: Math.round(so(m.chat, 0, 9, 0)) } : {}),
         ...(Array.isArray(m.hoa) && m.hoa.length ? { hoa: docHoa(m.hoa, 3) } : {}),
+        ...(typeof m.tranh === 'number' ? { tranh: Math.round(so(m.tranh, 0, 3, 0)) } : {}),
+        ...(laAnhMay(m.anh) ? { anh: m.anh } : {}),
       })),
     vo: Object.fromEntries(
       Object.entries(g.vo).map(([k, d]) => {
@@ -296,6 +309,12 @@ function docNha3(v: unknown): Nha3 {
     daCo.add(m.i);
   }
   if (typeof v.kieu === 'string' && /^[a-z]{2,6}$/.test(v.kieu)) r.kieu = v.kieu;
+  const rem = (Array.isArray(v.rem) ? v.rem : []).filter((x): x is string => typeof x === 'string' && /^[a-z]{2,8}-[a-z]{2,5}\d?$/.test(x)).slice(0, 20);
+  if (rem.length) r.rem = [...new Set(rem)];
+  if (typeof v.bien === 'string') {
+    const b = docBien(v.bien);
+    if (b) r.bien = b;
+  }
   if (v.hai) {
     r.hai = 1;
     for (const m of r.mon) if (m.id === 'meo' && m.mau === '#ffffff') m.mau = '#f3c3bd';
@@ -587,7 +606,10 @@ const sangChu = (b: Blob) =>
     f.readAsDataURL(b);
   });
 const maAnhTrong = (t: TienTrinh) => [
-  ...new Set(Object.values(t.so.sua).flatMap((p) => p.manh.map((m) => m.anh).filter((a): a is string => !!a && a.startsWith('may:')))),
+  ...new Set([
+    ...Object.values(t.so.sua).flatMap((p) => p.manh.map((m) => m.anh).filter((a): a is string => !!a && a.startsWith('may:'))),
+    ...t.nha3.mon.map((m) => m.anh).filter((a): a is string => !!a),
+  ]),
 ];
 export async function taoFile(t: TienTrinh): Promise<Blob> {
   const anh: Record<string, string> = {};

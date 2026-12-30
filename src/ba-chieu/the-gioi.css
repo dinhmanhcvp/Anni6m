@@ -65,3 +65,6 @@
 .vach-cho { display: block; width: 132px; height: 5px; border-radius: 3px; overflow: hidden; background: rgba(201, 123, 120, .16); opacity: 0; animation: vach-hien .7s 1s forwards; }
 .vach-cho i { display: block; width: 100%; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #f0b9ae, #d98a86); transform: scaleX(.06); transform-origin: 0 50%; transition: transform .9s cubic-bezier(.25, .7, .3, 1); }
 @keyframes vach-hien { to { opacity: 1; } }
+.hang-tranh { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; } .hang-tranh .o-hinh svg { width: 34px; height: 34px; fill: none; stroke: #c97b78; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .hang-tranh .o-hinh canvas:not(.day-kin) { width: 100%; height: 100%; object-fit: contain; }
+.xem-bien { width: min(72%, 260px); aspect-ratio: 384 / 256; justify-self: center; border-radius: 50%; box-shadow: 0 0 0 5px #dba84f, 0 10px 22px rgba(120, 70, 50, .2); margin: 6px 0; }
+.o-bien { min-width: 0; min-height: 46px; border: 0; border-radius: 23px; padding: 8px 18px; text-align: center; background: var(--giay-dam); box-shadow: inset 0 0 0 1px var(--vien); font: 600 20px/1.2 var(--chu); letter-spacing: .06em; color: var(--muc); user-select: text; -webkit-user-select: text; }
