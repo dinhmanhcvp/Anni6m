@@ -6,7 +6,7 @@
 import lz from 'lz-string';
 import { cacPhong } from './du-lieu/phong';
 import type { Manh, Net, Trang } from './du-lieu/so';
-import { nha3Cu, SO_MON_CU, nha3MacDinh, themGocAnh } from './du-lieu/nha-3d';
+import { nha3Cu, SO_MON_CU, nha3MacDinh, themGocAnh, themPhongTam } from './du-lieu/nha-3d';
 
 export const PHIEN_BAN = 1;
 export interface Mon {
@@ -284,7 +284,7 @@ function docNha3(v: unknown): Nha3 {
         id: chu(m.id, ''),
         x: so(m.x, -12, 12, 0),
         y: so(m.y, 0, 3, 0),
-        z: so(m.z, -4, 4, 0),
+        z: so(m.z, m.tang ? -6 : -4, 4, 0),
         a: so(m.a, -7, 7, 0),
         mau: hex(m.mau, '#ffffff'),
         co: so(m.co, 0.5, 1.6, 1),
@@ -321,7 +321,7 @@ function docNha3(v: unknown): Nha3 {
     for (const m of r.mon) if (m.id === 'meo' && m.mau === '#ffffff') m.mau = '#f3c3bd';
     if (v.gocAnh) r.gocAnh = 1;
     themGocAnh(r);
-    return r;
+    return themPhongTam(r);
   }
   // bản lưu của căn nhà một tầng: chưa dời món nào thì nhận cách bày mới; dời rồi thì phòng ngủ cũ chuyển lên phòng ngủ to ở tầng trên, giãn theo cỡ phòng
   const c = nha3Cu().mon;
@@ -343,7 +343,7 @@ function docNha3(v: unknown): Nha3 {
   r.mon.push(...g.mon.filter((m) => m.tang && m.x < -3.4));
   r.hai = 1;
   themGocAnh(r);
-  return r;
+  return themPhongTam(r);
 }
 
 function docPhong(v: unknown, goc: PhongLuu): PhongLuu {

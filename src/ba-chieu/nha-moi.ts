@@ -210,6 +210,13 @@ export class NhaMoi {
       }
     }
   }
+  /** Bỏ hẳn một mảng vỏ, khi có mảng dựng bằng mã thay chỗ. */
+  bo(ten: string) {
+    this.nut.get(ten)?.removeFromParent();
+    this.nut.delete(ten);
+    this.nut.delete(ten + '_la');
+    this.ds = null;
+  }
   /** Chỗ các đèn cọc và đèn tường, để đặt quầng sáng. */
   den(): [number, number, number][] {
     return [...(this.cho.den_coc ?? []).map(([x, z]): [number, number, number] => [x, z, 0.56]), [-2.97, 2.95, 4.64], [2.97, 2.95, 4.64]];

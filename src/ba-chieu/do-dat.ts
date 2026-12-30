@@ -4,7 +4,7 @@ import { gomBong, gonMon } from './nhe';
 import type { HoaCat, Mon3, TienTrinh } from '../luu';
 import { timHoa } from '../du-lieu/vuon';
 import { hoaCat } from './gieo';
-import { phong3, phongTren, phongTai, theoKieu, timDo3, type LoaiDo3 } from '../du-lieu/nha-3d';
+import { PHONG_TAM, phong3, phongTren, phongTai, theoKieu, timDo3, type LoaiDo3 } from '../du-lieu/nha-3d';
 import { dungDo, nanTruoc } from './do';
 import { coGlb, napGlb, saoGlb } from './kho-glb';
 import { SAN, SAN2, type Tuong } from './nha';
@@ -321,6 +321,7 @@ export class DoNha {
     for (const m of this.tt().nha3.mon) {
       const l = this.loai(m);
       if (!l) continue;
+      if (!PHONG_TAM && m.tang && m.z < -2.75) continue; // đồ trong phòng tắm: chưa mở phòng thì cất, vẫn giữ trong bản lưu
       con.add(m.i);
       const kh = this.khoa(m);
       let g = this.nhom.get(m.i);

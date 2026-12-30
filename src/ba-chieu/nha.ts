@@ -21,14 +21,16 @@ const nua = Math.PI / 2,
 import { dungBanCong, dungBep, dungThang, lanCanThang } from './bep';
 import { LO_MOI } from './nha-moi';
 import { RemCua, thanhRem } from './rem-cua';
-import { cuaTren, cuaTrong, phong3, phongTren, THANG } from '../du-lieu/nha-3d';
-const VO = { khach: 'giay:hoa-hong', bep: 'giay:la', doc: 'giay:la', ngu: 'giay:hoa-xanh', hoa: 'giay:soc', thay: 'giay:cuoi' } as const;
+import { CUA_TAM, cuaTren, cuaTrong, PHONG_TAM, phong3, phongTren, THANG } from '../du-lieu/nha-3d';
+import { khungCuaTam } from './phong-tam';
+const VO = { khach: 'giay:hoa-hong', bep: 'giay:la', doc: 'giay:la', ngu: 'giay:hoa-xanh', hoa: 'giay:soc', thay: 'giay:cuoi', tam: 'giay:kem' } as const;
 interface Lo {
   x: number;
   y: number;
   w: number;
   h: number;
   vom?: boolean;
+  /** Số thứ tự rèm, khi lỗ này không đứng đúng thứ tự cũ. */ thu?: number;
 }
 
 const khungLo = (l: Lo, them = 0): T.Path => {
@@ -223,7 +225,7 @@ export function dungNha(moi = false) {
   const cacRem: RemCua[] = [];
   const dung = (at: V3, xoay: number, dai: number, los: Lo[], ten: string, phong: keyof typeof VO = 'khach', kieu: 'ngoai' | 'trong' | 'thong' = 'ngoai') => {
     const ma = `tang${cha === goc ? 1 : 2}_tuong_${ten}_${phong}`,
-      doi = moi && kieu === 'ngoai';
+      doi = moi && kieu === 'ngoai' && !!LO_MOI[ma] && !(PHONG_TAM && ma === 'tang2_tuong_bac_ngu');
     if (doi) los = LO_MOI[ma] ?? los; // trong: tấm mỏng áp mặt sau tường chung; thong: tường chung có cửa sang phòng bên
     const k = new Khoi(),
       L = dai / 2,
@@ -319,7 +321,7 @@ export function dungNha(moi = false) {
     n.rotation.y = xoay;
     n.name = 'tuong-' + ten;
     cha.add(n);
-    coRem.forEach((l, i) => cacRem.push(new RemCua(`${phong}-${ten}${i || ''}`, l, n, cha === goc ? 0 : 1)));
+    coRem.forEach((l, i) => cacRem.push(new RemCua(`${phong}-${ten}${(l.thu ?? i) || ''}`, l, n, cha === goc ? 0 : 1)));
     dsT.push({
       nhom: n,
       ra: [-Math.sin(xoay), 0, -Math.cos(xoay)],
@@ -372,8 +374,8 @@ export function dungNha(moi = false) {
         0,
         q.W,
         [
-          { x: -1.9, y: 0.9, w: 0.95, h: 1.3, vom: true },
-          { x: 1.9, y: 0.9, w: 0.95, h: 1.3, vom: true },
+          moi && PHONG_TAM ? { x: CUA_TAM.x, y: 0, w: CUA_TAM.w, h: CUA_TAM.h, vom: true } : { x: -1.9, y: 0.9, w: 0.95, h: 1.3, vom: true },
+          { x: 1.9, y: 0.9, w: 0.95, h: 1.3, vom: true, thu: 1 },
         ],
         'bac',
         'ngu',
@@ -407,14 +409,24 @@ export function dungNha(moi = false) {
       dung([D2.x0, SAN2, q.cz], nua, q.D, [{ x: -0.45, y: 0.9, w: 1.1, h: 1.2 }], 'tay', 'doc');
       dung([D2.x1, SAN2, q.cz], -nua, q.D, [{ x: cuaTren.doc.z - q.cz, y: 0, w: cuaTren.doc.w, h: 2.1, vom: true }], 'dong', 'doc', 'trong');
     }
+    const T2 = moi ? phongTren.find((p) => p.id === 'tam') : undefined;
+    if (T2) {
+      // phòng tắm: ba tường ngoài, một tấm mỏng phía nam áp tường phòng ngủ
+      const q = g2(T2);
+      dung([q.cx, SAN2, T2.z0], 0, q.W, [{ x: 0.3, y: 1.12, w: 1.5, h: 1.05 }], 'bac', 'tam');
+      dung([q.cx, SAN2, T2.z1], Math.PI, q.W, [{ x: q.cx - CUA_TAM.x, y: 0, w: CUA_TAM.w, h: CUA_TAM.h, vom: true }], 'nam', 'tam', 'trong');
+      dung([T2.x0, SAN2, q.cz], nua, q.D, [], 'tay', 'tam');
+      dung([T2.x1, SAN2, q.cz], -nua, q.D, [], 'dong', 'tam');
+      khungCuaTam(tuongTren.find((u) => u.phong === 'ngu' && u.ra[2] < -0.5)!.nhom, hinhCo({ x: 0, y: 0, w: CUA_TAM.w, h: CUA_TAM.h, vom: true }, 0.004, -0.03));
+    }
     cha = goc;
     dsT = tuong;
     // sàn từng phòng, góc đọc sách chừa lỗ cầu thang
-    for (const p of [N2, H2, D2]) {
+    for (const p of T2 ? [N2, H2, D2, T2] : [N2, H2, D2]) {
       const k = new Khoi(),
         q = g2(p),
         w = q.W + 0.36,
-        d = q.D + 0.3;
+        d = q.D + (p === T2 ? 0.4 : 0.3);
       if (p === D2) {
         const h = new T.Shape();
         h.moveTo(-w / 2, -d / 2);
@@ -444,6 +456,7 @@ export function dungNha(moi = false) {
         k.hop(x1 - x0, 0.17, z1 - z0, { at: [(x0 + x1) / 2, SAN2 - 0.1, (z0 + z1) / 2], mau: '#fff3e4', bo: 0.004 });
     day(-RX - DAY, RX + DAY, -RZ - DAY, RZ + DAY);
     day(RX + DAY, H2.x1 + DAY, H2.z0 - DAY, H2.z1 + DAY);
+    if (T2) day(T2.x0 - DAY, T2.x1 + DAY, T2.z0 - DAY, -RZ - DAY);
     day(D2.x0 - DAY, -RX - DAY, THANG.z1, D2.z1 + DAY);
     day(D2.x0 - DAY, THANG.x1, D2.z0 - DAY, THANG.z1);
     day(THANG.x0, -RX - DAY, D2.z0 - DAY, THANG.z1);
