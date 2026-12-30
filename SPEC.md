@@ -141,9 +141,9 @@ Nhân vật là hình minh hoạ gốc, không mô phỏng khuôn mặt người
 | NH-17 | Cảnh núi nhìn từ ban công | Núi mây kiểu Tam Đảo, núi đá vôi kiểu Ninh Bình; lớp phẳng nhẹ, mây trôi chậm | P2 | vào game 29/12: tranh núi vẽ sẵn, một lượt vẽ, tô màu theo buổi; mây trôi mới; giữ sông có thuyền và nút Ngắm núi; chưa đi tới được | từ 29/12 |
 | NH-18 | Nhà hiện đại ấm cúng | Tường kem, gỗ ấm, kính lớn, sân thượng có giàn hoa, sân nhiều cây hoa và xích đu; giữ mặt bằng 6 phòng | P1 | vào game 29/12: vỏ nhà, ban công, sân nhiều cây hoa, đèn cọc, đủ 6 phòng, là kiểu mặc định; 29/12 lên được sân thượng từ góc đọc sách, ngồi ghế dài ngắm trời | sau NH-12 |
 | NH-19 | Mặt trước kem và gỗ sồi sáng | Tường kem bo góc, nan gỗ, đèn giấu, hàng rào và cổng cùng kiểu; nhà cũ giữ làm một kiểu | P1 | vào game 30/12, là kiểu mặc định; cả sân, rào, cổng, lối đá; đổi màu được; chờ thử trên iPhone | từ 30/12 |
-| NH-20 | Phòng khách kem và gỗ sồi sáng | Trần giật cấp, đèn giấu, bục gỗ, sofa kem lớn, 15 món dời và đổi màu được | P1 | đã duyệt hình 30/12; xong bản nhẹ, chờ ghép | từ 30/12 |
-| NH-21 | Bếp và phòng ngủ cùng kiểu | Xem hình mẫu trong HANDOFF-3d | P1 | có hình mẫu 30/12, chờ duyệt | từ 31/12 |
-| NH-22 | Phòng tắm sau phòng ngủ | Bồn hình trứng, góc sen kính, gương viền sáng | P2 | có hình mẫu 30/12, chờ duyệt; game đã chừa chỗ | từ 31/12 |
+| NH-20 | Phòng khách kem và gỗ sồi sáng | Trần giật cấp, đèn giấu, bục gỗ, sofa kem lớn, 15 món dời và đổi màu được | P1 | vào game 30/12: bày cả phòng một chạm ở tab Bộ phối, 15 món dời và đổi màu được; trần chưa dùng | từ 30/12 |
+| NH-21 | Bếp và phòng ngủ cùng kiểu | Xem hình mẫu trong HANDOFF-3d | P1 | phòng ngủ vào game 30/12; bếp đã duyệt hình, có mô hình, ghép 31/12 | từ 30/12 |
+| NH-22 | Phòng tắm sau phòng ngủ | Bồn hình trứng, góc sen kính, gương viền sáng | P2 | đã duyệt hình 30/12, có mô hình, ghép 31/12 | từ 30/12 |
 | NH-23 | Góc đọc sách, phòng thay đồ, sảnh cùng kiểu | Giữ bục, vòng đèn, gương của phòng thay đồ | P2 | chưa có hình mẫu | từ 31/12 |
 | NH-24 | Bảng trang trí chia tab | Phòng, Nội thất, Đồ nhỏ, Mặt ngoài, Bộ phối; chạm vào đâu mở đúng tab đó, hoàn tác | P1 | vào game 30/12: tường, ốp, sàn, đèn, rèm, khung cửa, mặt ngoài, sáu bộ phối; thêm lựa chọn bằng dữ liệu | |
 

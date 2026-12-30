@@ -46,6 +46,8 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `goc-anh.ts`, `do-vuon.ts` | Góc chụp ảnh (tệp tải riêng, năm phông, dải bốn ảnh); túi hạt và kéo ngoài vườn | bảng chia sẻ trên iPhone |
 | `anh-am.ts` | Ánh ấm không thêm đèn thật: đuôi tên chất liệu `_nuong`, `_hattren`, `_hatduoi`, `_hatNNN`, `_vantuong`, `_vango`, `_vanvai`, `_led`; nút `vet_sang`; `ChanDo`. Chất liệu sao chép phải gọi lại `lenAm` (`saoGlb` đã làm) | `ChanDo` và `vet_sang` mới chạy ở bản thử `?thu-anh-am` (`thu-anh-am.ts`) |
 | `phong-tam.ts` | Phòng tắm sau phòng ngủ, đang tắt; bật bằng `?phong-tam` hoặc `PHONG_TAM` trong `du-lieu/nha-3d.ts` | chờ mẫu |
+| `vo-khach.ts` | `VoKhach`: vỏ phòng kem gỗ sồi (ốp, nan, bục, cửa vòm) cho phòng khách và phòng ngủ. Mỗi phòng một `CauVo` (tệp, nút nào vào tường nào, cửa sổ phải bít); gắn vào mảng tường nên ẩn hiện cùng tường | bếp, phòng tắm; trần chưa dùng |
+| `du-lieu/bo-khach-kem.ts`, `du-lieu/bo-ngu-kem.ts` | Đồ và chỗ đặt của bộ phòng, bục 14 cm, bày hay đổi cả phòng trong một bước (`apKhachKem`, `doiDoCat`, `datVoKhach`). Phòng đã cất: `nha3.cat` (khách), `nha3.catPhong[mã phòng]`. Đồ `do/khach_do.glb`, `do/ngu_do.glb` chỉ tải khi cần: `napKhach(...món)`, `coKhach(...món)` | |
 | `quang.ts` | Quầng sáng quanh bóng đèn, một lượt vẽ cho mọi đèn; độ sáng theo giờ | |
 | `chuyen-dong.ts` | Chuyển động: hoà động tác (tổng trọng số bằng 1), nhịp bước theo tốc độ đo từ động tác, ghim bàn chân xuống đất bằng hai khớp, lò xo tóc và váy (tự tìm chuỗi xương theo tên), thở, chớp mắt, ngoái nhìn, đổi chân trụ, ngồi xuống và đứng lên. Mọi phép mượt tính theo thời gian | mắt chưa đưa theo hướng nhìn vì vẽ liền trên ảnh mặt |
 | `sac-nguoi.ts` | Cách nhân vật bắt sáng: da ấm ở ranh giới sáng tối, quầng sáng mềm trên tóc, tính lại pháp tuyến (file `.glb` chỉ có 8 bit nên bị gãy bậc), màn sáng sau lưng lúc thay đồ | mô hình mới vẫn dùng được nếu giữ tên vật liệu `da`, `mat_mat`, `toc` |
@@ -68,9 +70,9 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 
 Từ 30/12, làm trước các việc cũ bên dưới:
 
-1. Phòng khách kem gỗ sồi (đã duyệt): `khach_vo.glb`, `khach_do.glb`, cách ghép ở mục "PHÒNG KHÁCH KEM GỖ SỒI" trong HANDOFF-3d.md. Phải bịt cửa sổ vòm tường bắc, thêm bục cao 14 cm, giữ phòng cũ làm một kiểu, 15 món vào `do3`.
-2. Quầng ấm trên cỏ quanh nhà kem (`vet_sang`), ban công lúc đứng trên lầu vẫn kiểu cũ.
-3. Bếp, phòng ngủ, phòng tắm kem gỗ sồi: chờ duyệt hình.
+1. Bếp và phòng tắm kem gỗ sồi (đã duyệt hình): `bep_vo/bep_do`, `tam_vo/tam_do`, `phong_tam_ngoai`, `tuong_bac_moi`, cách ghép ở cuối HANDOFF-3d.md; làm theo `CauVo` và `BoPhong`, thêm mã phòng vào `catPhong` ở `docNha3`.
+2. Bản lưu mới nên mở ra với phòng khách và phòng ngủ kem (nay phải bấm ở tab Bộ phối); quầng ấm trên cỏ (`vet_sang_nha.glb`).
+3. Đồ kem ban đêm còn hơi xám; góc đọc sách, phòng thay đồ, sảnh cùng kiểu: chờ hình mẫu.
 4. Đồ hồng, hoa nhí và đồ treo (`do-them/`) vào danh mục.
 5. Đo trên iPhone: còn khựng thì nhìn "Hiện số đo khung hình". `pha.mjs vuon 7` còn lỗi đứng lún 0,17 m ở (4,49; 8,41) sau khi ngồi nghỉ.
 
