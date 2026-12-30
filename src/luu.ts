@@ -105,6 +105,12 @@ export interface HoaCat {
   loai: string;
   mau: number;
 }
+/** Một căn phòng đã cất: đồ, tường sàn, lựa chọn trang trí. */
+export interface CatPhong {
+  mon: Mon3[];
+  vo?: { tuong: string; san: string };
+  trang?: Record<string, string>;
+}
 export interface Nha3 {
   /** Đã theo căn nhà hai tầng. */ hai?: 1;
   /** Kiểu mặt ngoài. */ kieu?: string;
@@ -113,7 +119,8 @@ export interface Nha3 {
   vo: Record<string, { tuong: string; san: string }>;
   /** Trang trí từng phần: mã phòng hoặc 'ngoai' → mã khe → mã lựa chọn, danh mục ở du-lieu/trang-tri.ts. Chỉ ghi khe khác mặc định. */
   trang?: Record<string, Record<string, string>>;
-  /** Căn phòng khách đã cất lúc bày cả bộ mới (`bo-khach-kem.ts`), để bày lại được. */ cat?: { mon: Mon3[]; vo?: { tuong: string; san: string }; trang?: Record<string, string> };
+  /** Căn phòng khách đã cất lúc bày cả bộ mới (`bo-khach-kem.ts`), để bày lại được. */ cat?: CatPhong;
+  /** Các phòng khác đã cất, theo mã phòng. */ catPhong?: Record<string, CatPhong>;
   /** Mã các cửa sổ đang khép rèm. */ rem?: string[];
   /** Số trên biển nhà cạnh cửa, trống thì là hoa. */ bien?: string;
 }
@@ -315,13 +322,14 @@ function docMon3(v: unknown, toiDa = 260): Mon3[] {
       ...(laAnhMay(m.anh) ? { anh: m.anh } : {}),
     }));
 }
-/** Phòng khách đã cất: đồ, tường sàn, lựa chọn trang trí. */
-function docCat(v: unknown): Nha3['cat'] {
+function docCat(v: unknown): CatPhong | undefined {
   if (!laObj(v) || !Array.isArray(v.mon)) return undefined;
   const vo = laObj(v.vo) && typeof v.vo.tuong === 'string' && typeof v.vo.san === 'string' ? { tuong: v.vo.tuong, san: v.vo.san } : null,
     trang = docTrang3({ khach: v.trang })?.khach;
   return { mon: docMon3(v.mon), ...(vo ? { vo } : {}), ...(trang ? { trang } : {}) };
 }
+/** Mọi món đang nằm trong các phòng đã cất. */
+const monCat = (n: Nha3) => [n.cat, ...Object.values(n.catPhong ?? {})].flatMap((c) => c?.mon ?? []);
 function docNha3(v: unknown): Nha3 {
   const g = nha3MacDinh();
   if (!laObj(v) || !Array.isArray(v.mon)) return g;
@@ -348,6 +356,10 @@ function docNha3(v: unknown): Nha3 {
   if (trang) r.trang = trang;
   const cat = docCat(v.cat);
   if (cat) r.cat = cat;
+  for (const p of ['ngu']) {
+    const c = laObj(v.catPhong) ? docCat(v.catPhong[p]) : undefined;
+    if (c) (r.catPhong ??= {})[p] = c;
+  }
   if (typeof v.bien === 'string') {
     const b = docBien(v.bien);
     if (b) r.bien = b;
@@ -508,7 +520,7 @@ export function doc(v: unknown): TienTrinh | null {
     0,
     ...Object.values(t.cacPhong).flatMap((p) => p.mon.map((m) => m.i)),
     ...t.nha3.mon.map((m) => m.i),
-    ...(t.nha3.cat?.mon ?? []).map((m) => m.i),
+    ...monCat(t.nha3).map((m) => m.i),
     ...t.vuon.map((c) => c.i),
     ...Object.values(t.so.sua).flatMap((p) => p.manh.map((m) => m.i)),
   );
@@ -649,7 +661,7 @@ const sangChu = (b: Blob) =>
 const maAnhTrong = (t: TienTrinh) => [
   ...new Set([
     ...Object.values(t.so.sua).flatMap((p) => p.manh.map((m) => m.anh).filter((a): a is string => !!a && a.startsWith('may:'))),
-    ...[...t.nha3.mon, ...(t.nha3.cat?.mon ?? [])].map((m) => m.anh).filter((a): a is string => !!a),
+    ...[...t.nha3.mon, ...monCat(t.nha3)].map((m) => m.anh).filter((a): a is string => !!a),
   ]),
 ];
 export async function taoFile(t: TienTrinh): Promise<Blob> {

@@ -14,7 +14,7 @@ import { nan3 } from './do-kieu';
 import { ganPhan } from './do-song';
 import { xepGoi } from './goi-them';
 import { danAnh, hatKhung, khoaKhung } from './khung-tranh';
-import { DANG_GLB, nhuomDang, TEP_KHACH, TEP_KIEU, TEP_THAY, thayChat } from './kieu-do';
+import { DANG_GLB, nhuomDang, TEP_KHACH, TEP_KIEU, TEP_NGU, TEP_THAY, thayChat } from './kieu-do';
 import { amLuc } from './anh-am';
 
 export interface Vat {
@@ -38,12 +38,13 @@ const DEN: Record<string, { p: [number, number, number]; mau: string; luc: numbe
   'banh-kem': { p: [0, 0.72, 0.12], mau: '#ffc98a', luc: 0.8, xa: 2.6 },
   'day-den': { p: [0, -0.2, 0.5], mau: '#ffd79a', luc: 1.6, xa: 3.6 },
   'goc-anh': { p: [0, 1.55, 0.35], mau: '#ffd39a', luc: 2.4, xa: 4 },
+  'den-tha': { p: [0, -1.2, 0.2], mau: '#ffcf96', luc: 1.2, xa: 2.8 },
   'den-tuong': { p: [0, 0.44, 0.45], mau: '#ffcf96', luc: 1.8, xa: 3.6 },
 };
 /** Dải đèn sau gương viền sáng, tính vào đám đèn chung như mọi ngọn đèn khác. */
 const GUONG_SANG = { p: [0, 0.5, 0.6] as [number, number, number], mau: '#ffcb92', luc: 3.4, xa: 5.5 };
 /** Đèn theo dáng: đèn mây và đèn tua rua có bóng ở giữa. */
-const denCua = (m: Mon3): (typeof DEN)[string] | undefined => (m.id === 'guong-tron' ? (m.kieu === 3 ? GUONG_SANG : undefined) : m.id === 'den-cay' && m.kieu ? { ...DEN['den-cay'], p: [0, 1.32, 0] as [number, number, number] } : DEN[m.id]);
+const denCua = (m: Mon3): (typeof DEN)[string] | undefined => (m.id === 'guong-tron' ? (m.kieu! > 2 ? GUONG_SANG : undefined) : m.id === 'den-cay' && m.kieu ? { ...DEN['den-cay'], p: [0, 1.32, m.kieu === 3 ? 0.3 : 0] as [number, number, number] } : DEN[m.id]);
 let tia: T.MeshBasicMaterial | null = null;
 const khoBong = new Map<string, T.ShaderMaterial>();
 /** Bóng mềm ôm theo chân đồ: đậm ở dưới, tan dần trong khoảng `le` mét quanh mép. Cỡ thật lấy từ tỉ lệ của tấm nên mép luôn mềm đều. */
@@ -110,13 +111,22 @@ export const napDoGlb = () => Promise.allSettled(Object.values(MON_GLB).map((m) 
 /** Nạp tệp các dáng thêm; đợi trước khi vào nhà nếu bản lưu đang dùng, còn lại nạp sau. */
 export const napDang = () => Promise.all([napGlb(TEP_KIEU), napGlb(TEP_THAY)]);
 export const coDang = () => coGlb(TEP_KIEU) && coGlb(TEP_THAY);
-/** Tệp đồ phòng khách kem: chỉ tải lúc cần; tải xong thì gọi `khiCoKhach.xong` để dựng các món đang chờ. */
+/** Tệp đồ phòng khách kem, phòng ngủ kem: chỉ tải lúc cần; tải xong thì gọi `khiCoKhach.xong` để dựng các món đang chờ. */
 export const khiCoKhach: { xong?: () => void } = {};
-export const coKhach = () => coGlb(TEP_KHACH);
-export const canKhach = (m: { id: string; kieu?: number }) => DANG_GLB[`${m.id}#${m.kieu ?? 0}`]?.f === TEP_KHACH;
-let dangNapKhach: Promise<void> | null = null;
-export const napKhach = (): Promise<void> =>
-  (dangNapKhach ??= napGlb(TEP_KHACH).then(
+type MaMon = { id: string; kieu?: number };
+const tepSau = (m: MaMon) => {
+  const f = DANG_GLB[`${m.id}#${m.kieu ?? 0}`]?.f;
+  return f === TEP_KHACH || f === TEP_NGU ? f : '';
+};
+export const canKhach = (m: MaMon) => !!tepSau(m);
+/** Các tệp tải sau mà những món này cần đã về đủ chưa. */
+export const coKhach = (...ds: MaMon[]) => ds.every((m) => !tepSau(m) || coGlb(tepSau(m)));
+export const napKhach = (...ds: MaMon[]) => Promise.all([...new Set(ds.map(tepSau))].filter(Boolean).map(napTep));
+const dangNap = new Map<string, Promise<void>>();
+const napTep = (tep: string): Promise<void> => {
+  let p = dangNap.get(tep);
+  if (p) return p;
+  p = napGlb(tep).then(
     (g) => {
       const guong = new T.MeshStandardMaterial({ name: 'guong_ve', vertexColors: true, roughness: 0.35, emissive: '#6b5544', emissiveIntensity: 0.35 });
       g.traverse((o) => {
@@ -132,11 +142,14 @@ export const napKhach = (): Promise<void> =>
       khiCoKhach.xong?.();
     },
     (e) => {
-      dangNapKhach = null;
+      dangNap.delete(tep);
       throw e;
     },
-  ));
-const coTepDang = (m: { id: string; kieu?: number }) => (canKhach(m) ? coKhach() : coDang());
+  );
+  dangNap.set(tep, p);
+  return p;
+};
+const coTepDang = (m: { id: string; kieu?: number }) => (canKhach(m) ? coKhach(m) : coDang());
 export const canDang = (m: Mon3) => !!DANG_GLB[`${m.id}#${m.kieu ?? 0}`];
 let vlCat: T.Material | null = null;
 /** Lọ cắm hoa hái ngoài vườn: thân lọ như cũ, nhành hoa xoè ra từ miệng lọ. */
@@ -165,8 +178,8 @@ export function dungMon(id: string, mau: string, hat = 0, kieu = 0, chat = 0): T
   const q = DANG_GLB[`${id}#${kieu}`],
     m = MON_GLB[id];
   let g: T.Group;
-  if (canKhach({ id, kieu }) && !coKhach()) {
-    void napKhach().catch((e) => console.warn('Chưa tải được đồ phòng khách kem', e));
+  if (!coKhach({ id, kieu })) {
+    void napKhach({ id, kieu }).catch((e) => console.warn('Chưa tải được đồ phòng kem', e));
     g = new T.Group();
     g.name = id;
     g.userData.chung = true;
@@ -179,7 +192,8 @@ export function dungMon(id: string, mau: string, hat = 0, kieu = 0, chat = 0): T
     g = new T.Group();
     const s = nhuomDang(saoGlb(q.f ?? TEP_KIEU, '#ffffff', null, q.nut), q.nhuom, mau);
     s.scale.setScalar(q.co);
-    s.position.z = q.z ?? 0;
+    if (q.phu) nhuomDang(s, ...q.phu);
+    s.position.set(0, q.y ?? 0, q.z ?? 0);
     g.add(s);
     if (q.kem) {
       const b = nhuomDang(saoGlb(TEP_KIEU, '#ffffff', null, [q.kem.nut]), q.nhuom, mau);
@@ -411,9 +425,9 @@ export class DoNha {
           o.rotation.x = -Math.PI / 2;
           o.position.y = san ? 0.026 : 0.004;
           g.add(o);
-        } else if (m.id === 'rem-voan') {
-          /* rèm rủ trước kính, không in bóng lên tường */
-        } else if (l.be === 'tuong' && canKhach(m)) {
+        } else if (m.id === 'rem-voan' || m.id === 'den-tha') {
+          /* rèm rủ trước kính, đèn thả: không in bóng lên tường */
+        } else if (l.be === 'tuong' && canKhach(m) && m.id !== 'khung-anh') {
           const o = tamSang(l.w, l.cao ?? l.w);
           o.position.set(0, (l.cao ?? l.w) / 2, 0.004);
           g.add(o);
@@ -496,7 +510,7 @@ export class DoNha {
   private sang(m: Mon3, g: T.Group) {
     const l = g.getObjectByName('lua');
     if (l) l.visible = !m.tat;
-    if ((m.id === 'den-cay' && m.kieu) || m.id === 'den-tuong' || (m.id === 'den-nam' && m.kieu === 3))
+    if ((m.id === 'den-cay' && m.kieu) || /^den-(tuong|tha)$/.test(m.id) || (m.id === 'den-nam' && m.kieu === 3))
       g.traverse((o) => {
         if (o.name === 'vet-tuong') o.visible = !m.tat;
         if (!(o instanceof T.Mesh)) return;
@@ -530,7 +544,8 @@ export class DoNha {
           r.push({ x: m.x + (x * c + z * s) * m.co, y: sanMon(m) + m.y + y * m.co, z: m.z + (-x * s + z * c) * m.co, r: b, mau, k });
       if (m.id === 'day-den')
         for (let i = 1; i < 12; i++) them(-1.1 + (i / 12) * 2.2, -0.24 * Math.sin((i / 12) * Math.PI) - 0.045, 0.06, 0.15, '#ffcf85', 0.5);
-      else if (m.id === 'den-cay' && m.kieu) them(0, 1.36, 0, 0.66, '#ffc27a', 0.5);
+      else if (m.id === 'den-tha') them(0, -1.16, 0, 0.42, '#ffc489', 0.4);
+      else if (m.id === 'den-cay' && m.kieu) them(0, 1.36, m.kieu === 3 ? 0.28 : 0, 0.66, '#ffc27a', 0.5);
       else if (m.id === 'den-cay') them(0.29, 1.36, 0.21, 0.62, '#ffc27a', 0.5);
       else if (m.id === 'banh-kem') them(0, 0.36, 0, 0.36, '#ffb45e', 0.42);
       else if (m.id === 'den-nam') them(0, 0.15, 0.06, 0.42, '#ffb978', 0.5);

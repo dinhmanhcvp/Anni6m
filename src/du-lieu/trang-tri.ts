@@ -57,7 +57,7 @@ const mauSon: LuaChon[] = [
     m('dem', 'Sơn xanh đêm', '#71839a'),
   ];
 
-/** Các phần của một căn phòng. Phần `khach-vo` chỉ hiện ở phòng khách của nhà mới (xem `veThe` trong bay.ts). */
+/** Các phần của một căn phòng. Phần `khach-vo` chỉ hiện ở phòng khách và phòng ngủ của nhà mới (xem `veThe` trong bay.ts). */
 export const phanPhong: Phan[] = [
   {
     id: 'tuong',

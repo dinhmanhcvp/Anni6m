@@ -28,7 +28,8 @@ import { napBoTrangDiem } from './trang-suc';
 import { doLun, oGanNhat, sanTrong } from './cho-trong';
 import { cuaTren, cuaTrong, moiPhong, PHONG_TAM, phong3, phongTai, phongTren, THANG } from '../du-lieu/nha-3d';
 import { caoBucKhach, laKhachKem } from '../du-lieu/bo-khach-kem';
-import { VoKhach } from './vo-khach';
+import { CAU_KHACH, CAU_NGU, VoKhach } from './vo-khach';
+import { conCho, laNguKem, VACH_NGU } from '../du-lieu/bo-ngu-kem';
 import { PhongTam } from './phong-tam';
 import { capAm } from './anh-am';
 import { ThuAnhAm } from './thu-anh-am';
@@ -168,7 +169,7 @@ async function batDau() {
     napDo = (vuonTruoc ? canTruoc : Promise.resolve()).then(async () => {
       await napDoGlb();
       await napDang().catch(() => null);
-      if (tt.nha3.mon.some(canKhach)) await napKhach().catch(() => null);
+      await napKhach(...tt.nha3.mon).catch(() => null);
     });
   void napNguoi.then(() => toiCho(0.45)).catch(() => {});
   let loiLuu = false;
@@ -1169,7 +1170,7 @@ async function batDau() {
     vat.splice(
       0,
       vat.length,
-      ...(noc ? vatNoc : tang ? [...vatTren, ...thay.vat, ...doNha.vatTren] : [...vatNen, ...doNha.vat, ...phongBo.vat, ...tiem.vat, XICH.vat, ...vatKN]),
+      ...(noc ? vatNoc : tang ? [...vatTren, ...(laNguKem(tt.nha3) && MOI ? [VACH_NGU] : []), ...thay.vat, ...doNha.vatTren] : [...vatNen, ...doNha.vat, ...phongBo.vat, ...tiem.vat, XICH.vat, ...vatKN]),
     );
     tinhLuoi();
     thoatDo();
@@ -1365,11 +1366,11 @@ async function batDau() {
     dongPhu = () => lopPhu.replaceChildren();
   const maMoi = () => tt.dem++;
   const chupDo = (l: { id: string }, mau: string, kieu = 0, chat = 0): HTMLCanvasElement => {
-    if (!canKhach({ id: l.id, kieu }) || coKhach()) return chupDo1(l, mau, kieu, chat);
+    if (coKhach({ id: l.id, kieu })) return chupDo1(l, mau, kieu, chat);
     // tệp chưa về: để ô trống, về rồi mới vẽ vào
     const c = h('canvas', {}) as HTMLCanvasElement;
     c.style.opacity = '0';
-    napKhach().then(
+    napKhach({ id: l.id, kieu }).then(
       () => c.replaceWith(chupDo1(l, mau, kieu, chat)),
       () => {},
     );
@@ -1425,7 +1426,7 @@ async function batDau() {
   tdNhom.visible = false;
   canh.add(tdNhom);
   let tdKhoa = '';
-  const TD_CHO: Record<number, [number, number, number]> = { 0: [0.13, -0.075, -0.2], 1: [0.04, -0.09, -0.15], 2: [0.1, -0.035, -0.2] };
+  const TD_CHO: Record<number, [number, number, number]> = { 3: [-0.12, 0.08, 0], 0: [0.13, -0.075, -0.2], 1: [0.04, -0.09, -0.15], 2: [0.1, -0.035, -0.2] };
   const bayBoTD = () => {
     const k = tt.mac3.boTD;
     if (!k) {
@@ -2204,6 +2205,9 @@ async function batDau() {
     'ghe-may-trung#2': { y: 0.42, z: 0.0 },
     'pouf-len#3': { y: 0.41, z: -0.08 },
     'pouf-len#4': { y: 0.385, z: 0.12 },
+    'pouf-len#5': { y: 0.44, z: -0.06, ds: [-0.36, 0.05] },
+    'ghe-ban': { y: 0.48, z: 0.0 },
+    'giuong#3': { y: 0.55, z: 0, x: 0.8 },
   };
   /** Ghế dài có nhiều chỗ: lấy chỗ gần người nhất mà phía trước không bị đôn hay bàn chắn. */
   const choNem = (m: Mon3, ds: number[], z: number) => {
@@ -2913,10 +2917,14 @@ async function batDau() {
       loc,
     ),
     bongNguoi = new BongNguoi(nguoi.goc, nen),
-    voKhach = new VoKhach(
-      nha,
-      (g) => ham.xep(g),
-      () => (canCo = true),
+    [voKhach, voNgu] = [CAU_KHACH, CAU_NGU].map(
+      (c) =>
+        new VoKhach(
+          nha,
+          (g) => ham.xep(g),
+          () => (canCo = true),
+          c,
+        ),
     );
   canh.add(gop.nhom);
   tia.layers.enable(LOP_NGHI);
@@ -3614,6 +3622,11 @@ async function batDau() {
       capAm(troi.den);
       thuAm?.cap();
       if (MOI && dem % 6 === 2) voKhach.cap(laKhachKem(tt.nha3));
+      if (MOI && dem % 6 === 5) {
+        voNgu.cap(laNguKem(tt.nha3));
+        voNgu.hien('giuong', conCho(tt.nha3, 'giuong'));
+        voNgu.hien('ban-trang-diem', conCho(tt.nha3, 'ban-trang-diem'));
+      }
       const gc = !noc && Math.hypot(vt.x - CUA.x, vt.z - RZ) < 1.9 ? 1 : 0;
       moCua += (gc - moCua) * Math.min(1, dt * 5);
       nha.canhCua.rotation.y = moCua * 1.75;

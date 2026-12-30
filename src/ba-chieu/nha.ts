@@ -289,14 +289,18 @@ export function dungNha(moi = false) {
     for (const s of [-1, 1]) k.them(new T.PlaneGeometry(0.001, 0.001), { at: [s * L, 1, 0.004] });
     // khung cửa, cửa sổ
     const coRem: Lo[] = [];
-    // cửa sổ bắc của phòng khách để riêng: kiểu phòng kem gỗ sồi có mảng ốp che kín chỗ này (vo-khach.ts)
-    const coSo = phong === 'khach' && ten === 'bac' && kieu === 'ngoai',
-      kw = coSo ? new Khoi() : k;
+    // cửa sổ bắc của phòng khách, phòng ngủ để riêng: kiểu phòng kem gỗ sồi có mảng ốp che kín chỗ này (vo-khach.ts)
+    const coSo = (phong === 'khach' || phong === 'ngu') && ten === 'bac' && kieu === 'ngoai',
+      kr = coSo ? new Khoi() : k;
     for (const l of los) {
-      const cua = l.y < 0.1;
+      const cua = l.y < 0.1,
+        // ô kính phía đông của phòng ngủ vẫn còn sau mành sáo: chỉ nẹp, bậu và rèm nằm trong phần để riêng
+        kinh = phong === 'ngu' && l.x > 0,
+        kw = kr,
+        kk = kinh ? k : kr;
       for (const z of kieu === 'ngoai' && !moi ? [0, -DAY - 0.028] : [0]) kw.tam(hinhCo(l, 0.09, -0.004), 0.032, { at: [0, 0, z], mau: '#fffaf0', vat: 0.009 });
       if (kieu !== 'trong')
-        kw.tam(hinhCo(l, 0.004, -0.03), kieu === 'thong' ? DAY * 2 + 0.03 : doi ? DAY - 0.03 : DAY + 0.02, {
+        kk.tam(hinhCo(l, 0.004, -0.03), kieu === 'thong' ? DAY * 2 + 0.03 : doi ? DAY - 0.03 : DAY + 0.02, {
           at: [0, 0, kieu === 'thong' ? -DAY * 2 - 0.015 : doi ? -DAY + 0.03 : -DAY - 0.01],
           mau: '#fffaf0',
           vat: 0.004,
@@ -305,13 +309,13 @@ export function dungNha(moi = false) {
       if (!cua) {
         const G = 0.034;
         const xg = l.w > 1.6 ? [0] : [0];
-        for (const x of xg) kw.hop(G, l.h - (l.vom ? 0.02 : 0), 0.035, { at: [l.x + x, l.y + l.h / 2, -DAY / 2], mau: '#fffaf0', bo: 0.01 });
-        for (const y of l.vom ? [0.58] : [0.5]) kw.hop(l.w, G, 0.035, { at: [l.x, l.y + l.h * y, -DAY / 2], mau: '#fffaf0', bo: 0.01 });
-        for (const s of [-1, 1]) kw.hop(0.014, l.h * 0.55, 0.02, { at: [l.x + (s * l.w) / 4, l.y + l.h * 0.28, -DAY / 2], mau: '#fffaf0', bo: 0.005 });
-        kw.hop(l.w - 0.02, l.h - 0.02, 0.008, { at: [l.x, l.y + l.h / 2, -DAY / 2], mau: '#dff1f5', vl: 'kinh', bo: 0.003 });
+        for (const x of xg) kk.hop(G, l.h - (l.vom ? 0.02 : 0), 0.035, { at: [l.x + x, l.y + l.h / 2, -DAY / 2], mau: '#fffaf0', bo: 0.01 });
+        for (const y of l.vom ? [0.58] : [0.5]) kk.hop(l.w, G, 0.035, { at: [l.x, l.y + l.h * y, -DAY / 2], mau: '#fffaf0', bo: 0.01 });
+        for (const s of [-1, 1]) kk.hop(0.014, l.h * 0.55, 0.02, { at: [l.x + (s * l.w) / 4, l.y + l.h * 0.28, -DAY / 2], mau: '#fffaf0', bo: 0.005 });
+        kk.hop(l.w - 0.02, l.h - 0.02, 0.008, { at: [l.x, l.y + l.h / 2, -DAY / 2], mau: '#dff1f5', vl: 'kinh', bo: 0.003 });
         kw.hop(l.w + 0.26, 0.045, 0.16, { at: [l.x, l.y - 0.03, 0.06], mau: '#fffaf0', bo: 0.018, seg: 3 });
         kw.hop(l.w + 0.22, 0.03, 0.05, { at: [l.x, l.y - 0.066, 0.02], mau: KEM, bo: 0.012 });
-        if (!moi) cuaSoNgoai(kw, l, ten);
+        if (!moi) cuaSoNgoai(kk, l, ten);
         if (ten !== 'nam') {
           thanhRem(kw, l);
           coRem.push(l);
@@ -323,7 +327,7 @@ export function dungNha(moi = false) {
     const n = k.ra();
     n.add(bongTuong(L));
     if (coSo) {
-      const o = kw.ra();
+      const o = kr.ra();
       o.name = 'cua-so';
       n.add(o);
     }

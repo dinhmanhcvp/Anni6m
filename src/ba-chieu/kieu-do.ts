@@ -10,14 +10,19 @@ export interface DangGlb {
   co: number;
   nhuom?: RegExp;
   z?: number;
+  /** Nâng hình lên khỏi gốc: món treo tường nhưng vẫn kê như đồ đứng. */ y?: number;
+  /** Phần vải hay gỗ còn lại, giữ một màu. */ phu?: [RegExp, string];
   /** Món nhỏ đi kèm, đặt trước món chính. */ kem?: { nut: string; z: number; x?: number };
 }
 export const TEP_KIEU = 'do/phong_ngu_them',
   TEP_THAY = 'do/phong_thay_do',
-  /** Đồ phòng khách kem gỗ sồi: chỉ tải khi có món trong tệp được bày hoặc hiện trong khay. */ TEP_KHACH = 'do/khach_do';
+  /** Đồ phòng khách kem gỗ sồi: chỉ tải khi có món trong tệp được bày hoặc hiện trong khay. */ TEP_KHACH = 'do/khach_do',
+  /** Đồ phòng ngủ kem gỗ sồi, cũng tải sau. */ TEP_NGU = 'do/ngu_do';
 const VAI_MAY = /^(vai_xanh_la|chan_kem)$/,
   VAI_VANG = /^(vai_tim|chan_trang_hong|voan_man)$/;
 const K = (nut: string): DangGlb => ({ f: TEP_KHACH, nut: [nut], co: 1, nhuom: /_mau/ });
+const G = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ f: TEP_NGU, nut: [nut], co: 1, nhuom: /_mau/, ...them }),
+  VAI_GO: Partial<DangGlb> = { nhuom: /^vai_.*_mau/, phu: [/^go_mau/, '#efd8b6'] };
 /** Khoá là mã món và số dáng. */
 export const DANG_GLB: Record<string, DangGlb> = {
   'giuong#1': { nut: ['giuong_may'], co: 1.17, nhuom: VAI_MAY },
@@ -50,6 +55,23 @@ export const DANG_GLB: Record<string, DangGlb> = {
   'den-nam#3': K('den_cau'),
   'den-tuong#0': K('den_tuong_oval'),
   'rem-voan#0': K('rem_voan_kem'),
+  'giuong#3': G('giuong_bet_kem', VAI_GO),
+  'tu-dau-giuong#3': G('tu_dau_giuong_treo', { y: 0.34, z: -0.205 }),
+  'ban-trang-diem#3': G('ban_trang_diem_go'),
+  'ke-treo#3': G('ke_trang_diem'),
+  'guong-tron#4': G('guong_tron_nho_sang'),
+  'ghe-ban#0': G('ghe_ban_tron', VAI_GO),
+  'pouf-len#5': G('ghe_bang_kem', VAI_GO),
+  'den-cay#3': G('den_cay_cong'),
+  'den-tha#0': G('den_tha_nho'),
+  'tham-det#4': G('tham_ngu_kem'),
+  'tham-det#5': G('tham_doc_tron'),
+  'guong-dung#3': G('guong_vom_dung', { z: -0.03 }),
+  'khung-anh#3': G('tranh_vom_lon'),
+  'cay-la#5': G('cay_la_ngu'),
+  'gio-len#1': G('gio_may'),
+  'dep-bong#1': G('dep_bong'),
+  'chong-sach#2': G('sach_bat_dau_giuong'),
 };
 
 const khoMau = new Map<string, T.Material>();

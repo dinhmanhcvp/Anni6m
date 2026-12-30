@@ -12,6 +12,7 @@ const O_ANH: { w: number; h: number; x: number; y: number; z: number; bau?: 1 }[
   { w: 0.35, h: 0.49, x: 0, y: 0, z: 0.0445 },
   { w: 0.462, h: 0.582, x: 0, y: 0, z: 0.0225, bau: 1 },
   { w: 0.19, h: 0.27, x: -0.17, y: 0.06, z: 0.0325 },
+  { w: 0.64, h: 0.86, x: 0, y: 0.47, z: 0.031 },
 ];
 const khoTam = new Map<string, T.CanvasTexture>(),
   dangLay = new Set<string>(),
@@ -118,10 +119,11 @@ export const khoaKhung = (m: Mon3) => (m.id !== 'khung-anh' ? '' : `|${m.tranh ?
 
 export function moKhungTranh(noi: { mon: Mon3; hinh: (tranh: number) => HTMLCanvasElement; doi: () => void; bao: (s: string) => void; dong: () => void }): HTMLElement {
   const m = noi.mon,
-    ten = ['Hoa hồng', 'Oải hương', 'Nhà trên đồi', 'Bình tulip'],
+    // khung bo lớn chỉ có một tranh vẽ sẵn, lồng ảnh thì phủ lên
+    ten = m.kieu === 3 ? ['Tranh vòm'] : ['Hoa hồng', 'Oải hương', 'Nhà trên đồi', 'Bình tulip'],
     hang = h('div', { class: 'hang-tranh' }),
     file = h('input', { type: 'file', accept: 'image/*', hidden: true }),
-    dang = () => (coAnh(m) ? -1 : (m.tranh ?? (m.kieu ? -2 : m.i % 4)));
+    dang = () => (coAnh(m) ? -1 : (m.kieu === 3 ? 0 : (m.tranh ?? (m.kieu ? -2 : m.i % 4))));
   let ban = false;
   const o = (chon: boolean, t: string, hinh: Node, f: () => void) => {
     const e = h('button', { type: 'button', class: 'o', 'aria-pressed': String(chon) }, h('span', { class: 'o-hinh' }, hinh), h('span', { class: 'o-ten' }, t));
