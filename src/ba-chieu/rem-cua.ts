@@ -365,7 +365,7 @@ export class CacRem {
     let r: RemCua | null = null,
       g = xa;
     for (const q of this.ds) {
-      if (q.tang !== tang || !q.ma.startsWith(phong + '-')) continue;
+      if (q.tang !== tang || !q.nhom.visible || !q.ma.startsWith(phong + '-')) continue;
       const d = Math.hypot(q.cho.x - x, q.cho.z - z);
       if (d < g) {
         g = d;
@@ -377,7 +377,7 @@ export class CacRem {
   cham(tia: T.Ray, tang: number, phong: string): { r: RemCua; d: number } | null {
     let k: { r: RemCua; d: number } | null = null;
     for (const r of this.ds) {
-      if (r.tang !== tang || !r.ma.startsWith(phong + '-')) continue;
+      if (r.tang !== tang || !r.nhom.visible || !r.ma.startsWith(phong + '-')) continue;
       const d = r.cham(tia);
       if (d >= 0 && (!k || d < k.d)) k = { r, d };
     }

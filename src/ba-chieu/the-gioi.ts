@@ -27,6 +27,8 @@ import { moTrangDiem3, moTuDo3 } from './guong';
 import { napBoTrangDiem } from './trang-suc';
 import { doLun, oGanNhat, sanTrong } from './cho-trong';
 import { cuaTren, cuaTrong, moiPhong, PHONG_TAM, phong3, phongTai, phongTren, THANG } from '../du-lieu/nha-3d';
+import { caoBucKhach, laKhachKem } from '../du-lieu/bo-khach-kem';
+import { VoKhach } from './vo-khach';
 import { PhongTam } from './phong-tam';
 import { capAm } from './anh-am';
 import { ThuAnhAm } from './thu-anh-am';
@@ -718,12 +720,14 @@ async function batDau() {
       f = k - b;
     return SAN + ((b + muot(f, 0.15, 0.6)) / THANG.bac) * (SAN2 - SAN);
   };
+  /** Lên bục phòng khách: dốc nhẹ ở mép để bước chân không giật. */
+  const buocBuc = (x: number, z: number) => (caoBucKhach(tt.nha3, x - 0.07, z) + caoBucKhach(tt.nha3, x + 0.07, z) + caoBucKhach(tt.nha3, x, z - 0.07) + caoBucKhach(tt.nha3, x, z + 0.07)) / 4;
   const cao = (x: number, z: number) => {
     if (sk) return maSK!.caoSK(x, z - maSK!.SK_Z);
     if (noc) return SAN3;
     if (leo ? z < THANG.z1 + 0.2 && x < -3.5 : !tang && z < THANG.z1 && x < THANG.x0 && x > THANG.x1) return caoThang(x);
     if (tang) return SAN2 + caoBuc(x, z);
-    if (trongNha(x, z)) return SAN;
+    if (trongNha(x, z)) return SAN + (laKhachKem(tt.nha3) ? buocBuc(x, z) : 0);
     if (MOI && z > 1.8 && z < BAC.z1 && Math.abs(x) < HIEN.x) {
       if (z < HIEN.z1) return HIEN.y + 0.005;
       if (x > BAC.x0 && x < BAC.x1) return (z < BAC.zGiua ? BAC.yTren : BAC.y) + 0.004;
@@ -1955,7 +1959,7 @@ async function batDau() {
       yaw = Math.round(yaw / 6.2832) * 6.2832;
     },
     chup: chupDo,
-    remCua: (p: string) => nha.cacRem.filter((r) => r.ma.startsWith(p + '-')).map((r) => r.ma),
+    remCua: (p: string) => nha.cacRem.filter((r) => r.nhom.visible && r.ma.startsWith(p + '-')).map((r) => r.ma),
     chamRem: (t: T.Ray) => cacRem.cham(t, tang, id)?.d ?? -1,
     coPhan: (p: string) => MOI || !/^(tuong-ngoai|go-ngoai|bui|khach-vo)$/.test(p),
     chamNgoai: (t: T.Raycaster) => (noc ? null : trangTri.chamNgoai(t)),
@@ -2908,7 +2912,12 @@ async function batDau() {
       },
       loc,
     ),
-    bongNguoi = new BongNguoi(nguoi.goc, nen);
+    bongNguoi = new BongNguoi(nguoi.goc, nen),
+    voKhach = new VoKhach(
+      nha,
+      (g) => ham.xep(g),
+      () => (canCo = true),
+    );
   canh.add(gop.nhom);
   tia.layers.enable(LOP_NGHI);
   khiCoAnh.dung = () => doNha.capNhat();
@@ -3604,6 +3613,7 @@ async function batDau() {
       nha.canhCua.visible = nha.tuong[1].nhom.visible;
       capAm(troi.den);
       thuAm?.cap();
+      if (MOI && dem % 6 === 2) voKhach.cap(laKhachKem(tt.nha3));
       const gc = !noc && Math.hypot(vt.x - CUA.x, vt.z - RZ) < 1.9 ? 1 : 0;
       moCua += (gc - moCua) * Math.min(1, dt * 5);
       nha.canhCua.rotation.y = moCua * 1.75;
