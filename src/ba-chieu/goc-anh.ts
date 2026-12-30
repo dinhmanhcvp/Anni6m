@@ -13,7 +13,7 @@ import { tamBong } from './do-dat';
 import { gopGlb, napGlb } from './kho-glb';
 import { Khoi, matCong, ngau, tron } from './khoi';
 import { no } from './nha';
-import { batBong } from './nhe';
+import { batBong, gonMon } from './nhe';
 import type { NguoiMoi } from './nguoi-glb';
 
 // ---------- Năm phông nền, vẽ trên khung 512 x 704 ----------
@@ -195,7 +195,7 @@ const PHONG_VE: Ve[] = [
     g.fillStyle = '#fffaf0';
     g.fillRect(0, 0, RONG, CAOP);
     const o = 32;
-    g.fillStyle = 'rgba(158,190,142,.5)';
+    g.fillStyle = 'rgba(126,174,134,.54)';
     for (let i = 0; i < RONG / o; i += 2) g.fillRect(i * o, 0, o, CAOP);
     for (let i = 0; i < CAOP / o; i += 2) g.fillRect(0, i * o, RONG, o);
     // vài bông cúc nhỏ thêu ở giao ô
@@ -524,6 +524,7 @@ function hinhGoc(): T.Group {
   don.userData.bongRieng = true;
   batBong(don);
   goc.add(don);
+  for (const g of [khung, tu, don]) gonMon(g, 0.0045);
   for (const [w, s, x, z, tr, cha] of [
     [0.33, 0.25, 0, 0, false, tu],
     [0.32, 0.32, 0, 0, true, don],
@@ -665,7 +666,7 @@ const KHUON: [number, number, number, number, boolean][] = [
   [0.94, 0.84, 0, 0, false],
   [1.0, 0.73, 0.02, 0.04, true],
   [0.95, 0.82, 0, 0, false],
-  [1.02, 0.65, -0.015, -0.045, true],
+  [0.97, 0.74, -0.015, -0.045, true],
 ];
 const _p = new T.Vector3(),
   _q = new T.Vector3(),
@@ -695,6 +696,7 @@ export class GocAnh {
   private daDan = -1;
   private than = h('div', { class: 'khay3-than goc-anh-than' });
   private soTo = h('div', { class: 'dem-chup', 'aria-live': 'polite' });
+  private kieu0 = -1;
   private chop = h('div', { class: 'chop-sang' });
   private may2 = new T.PerspectiveCamera(16, 4 / 3, 2.3, 60);
   private daiAnh: T.Mesh | null = null;
@@ -707,6 +709,7 @@ export class GocAnh {
       this.than,
     );
     noi.khung.append(this.chop, this.soTo);
+    this.kieu0 = this.kieu;
     const [x, z] = this.ra(CHO[0], CHO[1]);
     noi.di(x, z);
     this.ve();
@@ -819,7 +822,7 @@ export class GocAnh {
       d = this.dangCan;
     if (d === 'ngoi') {
       if (this.dangHien !== 'ngoi' && this.donK > 0.97) {
-        const [x, z] = this.ra(CHO[0], CHO[1] + 0.02);
+        const [x, z] = this.ra(CHO[0], CHO[1]);
         n.nguoi.thoi();
         n.ngoi(x, n.san + 0.4 * n.mon.co, z, n.mon.a);
         this.dangHien = 'ngoi';
@@ -883,7 +886,12 @@ export class GocAnh {
   }
   /** Đồ đứng giữa ống kính và chỗ chụp thì ẩn tạm; mỗi khung game tự tính lại nên đóng màn là hiện lại. */
   private anChe() {
+    for (const g of (this.che ??= this.timChe())) g.visible = false;
+  }
+  private che: T.Group[] | null = null;
+  private timChe(): T.Group[] {
     const m = this.noi.mon,
+      r: T.Group[] = [],
       c = Math.cos(m.a),
       s = Math.sin(m.a);
     for (const [q, g] of this.noi.doTrong()) {
@@ -892,8 +900,9 @@ export class GocAnh {
       const dx = q.x - m.x,
         dz = q.z - m.z,
         z = (dx * s + dz * c) / m.co;
-      if (z > 0.7 && z < 5 && Math.abs(dx * c - dz * s) < 1.5 * m.co) g.visible = false;
+      if (z > 0.7 && z < 5 && Math.abs(dx * c - dz * s) < 1.5 * m.co) r.push(g);
     }
+    return r;
   }
   private dung(dt: number, g: T.Group | undefined) {
     const n = this.noi,
@@ -955,7 +964,7 @@ export class GocAnh {
   }
   /** Gọi ngay trước khi vẽ khung thường: chụp một tấm nhỏ bằng chính máy vẽ, khung thường vẽ đè lên sau đó. */
   chup() {
-    if (this.can < 0) return;
+    if (this.can < 0 || !this.mo) return;
     const n = this.noi,
       v = n.ve,
       m = n.mon,
@@ -1191,7 +1200,7 @@ export class GocAnh {
       rem.scale.y = 1;
       rem.position.y = 0;
     }
-    n.xepLai();
+    if (this.kieu !== this.kieu0) n.xepLai();
     const g2 = n.nhom(),
       tu = g2?.getObjectByName('tu-may');
     if (this.daiAnh && tu && this.daiAnh.parent !== tu) {
