@@ -10,7 +10,7 @@ import './may-nho.css';
 import * as T from 'three';
 import { sauRieng } from './nhe';
 import { BongNguoi, GopTinh, LOP_NGHI } from './gop-tinh';
-import { LocNhin, chiaKhuc, nhapCay } from './loc-nhin';
+import { LocNhin, chiaKhuc, nhapCay, thuaLa } from './loc-nhin';
 import { GanXa, LOP_BONG, LOP_GUONG, Nhip, batBong, chiaCum, chiaO, dungYen, gomBong, gonMon, rut, tachChat, tron as tronCay, vaoGuong } from './nhe';
 import { ganPhongCach, tenBuoi, type Buoi } from '../phong-cach';
 import { dungThangNoc } from './nha-moi';
@@ -421,6 +421,7 @@ async function batDau() {
   canh.add(thay.nhom);
   const ganXa = new GanXa();
   const loc = new LocNhin();
+  let laNoc: { m: T.Mesh; gan: T.BufferGeometry; xa: T.BufferGeometry } | null = null;
   const doNha = new DoNha(() => tt, [...nha.tuong, ...nha.tuongTren]);
   canh.add(doNha.goc);
   const doSong = new DoSong(doNha.nhom, (i) => doNha.tim(i));
@@ -1102,10 +1103,12 @@ async function batDau() {
   const nen = new ViecNen(),
     mocLen = new MocLen();
   let xongTangDuoi = () => {};
+  /** Tiệm hoa ở xa: đang đi thì khoan nặn tiếp, trừ khi đang đi về phía tiệm. */
+  let choTiem = async () => {};
   const tiem = vuonTruoc
     ? new TiemHoa(
         napDo,
-        (f) => nen.viec(f),
+        (f) => choTiem().then(() => nen.viec(f)),
         new Promise<void>((r) => (xongTangDuoi = r)),
       )
     : new TiemHoa();
@@ -1248,6 +1251,9 @@ async function batDau() {
     }
     const dat = vuon.getObjectByName('dat') as T.Mesh;
     chiaKhuc(dat, 11);
+    // giàn lá trên sân thượng: dưới đất nhìn lên thì dùng tán thưa
+    const l = nhaMoi?.nha.getObjectByName('san_thuong_la') as T.Mesh | undefined;
+    if (l?.geometry?.index) laNoc = { m: l, gan: l.geometry, xa: thuaLa(l.geometry) };
     loc.themLuoi(dat);
     cacRem.treo();
     trangTri.sanSang();
@@ -2874,6 +2880,7 @@ async function batDau() {
       };
       xet();
     });
+  choTiem = () => (Math.hypot(vt.x - TIEM.x, vt.z - TIEM.z) < 13 ? Promise.resolve() : doiYen(0.3, 3));
   let napHoa = false;
   const napPhongHoa = async (gap = false) => {
     if (gap) phongBo.lam = (f) => nen.viec(f, true);
@@ -3912,6 +3919,7 @@ async function batDau() {
       bongNguoi.cap(dem, !!soi || ngamKK > 0.05 || !!gocAnh?.mo);
       gocAnh?.chup((m) => loc.theoMay(m, vt.x, vt.z, !!o));
       loc.cap(may, vt.x, vt.z, !!o);
+      if (laNoc) laNoc.m.geometry = noc ? laNoc.gan : laNoc.xa;
       nang.shadow.needsUpdate = true;
       ve.render(canh, may);
     }

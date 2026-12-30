@@ -306,3 +306,45 @@ export function chiaKhuc(m: T.Mesh, co: number) {
   g.setIndex(new T.BufferAttribute(ra, 1));
   chuanKhuc(g, ds);
 }
+/** Tán lá nhìn từ xa: giữ ba phần tư số chiếc lá, mỗi chiếc lớn hơn một chút để tán vẫn đầy. */
+export function thuaLa(g: T.BufferGeometry, giu = 0.74, co = 1.15): T.BufferGeometry {
+  const p = g.getAttribute('position'),
+    ix = g.index!,
+    cha = new Int32Array(p.count).map((_, i) => i),
+    goc = (i: number) => {
+      while (cha[i] !== i) i = cha[i] = cha[cha[i]];
+      return i;
+    };
+  for (let i = 0; i < ix.count; i += 3) {
+    const a = goc(ix.getX(i));
+    cha[goc(ix.getX(i + 1))] = a;
+    cha[goc(ix.getX(i + 2))] = a;
+  }
+  const tam = new Float32Array(p.count * 4),
+    q = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const a = goc(i) * 4;
+    tam[a] += p.getX(i);
+    tam[a + 1] += p.getY(i);
+    tam[a + 2] += p.getZ(i);
+    tam[a + 3]++;
+  }
+  for (let i = 0; i < p.count; i++) {
+    const a = goc(i) * 4,
+      n = tam[a + 3];
+    q[i * 3] = tam[a] / n + (p.getX(i) - tam[a] / n) * co;
+    q[i * 3 + 1] = tam[a + 1] / n + (p.getY(i) - tam[a + 1] / n) * co;
+    q[i * 3 + 2] = tam[a + 2] / n + (p.getZ(i) - tam[a + 2] / n) * co;
+  }
+  const ra: number[] = [];
+  for (let i = 0; i < ix.count; i += 3) {
+    const a = goc(ix.getX(i));
+    if ((Math.imul(a + 1, 2654435761) >>> 0) / 4294967296 < giu) ra.push(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2));
+  }
+  const r = new T.BufferGeometry();
+  for (const [t, a] of Object.entries(g.attributes)) if (t !== 'position') r.setAttribute(t, a);
+  r.setAttribute('position', new T.BufferAttribute(q, 3));
+  r.setIndex(ra);
+  r.computeBoundingSphere();
+  return r;
+}

@@ -280,7 +280,24 @@ export class GopTinh {
       nghi = new Map<T.Mesh, number>();
     let sBong: T.Mesh | null = null;
     try {
+      // lô quá lớn thì cắt ra, để không lần nào phải gửi một tệp đỉnh vài MB lên máy vẽ
+      const nhom: T.Mesh[][] = [];
       for (const ds of ve.values()) {
+        let x: T.Mesh[] = [],
+          sl = 0;
+        for (const m of ds) {
+          const n = ((m.userData.cao ?? m.geometry) as T.BufferGeometry).getAttribute('position').count;
+          if (sl + n > 24000 && x.length) {
+            nhom.push(x);
+            x = [];
+            sl = 0;
+          }
+          x.push(m);
+          sl += n;
+        }
+        nhom.push(x);
+      }
+      for (const ds of nhom) {
         if (ds.length < 2) continue;
         const a: Khoi[] = [],
           b: Khoi[] = [];
@@ -398,9 +415,25 @@ export class GopTinh {
         l.bam = b;
         if (l.tt) this.bo(l);
         l.yen = 0;
-      } else if (l.tt === 0 && ++l.yen > 3 && !tat && !this.dangLam && this.nen.con < 6 && dem > 60 && (dem > 1500 || l.goc[0].visible)) {
-        l.goc = [...l.goc];
-        void this.gop(l).catch(() => {});
+      } else l.yen++;
+    }
+    if (dem % 4 === 0 && dem > 60 && !tat && !this.dangLam && this.nen.con < 6) {
+      // lô ở gần chỗ đứng và đang hiện thì gộp trước
+      let r: Lo | null = null,
+        gan = dem > 1200 ? 1e9 : 30;
+      for (const l of this.ds) {
+        if (l.tt || l.yen < 3 || !l.goc.length) continue;
+        const g = l.goc[0],
+          d = Math.hypot(g.matrixWorld.elements[12] - x, g.matrixWorld.elements[14] - z) + (g.visible ? 0 : 30);
+        if (d < gan) {
+          gan = d;
+          r = l;
+        }
+      }
+      if (r) {
+        r.goc = [...r.goc];
+        r.yen = -8;
+        void this.gop(r).catch(() => {});
       }
     }
     for (const l of this.ds) {
