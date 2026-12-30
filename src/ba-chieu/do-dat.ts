@@ -5,7 +5,7 @@ import type { HoaCat, Mon3, TienTrinh } from '../luu';
 import { timHoa } from '../du-lieu/vuon';
 import { hoaCat } from './gieo';
 import { phong3, phongTren, phongTai, theoKieu, timDo3, type LoaiDo3 } from '../du-lieu/nha-3d';
-import { dungDo } from './do';
+import { dungDo, nanTruoc } from './do';
 import { coGlb, napGlb, saoGlb } from './kho-glb';
 import { SAN, SAN2, type Tuong } from './nha';
 import { dongHo, vienMem } from './chat-lieu';
@@ -251,7 +251,9 @@ export class DoNha {
     const m = this.tim(i);
     if (m && this.loai(m)) {
       const kh = this.khoa(m),
-        g = await lam(() => this.nanMon(m));
+        rieng = m.kieu ? `${m.id}#${m.kieu}` : m.id;
+      if (!(m.id === 'lo-hoa' && m.hoa?.length) && (m.kieu ? nan3[rieng] : !MON_GLB[m.id])) await lam(() => nanTruoc(rieng, m.mau, m.i));
+      const g = await lam(() => this.nanMon(m));
       if (!g.userData.chung) await lam(() => gonMon(g));
       await lam(() => gomBong(g, 0.022));
       this.sanCo.set(i, { g, kh });

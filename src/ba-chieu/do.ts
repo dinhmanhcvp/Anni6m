@@ -1289,9 +1289,23 @@ export function tachTra(k: Khoi) {
 }
 
 /** Dựng một món thành nhóm lưới. */
-export function dungDo(id: string, mau = '#ffffff', hat = 0): T.Group {
+const daNan = new Map<string, Khoi>();
+/** Nặn trước, chưa gộp lưới: chia đôi việc nặng cho lúc dựng rải ra nhiều khung. `dungDo` cùng tên, màu, hạt sẽ dùng lại. */
+export function nanTruoc(id: string, mau: string, hat: number) {
+  daNan.clear();
+  const f = nan[id] ?? nan2[id] ?? nan3[id];
+  if (!f) return;
   const k = new Khoi();
-  (nan[id] ?? nan2[id] ?? nan3[id] ?? ((q) => q.hop(0.3, 0.3, 0.3, { at: [0, 0.15, 0], mau: '#e8b4ae' })))(k, mau, hat);
+  f(k, mau, hat);
+  daNan.set(`${id}|${mau}|${hat}`, k);
+}
+export function dungDo(id: string, mau = '#ffffff', hat = 0): T.Group {
+  const kh = `${id}|${mau}|${hat}`,
+    san = daNan.get(kh),
+    k = san ?? new Khoi();
+  daNan.delete(kh);
+  if (!san)
+    (nan[id] ?? nan2[id] ?? nan3[id] ?? ((q) => q.hop(0.3, 0.3, 0.3, { at: [0, 0.15, 0], mau: '#e8b4ae' })))(k, mau, hat);
   const n = k.ra();
   n.name = id;
   return n;

@@ -7,7 +7,12 @@ const LOP_HAM = 5;
 
 export class ViecNen {
   private hang: { f: () => void; le: boolean }[] = [];
+  private roi: (() => void)[] = [];
   private nghi = 0;
+  /** Việc chưa ai cần tới (quần áo còn trong tủ): chỉ làm lúc đứng yên và hàng chính đã hết. */
+  luc(f: () => void) {
+    this.roi.push(f);
+  }
   /** Xếp một mẩu việc, trả lời hứa khi làm xong. `gap`: chen lên đầu hàng. `le`: việc của máy vẽ, mỗi khung chỉ một. */
   viec<R>(f: () => R, gap = false, le = false): Promise<R> {
     return new Promise((xong, hong) => {
@@ -35,10 +40,15 @@ export class ViecNen {
       return;
     }
     const a = performance.now();
+    const coViec = this.hang.length > 0;
     let ms = 0;
     // việc nhỏ thì làm liền vài mẩu, tới 3 ms là dừng
     for (let v = this.hang.shift(); v; v = muc ? (ms < muc ? this.hang.shift() : undefined) : ms < 3 && !v.le ? this.hang.shift() : undefined) {
       v.f();
+      ms = performance.now() - a;
+    }
+    if (!coViec && !ban) {
+      this.roi.shift()?.();
       ms = performance.now() - a;
     }
     // làm lâu bao nhiêu thì nghỉ bấy nhiêu, để hai khung nặng không đi liền nhau
@@ -63,7 +73,7 @@ export class HamDan {
     });
   }
   /** `soi`: cách tô khi soi trong gương khác khi vẽ thẳng, nên dịch thêm bản cho gương. */
-  xep(g: T.Object3D, soi: T.WebGLRenderTarget | null = null, gap = false) {
+  xep(g: T.Object3D, soi: T.WebGLRenderTarget | null = null, gap = false, roi = false) {
     const { ve, canh, nen, da } = this;
     let lo: T.Object3D[] = [],
       nang = 0;
@@ -110,7 +120,16 @@ export class HamDan {
     day();
     const ds = [...viec, ...luoi];
     if (gap) ds.reverse();
-    for (const v of ds) void nen.viec(v, gap, true).catch(() => {});
+    for (const v of ds)
+      if (roi)
+        nen.luc(() => {
+          try {
+            v();
+          } catch {
+            /* hâm hỏng thì lúc dùng tới sẽ tự dịch */
+          }
+        });
+      else void nen.viec(v, gap, true).catch(() => {});
   }
   /** Đã hâm bằng cách khác (lúc mở game) thì ghi lại cho khỏi làm hai lần. */
   coi(g: T.Object3D) {

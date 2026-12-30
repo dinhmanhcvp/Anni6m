@@ -2486,7 +2486,7 @@ async function batDau() {
   let ranh = 0;
   raiThay = () => {
     ham.xep(thay.nhom, soiRT);
-    ham.xep(nguoi.goc, soiRT);
+    ham.xep(nguoi.goc, soiRT, false, true);
   };
   /** Đợi lúc không ai đi hay xoay, quá `toiDa` giây thì thôi đợi. */
   const doiYen = (giay: number, toiDa: number) =>
@@ -2531,8 +2531,8 @@ async function batDau() {
         await Promise.race([xong, new Promise((r) => setTimeout(r, 60))]);
         continue;
       }
-      // đồ ở tầng khác: đợi lúc đứng yên cho khỏi vấp bước; đi mãi thì cách hơn một giây làm một món
-      if ((doNha.tim(i)?.tang ?? 0) !== tang) await doiYen(0.35, 1.5);
+      // đồ ở tầng khác: đợi lúc đứng yên cho khỏi vấp bước; đi mãi thì nửa giây làm một món
+      if ((doNha.tim(i)?.tang ?? 0) !== tang) await doiYen(0.35, 0.5);
       const g = await doNha.dungDan(i, (f) => nen.viec(f));
       if (!g) continue;
       if (trongNha(vt.x, vt.z)) mocLen.them(g);
