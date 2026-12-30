@@ -18,7 +18,10 @@ G.ProgressEvent=class{constructor(t,o){Object.assign(this,{type:t},o)}};const fe
 G.Request=class{constructor(u){this.url=String(u)}};G.fetch=async u=>{const f=docFile(u);if(!f)return fetchGoc(String(u?.url??u));return new Response(fs.readFileSync(f),{status:200})};
 G.createImageBitmap=async b=>{const i=await loadImage(Buffer.from(await b.arrayBuffer()));const c=createCanvas(i.width,i.height);c.getContext('2d').drawImage(i,0,0);c.close=()=>{};return c};
 G.Image=class{set src(v){this._s=v;loadImage(v.startsWith('data:')?Buffer.from(v.slice(v.indexOf(',')+1),'base64'):fs.readFileSync(docFile(v))).then(i=>{this._n=i;this.width=this.naturalWidth=i.width;this.height=this.naturalHeight=i.height;this.onload?.()},e=>this.onerror?.(e))}get src(){return this._s}};
-win.Element.prototype.scrollIntoView=()=>{};const lois=[];const ce=console.error;console.error=(...a)=>{lois.push(a.map(x=>x?.stack??String(x)).join(' ').slice(0,900))};console.warn=(...a)=>lois.push('W '+a.join(' ').slice(0,1500));
+win.Element.prototype.scrollIntoView=()=>{};
+// Vite chờ tệp css của phần tải sau: ở đây coi như tới ngay
+{const g=win.document.head.appendChild.bind(win.document.head);win.document.head.appendChild=e=>{const r=g(e);if(e.tagName==='LINK')setTimeout(()=>e.dispatchEvent(new win.Event('load')),0);return r}}
+const lois=[];const ce=console.error;console.error=(...a)=>{lois.push(a.map(x=>x?.stack??String(x)).join(' ').slice(0,900))};console.warn=(...a)=>lois.push('W '+a.join(' ').slice(0,1500));
 const t0=performance.now();await import('file://'+D+js);await new Promise(r=>setTimeout(r,60));for(let i=0;i<100&&!(q.length&&!win.document.documentElement.dataset.cho);i++)await new Promise(r=>setTimeout(r,60));const t1=performance.now();
 if(them)G.THEM=new Function('G','win','cv','i',them);// BUOC: số ms mỗi khung (16.7 hay 33.3); CHUP=10,14,18: chụp nhiều khung, mỗi khung một file
 

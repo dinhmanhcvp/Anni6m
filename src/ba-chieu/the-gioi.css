@@ -61,3 +61,24 @@
 .rem-cuoi { background: radial-gradient(120% 80% at 50% 40%, #6d3f4b, #33202a); pointer-events: auto; display: grid; place-items: center; transition-duration: .6s; }
 .rem-cuoi span { color: #fbe6df; font: 500 1.35rem/1.4 var(--tay, inherit); letter-spacing: .02em; }
 .o-san-khau .chip-kn { display: none; }
+
+/* Góc chụp ảnh */
+.goc-anh-than { min-height: 196px; }
+.hang-chup { display: grid; padding: 0 20px 2px; }
+.nut-dai.phu { background: var(--giay-dam); }
+.dem-chup { position: absolute; left: 0; right: 0; top: calc(var(--tren) + 6%); z-index: 7; display: grid; place-items: center; pointer-events: none; }
+.dem-chup b { font: 500 60px/1 var(--tay); color: #fffaf3; width: 92px; height: 92px; display: grid; place-items: center; border-radius: 50%; background: rgba(201, 131, 121, .62); box-shadow: 0 10px 30px rgba(120, 60, 50, .25), inset 0 0 0 3px rgba(255, 250, 243, .85); animation: dem-nay .7s cubic-bezier(.3, 1.7, .5, 1); }
+@keyframes dem-nay { from { transform: scale(.45); opacity: 0; } }
+.chop-sang { position: absolute; inset: 0; z-index: 7; background: radial-gradient(circle at 50% 36%, #fffdf6, #fff0dd); opacity: 0; pointer-events: none; }
+.chop-sang.chop { animation: chop-sang .62s ease-out; }
+@keyframes chop-sang { 0% { opacity: .92; } 18% { opacity: .85; } 100% { opacity: 0; } }
+.bon-o { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px 18px 0; }
+.o-chup { aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: var(--giay-dam); box-shadow: inset 0 0 0 1px var(--vien); color: var(--muc-nhat); font: 500 22px var(--tay); }
+.o-chup.dang { box-shadow: inset 0 0 0 2.5px var(--hong); color: var(--hong-dam); }
+.o-chup canvas { width: 100%; height: 100%; object-fit: cover; display: block; animation: hien .4s; }
+.goc-anh-than .loi-vuon { text-align: center; }
+.xem-dai { align-content: center; justify-items: center; gap: 20px; }
+.giua-dai { display: grid; place-items: center; }
+.dai-anh { height: min(60vh, 560px); height: min(60dvh, 560px); width: auto; border-radius: 5px; box-shadow: 0 22px 50px rgba(70, 40, 30, .38), 0 2px 5px rgba(70, 40, 30, .2); transform-origin: 50% 0; animation: dai-roi .9s cubic-bezier(.3, 1.35, .5, 1) both; }
+@keyframes dai-roi { from { transform: translateY(-46px) rotate(-7deg) scale(.94); opacity: 0; } to { transform: rotate(-1.6deg); opacity: 1; } }
+.nut-dai-anh { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 320px); }

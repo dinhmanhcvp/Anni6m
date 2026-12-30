@@ -13,7 +13,7 @@ import { dungThangNoc } from './nha-moi';
 import { cuoiMacDinh, luu, moBanLuu, moi, type Mon3, type TienTrinh } from '../luu';
 import { amThanh } from '../am-thanh';
 import { h, hinhNho, nut } from '../giao-dien/chung';
-import { moSo } from '../giao-dien/so';
+import { denTrang, moSo } from '../giao-dien/so';
 import { caiDat, moTam, phongBi } from '../giao-dien/tam';
 import { CAY_THONG, KyNiem, hoiCau } from './ky-niem';
 import { DomDom } from './dom-dom';
@@ -26,6 +26,9 @@ import { dungCanhXa } from './canh-xa';
 import { dungMayTroi, dungNuiMoi } from './nui-xa';
 import { MeoCon, type Nem } from './meo-con';
 import { coDang, DoNha, dungMon, MayChup, napDang, napDoGlb, type Vat } from './do-dat';
+import { xuongGocAnh } from './do-dat';
+import type { GocAnh } from './goc-anh';
+import { trangSan } from '../du-lieu/so';
 import { PhongBoHoa } from './phong-bo-hoa';
 import { BayDo } from './bay';
 import { chatLieu, dongHo, gio } from './chat-lieu';
@@ -46,6 +49,8 @@ import { dan, gocGon, LoXo } from './chuyen-dong';
 import { manNen, nangNguoi } from './sac-nguoi';
 import { canhLuong, ChamVuon, LuongHoa } from './gieo';
 import type { SanKhau } from './san-khau';
+import { DoVuon } from './do-vuon';
+import { choCay } from './gieo';
 
 ganPhongCach();
 const kep = T.MathUtils.clamp,
@@ -794,7 +799,7 @@ async function batDau() {
       x: e.clientX,
       y: e.clientY,
       t: performance.now(),
-      di: !soi && !bay && !phoi && phongBo.ngam < 0 && !coDi && e.clientY > goc.clientHeight * 0.5,
+      di: !gocAnh?.mo && !soi && !bay && !phoi && phongBo.ngam < 0 && !coDi && e.clientY > goc.clientHeight * 0.5,
       da: false,
     });
     chum = 0;
@@ -811,7 +816,8 @@ async function batDau() {
       if (n.da) bay.re(tiaTu(e));
       return;
     }
-    if (soi || (phoi && dangCuoi())) {
+    if (soi || gocAnh?.mo || (phoi && dangCuoi())) {
+      if (gocAnh?.mo && ngoiO) return;
       xoayToi = (xoayToi ?? gocNguoi) + dx * 0.012;
       return;
     }
@@ -870,7 +876,7 @@ async function batDau() {
       else if (!n.da) bay.chonMon(null);
       return;
     }
-    if (soi || phoi) {
+    if (soi || phoi || gocAnh?.mo) {
       if (!n.da) nguoi.cuoi(1.6);
       return;
     }
@@ -1156,7 +1162,7 @@ async function batDau() {
   const maMoi = () => tt.dem++;
   const chupDo = (l: { id: string }, mau: string, kieu = 0, chat = 0) =>
     mayChup.chup(
-      `${l.id}${mau}#${kieu}#${chat}${coDang() ? '' : 'c'}`,
+      `${l.id}${mau}#${kieu}#${chat}${coDang() ? '' : 'c'}${l.id !== 'goc-anh' || xuongGocAnh.dung ? '' : 'c'}`,
       () => {
         const g = dungMon(l.id, mau, 0, kieu, chat);
         return {
@@ -1184,6 +1190,7 @@ async function batDau() {
       void cam();
     }
     phongBo.thoi();
+    gocAnh?.thoi();
     moTuDich = 0;
     if (bay) {
       canh.remove(bay.vien);
@@ -1740,6 +1747,7 @@ async function batDau() {
     dungDay();
     dich = null;
     amThanh.phat('nhac-len');
+    void napGocAnh().catch(() => {});
     goc.classList.add('mo-khay');
     xaBay = 9.2;
     bay = new BayDo({
@@ -1780,8 +1788,13 @@ async function batDau() {
   let sauThay = () => {};
   const luong = new LuongHoa({ tt: () => tt, mua: () => buoi() === 'mua', maMoi, daDoi: () => ghi(), bao });
   canh.add(luong.nhom);
+  let doVuon: DoVuon | null = null;
   const moVuon = () => {
     dungDay();
+    if (!doVuon) {
+      doVuon = new DoVuon();
+      canh.add(doVuon.nhom);
+    }
     dich = null;
     loTrinh = [];
     yaw = Math.round(yaw / 6.2832) * 6.2832;
@@ -1801,6 +1814,14 @@ async function batDau() {
         nguoi.dien('tuoi_hoa', 1.6);
         tuoiCon = 1.6;
       },
+      lam: (viec, c, mau, H) => {
+        const { x, z } = choCay(c);
+        xoayToi = Math.atan2(x - vt.x, z - vt.z);
+        tuoiCon = 0;
+        nguoi.dien('tuoi_hoa', viec === 'gieo' ? 1.2 : 0.9);
+        if (viec === 'gieo') doVuon?.gieo(x, z, mau);
+        else doVuon?.cat(x, z, H, luong.hinh(c.loai, mau, 3), luong.vatLieu, yaw);
+      },
       chup: (k, f) =>
         mayChup.chup(
           k,
@@ -1815,6 +1836,7 @@ async function batDau() {
     lopMan.replaceChildren(bay.goc);
   };
   let tuoiCon = 0;
+  let gocAnh: GocAnh | null = null;
   const xemBo = (i: number) => {
     dungDay();
     dich = null;
@@ -1824,6 +1846,65 @@ async function batDau() {
     goc.classList.add('mo-khay');
     void phongBo.xem(i);
     lopMan.replaceChildren(phongBo.the(i, { dong, chon: xemBo }));
+  };
+  // ---------- Góc chụp ảnh: tệp riêng, tải khi lên lầu, mở màn bày đồ hoặc lúc bấm ----------
+  let maGocAnh: Promise<typeof import('./goc-anh')> | null = null;
+  const taiGocAnh = async () => {
+    const q = await import('./goc-anh');
+    xuongGocAnh.dung = q.dungGocAnh;
+    xepLai();
+    for (const m of tt.nha3.mon) if (m.id === 'goc-anh' && doNha.nhom.has(m.i)) raiAnh(doNha.nhom.get(m.i)!);
+    return q;
+  };
+  const napGocAnh = () => (maGocAnh ??= taiGocAnh());
+  const moGocAnh = async (m: Mon3) => {
+    dungDay();
+    raNgam();
+    const q = await napGocAnh().catch(() => {
+      maGocAnh = null;
+      return null;
+    });
+    if (!q || bay || phoi || soi || sk || lopMan.childElementCount || gocAnh?.mo) return;
+    amThanh.phat('nhac-len');
+    goc.classList.add('mo-khay');
+    quayYaw = yaw + gocGon(m.a - yaw);
+    yawCho = troiYaw = 0;
+    gocAnh = new q.GocAnh({
+      mon: m,
+      san: m.tang ? SAN2 : SAN,
+      tt: () => tt,
+      daDoi: () => ghi(),
+      maMoi,
+      bao,
+      dong,
+      moSo: (i) => {
+        dong();
+        denTrang(trangSan.length + i);
+        mo('so');
+      },
+      nhom: () => doNha.nhom.get(m.i),
+      doTrong: () => tt.nha3.mon.flatMap((q) => (doNha.nhom.has(q.i) ? [[q, doNha.nhom.get(q.i)!] as [Mon3, T.Group]] : [])),
+      xepLai,
+      nguoi,
+      ve,
+      canh,
+      khung: goc,
+      lop: lopMan,
+      den: denNguoi,
+      vt,
+      di: (x, z) => {
+        dich = timDuong(x, z);
+        ket = 0;
+      },
+      dangDi: () => !!dich,
+      xoay: (a) => {
+        xoayToi = a;
+      },
+      ngoi: (x, y, z, a) => ngoiVao(-4, x, y, z, a, 2),
+      dungDay,
+      dangNgoi: () => (ngoiO ? (ngoiO.pha === 'ngoi' ? Math.max(0.03, ngoiO.k) : 0.03) : 0),
+    });
+    lopMan.replaceChildren(gocAnh.goc);
   };
   let oSo: HTMLElement | null = null;
   const hienSo = (co: boolean) => {
@@ -1914,6 +1995,7 @@ async function batDau() {
           nutDang = '';
         },
       };
+    if (m.id === 'goc-anh') return { hinh: 'anh', ten: 'Chụp ảnh', viec: () => void moGocAnh(m) };
     if (m.id === 'tu-quan-ao') return { hinh: 'ao', ten: 'Mở tủ đồ', viec: () => mo('tu') };
     if (m.id === 'ban-trang-diem') return { hinh: 'son', ten: 'Trang điểm', viec: () => mo('guong') };
     if (m.id.startsWith('den-') || m.id === 'day-den' || m.id === 'lo-suoi')
@@ -1981,7 +2063,7 @@ async function batDau() {
     for (const m of tt.nha3.mon) {
       const l = doNha.loai(m);
       if (!l || (m.tang ?? 0) !== tang || doNha.nhom.get(m.i)?.userData.phong !== p || m.id === 'day-den') continue;
-      const d = Math.hypot(m.x - vt.x, m.z - vt.z) - Math.max(l.w, l.d) * 0.4 - (m.id === 'cuon-so' ? 0.35 : m.id === 'lo-hoa' && tt.gio.length ? 0.45 : 0);
+      const d = Math.hypot(m.x - vt.x, m.z - vt.z) - Math.max(l.w, l.d) * 0.4 - (m.id === 'cuon-so' ? 0.35 : m.id === 'goc-anh' ? 0.3 : m.id === 'lo-hoa' && tt.gio.length ? 0.45 : 0);
       if (d < 0.62 && d < g && viecMon(m)) {
         g = d;
         r = m;
@@ -2446,6 +2528,7 @@ async function batDau() {
       })
       .catch(() => {});
   };
+  viecRanh.push(() => void napGocAnh().catch(() => {}));
   const hangKhay: T.Mesh[] = [],
     raiKhay = (g: T.Object3D) => {
       const co = new Set<T.Material>();
@@ -2601,6 +2684,7 @@ async function batDau() {
         }
       }
     }
+    if (doVuon && !sk) doVuon.cap(dt, nguoi.tay('hand_R'), gocNguoi);
     const ban = !!(soi || bay || phoi || lopMan.childElementCount);
     if (!!soi !== diemSoi) {
       diemSoi = !!soi;
@@ -2872,7 +2956,7 @@ async function batDau() {
       cao,
       may: may.position,
       gan: vatNhin,
-      soi: !!soi,
+      soi: !!soi || !!gocAnh?.mo,
       ngoi: dungCho,
       ngoiHuong: ngoiO?.huong,
     });
@@ -3151,6 +3235,11 @@ async function batDau() {
         denNguoi.target.position.copy(c);
         denNguoi.intensity = 0;
       }
+      if (gocAnh) {
+        gocAnh.cap(dt, may, nhin);
+        may.lookAt(nhin);
+        if (gocAnh.het) gocAnh = null;
+      }
       if (xem && xem.length >= 6) {
         may.position.set(xem[0], xem[1], xem[2]);
         may.lookAt(xem[3], xem[4], xem[5]);
@@ -3324,10 +3413,12 @@ async function batDau() {
         hienNut(dsN);
       }
       ganXa.cap(vt.x, vt.z, !!o, dem < 2);
+      gocAnh?.chup();
       nang.shadow.needsUpdate = true;
       ve.render(canh, may);
     }
     if (dem === 420) napPhongHoa();
+    if (tang && !maGocAnh && dem > 90) void napGocAnh().catch(() => {});
     if (dem % 3 === 0) {
       if (hangAnh.length) ve.initTexture(hangAnh.shift()!);
       else if (hangDich.length) ve.compile(hangDich.shift()!, may, canh);

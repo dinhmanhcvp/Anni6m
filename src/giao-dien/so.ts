@@ -178,6 +178,10 @@ async function nhanAnh(f: File): Promise<{ ma: string; tl: number } | null> {
 
 type DungCu = 'anh' | 'chu' | 'sticker' | 'bang' | 'hoa' | 'but' | 'nen';
 let trangNho = 0; // mở lại đúng trang đang xem dở
+/** Lần mở sổ tới sẽ mở thẳng trang này. */
+export const denTrang = (i: number) => {
+  trangNho = i;
+};
 
 export function moSo(noi: NoiSo): HTMLElement {
   const so = () => noi.tt().so;

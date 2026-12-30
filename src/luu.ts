@@ -6,7 +6,7 @@
 import lz from 'lz-string';
 import { cacPhong } from './du-lieu/phong';
 import type { Manh, Net, Trang } from './du-lieu/so';
-import { nha3Cu, SO_MON_CU, nha3MacDinh } from './du-lieu/nha-3d';
+import { nha3Cu, SO_MON_CU, nha3MacDinh, themGocAnh } from './du-lieu/nha-3d';
 
 export const PHIEN_BAN = 1;
 export interface Mon {
@@ -104,6 +104,7 @@ export interface HoaCat {
 export interface Nha3 {
   /** Đã theo căn nhà hai tầng. */ hai?: 1;
   /** Kiểu mặt ngoài. */ kieu?: string;
+  /** Đã xét chỗ kê góc chụp ảnh. */ gocAnh?: 1;
   mon: Mon3[];
   vo: Record<string, { tuong: string; san: string }>;
 }
@@ -293,6 +294,8 @@ function docNha3(v: unknown): Nha3 {
   if (v.hai) {
     r.hai = 1;
     for (const m of r.mon) if (m.id === 'meo' && m.mau === '#ffffff') m.mau = '#f3c3bd';
+    if (v.gocAnh) r.gocAnh = 1;
+    themGocAnh(r);
     return r;
   }
   // bản lưu của căn nhà một tầng: chưa dời món nào thì nhận cách bày mới; dời rồi thì phòng ngủ cũ chuyển lên phòng ngủ to ở tầng trên, giãn theo cỡ phòng
@@ -314,6 +317,7 @@ function docNha3(v: unknown): Nha3 {
     } else if (m.id === 'meo') m.mau = '#f3c3bd';
   r.mon.push(...g.mon.filter((m) => m.tang && m.x < -3.4));
   r.hai = 1;
+  themGocAnh(r);
   return r;
 }
 

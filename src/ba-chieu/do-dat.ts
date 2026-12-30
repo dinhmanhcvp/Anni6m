@@ -32,6 +32,7 @@ const DEN: Record<string, { p: [number, number, number]; mau: string; luc: numbe
   'den-nam': { p: [0, 0.2, 0.1], mau: '#ffc27a', luc: 2.4, xa: 4 },
   'lo-suoi': { p: [0, 0.45, 0.5], mau: '#ff9d55', luc: 2.7, xa: 4.6 },
   'day-den': { p: [0, -0.2, 0.5], mau: '#ffd79a', luc: 1.6, xa: 3.6 },
+  'goc-anh': { p: [0, 1.55, 0.35], mau: '#ffd39a', luc: 2.4, xa: 4 },
 };
 /** Đèn theo dáng: đèn mây và đèn tua rua có bóng ở giữa. */
 const denCua = (m: Mon3) => (m.id === 'den-cay' && m.kieu ? { ...DEN['den-cay'], p: [0, 1.32, 0] as [number, number, number] } : DEN[m.id]);
@@ -58,7 +59,7 @@ function chatBong(tron: boolean, le: number, dam: number): T.ShaderMaterial {
   }
   return m;
 }
-const tamBong = (w: number, d: number, tron: boolean, le: number, dam: number) => {
+export const tamBong = (w: number, d: number, tron: boolean, le: number, dam: number) => {
   const o = new T.Mesh(PHANG, chatBong(tron, le, dam));
   o.scale.set(w + le * 2, d + le * 2, 1);
   o.name = 'bong';
@@ -101,7 +102,10 @@ function loCam(mau: string, hoa: HoaCat[]): T.Group {
   g.userData.chung = true;
   return g;
 }
+/** Góc chụp ảnh nằm ở tệp riêng, tải sau (`goc-anh.ts`); chưa tải thì chỗ đó còn trống. */
+export const xuongGocAnh: { dung?: (kieu: number) => T.Group } = {};
 export function dungMon(id: string, mau: string, hat = 0, kieu = 0, chat = 0): T.Group {
+  if (id === 'goc-anh') return xuongGocAnh.dung?.(kieu) ?? new T.Group();
   const q = DANG_GLB[`${id}#${kieu}`],
     m = MON_GLB[id];
   let g: T.Group;
@@ -211,6 +215,16 @@ function bongChan(ph = phong3, san = SAN): T.Mesh {
   return m;
 }
 
+/** Góc chụp ảnh chỉ chắn ở rèm, tủ máy và ghế đôn; khoảng giữa để đứng vào chụp. */
+const vatGocAnh = (m: Mon3): Vat[] => {
+  const c = Math.cos(m.a),
+    s = Math.sin(m.a);
+  return [
+    { x: 0, z: -0.42, w: 1.5, d: 0.12, a: m.a },
+    { x: -0.6, z: 0.2, w: 0.38, d: 0.3, a: m.a },
+    { x: 0.45, z: -0.1, w: 0, d: 0, a: 0, r: 0.17 },
+  ].map((v) => ({ ...v, x: m.x + (v.x * c + v.z * s) * m.co, z: m.z + (-v.x * s + v.z * c) * m.co, w: v.w * m.co, d: v.d * m.co, ...(v.r ? { r: v.r * m.co } : {}) }));
+};
 const sanMon = (m: Mon3) => (m.tang ? SAN2 : SAN);
 export class DoNha {
   readonly goc = new T.Group();
@@ -248,7 +262,7 @@ export class DoNha {
       const l = this.loai(m);
       if (!l) continue;
       con.add(m.i);
-      const kh = `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${m.hoa && !m.kieu ? JSON.stringify(m.hoa) : ''}${canDang(m) && coDang() ? 'x' : ''}`;
+      const kh = `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${m.hoa && !m.kieu ? JSON.stringify(m.hoa) : ''}${canDang(m) && coDang() ? 'x' : ''}${m.id === 'goc-anh' && xuongGocAnh.dung ? 'g' : ''}`;
       let g = this.nhom.get(m.i);
       if (!g || this.hinh.get(m.i) !== kh) {
         if (g) this.bo(g);
@@ -257,7 +271,9 @@ export class DoNha {
         gomBong(g, 0.022);
         g.userData.i = m.i;
         if (m.id === 'lo-suoi') g.add(lua());
-        if (l.be === 'san' || l.be === 'nho') {
+        if (m.id === 'goc-anh') {
+          /* bóng chân đã có sẵn trong hình */
+        } else if (l.be === 'san' || l.be === 'nho') {
           const san = l.be === 'san',
             o = san ? tamBong(l.w * 0.94, l.d * 0.94, !!l.tron, 0.2, 0.62) : tamBong(l.w * 0.8, l.d * 0.8, l.w === l.d, 0.045, 0.5);
           o.rotation.x = -Math.PI / 2;
@@ -284,7 +300,8 @@ export class DoNha {
         this.goc.add(g);
       }
       this.xep(m, g);
-      if (l.be === 'san')
+      if (m.id === 'goc-anh') (m.tang ? this.vatTren : this.vat).push(...vatGocAnh(m));
+      else if (l.be === 'san')
         (m.tang ? this.vatTren : this.vat).push(
           l.tron ? { x: m.x, z: m.z, w: 0, d: 0, a: 0, r: (l.w / 2) * m.co * 0.94 } : { x: m.x, z: m.z, w: l.w * m.co, d: l.d * m.co, a: m.a },
         );
@@ -372,6 +389,10 @@ export class DoNha {
       else if (m.id === 'den-cay' && m.kieu) them(0, 1.36, 0, 0.66, '#ffc27a', 0.5);
       else if (m.id === 'den-cay') them(0.29, 1.36, 0.21, 0.62, '#ffc27a', 0.5);
       else if (m.id === 'den-nam') them(0, 0.15, 0.06, 0.42, '#ffb978', 0.5);
+      else if (m.id === 'goc-anh') {
+        for (const x of [-0.7, 0.7]) them(x, 1.508, -0.31, 0.34, '#ffcf8f', 0.45);
+        for (let i = 0; i < 8; i++) them((i / 7 - 0.5) * 1.36, 1.722, -0.35, 0.11, '#ffcf85', 0.4);
+      }
       else them(0, 0.42, 0.3, 0.85, '#ff9a55', 0.42);
     }
     return r;
