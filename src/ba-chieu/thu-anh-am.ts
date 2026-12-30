@@ -60,7 +60,7 @@ export class ThuAnhAm {
     // sàn: khuất sáng sát tường, ánh hắt chạy viền chân tường
     const g = matNuong(-RX - 0.18, RX + 0.18, -RZ - 0.15, RZ + 0.15, SAN + 0.002, 0.16, (x, z) => {
       const d = Math.min(RX - Math.abs(x), RZ + z);
-      return [0.72 + 0.28 * muot(Math.pow(muot(d / 0.9), 0.6)), 0.13 + 0.3 * Math.exp(-Math.max(0, d) * 1.7)];
+      return [0.72 + 0.28 * muot(Math.pow(muot(d / 0.9), 0.6)), 0.21 + 0.3 * Math.exp(-Math.max(0, d) * 1.7)];
     });
     {
       const p = g.getAttribute('position'),
@@ -95,7 +95,7 @@ export class ThuAnhAm {
       y = g.position.y + (s ? 0.026 : 0.004),
       v = VET_MON[m.id] ?? 0,
       p = g.position;
-    this.chan.bong(p.x, y, p.z, m.a, l.w * m.co * (s ? 0.92 : 0.8), l.d * m.co * (s ? 0.92 : 0.8), !!l.tron, s ? 0.3 : 0.06, s ? (v ? 0.5 : 0.62) : 0.5);
+    this.chan.bong(p.x, y, p.z, m.a, l.w * m.co * (s ? 0.92 : 0.8), l.d * m.co * (s ? 0.92 : 0.8), !!l.tron, s ? 0.3 : 0.06, s ? (v ? 0.46 : 0.54) : 0.5);
     if (v) this.chan.vet(p.x, y, p.z, m.a, l.w * m.co * 0.96, l.d * m.co * 0.94, 0.7, v * 1.35);
     const co = Math.cos(m.a) * m.co,
       si = Math.sin(m.a) * m.co;
