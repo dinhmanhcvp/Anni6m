@@ -706,11 +706,11 @@ export class BayDo {
             h(
               'div',
               { class: 'tt-o' },
+              ...this.boKhach(ca),
               ...boPhoi.map((b) => {
                 const dang = dich.every((p) => Object.entries(b.khe).every(([k, v]) => dangChon(n, p, k) === v));
                 return this.oBo(b.ten, b.dai, dang, () => this.sua(() => dich.forEach((p) => apBo(n, p, b, this.monO(p)))));
               }),
-              ...this.boKhach(ca),
               this.oBo('Như ban đầu', ['#f7cfae', '#fbeeda', '#d99e6c', '#fff8ec'], dich.every((p) => !n.trang?.[p]) && dich.every((p) => this.voGoc(p)), () =>
                 this.sua(() => {
                   const g = nha3MacDinh().vo;

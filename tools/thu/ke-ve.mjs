@@ -1,8 +1,9 @@
 // Kê từng lượt vẽ trong một khung hình, gom theo nhánh cảnh: node tools/thu/ke-ve.mjs <thư mục bản dựng> "query" [số khung] [số dòng]
-// Dùng máy vẽ rỗng nên nhanh; VE=chinh|bong chỉ kê một loại. CHI=1: kê từng lưới, không gom.
+// Dùng máy vẽ rỗng nên nhanh; VE=chinh|bong chỉ kê một loại. LUU=tệp bản lưu. CHI=1: kê từng lưới, không gom.
+import fs from 'fs';
 import { moGame } from './may-gia.mjs';
 const [, , dist, q = '', kh = '260', dong = '60'] = process.argv;
-const m = await moGame({ dist, query: 'thu&cam&' + q }), t = m.thu();
+const m = await moGame({ dist, query: 'thu&cam&' + q, kho: process.env.LUU ? { 'anni6m.tien-trinh': fs.readFileSync(process.env.LUU, 'utf8') } : {} }); await m.toi(() => m.thu(), 1500); const t = m.thu();
 await m.chay(+kh);
 let ds = [];
 const tg = (o, g) => { const n = g.index ? g.index.count : g.getAttribute('position')?.count ?? 0, r = g.drawRange; return (Math.min(n, r.count) / 3) * (o.isInstancedMesh ? o.count : 1); };
