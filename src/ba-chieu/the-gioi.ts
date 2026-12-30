@@ -2466,7 +2466,7 @@ async function batDau() {
     for (const m of tt.nha3.mon) {
       const l = doNha.loai(m);
       if (!l || (m.tang ?? 0) !== tang || doNha.nhom.get(m.i)?.userData.phong !== p || m.id === 'day-den') continue;
-      const d = Math.hypot(m.x - vt.x, m.z - vt.z) - Math.max(l.w, l.d) * 0.4 - (m.id === 'cuon-so' ? 0.35 : m.id === 'goc-anh' ? 0.3 : m.id === 'banh-kem' ? 0.4 : m.id === 'khung-anh' ? -0.25 : m.id === 'lo-hoa' && tt.gio.length ? 0.45 : 0);
+      const d = Math.hypot(m.x - vt.x, m.z - vt.z) - Math.max(l.w, l.d) * 0.4 - (m.id === 'cuon-so' ? 0.35 : m.id === 'goc-anh' ? 0.3 : m.id === 'banh-kem' ? 0.4 : m.id === 'khung-anh' ? -0.25 : m.id === 'ghe-ban' ? -0.2 : m.id === 'lo-hoa' && tt.gio.length ? 0.45 : 0);
       if (d < 0.62 && d < g && viecMon(m)) {
         g = d;
         r = m;
