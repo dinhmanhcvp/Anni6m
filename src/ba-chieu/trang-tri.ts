@@ -347,6 +347,8 @@ export class TrangTri {
       this.bongThap(t, kieu === 'khong');
       if (goc) continue;
       const g = c?.glb ? hinhOp(c, t, sac) : nanOp(kieu, t, sac).ra({ do: false });
+      // tên riêng để lúc đổi kiểu nhà không bị tô lại như cửa chớp
+      for (const o of g.children) o.name = 'op-' + o.name;
       t.nhom.add(g);
       g.updateMatrixWorld(true);
       this.op.set(t, g);
