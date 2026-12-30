@@ -95,8 +95,10 @@ function themBong(m: T.Mesh, o: number, p: number[], ix: number[]) {
     q.setIndex(g.index);
     g = q;
   }
-  const r = rut(g, o, false, m.matrixWorld),
-    a = p.length / 3,
+  let r = rut(g, o, false, m.matrixWorld);
+  // món mảnh (vòng đèn, chân ghế) mà gộp thô quá thì mất bóng: làm lại mịn hơn
+  if (soTG(r) < soTG(g) * 0.35 && soTG(g) < 9000) r = rut(g, Math.min(o, 0.024), false, m.matrixWorld);
+  const a = p.length / 3,
     q = r.getAttribute('position').array,
     l = r.index!.array,
     lat = m.matrixWorld.determinant() < 0,
