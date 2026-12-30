@@ -20,6 +20,7 @@ const nua = Math.PI / 2,
   GO = '#a9714c';
 import { dungBanCong, dungBep, dungThang, lanCanThang } from './bep';
 import { LO_MOI } from './nha-moi';
+import { RemCua, thanhRem } from './rem-cua';
 import { cuaTren, cuaTrong, phong3, phongTren, THANG } from '../du-lieu/nha-3d';
 const VO = { khach: 'giay:hoa-hong', bep: 'giay:la', doc: 'giay:la', ngu: 'giay:hoa-xanh', hoa: 'giay:soc', thay: 'giay:cuoi' } as const;
 interface Lo {
@@ -216,6 +217,7 @@ export function dungNha(moi = false) {
   tren.visible = false;
   let cha = goc,
     dsT = tuong;
+  const cacRem: RemCua[] = [];
   const dung = (at: V3, xoay: number, dai: number, los: Lo[], ten: string, phong: keyof typeof VO = 'khach', kieu: 'ngoai' | 'trong' | 'thong' = 'ngoai') => {
     const ma = `tang${cha === goc ? 1 : 2}_tuong_${ten}_${phong}`,
       doi = moi && kieu === 'ngoai';
@@ -279,6 +281,7 @@ export function dungNha(moi = false) {
     // góc khuất hơi tối
     for (const s of [-1, 1]) k.them(new T.PlaneGeometry(0.001, 0.001), { at: [s * L, 1, 0.004] });
     // khung cửa, cửa sổ
+    const coRem: Lo[] = [];
     for (const l of los) {
       const cua = l.y < 0.1;
       for (const z of kieu === 'ngoai' && !moi ? [0, -DAY - 0.028] : [0]) k.tam(hinhCo(l, 0.09, -0.004), 0.032, { at: [0, 0, z], mau: '#fffaf0', vat: 0.009 });
@@ -299,7 +302,10 @@ export function dungNha(moi = false) {
         k.hop(l.w + 0.26, 0.045, 0.16, { at: [l.x, l.y - 0.03, 0.06], mau: '#fffaf0', bo: 0.018, seg: 3 });
         k.hop(l.w + 0.22, 0.03, 0.05, { at: [l.x, l.y - 0.066, 0.02], mau: KEM, bo: 0.012 });
         if (!moi) cuaSoNgoai(k, l, ten);
-        if (ten !== 'nam') rem(k, l);
+        if (ten !== 'nam') {
+          thanhRem(k, l);
+          coRem.push(l);
+        }
       }
     }
     if (!moi && kieu === 'ngoai' && (ten === 'dong' || ten === 'tay')) for (const s of [-1, 1]) gocDa(k, s * (L + DAY), ten);
@@ -310,6 +316,7 @@ export function dungNha(moi = false) {
     n.rotation.y = xoay;
     n.name = 'tuong-' + ten;
     cha.add(n);
+    coRem.forEach((l, i) => cacRem.push(new RemCua(`${phong}-${ten}${i || ''}`, l, n, cha === goc ? 0 : 1)));
     dsT.push({
       nhom: n,
       ra: [-Math.sin(xoay), 0, -Math.cos(xoay)],
@@ -896,7 +903,7 @@ export function dungNha(moi = false) {
   }
 
   mai.position.y = SAN2 - SAN;
-  return { goc, tuong, tren, tuongTren, thang, bep, mai, hien, canhCua, san };
+  return { goc, tuong, tren, tuongTren, thang, bep, mai, hien, canhCua, san, cacRem };
 }
 
 /** Một viên ngói vảy, bầu ở đuôi. */
@@ -1064,72 +1071,6 @@ function cuaSoNgoai(k: Khoi, l: Lo, ten: string) {
       k.nhom({ at: [0, l.h + 0.1, 0.06], xoay: [nua, 0, 0] }, () => hoaNho(k, 0.06, '#e9a59a'));
     }
   });
-}
-/** Rèm hai bên, buộc nơ, viền hoa. */
-function rem(k: Khoi, l: Lo) {
-  const y1 = l.y + l.h + 0.17,
-    W = l.w / 2 + 0.34;
-  k.ong(
-    [
-      [l.x - W - 0.06, y1, 0.13],
-      [l.x + W + 0.06, y1, 0.13],
-    ],
-    0.016,
-    { mau: GO, vl: 'go', doan: 1, seg: 12 },
-  );
-  for (const s of [-1, 1]) {
-    k.cau(0.035, { at: [l.x + s * (W + 0.08), y1, 0.13], mau: VANG, vl: 'kim' });
-    k.ong(
-      [
-        [l.x + s * (W - 0.06), y1, 0],
-        [l.x + s * (W - 0.06), y1, 0.13],
-      ],
-      0.009,
-      { mau: VANG, vl: 'kim', doan: 1 },
-    );
-    const y0 = 0.06,
-      H = y1 - y0 - 0.02,
-      n = 6,
-      yB = 0.42;
-    const f = (u: number, v: number): V3 => {
-      const t = 1 - v,
-        that = Math.exp(-(((t - (1 - yB)) / 0.16) ** 2)),
-        xoe = 0.2 + 0.26 * (1 - Math.min(1, t / (1 - yB))) * (t < 1 - yB ? 1 : 0) + (t > 1 - yB ? 0.1 * ((t - 1 + yB) / yB) : 0);
-      const w = (t < 1 - yB ? 0.46 - 0.26 * Math.pow(t / (1 - yB), 1.6) : xoe) * (1 - that * 0.1);
-      const x = W + 0.02 - u * w;
-      return [l.x + s * x, y0 + v * H, 0.115 + Math.sin(u * n * nua * 4) * 0.026 * (0.7 + 0.3 * t) + 0.012 * Math.sin(u * 9 + v * 5)];
-    };
-    k.them(matCong(s > 0 ? f : (u, v) => f(1 - u, v), 48, 26), { mau: '#fff8ec', vl: 'rem', uv: false });
-    const vien: V3[] = [];
-    for (let i = 0; i <= 14; i++) {
-      const p = f(0.985, i / 14);
-      vien.push([p[0], p[1], p[2] + 0.012]);
-    }
-    for (let i = 1; i < 14; i++) {
-      hoaNho(k, 0.02, i % 2 ? '#e58a8f' : '#f6c9bd', { at: vien[i], xoay: [nua, 0, 0] });
-      k.them(phien(0.034, 0.018, 0.3), { at: [vien[i][0] - s * 0.012, vien[i][1] - 0.02, vien[i][2]], xoay: [0, 0, i % 2 ? 2 : -2], mau: '#8fae7e', vl: 'la' });
-    }
-    const b = f(0.5, yB);
-    k.ong(
-      [
-        [b[0] - 0.13, b[1] + 0.01, 0.1],
-        [b[0], b[1], 0.16],
-        [b[0] + 0.13, b[1] + 0.01, 0.1],
-      ],
-      0.022,
-      { mau: '#d9697e', vl: 'vai', dep: 0.4 },
-    );
-    no(k, [b[0], b[1], 0.17], 0.085, '#d9697e');
-    for (let i = 0; i < 7; i++)
-      k.tien(
-        [
-          [0.02, -0.004],
-          [0.026, 0],
-          [0.02, 0.004],
-        ],
-        { at: [f(i / 6, 1)[0], y1 - 0.004, 0.13], xoay: [0, 0, nua], mau: VANG, vl: 'kim', seg: 12 },
-      );
-  }
 }
 /** Nơ ruy băng. */
 export function no(k: Khoi, at: V3, r: number, mau: string, xoay: V3 = [0, 0, 0]) {

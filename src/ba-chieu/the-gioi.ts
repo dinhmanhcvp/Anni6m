@@ -41,6 +41,8 @@ import { canhDao } from './la-cay';
 import { caoTiem, TiemHoa, trongTiem, kinhTiem } from './tiem-hoa';
 import { coGlb, gopGlb, napGlb, saoGlb } from './kho-glb';
 import { NguoiMoi } from './nguoi-glb';
+import { CacRem, type RemCua } from './rem-cua';
+import { DoSong } from './do-song';
 import { QuangDen } from './quang';
 import { dan, gocGon, LoXo } from './chuyen-dong';
 import { manNen, nangNguoi } from './sac-nguoi';
@@ -318,6 +320,16 @@ async function batDau() {
     tren.intensity = b.moi * (1 + 0.35 * trong) + (ph0() === 'thay' ? 0.75 * uTroi.sao.value : 0);
     canh.environmentIntensity = T.MathUtils.lerp(0.32, 0.14 + 0.1 * trong, uTroi.sao.value);
     hat.intensity = 0.28 + 0.4 * trong;
+    {
+      // khép rèm ban ngày: phòng dịu và ấm hơn một chút
+      const q = cacRem.diu * trong * (1 - uTroi.sao.value);
+      nang.intensity *= 1 - 0.34 * q;
+      nang.color.lerp(mTam.set('#ffc98a'), 0.4 * q);
+      tren.intensity *= 1 - 0.3 * q;
+      canh.environmentIntensity *= 1 - 0.25 * q;
+      hat.intensity *= 1 + 0.25 * q;
+      hat.color.set('#ffe9d8').lerp(mTam.set('#ffbd80'), 0.75 * q);
+    }
   };
 
   // ---------- Dựng cảnh ----------
@@ -333,6 +345,7 @@ async function batDau() {
   const denVuon3 = nhaMoi ? nhaMoi.den() : DEN_VUON.slice(1),
     denSan = nhaMoi ? [[1.35, 3.5, 2.5] as [number, number, number], ...nhaMoi.den()] : DEN_VUON;
   canh.add(nha.goc, nha.tren, vuon);
+  const cacRem = new CacRem(nha.cacRem, () => tt.nha3.rem);
   const canhXa = dungCanhXa(uTroi);
   canh.add(canhXa);
   const namTren = nha.tuongTren.find((u) => u.phong === 'thay' && u.ra[2] > 0.5)!.nhom,
@@ -350,6 +363,7 @@ async function batDau() {
   const ganXa = new GanXa();
   const doNha = new DoNha(() => tt, [...nha.tuong, ...nha.tuongTren]);
   canh.add(doNha.goc);
+  const doSong = new DoSong(doNha.nhom, (i) => doNha.tim(i));
   const vatNen: Vat[] = [],
     vat: Vat[] = [];
   const N = Math.PI / 2;
@@ -1058,6 +1072,7 @@ async function batDau() {
         else if (/^(la-|hoa-|mep-)/.test(o.name)) ganXa.themCay(o, 0.45);
       }
     });
+    cacRem.treo();
     for (const g of [vuon, canhXa, ...khoi.filter((g) => g !== nha.canhCua)]) dungYen(g);
     for (const c of [...thay.nhom.children])
       if (c !== thay.gia) {
@@ -1914,6 +1929,27 @@ async function batDau() {
           nutDang = '';
         },
       };
+    if (m.id === 'banh-kem')
+      return {
+        hinh: m.tat ? 'dem' : 'gio',
+        ten: m.tat ? 'Thắp nến' : 'Thổi nến',
+        viec: () => {
+          xoayToi = Math.atan2(m.x - vt.x, m.z - vt.z);
+          nutDang = '';
+          if (m.tat) {
+            batTat();
+            return;
+          }
+          nguoi.cuoi(3.2);
+          amThanh.phat('thoi');
+          setTimeout(() => {
+            m.tat = 1;
+            doNha.xep(m);
+            nutDang = '';
+            ghi();
+          }, 380);
+        },
+      };
     if (m.id === 'tu-quan-ao') return { hinh: 'ao', ten: 'Mở tủ đồ', viec: () => mo('tu') };
     if (m.id === 'ban-trang-diem') return { hinh: 'son', ten: 'Trang điểm', viec: () => mo('guong') };
     if (m.id.startsWith('den-') || m.id === 'day-den' || m.id === 'lo-suoi')
@@ -1946,6 +1982,23 @@ async function batDau() {
     while (o && o.userData.i === undefined) o = o.parent;
     return o ? doNha.tim(o.userData.i) : undefined;
   };
+  /** Khép hoặc vén rèm một cửa sổ, nhớ vào bản lưu. */
+  const keoRem = (r: RemCua) => {
+    const ds = (tt.nha3.rem ??= []),
+      i = ds.indexOf(r.ma);
+    if (i >= 0) ds.splice(i, 1);
+    else ds.push(r.ma);
+    if (!ds.length) delete tt.nha3.rem;
+    xoayToi = Math.atan2(r.cho.x - vt.x, r.cho.z - vt.z);
+    amThanh.phat('keo-rem');
+    nutDang = '';
+    ghi();
+  };
+  const viecRem = () => {
+    if (noc || ngoiO || !phongTai(vt.x, vt.z, tang)) return [];
+    const r = cacRem.gan(vt.x, vt.z, tang, ph0());
+    return r ? [{ hinh: 'rem', ten: r.dich ? 'Vén rèm' : 'Khép rèm', viec: () => keoRem(r) }] : [];
+  };
   const chamMon = (): boolean => {
     if (noc || !phongTai(vt.x, vt.z, tang)) return false;
     if (phongTai(vt.x, vt.z, tang)!.id === 'hoa') {
@@ -1960,7 +2013,19 @@ async function batDau() {
       true,
     )[0];
     const m = c && gocMon(c.object),
-      v = m && viecMon(m);
+      v = m && viecMon(m),
+      re = cacRem.cham(tia.ray, tang, phongTai(vt.x, vt.z, tang)!.id);
+    if (re && (!c || re.d < c.distance)) {
+      if (Math.hypot(re.r.cho.x - vt.x, re.r.cho.z - vt.z) < 2.1) keoRem(re.r);
+      else {
+        dungDay();
+        dich = timDuong(re.r.cho.x, re.r.cho.z);
+        ket = 0;
+        if (dich) henNgoi = () => keoRem(re.r);
+        else keoRem(re.r);
+      }
+      return true;
+    }
     if (!m || !v) return false;
     if (Math.hypot(m.x - vt.x, m.z - vt.z) < 1.9) {
       v.viec();
@@ -1981,7 +2046,7 @@ async function batDau() {
     for (const m of tt.nha3.mon) {
       const l = doNha.loai(m);
       if (!l || (m.tang ?? 0) !== tang || doNha.nhom.get(m.i)?.userData.phong !== p || m.id === 'day-den') continue;
-      const d = Math.hypot(m.x - vt.x, m.z - vt.z) - Math.max(l.w, l.d) * 0.4 - (m.id === 'cuon-so' ? 0.35 : m.id === 'lo-hoa' && tt.gio.length ? 0.45 : 0);
+      const d = Math.hypot(m.x - vt.x, m.z - vt.z) - Math.max(l.w, l.d) * 0.4 - (m.id === 'cuon-so' ? 0.35 : m.id === 'banh-kem' ? 0.4 : m.id === 'lo-hoa' && tt.gio.length ? 0.45 : 0);
       if (d < 0.62 && d < g && viecMon(m)) {
         g = d;
         r = m;
@@ -2938,6 +3003,8 @@ async function batDau() {
         thay.soi(ph?.id === 'thay' && (phoi || muc < 3));
         thay.cap(dt);
       }
+      doSong.cap(dt, hatNhac);
+      cacRem.cap(dt, ph0(), (1 - uTroi.sao.value) * (buoi() === 'mua' ? 0.45 : 1));
       meo.cap(dt, { x: vt.x, z: vt.z, tang, trongNha: !!o && !leo, hien: !!o, nem: nemMeo(meo.tang) });
       for (const u of nha.tuong)
         u.nhom.visible = !!tang ? !u.trong : !(!o && u.trong && tuongAn > 0.9) && !(o && (u.ra[0] * hx + u.ra[2] * hz > 0.12 || che[u.phong]));
@@ -3320,7 +3387,7 @@ async function batDau() {
                       }
                     : null) ??
                   (!noc && !trongNha(vt.x, vt.z) && canhLuong(vt.x, vt.z, 1.1) ? { hinh: 'gieo', ten: 'Chăm luống hoa', viec: moVuon } : null));
-        const dsN = [...(ban || leo ? [] : viecKN()), ...(g ? [g] : []), ...ganMeo, ...phu].slice(0, 3);
+        const dsN = [...(ban || leo ? [] : viecKN()), ...(g ? [g] : []), ...ganMeo, ...phu, ...(ban || leo ? [] : viecRem())].slice(0, 3);
         hienNut(dsN);
       }
       ganXa.cap(vt.x, vt.z, !!o, dem < 2);

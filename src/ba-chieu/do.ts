@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { nan2 } from './do-ngu';
 import { nan3 } from './do-kieu';
+import { no } from './nha';
 import { bong, goi, Khoi, matCong, ngau, phien, tron, type V2, type V3 } from './khoi';
 
 const GO = '#b9835a',
@@ -1101,35 +1102,52 @@ export const nan: Record<string, Nan> = {
       k.cau(0.017, { at: [x, y - 0.045, z], co: [1, 1.45, 1], mau: '#ffd88f', vl: 'den', seg: 10 });
     }
   },
+  // đĩa, cần kim và nốt nhạc là phần cử động, xem do-song.ts
   'may-hat': (k, m) => {
+    const toi = tron(m, '#6b2f38', 0.28);
     k.hop(0.42, 0.13, 0.36, { at: [0, 0.085, 0], mau: m, bo: 0.03, vl: 'vai', seg: 3 });
     for (const x of [-1, 1]) for (const z of [-1, 1]) k.tru(0.016, 0.025, { at: [x * 0.16, 0, z * 0.13], mau: VANG, vl: 'kim' });
+    // nẹp da và góc vàng quanh thân vali
+    k.hop(0.424, 0.012, 0.364, { at: [0, 0.128, 0], mau: toi, bo: 0.005 });
+    for (const x of [-1, 1]) k.hop(0.03, 0.05, 0.03, { at: [x * 0.198, 0.045, 0.168], mau: VANG, vl: 'kim', bo: 0.012 });
     k.hop(0.39, 0.012, 0.33, { at: [0, 0.152, 0], mau: '#fbead2', bo: 0.006 });
-    k.tru(0.135, 0.01, { at: [-0.04, 0.157, 0], mau: '#473a38', vl: 'bong', seg: 36 });
-    for (const r of [0.06, 0.085, 0.11])
-      k.tien(
-        [
-          [r, 0.1675],
-          [r + 0.002, 0.1685],
-          [r + 0.004, 0.1675],
-        ],
-        { at: [-0.04, 0, 0], mau: '#6b5a56', seg: 32, vl: 'bong' },
-      );
-    k.tru(0.045, 0.003, { at: [-0.04, 0.167, 0], mau: '#e58a8f', seg: 20 });
-    k.cau(0.006, { at: [-0.04, 0.172, 0], mau: VANG, vl: 'kim', seg: 8 });
-    k.ong(
-      [
-        [0.15, 0.165, -0.11],
-        [0.15, 0.195, -0.11],
-        [0.13, 0.195, 0],
-        [0.06, 0.178, 0.06],
-      ],
-      0.006,
-      { mau: VANG, vl: 'kim', seg: 6 },
-    );
-    for (const z of [0.03, 0.09]) k.tru(0.014, 0.014, { at: [0.155, 0.157, z], mau: VANG, vl: 'kim', seg: 12 });
-    k.nhom({ at: [0, 0.155, -0.165], xoay: [-1.15, 0, 0] }, () => {
-      k.hop(0.42, 0.05, 0.34, { at: [0, 0.025, 0.17 - 0.34], mau: m, bo: 0.025, vl: 'vai' });
+    k.tru(0.146, 0.004, { at: [-0.04, 0.1575, 0], mau: '#e9cfae', seg: 40, bo: 0.002 });
+    // màng loa vải kem, hai núm vặn ở mặt trước
+    k.hop(0.2, 0.066, 0.006, { at: [-0.075, 0.076, 0.18], mau: '#fbead2', vl: 'may', bo: 0.003, hoaVan: 0.5 });
+    for (const [w, h, x, y] of [
+      [0.21, 0.006, -0.075, 0.11],
+      [0.21, 0.006, -0.075, 0.042],
+      [0.006, 0.07, -0.178, 0.076],
+      [0.006, 0.07, 0.028, 0.076],
+    ] as const)
+      k.hop(w, h, 0.01, { at: [x, y, 0.182], mau: VANG, vl: 'kim', bo: 0.002 });
+    for (const x of [0.075, 0.125]) {
+      k.tru(0.016, 0.014, { at: [x, 0.076, 0.178], xoay: [nua, 0, 0], mau: VANG, vl: 'kim', seg: 16 });
+      k.hop(0.0025, 0.012, 0.002, { at: [x, 0.083, 0.1925], mau: '#7a4f3a', bo: 0.001 });
+    }
+    // bệ cần kim, giá đỡ cần
+    k.tru(0.021, 0.012, { at: [0.148, 0.157, -0.115], mau: '#fffaf0', vl: 'bong', seg: 20 });
+    k.tru(0.009, 0.03, { at: [0.148, 0.166, -0.115], mau: VANG, vl: 'kim', seg: 12 });
+    k.tru(0.004, 0.022, { at: [0.158, 0.157, 0.03], mau: VANG, vl: 'kim', seg: 8 });
+    // nắp vali mở, lót hoa nhí, túi ruy băng cài một vỏ đĩa
+    k.nhom({ at: [0, 0.15, -0.168], xoay: [1.4, 0, 0] }, () => {
+      k.hop(0.42, 0.045, 0.32, { at: [0, 0, -0.16], mau: m, bo: 0.02, vl: 'vai', seg: 3 });
+      k.hop(0.37, 0.006, 0.27, { at: [0, 0.0225, -0.16], mau: '#fff3e2', bo: 0.003 });
+      for (let i = 0; i < 5; i++)
+        for (let j = 0; j < 4; j++)
+          hoaNho(k, 0.011, (i + j) % 2 ? tron(m, '#fff', 0.3) : '#f3cf8f', {
+            at: [-0.148 + i * 0.074 + (j % 2 ? 0.018 : -0.018), 0.027, -0.052 - j * 0.072],
+            n: 4,
+            nhuy: '#fffaf0',
+          });
+      // vỏ đĩa cài sau dải ruy băng
+      k.nhom({ at: [-0.075, 0.031, -0.135], xoay: [0, 0.08, 0] }, () => {
+        k.hop(0.15, 0.006, 0.15, { mau: '#f6d9cf', bo: 0.002 });
+        k.tru(0.05, 0.002, { at: [0, 0.003, 0], mau: '#fffaf0', seg: 28, bo: 0.001 });
+        hoaHong(k, 0.03, '#e58a8f', { at: [0, 0.006, 0] });
+      });
+      k.hop(0.38, 0.004, 0.022, { at: [0, 0.0385, -0.095], mau: toi, bo: 0.002 });
+      no(k, [0.105, 0.043, -0.095], 0.032, toi, [-nua, 0, 0]);
     });
   },
   'tu-thap': (k, m) => {
