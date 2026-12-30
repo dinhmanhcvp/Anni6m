@@ -8,13 +8,14 @@ import { napGlb } from './kho-glb';
 import { CHO_SK } from '../du-lieu/san-khau';
 import { canhDao } from './la-cay';
 import { LOP_BONG } from './nhe';
+import { NguoiDoi } from './man';
 
 export const SK_Z = 400;
 const PI = Math.PI,
   kep = T.MathUtils.clamp,
   muot = T.MathUtils.smoothstep,
   tron = T.MathUtils.lerp;
-/** Nơi đứng ở cuối thảm: Ngọc Anh bên phải, Mận bên trái (Mận vào sau khi mặt được duyệt). */
+/** Nơi đứng ở cuối thảm: Ngọc Anh bên phải, Mận bên trái (file man.ts). */
 export const CHO_DUNG = { ngocAnh: { x: 0.38, z: 1.35 }, man: { x: -0.38, z: 1.35 } };
 
 /** Nhiễu mượt một chiều, hệ số lấy sẵn. */
@@ -277,6 +278,17 @@ export function caoSK(x: number, z: number): number {
 }
 /** Giữ nhân vật trên thảm và bục. */
 export function daySK(p: T.Vector3) {
+  {
+    // không đi xuyên qua người đang đứng đợi
+    const a = p.x - CHO_DUNG.man.x,
+      b = p.z - SK_Z - CHO_DUNG.man.z,
+      r = Math.hypot(a, b);
+    if (r < 0.46) {
+      const k = r > 0.01 ? 0.46 / r : 0;
+      p.x = CHO_DUNG.man.x + (k ? a * k : 0.46);
+      p.z = SK_Z + CHO_DUNG.man.z + b * k;
+    }
+  }
   let x = p.x,
     z = p.z - SK_Z;
   const trongBuc = Math.hypot(x, z) < 2.95 && z > -2.2,
@@ -326,6 +338,8 @@ export class SanKhau {
   private bui!: T.Points;
   private chieu!: T.Mesh;
   private bo: { dispose(): void }[] = [];
+  /** Người đợi ở cuối thảm; tệp chưa về được thì sân khấu vẫn mở. */
+  doi: NguoiDoi | null = null;
   /** 0 tối, 1 sáng hẳn; `bat` là lúc bắt đầu sáng. */
   sang = 0;
   bat = false;
@@ -354,7 +368,8 @@ export class SanKhau {
   static async mo(moiTruong: T.Texture | null, bongCo: number): Promise<SanKhau> {
     const s = new SanKhau(moiTruong, bongCo);
     const nghi = () => new Promise((r) => setTimeout(r, 0));
-    const tai = s.moHinh();
+    const tai = s.moHinh(),
+      doi = NguoiDoi.mo().catch(() => null);
     for (const f of [s.rem, s.buc, s.hoaVoan, s.sangKhac]) {
       f.call(s);
       await nghi();
@@ -366,6 +381,12 @@ export class SanKhau {
       o.matrixAutoUpdate = false;
       o.raycast = () => {};
     });
+    s.doi = await doi;
+    if (s.doi) {
+      const { x, z } = CHO_DUNG.man;
+      s.doi.goc.position.set(x, caoSK(x, z), z + SK_Z);
+      s.canh.add(s.doi.goc);
+    }
     return s;
   }
   /** Lấy lưới của một nút trong mô hình, đưa về số thực đúng chỗ, giữ màu đỉnh và ảnh. */
@@ -673,33 +694,17 @@ export class SanKhau {
         5,
       ),
     );
-    tr.push(
-      daiVoan(
-        [
-          [0, 4.95, -3.7],
-          [-0.35, 6.35, -4],
-          [-0.5, 7, -4.3],
-          [-0.5, 8.3, -4.4],
-        ],
-        0.14,
-        0.3,
-        8,
-      ),
-      daiVoan(
-        [
-          [0, 4.95, -3.7],
-          [0.35, 6.35, -4],
-          [0.45, 7, -4.3],
-          [0.5, 8.3, -4.4],
-        ],
-        0.14,
-        0.28,
-        9,
-      ),
-    );
     this.them(ng, voan(0.3)).renderOrder = 1;
     this.them(tr, voan(0.5)).renderOrder = 2;
     const n = new Khoi();
+    // đoá hoa treo bằng bốn sợi cước lên trần
+    for (const [x, x1] of [
+      [-1.5, -2.3],
+      [-0.5, -0.8],
+      [0.5, 0.8],
+      [1.5, 2.3],
+    ])
+      n.ong([[x * 0.55, HV.y + 0.75, HV.z + 0.1], [(x + x1) / 2, (HV.y + 9.3) / 2, HV.z - 0.3], [x1, 8.62, HV.z - 0.6]], 0.004, { mau: '#f3dfd2', doan: 4, seg: 4 });
     n.cau(0.085, { mau: '#fffaf0', at: [HV.x, HV.y + 0.02, HV.z + 0.42] });
     for (let i = 0; i < 34; i++) {
       const a = i * 2.39996,
@@ -878,11 +883,13 @@ export class SanKhau {
       });
       this.hoaRoi.instanceMatrix.needsUpdate = true;
     }
+    this.doi?.cap(dt, vt, this.sang);
     if (!this.quang.luoi.count) this.quang.dat(this.dsQuang);
     this.quang.luc.value = tron(0.95, 0.72, s) * (0.96 + 0.04 * Math.sin(t * 7));
     ((this.bui.material as T.ShaderMaterial).uniforms.co as { value: number }).value = caoMan;
   }
   huy() {
+    this.doi?.huy();
     for (const b of this.bo) b.dispose();
     this.nang.shadow.map?.dispose();
     this.quang.luoi.geometry.dispose();

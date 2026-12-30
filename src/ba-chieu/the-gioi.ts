@@ -625,7 +625,8 @@ async function batDau() {
   /** Sân khấu cưới đang mở (null là đang ở nhà hay ngoài vườn) và mã của nơi đó, chỉ tải khi cần. */
   let sk: SanKhau | null = null,
     maSK: typeof import('./san-khau') | null = null,
-    vongSK = 0;
+    vongSK = 0,
+    canhDoi = false;
   const RN = 0.2;
   const day = (p: T.Vector3) => {
     if (sk) {
@@ -3026,6 +3027,19 @@ async function batDau() {
         yenLau = 0;
       }
     }
+    if (canhDoi) {
+      // tới nơi thì cả hai cùng quay ra phía thảm, cười và vẫy tay
+      if (ban || (!dich && ml < 0.05)) {
+        if (Math.hypot(vt.x - S.CHO_DUNG.ngocAnh.x, zS - S.CHO_DUNG.ngocAnh.z) < 0.3) {
+          xoayToi = 0;
+          yenLau = 0;
+          nguoi.cuoi(5);
+          s.doi?.cuoi(5);
+          setTimeout(() => sk === s && s.doi?.vayTay(), 900);
+        }
+        canhDoi = false;
+      }
+    }
     nguoi.goc.visible = true;
     datBoTay();
     const truoc2 = s.bat;
@@ -3087,6 +3101,18 @@ async function batDau() {
                         vongSK = 2.6;
                         nguoi.cuoi(3);
                         amThanh.phat('vai');
+                      },
+                    },
+                  ]
+                : []),
+              ...(s.doi && s.sang >= 1 && zS < 4.5 && !ml && vongSK <= 0 && !(Math.hypot(vt.x - S.CHO_DUNG.ngocAnh.x, zS - S.CHO_DUNG.ngocAnh.z) < 0.25)
+                ? [
+                    {
+                      hinh: 'tim',
+                      ten: 'Đứng cạnh nhau',
+                      viec: () => {
+                        dich = timDuong(S.CHO_DUNG.ngocAnh.x, S.CHO_DUNG.ngocAnh.z + S.SK_Z);
+                        canhDoi = true;
                       },
                     },
                   ]
