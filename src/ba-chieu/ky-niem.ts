@@ -7,6 +7,7 @@ import { h, hinhNho, nut } from '../giao-dien/chung';
 import { amThanh } from '../am-thanh';
 import { Khoi } from './khoi';
 import { gopGlb, napGlb, saoGlb } from './kho-glb';
+import { LOP_NGHI } from './gop-tinh';
 import { batBong, LOP_BONG } from './nhe';
 import { no, SAN, SAN2 } from './nha';
 import { CONG, RAO } from './dat';
@@ -236,6 +237,7 @@ export class KyNiem {
     for (const k of [1, 0.7, 0.4, 0]) {
       const x2 = m.x + (X - m.x) * k,
         z2 = m.z + (Z - m.z) * k;
+      this.tia.layers.enable(LOP_NGHI);
       this.tia.set(new T.Vector3(x2, san + 1.15, z2), new T.Vector3(0, -1, 0));
       const q = this.tia.intersectObject(g, true).find((e) => e.object.name !== 'bong-tho' && e.point.y > san + 0.12); // mặt đá, mặt sơn cũng tên 'bong' nên đừng lọc tên đó
       if (q) return { x: x2, y: q.point.y, z: z2, a: m.a, tang: m.tang ? 1 : 0 };

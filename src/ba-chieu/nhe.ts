@@ -86,7 +86,7 @@ export function rut(g: T.BufferGeometry, o: number, giu: boolean, m?: T.Matrix4)
   }
   q.setIndex(vt.length / 3 > 65535 ? new T.Uint32BufferAttribute(ra, 1) : new T.Uint16BufferAttribute(ra, 1));
   q.computeBoundingSphere();
-  if (giu) q.userData.goc = goc;
+  q.userData.goc = goc;
   return q;
 }
 
@@ -233,7 +233,7 @@ export function chiaCum(m: T.InstancedMesh, co: number): T.InstancedMesh[] {
 }
 
 /** Trộn thứ tự các bản lặp, để chỉ vẽ một phần đầu vẫn thưa đều. */
-function tron(m: T.InstancedMesh) {
+export function tron(m: T.InstancedMesh) {
   const a = m.instanceMatrix.array,
     c = m.instanceColor?.array;
   let h = 1234567;

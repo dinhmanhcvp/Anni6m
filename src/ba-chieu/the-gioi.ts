@@ -9,7 +9,9 @@ import './the-gioi.css';
 import './may-nho.css';
 import * as T from 'three';
 import { sauRieng } from './nhe';
-import { GanXa, LOP_BONG, LOP_GUONG, Nhip, batBong, chiaCum, chiaO, dungYen, gomBong, gonMon, rut, tachChat, vaoGuong } from './nhe';
+import { BongNguoi, GopTinh, LOP_NGHI } from './gop-tinh';
+import { LocNhin, chiaKhuc, nhapCay } from './loc-nhin';
+import { GanXa, LOP_BONG, LOP_GUONG, Nhip, batBong, chiaCum, chiaO, dungYen, gomBong, gonMon, rut, tachChat, tron as tronCay, vaoGuong } from './nhe';
 import { ganPhongCach, tenBuoi, type Buoi } from '../phong-cach';
 import { dungThangNoc } from './nha-moi';
 import { cuoiMacDinh, luu, moBanLuu, moi, type Mon3, type TienTrinh } from '../luu';
@@ -418,6 +420,7 @@ async function batDau() {
     });
   canh.add(thay.nhom);
   const ganXa = new GanXa();
+  const loc = new LocNhin();
   const doNha = new DoNha(() => tt, [...nha.tuong, ...nha.tuongTren]);
   canh.add(doNha.goc);
   const doSong = new DoSong(doNha.nhom, (i) => doNha.tim(i));
@@ -1215,7 +1218,8 @@ async function batDau() {
           if (!lap.includes(o)) lap.push(o);
         } else if (o instanceof T.Mesh && g === nha.goc && o.name === 'vua' && (o.geometry.index?.count ?? 0) > 90000) day2.push(o);
       });
-    for (const o of lap) chiaCum(o, o.name === 'thong' ? 24 : o.parent === nha.mai ? 3.4 : /^hoa-/.test(o.name) ? 12 : 7.5);
+    const trongVuon = (o: T.Object3D | null): boolean => !!o && (o === vuon || trongVuon(o.parent));
+    for (const o of lap) if (!trongVuon(o)) chiaCum(o, o.parent === nha.mai ? 3.4 : 7.5);
     for (const o of day2) chiaO(o, 3.4);
     {
       const k = new Map<T.Material, T.Material>();
@@ -1224,12 +1228,27 @@ async function batDau() {
     ganXa.them(nha.goc);
     ganXa.them(nha.tren);
     ganXa.them(vuon, 0.035);
+    const cayLoc: [T.InstancedMesh, number][] = [];
     vuon.traverse((o) => {
       if (o instanceof T.InstancedMesh && o.name !== 'bong-tho') {
-        if (o.name === 'co') ganXa.themCay(o, 0.3);
-        else if (/^(la-|hoa-|mep-)/.test(o.name)) ganXa.themCay(o, 0.45);
+        if (o.name === 'co') cayLoc.push([o, 0.3]);
+        else if (o.name === 'la-cay') ganXa.themCay(o, 0.45);
+        else if (/^(la-|hoa-|mep-)/.test(o.name)) cayLoc.push([o, 0.45]);
+        else if (lap.includes(o)) cayLoc.push([o, 1]);
       }
     });
+    if (nhaMoi) for (const o of nhaMoi.san.children) if (o instanceof T.InstancedMesh && !o.name.endsWith('_bong')) cayLoc.push([o, 1]);
+    for (const it of [0.3, 0.45, 1]) {
+      const ds = cayLoc.filter((q) => q[1] === it).map((q) => q[0]),
+        trongSan = ds.filter((o) => o.parent === nhaMoi?.san);
+      for (const o of [...trongSan, ...nhapCay(vuon, ds.filter((q) => !trongSan.includes(q)))]) {
+        if (it < 1) tronCay(o);
+        loc.themCay(o, it);
+      }
+    }
+    const dat = vuon.getObjectByName('dat') as T.Mesh;
+    chiaKhuc(dat, 11);
+    loc.themLuoi(dat);
     cacRem.treo();
     trangTri.sanSang();
     for (const g of [vuon, canhXa, ...khoi.filter((g) => g !== nha.canhCua)]) dungYen(g);
@@ -2761,7 +2780,7 @@ async function batDau() {
   const datMuc = (m: number) => {
     muc = m;
     diem = Math.min(DPR, MUC[m][0]);
-    ganXa.heSo = MUC[m][1];
+    ganXa.heSo = loc.heSo = MUC[m][1];
     if (nang.shadow.mapSize.x !== MUC[m][2]) {
       nang.shadow.mapSize.setScalar(MUC[m][2]);
       nang.shadow.map?.dispose();
@@ -2779,7 +2798,7 @@ async function batDau() {
       /* bỏ qua */
     }
   };
-  ganXa.heSo = MUC[muc][1];
+  ganXa.heSo = loc.heSo = MUC[muc][1];
   hienSo(thamSo.has('so'));
   // vẽ thử vào một chấm nhỏ để máy dịch sẵn chất liệu và nhận sẵn lưới, ảnh; lần đầu nhìn thấy món nào cũng không phải đợi
   const amMay = (g: T.Object3D, ca = false) => {
@@ -2824,6 +2843,20 @@ async function batDau() {
     soiRT = thay.anhSoi();
   let ranh = 0;
   khiCoAnh.rai = (g) => ham.xep(g);
+  // đồ đứng yên trong từng phòng gộp lại cho đỡ lượt vẽ; bóng nhân vật dùng lưới thô
+  const gop = new GopTinh(
+      nen,
+      (g) => ham.xep(g),
+      (them) => {
+        for (const g of doNha.nhom.values()) them(g, `do${g.userData.tang}${g.userData.phong}${g.userData.tuong ? g.userData.tuong.nhom.id : ''}`);
+        for (const g of phongBo.nhom.children) them(g, 'phong-hoa');
+        for (const g of thay.nhom.children) them(g, g === thay.gia ? 'gia-vay' : 'phong-thay');
+      },
+      loc,
+    ),
+    bongNguoi = new BongNguoi(nguoi.goc, nen);
+  canh.add(gop.nhom);
+  tia.layers.enable(LOP_NGHI);
   khiCoAnh.dung = () => doNha.capNhat();
   raiThay = () => {
     ham.xep(thay.nhom, soiRT);
@@ -3316,7 +3349,7 @@ async function batDau() {
       }
     } else xoayLx.v = 0;
     nguoi.goc.position.copy(vt);
-    thay.gia.visible = !(phoi && dangCuoi());
+    thay.gia.visible = !(phoi && dangCuoi()) && (ph0() === 'thay' || loc.lot(5.94, SAN2 + 1.1, -0.4, 1.6));
     if (phoi && dangCuoi()) nguoi.goc.position.set(TAM.x, SAN2 + caoBuc(TAM.x, TAM.z), TAM.z);
     let dungCho = 0;
     if (ngoiO && ngoiO.pha === 'ngoi') {
@@ -3873,6 +3906,9 @@ async function batDau() {
         hienNut(dsN);
       }
       ganXa.cap(vt.x, vt.z, !!o, dem < 2);
+      gop.cap(dem, vt.x, vt.y, vt.z, !!bay || !!phoi || phongBo.ngam >= 0);
+      bongNguoi.cap(dem, !!soi || ngamKK > 0.05 || !!gocAnh?.mo);
+      loc.cap(may, vt.x, vt.z, !!o);
       gocAnh?.chup();
       nang.shadow.needsUpdate = true;
       ve.render(canh, may);
