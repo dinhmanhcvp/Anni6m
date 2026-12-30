@@ -26,7 +26,8 @@ import {
 import { amThanh } from '../am-thanh';
 import { cacTab, h, hangMau, nut } from '../giao-dien/chung';
 import { CAO, type Tuong } from './nha';
-import type { DoNha } from './do-dat';
+import { coKhach, napKhach, type DoNha } from './do-dat';
+import { apKhachKem, BO_KHACH_KEM, BUC_CAO, caoBucKhach, dangKhachKem, datVoKhach, dayOpKhach, doiDoCat } from '../du-lieu/bo-khach-kem';
 
 export interface NoiBay {
   tt: () => TienTrinh;
@@ -82,6 +83,7 @@ export class BayDo {
   private nutLui: HTMLButtonElement;
   private tabMon: 'kieu' | 'mau' | 'chat' | 'goi' = 'kieu';
   readonly vien = new T.BoxHelper(new T.Object3D(), '#a4594f');
+  /** Bộ phòng khách kem đang chờ tệp hình về. */ private choKhach = false;
   constructor(private noi: NoiBay) {
     this.the = noi.ngoai ? 'ngoai' : 'phong';
     if (noi.ngoai) this.phan.ngoai = 'kieu-nha';
@@ -171,6 +173,14 @@ export class BayDo {
     m.x = T.MathUtils.clamp(m.x, p.x0 + Math.min(w, 2) + le, p.x1 - Math.min(w, 2) - le);
     m.z = T.MathUtils.clamp(m.z, p.z0 + Math.min(d, 2) + le, p.z1 - Math.min(d, 2) - le);
   }
+  /** Gốc của món treo cách mặt tường bao xa: phòng khách kem có lớp ốp gỗ dày thêm. */
+  private cachTuong(l: LoaiDo3, x: number, z: number, y: number) {
+    return l.cach ?? 0.01 + dayOpKhach(this.noi.tt().nha3, x, z, y, this.noi.tang);
+  }
+  /** Mặt sàn dưới một món: trên bục phòng khách thì cao hơn. */
+  private matSan(m: Mon3) {
+    return this.noi.phong() === 'khach' ? caoBucKhach(this.noi.tt().nha3, m.x, m.z, m.tang) : 0;
+  }
   /** Điểm dưới ngón tay cho món đang kéo: trên mặt bàn, sàn hoặc tường. */
   private cho(tia: T.Ray, m: Mon3, l: LoaiDo3): { x: number; y: number; z: number; a?: number } | null {
     const v = new T.Vector3();
@@ -192,9 +202,9 @@ export class BayDo {
         if (Math.abs(k) > L + 0.5 || d > gan) continue;
         gan = d;
         const q = c[doc] + T.MathUtils.clamp(k, -L, L),
-          y = T.MathUtils.clamp(v.y - this.noi.san, 0.5, CAO - 0.28);
-        r =
-          doc === 'x' ? { x: q, y, z: c.z + n.z * 0.01, a: n.z > 0 ? 0 : Math.PI } : { x: c.x + n.x * 0.01, y, z: q, a: n.x > 0 ? Math.PI / 2 : -Math.PI / 2 };
+          y = l.yTreo === 0 ? 0 : T.MathUtils.clamp(v.y - this.noi.san - (l.cao ?? 0) / 2, 0.5, CAO - (l.cao ? l.cao + 0.12 : 0.28)),
+          o = this.cachTuong(l, doc === 'x' ? q : c.x, doc === 'x' ? c.z : q, y);
+        r = doc === 'x' ? { x: q, y, z: c.z + n.z * o, a: n.z > 0 ? 0 : Math.PI } : { x: c.x + n.x * o, y, z: q, a: n.x > 0 ? Math.PI / 2 : -Math.PI / 2 };
       }
       return r;
     }
@@ -239,7 +249,7 @@ export class BayDo {
       p = this.cho(tia.ray, m, l);
     const con = l.mat
       ? this.noi.tt().nha3.mon.filter((q) => {
-          if (q.i === i || (q.tang ?? 0) !== this.noi.tang || q.y < 0.05 || this.noi.doNha.loai(q)?.be !== 'nho') return false;
+          if (q.i === i || (q.tang ?? 0) !== this.noi.tang || q.y < m.y + 0.05 || this.noi.doNha.loai(q)?.be !== 'nho') return false;
           const dx = q.x - m.x,
             dz = q.z - m.z,
             cc = Math.cos(m.a),
@@ -253,7 +263,7 @@ export class BayDo {
               (q) =>
                 q.i !== i &&
                 (q.tang ?? 0) === this.noi.tang &&
-                q.y > 0.05 &&
+                q.y > m.y + 0.05 &&
                 this.noi.doNha.loai(q)?.be === 'nho' &&
                 Math.hypot(q.x - m.x, q.z - m.z) < l.w / 2,
             )
@@ -279,12 +289,16 @@ export class BayDo {
       k.da = true;
       amThanh.phat('nhac-len');
     }
-    const y0 = m.y;
-    m.x = p.x + (p.y === y0 ? k.lech.x : 0);
-    m.z = p.z + (p.y === y0 ? k.lech.y : 0);
+    const y0 = m.y,
+      cung = p.y === y0 || (p.y === 0 && (l.be !== 'nho' || y0 <= BUC_CAO));
+    m.x = p.x + (cung ? k.lech.x : 0);
+    m.z = p.z + (cung ? k.lech.y : 0);
     m.y = p.y;
     if (p.a !== undefined) m.a = p.a;
-    if (l.be !== 'tuong') this.trongPhong(m, l);
+    if (l.be !== 'tuong') {
+      this.trongPhong(m, l);
+      if (!p.y) m.y = this.matSan(m);
+    }
     this.noi.doNha.xep(m);
     for (const c of k.con) {
       const q = this.noi.doNha.tim(c.i)!;
@@ -375,9 +389,12 @@ export class BayDo {
       if (l.be === 'tuong') {
         const [t, u] = this.choTuong(p.id, l);
         m.a = Math.atan2(-t.ra[0], -t.ra[2]);
-        m.x = t.nhom.position.x - t.ra[0] * 0.01 + u * Math.cos(m.a);
-        m.z = t.nhom.position.z - t.ra[2] * 0.01 - u * Math.sin(m.a);
-        m.y = l.id === 'day-den' ? 2.45 : 1.65;
+        m.y = l.id === 'day-den' ? 2.45 : (l.yTreo ?? 1.65);
+        const X = t.nhom.position.x + u * Math.cos(m.a),
+          Z = t.nhom.position.z - u * Math.sin(m.a),
+          o = this.cachTuong(l, X, Z, m.y);
+        m.x = X - t.ra[0] * o;
+        m.z = Z - t.ra[2] * o;
       } else
         for (let k = 0; k < 40; k++) {
           const a = k * 2.4,
@@ -395,7 +412,10 @@ export class BayDo {
             break;
           }
         }
-      if (l.be !== 'tuong') this.trongPhong(m, l);
+      if (l.be !== 'tuong') {
+        this.trongPhong(m, l);
+        m.y = this.matSan(m);
+      }
       this.noi.tt().nha3.mon.push(m);
       this.chon = m.i;
       amThanh.phat('dat');
@@ -447,6 +467,7 @@ export class BayDo {
         m.mau = i === 0 ? moi.mau[0] : [...moi.mau].sort((p, q) => xa(p) - xa(q))[0];
       }
       if (cu.mat && moi.mat) for (const q of tren) q.y += y1 - y0;
+      if (moi.be === 'tuong') m.y = Math.max(0, m.y + (moi.yTreo ?? 1.65) - (cu.yTreo ?? 1.65));
       this.trongPhong(m, moi);
     });
   }
@@ -454,7 +475,7 @@ export class BayDo {
   private doTren(m: Mon3, l: LoaiDo3) {
     if (!l.mat) return [];
     return this.noi.tt().nha3.mon.filter((q) => {
-      if (q.i === m.i || (q.tang ?? 0) !== this.noi.tang || q.y < 0.05 || this.noi.doNha.loai(q)?.be !== 'nho') return false;
+      if (q.i === m.i || (q.tang ?? 0) !== this.noi.tang || q.y < m.y + 0.05 || this.noi.doNha.loai(q)?.be !== 'nho') return false;
       const dx = q.x - m.x,
         dz = q.z - m.z,
         c = Math.cos(m.a),
@@ -649,7 +670,7 @@ export class BayDo {
       t = this.the;
     if (t === 'phong' || t === 'ngoai') {
       const noi = t === 'phong' ? this.noi.phong() : 'ngoai',
-        ds = (t === 'phong' ? phanPhong.filter((p) => p.id !== 'rem' || this.noi.remCua?.(noi).length) : phanNgoai).filter((p) => !this.noi.coPhan || this.noi.coPhan(p.id)),
+        ds = (t === 'phong' ? phanPhong.filter((p) => p.id !== 'rem' || this.noi.remCua?.(noi).length) : phanNgoai).filter((p) => (p.id !== 'khach-vo' || noi === 'khach') && (!this.noi.coPhan || this.noi.coPhan(p.id))),
         co: [string, string][] = ds.map((p) => [p.id, p.ten]);
       if (t === 'ngoai' && this.noi.kieuNha) co.unshift(['kieu-nha', 'Kiểu nhà']);
       if (!co.some(([k]) => k === this.phan[t])) this.phan[t] = co[0]?.[0] ?? '';
@@ -689,9 +710,11 @@ export class BayDo {
                 const dang = dich.every((p) => Object.entries(b.khe).every(([k, v]) => dangChon(n, p, k) === v));
                 return this.oBo(b.ten, b.dai, dang, () => this.sua(() => dich.forEach((p) => apBo(n, p, b, this.monO(p)))));
               }),
+              ...this.boKhach(ca),
               this.oBo('Như ban đầu', ['#f7cfae', '#fbeeda', '#d99e6c', '#fff8ec'], dich.every((p) => !n.trang?.[p]) && dich.every((p) => this.voGoc(p)), () =>
                 this.sua(() => {
                   const g = nha3MacDinh().vo;
+                  if (dich.includes('khach')) datVoKhach(n, 'goc');
                   for (const p of dich) {
                     if (g[p]) n.vo[p] = { ...g[p] };
                     if (n.trang) delete n.trang[p];
@@ -749,6 +772,32 @@ export class BayDo {
     if (!o.childElementCount) o.append(h('p', { class: 'loi-nho' }, 'Phòng này chưa có món nào ở thẻ này.'));
     return [chip, h('div', { class: 'tt-hang' }, h('div', { class: 'tt-nhom' }, h('span', { class: 'tt-nhan' }, g ? 'Chạm để thêm vào phòng' : 'Chạm một món để đổi kiểu, màu, chất liệu'), o))];
   }
+  /** Phòng khách có thêm bộ bày cả đồ, và ô đổi về căn phòng đã cất. */
+  private boKhach(ca: boolean): HTMLElement[] {
+    const n = this.noi.tt().nha3;
+    if (ca || this.noi.phong() !== 'khach' || (this.noi.coPhan && !this.noi.coPhan('khach-vo'))) return [];
+    const b = BO_KHACH_KEM,
+      o = this.oBo(b.ten, b.dai, dangKhachKem(n), () => {
+        if (this.choKhach) return;
+        const lam = () => this.sua(() => apKhachKem(this.noi.tt().nha3, this.noi.maMoi));
+        if (coKhach()) return lam();
+        // chờ tệp về rồi mới dọn phòng, để không có lúc nào phòng trống trơn
+        this.choKhach = true;
+        o.classList.add('cho');
+        napKhach().then(
+          () => {
+            this.choKhach = false;
+            if (this.goc.isConnected) lam();
+          },
+          () => {
+            this.choKhach = false;
+            o.classList.remove('cho');
+            this.noi.bao('Chưa tải được bộ này, mình thử lại sau nhé');
+          },
+        );
+      });
+    return [o, ...(n.cat ? [this.oBo('Phòng đã cất', ['#f7cfae', '#d99e6c', '#d98a86', '#8fb2a4'], false, () => this.sua(() => doiDoCat(this.noi.tt().nha3)))] : [])];
+  }
   private voGoc(p: string) {
     const a = nha3MacDinh().vo[p],
       b = this.noi.tt().nha3.vo[p];
@@ -803,7 +852,8 @@ export class BayDo {
         if (c.id === 'khep') ds.push(...r);
         if (ds.length) n.rem = ds;
         else delete n.rem;
-      } else datChon(n, noi, k.id, c.id);
+      } else if (k.id === 'vo') datVoKhach(n, c.id);
+      else datChon(n, noi, k.id, c.id);
     });
   }
   private oKhe(k: Khe, noi: string) {

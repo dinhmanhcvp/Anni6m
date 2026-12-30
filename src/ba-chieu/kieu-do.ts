@@ -2,6 +2,7 @@
 import * as T from 'three';
 import type { BoChat } from '../du-lieu/nha-3d';
 import { vienMem } from './chat-lieu';
+import { lenAm, type TuyAm } from './anh-am';
 
 export interface DangGlb {
   /** Tệp chứa nút, mặc định là TEP_KIEU. */ f?: string;
@@ -12,9 +13,11 @@ export interface DangGlb {
   /** Món nhỏ đi kèm, đặt trước món chính. */ kem?: { nut: string; z: number; x?: number };
 }
 export const TEP_KIEU = 'do/phong_ngu_them',
-  TEP_THAY = 'do/phong_thay_do';
+  TEP_THAY = 'do/phong_thay_do',
+  /** Đồ phòng khách kem gỗ sồi: chỉ tải khi có món trong tệp được bày hoặc hiện trong khay. */ TEP_KHACH = 'do/khach_do';
 const VAI_MAY = /^(vai_xanh_la|chan_kem)$/,
   VAI_VANG = /^(vai_tim|chan_trang_hong|voan_man)$/;
+const K = (nut: string): DangGlb => ({ f: TEP_KHACH, nut: [nut], co: 1, nhuom: /_mau/ });
 /** Khoá là mã món và số dáng. */
 export const DANG_GLB: Record<string, DangGlb> = {
   'giuong#1': { nut: ['giuong_may'], co: 1.17, nhuom: VAI_MAY },
@@ -32,6 +35,21 @@ export const DANG_GLB: Record<string, DangGlb> = {
   'guong-dung#2': { f: TEP_THAY, nut: ['guong_bau'], co: 1 },
   'den-cay#1': { nut: ['den_cay_may'], co: 1.06 },
   'den-cay#2': { nut: ['den_cay_man'], co: 1.06, nhuom: /^(vai_tim|chan_trang_hong|voan_man|chup_den)$/ },
+  'sofa-nhung#3': K('sofa_kem_lon'),
+  'pouf-len#3': K('don_kem'),
+  'pouf-len#4': K('sofa_kem_goc'),
+  'ban-tra#3': K('ban_tra_kem'),
+  'tham-det#3': K('tham_det_kem'),
+  'tu-thap#2': K('ke_tivi_go'),
+  'ke-treo#2': K('ke_treo_sang'),
+  'guong-tron#3': K('guong_tron_sang'),
+  'ghe-may-trung#2': K('ghe_om_kem'),
+  'ban-ben#0': K('ban_ben_go'),
+  'cay-la#3': K('cay_o_liu'),
+  'cay-la#4': K('binh_canh_kho'),
+  'den-nam#3': K('den_cau'),
+  'den-tuong#0': K('den_tuong_oval'),
+  'rem-voan#0': K('rem_voan_kem'),
 };
 
 const khoMau = new Map<string, T.Material>();
@@ -48,6 +66,7 @@ export function nhuomDang<G extends T.Object3D>(g: G, re: RegExp | undefined, ma
       let r = khoMau.get(k) as T.MeshStandardMaterial | undefined;
       if (!r) {
         r = m.clone();
+        if (m.userData.am) lenAm(r, m.userData.am as TuyAm); // bản sao không mang theo cách tô
         r.color.set(mau);
         const t = m.name === 'chan_kem' ? 0.62 : m.name === 'chan_trang_hong' ? 0.5 : m.name === 'voan_man' ? 0.72 : m.name === 'dan_may' ? 0.3 : m.name === 'chup_den' ? 0.45 : 0;
         if (t) r.color.lerp(new T.Color('#fff6ec'), t);

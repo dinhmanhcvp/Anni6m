@@ -113,6 +113,7 @@ export interface Nha3 {
   vo: Record<string, { tuong: string; san: string }>;
   /** Trang trí từng phần: mã phòng hoặc 'ngoai' → mã khe → mã lựa chọn, danh mục ở du-lieu/trang-tri.ts. Chỉ ghi khe khác mặc định. */
   trang?: Record<string, Record<string, string>>;
+  /** Căn phòng khách đã cất lúc bày cả bộ mới (`bo-khach-kem.ts`), để bày lại được. */ cat?: { mon: Mon3[]; vo?: { tuong: string; san: string }; trang?: Record<string, string> };
   /** Mã các cửa sổ đang khép rèm. */ rem?: string[];
   /** Số trên biển nhà cạnh cửa, trống thì là hoa. */ bien?: string;
 }
@@ -291,32 +292,42 @@ function docTrang3(v: unknown): Nha3['trang'] {
   }
   return Object.keys(r).length ? r : undefined;
 }
+function docMon3(v: unknown, toiDa = 260): Mon3[] {
+  return mang(v)
+    .slice(0, toiDa)
+    .map((m) => ({
+      i: so(m.i, 0, 1e9, 0),
+      id: chu(m.id, ''),
+      x: so(m.x, -12, 12, 0),
+      y: so(m.y, 0, 3, 0),
+      z: so(m.z, m.tang ? -6 : -4, 4, 0),
+      a: so(m.a, -7, 7, 0),
+      mau: hex(m.mau, '#ffffff'),
+      co: so(m.co, 0.5, 1.6, 1),
+      ...(m.tat ? { tat: 1 as const } : {}),
+      ...(m.tang ? { tang: 1 as const } : {}),
+      ...(m.kieu ? { kieu: Math.round(so(m.kieu, 0, 9, 0)) } : {}),
+      ...(m.chat ? { chat: Math.round(so(m.chat, 0, 9, 0)) } : {}),
+      ...(m.goi ? { goi: Math.round(so(m.goi, 0, 3, 0)) } : {}),
+      ...(typeof m.mauGoi === 'string' ? { mauGoi: hex(m.mauGoi, '#fdf1e0') } : {}),
+      ...(Array.isArray(m.hoa) && m.hoa.length ? { hoa: docHoa(m.hoa, 3) } : {}),
+      ...(typeof m.tranh === 'number' ? { tranh: Math.round(so(m.tranh, 0, 3, 0)) } : {}),
+      ...(laAnhMay(m.anh) ? { anh: m.anh } : {}),
+    }));
+}
+/** Phòng khách đã cất: đồ, tường sàn, lựa chọn trang trí. */
+function docCat(v: unknown): Nha3['cat'] {
+  if (!laObj(v) || !Array.isArray(v.mon)) return undefined;
+  const vo = laObj(v.vo) && typeof v.vo.tuong === 'string' && typeof v.vo.san === 'string' ? { tuong: v.vo.tuong, san: v.vo.san } : null,
+    trang = docTrang3({ khach: v.trang })?.khach;
+  return { mon: docMon3(v.mon), ...(vo ? { vo } : {}), ...(trang ? { trang } : {}) };
+}
 function docNha3(v: unknown): Nha3 {
   const g = nha3MacDinh();
   if (!laObj(v) || !Array.isArray(v.mon)) return g;
   const vo = laObj(v.vo) ? v.vo : {};
   const r: Nha3 = {
-    mon: mang(v.mon)
-      .slice(0, 260)
-      .map((m) => ({
-        i: so(m.i, 0, 1e9, 0),
-        id: chu(m.id, ''),
-        x: so(m.x, -12, 12, 0),
-        y: so(m.y, 0, 3, 0),
-        z: so(m.z, m.tang ? -6 : -4, 4, 0),
-        a: so(m.a, -7, 7, 0),
-        mau: hex(m.mau, '#ffffff'),
-        co: so(m.co, 0.5, 1.6, 1),
-        ...(m.tat ? { tat: 1 as const } : {}),
-        ...(m.tang ? { tang: 1 as const } : {}),
-        ...(m.kieu ? { kieu: Math.round(so(m.kieu, 0, 9, 0)) } : {}),
-        ...(m.chat ? { chat: Math.round(so(m.chat, 0, 9, 0)) } : {}),
-        ...(m.goi ? { goi: Math.round(so(m.goi, 0, 3, 0)) } : {}),
-        ...(typeof m.mauGoi === 'string' ? { mauGoi: hex(m.mauGoi, '#fdf1e0') } : {}),
-        ...(Array.isArray(m.hoa) && m.hoa.length ? { hoa: docHoa(m.hoa, 3) } : {}),
-        ...(typeof m.tranh === 'number' ? { tranh: Math.round(so(m.tranh, 0, 3, 0)) } : {}),
-        ...(laAnhMay(m.anh) ? { anh: m.anh } : {}),
-      })),
+    mon: docMon3(v.mon),
     vo: Object.fromEntries(
       Object.entries(g.vo).map(([k, d]) => {
         const o = laObj(vo[k]) ? (vo[k] as Record<string, unknown>) : {};
@@ -335,6 +346,8 @@ function docNha3(v: unknown): Nha3 {
   if (rem.length) r.rem = [...new Set(rem)];
   const trang = docTrang3(v.trang);
   if (trang) r.trang = trang;
+  const cat = docCat(v.cat);
+  if (cat) r.cat = cat;
   if (typeof v.bien === 'string') {
     const b = docBien(v.bien);
     if (b) r.bien = b;
@@ -495,6 +508,7 @@ export function doc(v: unknown): TienTrinh | null {
     0,
     ...Object.values(t.cacPhong).flatMap((p) => p.mon.map((m) => m.i)),
     ...t.nha3.mon.map((m) => m.i),
+    ...(t.nha3.cat?.mon ?? []).map((m) => m.i),
     ...t.vuon.map((c) => c.i),
     ...Object.values(t.so.sua).flatMap((p) => p.manh.map((m) => m.i)),
   );
@@ -635,7 +649,7 @@ const sangChu = (b: Blob) =>
 const maAnhTrong = (t: TienTrinh) => [
   ...new Set([
     ...Object.values(t.so.sua).flatMap((p) => p.manh.map((m) => m.anh).filter((a): a is string => !!a && a.startsWith('may:'))),
-    ...t.nha3.mon.map((m) => m.anh).filter((a): a is string => !!a),
+    ...[...t.nha3.mon, ...(t.nha3.cat?.mon ?? [])].map((m) => m.anh).filter((a): a is string => !!a),
   ]),
 ];
 export async function taoFile(t: TienTrinh): Promise<Blob> {

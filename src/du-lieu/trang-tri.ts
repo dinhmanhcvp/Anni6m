@@ -57,7 +57,7 @@ const mauSon: LuaChon[] = [
     m('dem', 'Sơn xanh đêm', '#71839a'),
   ];
 
-/** Các phần của một căn phòng. */
+/** Các phần của một căn phòng. Phần `khach-vo` chỉ hiện ở phòng khách của nhà mới (xem `veThe` trong bay.ts). */
 export const phanPhong: Phan[] = [
   {
     id: 'tuong',
@@ -221,6 +221,23 @@ export const phanPhong: Phan[] = [
     ten: 'Khung cửa, phào',
     nhin: 'tuong',
     khe: [{ id: 'khung', ten: 'Màu', loai: 'mau', macDinh: 'goc', chon: [m('goc', 'Trắng kem', '#fffaf0'), ...mauGo.filter((c) => c.id !== 'kem')] }],
+  },
+  {
+    id: 'khach-vo',
+    ten: 'Kiểu phòng',
+    nhin: 'tuong',
+    khe: [
+      {
+        id: 'vo',
+        ten: 'Kiểu',
+        loai: 'kieu',
+        macDinh: 'goc',
+        chon: [
+          { id: 'goc', ten: 'Như cũ', nen: 'linear-gradient(#fdf1e4 0 62%,#f3dfc6 62% 82%,#d99e6c 82%)' },
+          { id: 'kem', ten: 'Kem gỗ sồi', nen: 'linear-gradient(transparent 74%,#ffd9a0 74% 77%,#e2ba8a 77%),repeating-linear-gradient(90deg,#e8c79f 0 11px,#cda277 11px 12px)' },
+        ],
+      },
+    ],
   },
 ];
 /** Mặt ngoài và vườn. Nhà mái ngói đổi cả bộ ở "Kiểu nhà"; tường, gỗ, khung kính riêng thì chỉ nhà hiện đại có. */

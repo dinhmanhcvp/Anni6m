@@ -35,6 +35,7 @@ import { dungMayTroi, dungNuiMoi } from './nui-xa';
 import { MeoCon, type Nem } from './meo-con';
 import { coDang, DoNha, dungMon, MayChup, napDang, napDoGlb, type Vat } from './do-dat';
 import { xuongGocAnh } from './do-dat';
+import { canKhach, coKhach, khiCoKhach, napKhach } from './do-dat';
 import type { GocAnh } from './goc-anh';
 import { trangSan } from '../du-lieu/so';
 import { PhongBoHoa } from './phong-bo-hoa';
@@ -165,6 +166,7 @@ async function batDau() {
     napDo = (vuonTruoc ? canTruoc : Promise.resolve()).then(async () => {
       await napDoGlb();
       await napDang().catch(() => null);
+      if (tt.nha3.mon.some(canKhach)) await napKhach().catch(() => null);
     });
   void napNguoi.then(() => toiCho(0.45)).catch(() => {});
   let loiLuu = false;
@@ -1358,7 +1360,18 @@ async function batDau() {
   const lopPhu = h('div', {}),
     dongPhu = () => lopPhu.replaceChildren();
   const maMoi = () => tt.dem++;
-  const chupDo = (l: { id: string }, mau: string, kieu = 0, chat = 0) =>
+  const chupDo = (l: { id: string }, mau: string, kieu = 0, chat = 0): HTMLCanvasElement => {
+    if (!canKhach({ id: l.id, kieu }) || coKhach()) return chupDo1(l, mau, kieu, chat);
+    // tệp chưa về: để ô trống, về rồi mới vẽ vào
+    const c = h('canvas', {}) as HTMLCanvasElement;
+    c.style.opacity = '0';
+    napKhach().then(
+      () => c.replaceWith(chupDo1(l, mau, kieu, chat)),
+      () => {},
+    );
+    return c;
+  };
+  const chupDo1 = (l: { id: string }, mau: string, kieu = 0, chat = 0) =>
     mayChup.chup(
       `${l.id}${mau}#${kieu}#${chat}${coDang() ? '' : 'c'}${l.id !== 'goc-anh' || xuongGocAnh.dung ? '' : 'c'}`,
       () => {
@@ -1944,7 +1957,7 @@ async function batDau() {
     chup: chupDo,
     remCua: (p: string) => nha.cacRem.filter((r) => r.ma.startsWith(p + '-')).map((r) => r.ma),
     chamRem: (t: T.Ray) => cacRem.cham(t, tang, id)?.d ?? -1,
-    coPhan: (p: string) => MOI || !/^(tuong-ngoai|go-ngoai|bui)$/.test(p),
+    coPhan: (p: string) => MOI || !/^(tuong-ngoai|go-ngoai|bui|khach-vo)$/.test(p),
     chamNgoai: (t: T.Raycaster) => (noc ? null : trangTri.chamNgoai(t)),
     dangTai: (f: string) => trangTri.cho.has(f),
     doiNot: () => {
@@ -2178,11 +2191,34 @@ async function batDau() {
       ),
     );
   // ---------- Chạm vào món đồ ----------
-  const NGOI: Record<string, { y: number; z: number; x?: number }> = {
+  const NGOI: Record<string, { y: number; z: number; x?: number; ds?: number[] }> = {
     'sofa-nhung': { y: 0.5, z: 0.12, x: 0.42 },
     'ghe-may-trung': { y: 0.42, z: 0.08 },
     'pouf-len': { y: 0.39, z: 0 },
     giuong: { y: 0.55, z: 0, x: 0.62 },
+    'sofa-nhung#3': { y: 0.385, z: 0.18, ds: [-0.86, 0, 0.86] },
+    'ghe-may-trung#2': { y: 0.42, z: 0.0 },
+    'pouf-len#3': { y: 0.41, z: -0.08 },
+    'pouf-len#4': { y: 0.385, z: 0.12 },
+  };
+  /** Ghế dài có nhiều chỗ: lấy chỗ gần người nhất mà phía trước không bị đôn hay bàn chắn. */
+  const choNem = (m: Mon3, ds: number[], z: number) => {
+    const c = Math.cos(m.a),
+      s = Math.sin(m.a),
+      dsV = m.tang ? doNha.vatTren : doNha.vat,
+      ben = (vt.x - m.x) * c - (vt.z - m.z) * s,
+      trong = (x: number) => {
+        const X = m.x + (x * c + z * s) * m.co,
+          Z = m.z + (-x * s + z * c) * m.co;
+        return !dsV.some((q) => {
+          const dx = X - q.x,
+            dz = Z - q.z,
+            k = Math.cos(q.a),
+            n = Math.sin(q.a);
+          return q.r ? Math.hypot(dx, dz) < q.r + 0.16 : Math.abs(dx * k - dz * n) < q.w / 2 + 0.16 && Math.abs(dx * n + dz * k) < q.d / 2 + 0.06;
+        });
+      };
+    return [...ds].sort((a, b) => Number(!trong(a)) - Number(!trong(b)) || Math.abs(a - ben) - Math.abs(b - ben))[0];
   };
   const viecMon = (m: Mon3): { hinh: string; ten: string; viec: () => void } | null => {
     const batTat = () => {
@@ -2268,7 +2304,7 @@ async function batDau() {
           nutDang = '';
         },
       };
-    const n = ngoiDuoc() ? NGOI[m.id] : undefined;
+    const n = ngoiDuoc() ? (NGOI[`${m.id}#${m.kieu ?? 0}`] ?? NGOI[m.id]) : undefined;
     if (n)
       return {
         hinh: 'sofa',
@@ -2277,7 +2313,7 @@ async function batDau() {
           const c = Math.cos(m.a),
             s = Math.sin(m.a),
             canh2 = m.id === 'giuong',
-            x = (n.x ?? 0) * (canh2 ? ((vt.x - m.x) * c - (vt.z - m.z) * s < 0 ? -1 : 1) : (vt.x - m.x) * c - (vt.z - m.z) * s < 0 ? -1 : 1) * m.co,
+            x = n.ds ? choNem(m, n.ds, n.z + 0.75) * m.co : (n.x ?? 0) * (canh2 ? ((vt.x - m.x) * c - (vt.z - m.z) * s < 0 ? -1 : 1) : (vt.x - m.x) * c - (vt.z - m.z) * s < 0 ? -1 : 1) * m.co,
             z = (canh2 ? 0.35 : n.z + 0.1) * m.co;
           ngoiVao(m.i, m.x + x * c + z * s, (m.tang ? SAN2 : SAN) + m.y + n.y * m.co, m.z - x * s + z * c, canh2 ? m.a + Math.sign(x) * N : m.a, 2);
           amThanh.phat('dat');
@@ -2876,6 +2912,12 @@ async function batDau() {
   canh.add(gop.nhom);
   tia.layers.enable(LOP_NGHI);
   khiCoAnh.dung = () => doNha.capNhat();
+  khiCoKhach.xong = () => {
+    if (doNha.tu) return; // còn đang dựng dần: món chờ trong hàng tự tới lượt
+    doNha.capNhat();
+    for (const m of tt.nha3.mon) if (canKhach(m) && doNha.nhom.has(m.i)) ham.xep(doNha.nhom.get(m.i)!);
+    kn.timLai();
+  };
   raiThay = () => {
     ham.xep(thay.nhom, soiRT);
     ham.xep(nguoi.goc, soiRT, false, true);
