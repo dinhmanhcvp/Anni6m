@@ -16,7 +16,13 @@ export const loi = {
     { thang: 6, tieuDe: 'Tháng thứ sáu', loi: '[Kỷ niệm tháng 6: ngày, nơi, một câu]' },
   ],
   // Bong bóng nghĩ của nhân vật khi được chạm vào
-  nghiTrongNha: ['Chỗ này đặt chậu hoa thì xinh.', 'Hôm nay nhà mình ấm ghê.', 'Thử đổi màu tường xem sao nhỉ?', 'Pha một ấm trà nhé.', 'Ngồi đây nghe nhạc thích thật.'],
+  nghiTrongNha: [
+    'Chỗ này đặt chậu hoa thì xinh.',
+    'Hôm nay nhà mình ấm ghê.',
+    'Thử đổi màu tường xem sao nhỉ?',
+    'Pha một ấm trà nhé.',
+    'Ngồi đây nghe nhạc thích thật.',
+  ],
   nghiNgoaiVuon: ['Hoa thơm quá.', 'Gieo thêm một luống nữa nhé.', 'Gió mát ghê.', 'Đợi chút là hoa nở thôi.'],
 };
 export function chaoTheoGio(gio: number): string {

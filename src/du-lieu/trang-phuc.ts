@@ -1,5 +1,10 @@
 export type NhomDoMac = 'toc' | 'vay' | 'ao' | 'duoi' | 'khoac' | 'giay' | 'phu-kien';
-export interface MonDoMac { id: string; ten: string; nhom: NhomDoMac; mau: string[]; }
+export interface MonDoMac {
+  id: string;
+  ten: string;
+  nhom: NhomDoMac;
+  mau: string[];
+}
 
 const diu = ['#eab8b0', '#fff6ea', '#a9bf9d', '#a9bdd0', '#f0d59c', '#cbb4d6', '#c98b86', '#7b6a62'];
 const da = ['#a9805c', '#6b4a3a', '#fff6ea', '#c98b86', '#3f3532', '#d9b98f'];
@@ -33,9 +38,23 @@ export const trangPhuc: MonDoMac[] = [
   { id: 'kinh', ten: 'Kính', nhom: 'phu-kien', mau: ['#8a6a50', '#c9a45c', '#3f3532', '#c98b86'] },
   { id: 'ngoc-trai', ten: 'Kẹp ngọc trai', nhom: 'phu-kien', mau: [] },
 ];
-export const nhomMac: [NhomDoMac | 'da', string][] = [['vay', 'Váy liền'], ['ao', 'Áo'], ['duoi', 'Quần, váy'], ['khoac', 'Khoác'], ['giay', 'Giày'], ['phu-kien', 'Phụ kiện'], ['toc', 'Tóc'], ['da', 'Da']];
+export const nhomMac: [NhomDoMac | 'da', string][] = [
+  ['vay', 'Váy liền'],
+  ['ao', 'Áo'],
+  ['duoi', 'Quần, váy'],
+  ['khoac', 'Khoác'],
+  ['giay', 'Giày'],
+  ['phu-kien', 'Phụ kiện'],
+  ['toc', 'Tóc'],
+  ['da', 'Da'],
+];
 
-export const diemNhan = [['', 'Không'], ['hoa-nho', 'Hoa nhỏ'], ['ngoi-sao', 'Ngôi sao'], ['trai-tim', 'Trái tim']] as const;
+export const diemNhan = [
+  ['', 'Không'],
+  ['hoa-nho', 'Hoa nhỏ'],
+  ['ngoi-sao', 'Ngôi sao'],
+  ['trai-tim', 'Trái tim'],
+] as const;
 export const mauMa = ['#f4a59b', '#f0958f', '#f7b59a', '#e88b9a', '#d98a78', '#f3a9bd'];
 export const mauMat = ['#d9a28f', '#c98b86', '#b9906f', '#c3a0c9', '#9fb7cf', '#a9bf9d', '#e6b36a', '#8d6a72'];
 export const mauMoi = ['#dd7f78', '#c9605f', '#e89a86', '#b8514f', '#e58fa0', '#a85a52', '#f0a59a', '#9c4657'];

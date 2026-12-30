@@ -3,17 +3,153 @@ import { h } from '../giao-dien/chung';
 import type { NguoiMoi } from './nguoi-glb';
 
 export async function kiemMat(goc: HTMLElement, nap: Promise<NguoiMoi>) {
-  const dong: string[] = []; const doc = (c: HTMLCanvasElement) => { try { c.getContext('2d')!.getImageData(0, 0, 1, 1); return 'đọc được'; } catch (e) { return 'bị khoá (' + (e as Error).name + ')'; } };
-  for (const [ten, cors] of [['ảnh rời, cách cũ', false], ['ảnh rời, có xin phép', true]] as const) { const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; const ok = await new Promise<boolean>((x) => { i.onload = () => x(true); i.onerror = () => x(false); i.src = import.meta.env.BASE_URL + 'bieu-tuong-180.png?' + (cors ? 'b' : 'a'); }); const c = document.createElement('canvas'); c.width = c.height = 8; if (ok) c.getContext('2d')!.drawImage(i, 0, 0, 8, 8); dong.push(`${ten}: ${ok ? doc(c) : 'không tải được'}`); }
-  let c: HTMLCanvasElement | null = null; try { const n = await nap; c = n.khungMat(); dong.push('mặt trong game: ' + (n.loiMat || 'đủ lớp, ' + doc(c))); } catch (e) { dong.push('mặt trong game: ' + (e as Error).message); }
-  if (c) { c.style.cssText = 'width:300px;height:300px;border-radius:18px'; } goc.replaceChildren(h('div', { style: 'padding:24px;display:grid;gap:10px;font-size:15px' }, h('b', {}, 'Kiểm phần vẽ mặt'), ...dong.map((d) => h('span', {}, d)), ...(c ? [c] : []), h('small', {}, navigator.userAgent)));
+  const dong: string[] = [];
+  const doc = (c: HTMLCanvasElement) => {
+    try {
+      c.getContext('2d')!.getImageData(0, 0, 1, 1);
+      return 'đọc được';
+    } catch (e) {
+      return 'bị khoá (' + (e as Error).name + ')';
+    }
+  };
+  for (const [ten, cors] of [
+    ['ảnh rời, cách cũ', false],
+    ['ảnh rời, có xin phép', true],
+  ] as const) {
+    const i = new Image();
+    if (cors) i.crossOrigin = 'anonymous';
+    const ok = await new Promise<boolean>((x) => {
+      i.onload = () => x(true);
+      i.onerror = () => x(false);
+      i.src = import.meta.env.BASE_URL + 'bieu-tuong-180.png?' + (cors ? 'b' : 'a');
+    });
+    const c = document.createElement('canvas');
+    c.width = c.height = 8;
+    if (ok) c.getContext('2d')!.drawImage(i, 0, 0, 8, 8);
+    dong.push(`${ten}: ${ok ? doc(c) : 'không tải được'}`);
+  }
+  let c: HTMLCanvasElement | null = null;
+  try {
+    const n = await nap;
+    c = n.khungMat();
+    dong.push('mặt trong game: ' + (n.loiMat || 'đủ lớp, ' + doc(c)));
+  } catch (e) {
+    dong.push('mặt trong game: ' + (e as Error).message);
+  }
+  if (c) {
+    c.style.cssText = 'width:300px;height:300px;border-radius:18px';
+  }
+  goc.replaceChildren(
+    h(
+      'div',
+      { style: 'padding:24px;display:grid;gap:10px;font-size:15px' },
+      h('b', {}, 'Kiểm phần vẽ mặt'),
+      ...dong.map((d) => h('span', {}, d)),
+      ...(c ? [c] : []),
+      h('small', {}, navigator.userAgent),
+    ),
+  );
 }
 
 /** Xem riêng tấm phối váy, mở bằng ?kiem-khay: không cần WebGL. */
 export async function kiemKhay(goc: HTMLElement) {
-  const { moPhoiVay } = await import('./phong-thay-do'), { cuoiMacDinh } = await import('../luu'); const b = cuoiMacDinh(); let mac = false; const hinh = () => { const c = document.createElement('canvas'); c.width = c.height = 176; const g = c.getContext('2d')!; g.fillStyle = '#f3d6cd'; g.beginPath(); g.moveTo(88, 20); g.lineTo(150, 160); g.lineTo(26, 160); g.fill(); return c; };
-  if (new URLSearchParams(location.search).get('kiem-khay') === 'bay') { const T = await import('three'), { BayDo } = await import('./bay'), { nha3MacDinh, timDo3, theoKieu } = await import('../du-lieu/nha-3d'), nha3 = nha3MacDinh(), giuong = nha3.mon.find((m) => m.id === 'giuong')!; const doNha = { nhom: new Map([[giuong.i, new T.Group()]]), loai: (m: { id: string; kieu?: number }) => { const l = timDo3.get(m.id); return l && theoKieu(l, m.kieu); }, tim: (i: number) => nha3.mon.find((m) => m.i === i), capNhat() {}, xep() {}, vat: [], vatTren: [] };
-    const b2 = new BayDo({ tt: () => ({ nha3 }), doNha, tuong: [], phong: () => 'ngu', san: 0, tang: 1, maMoi: () => 9, daDoi() {}, veVo() {}, dong() {}, bao() {}, chup: hinh } as unknown as ConstructorParameters<typeof BayDo>[0]); goc.replaceChildren(b2.goc); b2.chonMon(giuong.i); return; }
-  const k = new URLSearchParams(location.search).get('kiem-khay'); if (k && /^kn-/.test(k)) { const { KyNiem, hoiCau } = await import('./ky-niem'), { phongBi } = await import('../giao-dien/tam'), { moi } = await import('../luu'), T = await import('three'), t = moi(), n = Number(new URLSearchParams(location.search).get('n') ?? 3); for (let i = 0; i < n; i++) t.kyNiem.push(100 + i); const q = new KyNiem({ tt: () => t, canh: new T.Scene(), nhomMon: () => undefined, moi: true, cao: () => 0, hien: 0, sanNoc: 6 }), z = () => {}, { moTam } = await import('../giao-dien/tam'); goc.replaceChildren(k === 'kn-the' ? moTam(q.the(0, true, z), true, z) : k === 'kn-hop' ? moTam(q.hop({ dong: z, xem: z, thu: z }), false, z) : k === 'kn-thu' ? q.thu(z) : k === 'kn-cau' ? hoiCau('', z) : phongBi(z)); return; } if (k === 'tu' || k === 'guong') { const { moTuDo3, moTrangDiem3 } = await import('./guong'), { moi } = await import('../luu'), t = moi(); const noi = { tt: () => t, daDoi() {}, dong() {}, bao() {}, soi() {}, mac() {}, veMat() {}, chup: hinh, chupBo: hinh, cho: () => null, bayBo() {} }; goc.replaceChildren(k === 'tu' ? moTuDo3(noi) : moTrangDiem3(noi)); return; }
-  goc.replaceChildren(moPhoiVay({ bo: () => b, sanKhau: () => {}, dangMac: () => mac, mac: (o) => { mac = o; }, doi: () => {}, dong: () => {}, co: () => true, chup: hinh }));
+  const { moPhoiVay } = await import('./phong-thay-do'),
+    { cuoiMacDinh } = await import('../luu');
+  const b = cuoiMacDinh();
+  let mac = false;
+  const hinh = () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 176;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#f3d6cd';
+    g.beginPath();
+    g.moveTo(88, 20);
+    g.lineTo(150, 160);
+    g.lineTo(26, 160);
+    g.fill();
+    return c;
+  };
+  if (new URLSearchParams(location.search).get('kiem-khay') === 'bay') {
+    const T = await import('three'),
+      { BayDo } = await import('./bay'),
+      { nha3MacDinh, timDo3, theoKieu } = await import('../du-lieu/nha-3d'),
+      nha3 = nha3MacDinh(),
+      giuong = nha3.mon.find((m) => m.id === 'giuong')!;
+    const doNha = {
+      nhom: new Map([[giuong.i, new T.Group()]]),
+      loai: (m: { id: string; kieu?: number }) => {
+        const l = timDo3.get(m.id);
+        return l && theoKieu(l, m.kieu);
+      },
+      tim: (i: number) => nha3.mon.find((m) => m.i === i),
+      capNhat() {},
+      xep() {},
+      vat: [],
+      vatTren: [],
+    };
+    const b2 = new BayDo({
+      tt: () => ({ nha3 }),
+      doNha,
+      tuong: [],
+      phong: () => 'ngu',
+      san: 0,
+      tang: 1,
+      maMoi: () => 9,
+      daDoi() {},
+      veVo() {},
+      dong() {},
+      bao() {},
+      chup: hinh,
+    } as unknown as ConstructorParameters<typeof BayDo>[0]);
+    goc.replaceChildren(b2.goc);
+    b2.chonMon(giuong.i);
+    return;
+  }
+  const k = new URLSearchParams(location.search).get('kiem-khay');
+  if (k && /^kn-/.test(k)) {
+    const { KyNiem, hoiCau } = await import('./ky-niem'),
+      { phongBi } = await import('../giao-dien/tam'),
+      { moi } = await import('../luu'),
+      T = await import('three'),
+      t = moi(),
+      n = Number(new URLSearchParams(location.search).get('n') ?? 3);
+    for (let i = 0; i < n; i++) t.kyNiem.push(100 + i);
+    const q = new KyNiem({ tt: () => t, canh: new T.Scene(), nhomMon: () => undefined, moi: true, cao: () => 0, hien: 0, sanNoc: 6 }),
+      z = () => {},
+      { moTam } = await import('../giao-dien/tam');
+    goc.replaceChildren(
+      k === 'kn-the'
+        ? moTam(q.the(0, true, z), true, z)
+        : k === 'kn-hop'
+          ? moTam(q.hop({ dong: z, xem: z, thu: z }), false, z)
+          : k === 'kn-thu'
+            ? q.thu(z)
+            : k === 'kn-cau'
+              ? hoiCau('', z)
+              : phongBi(z),
+    );
+    return;
+  }
+  if (k === 'tu' || k === 'guong') {
+    const { moTuDo3, moTrangDiem3 } = await import('./guong'),
+      { moi } = await import('../luu'),
+      t = moi();
+    const noi = { tt: () => t, daDoi() {}, dong() {}, bao() {}, soi() {}, mac() {}, veMat() {}, chup: hinh, chupBo: hinh, cho: () => null, bayBo() {} };
+    goc.replaceChildren(k === 'tu' ? moTuDo3(noi) : moTrangDiem3(noi));
+    return;
+  }
+  goc.replaceChildren(
+    moPhoiVay({
+      bo: () => b,
+      sanKhau: () => {},
+      dangMac: () => mac,
+      mac: (o) => {
+        mac = o;
+      },
+      doi: () => {},
+      dong: () => {},
+      co: () => true,
+      chup: hinh,
+    }),
+  );
 }

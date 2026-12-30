@@ -28,16 +28,20 @@ const net: Record<string, string> = {
   that: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 8v4l3 2',
   lui: 'M9 7 5 11l4 4M5 11h9a5 5 0 0 1 0 10h-2',
   lat: 'M12 4v16M9 8 4 16h5zM15 8l5 8h-5z',
-  them: 'M12 6v12M6 12h12', bot: 'M6 12h12',
-  truoc: 'M8 8h11v11H8zM5 15V5h10', sau: 'M5 5h11v11H5zM19 9v10H9',
+  them: 'M12 6v12M6 12h12',
+  bot: 'M6 12h12',
+  truoc: 'M8 8h11v11H8zM5 15V5h10',
+  sau: 'M5 5h11v11H5zM19 9v10H9',
   doi: 'M8 8h11v11H8zM5 15V5h10M13.500 11v5M11 13.500h5',
   cat: 'M4 8h16v4H4zM6 12v7h12v-7M10 15h4M12 3v3',
-  xong: 'M5 12.500 10 17l9-10', dong: 'M7 7l10 10M17 7 7 17',
+  xong: 'M5 12.500 10 17l9-10',
+  dong: 'M7 7l10 10M17 7 7 17',
   xao: 'M4 8h3c4 0 6 8 10 8h3M4 16h3c1.500 0 2.700-1.200 3.800-2.700M20 8h-3c-1.500 0-2.700 1-3.700 2.500M18 6l2 2-2 2M18 14l2 2-2 2',
   tim: 'M12 19C5 14.500 4 11 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 2-1 5.500-8 10z',
   gieo: 'M12 20v-8M12 14c-5 0-6-3-6-6 4 0 6 2 6 6zM12 12c0-4 2-6 6-6 0 4-2 6-6 6zM6 20h12',
   tuoi: 'M7 10h8v9H7zM15 12l5-4M18.500 6.500l3 2.500M8 10c0-5 6-5 6 0M7 12c-4-1-4 5 0 4',
-  doiCho: 'M12 4v16M4 12h16M12 4 9.500 6.500M12 4l2.500 2.500M12 20l-2.500-2.500M12 20l2.500-2.500M4 12l2.500-2.500M4 12l2.500 2.500M20 12l-2.500-2.500M20 12l-2.500 2.500',
+  doiCho:
+    'M12 4v16M4 12h16M12 4 9.500 6.500M12 4l2.500 2.500M12 20l-2.500-2.500M12 20l2.500-2.500M4 12l2.500-2.500M4 12l2.500 2.500M20 12l-2.500-2.500M20 12l-2.500 2.500',
   dao: 'M8 5.500c2 0 2.500 3 2 5s-3.500 2-4 0 0-5 2-5zM6.500 14h3c0 3-3 3-3 0zM16 9.500c2 0 2.500 3 2 5s-3.500 2-4 0 0-5 2-5zM14.500 18h3c0 3-3 3-3 0z',
   so: 'M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2zM6 18a2 2 0 0 1 2-2h11M12.500 7.500c-1-1.500-3-.5-2.200 1l2.200 2 2.200-2c.8-1.500-1.200-2.500-2.200-1z',
   xoay: 'M18 8a7 7 0 1 0 1 6M19 4v4h-4',
@@ -46,22 +50,50 @@ const net: Record<string, string> = {
   but: 'M5 19l1-4L16 5l3 3L9 18zM14 7l3 3',
   bangGiay: 'M3 10l17-4 1 6-17 4zM8 9l1 6M13 7.800l1 6',
   nenGiay: 'M5 5h14v14H5zM5 10h14M5 15h14M10 5v14M15 5v14',
-  truocTrang: 'M14 6l-6 6 6 6', sauTrang: 'M10 6l6 6-6 6',
+  truocTrang: 'M14 6l-6 6 6 6',
+  sauTrang: 'M10 6l6 6-6 6',
   xoa: 'M6 14 13 6l6 5-7 8H8zM10 9.500l6 5M5 20h14',
 };
 export function hinhNho(ten: keyof typeof net | string): SVGSVGElement {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
-  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', net[ten] ?? ''); s.append(p);
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', net[ten] ?? '');
+  s.append(p);
   return s;
 }
-export const nut = (hinh: string, ten: string, onclick: () => void, lop = '') => h('button', { class: 'nut ' + lop, type: 'button', onclick: () => { amThanh.phat('cham'); onclick(); } }, hinhNho(hinh), h('span', {}, ten));
+export const nut = (hinh: string, ten: string, onclick: () => void, lop = '') =>
+  h(
+    'button',
+    {
+      class: 'nut ' + lop,
+      type: 'button',
+      onclick: () => {
+        amThanh.phat('cham');
+        onclick();
+      },
+    },
+    hinhNho(hinh),
+    h('span', {}, ten),
+  );
 
 export function hangMau(ds: readonly string[], dangChon: string | number, chon: (mau: string, i: number) => void): HTMLElement {
   const r = h('div', { class: 'hang-mau', role: 'group', 'aria-label': 'Chọn màu' });
   ds.forEach((m, i) => {
-    const b = h('button', { type: 'button', class: 'mau', style: `--m:${m}`, 'aria-label': `Màu ${i + 1}`, 'aria-pressed': String(dangChon === i || dangChon === m) });
-    b.addEventListener('click', () => { r.querySelectorAll('.mau').forEach((x) => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); amThanh.phat('cham'); chon(m, i); });
+    const b = h('button', {
+      type: 'button',
+      class: 'mau',
+      style: `--m:${m}`,
+      'aria-label': `Màu ${i + 1}`,
+      'aria-pressed': String(dangChon === i || dangChon === m),
+    });
+    b.addEventListener('click', () => {
+      r.querySelectorAll('.mau').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      amThanh.phat('cham');
+      chon(m, i);
+    });
     r.append(b);
   });
   return r;
@@ -70,7 +102,13 @@ export function cacTab<T extends string>(ds: readonly (readonly [T, string])[], 
   const r = h('div', { class: 'tab', role: 'tablist' });
   for (const [k, ten] of ds) {
     const b = h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === dang) }, ten);
-    b.addEventListener('click', () => { r.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', 'false')); b.setAttribute('aria-selected', 'true'); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); amThanh.phat('cham'); chon(k); });
+    b.addEventListener('click', () => {
+      r.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', 'false'));
+      b.setAttribute('aria-selected', 'true');
+      b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      amThanh.phat('cham');
+      chon(k);
+    });
     r.append(b);
   }
   return r;
@@ -78,11 +116,19 @@ export function cacTab<T extends string>(ds: readonly (readonly [T, string])[], 
 export function thanhKeo(ten: string, gia: number, doi: (v: number) => void, xong?: () => void): HTMLElement {
   const i = h('input', { type: 'range', min: 0, max: 100, value: Math.round(gia * 100), 'aria-label': ten });
   const ve = () => i.style.setProperty('--p', i.value + '%');
-  i.addEventListener('input', () => { ve(); doi(Number(i.value) / 100); }); if (xong) i.addEventListener('change', xong); ve();
+  i.addEventListener('input', () => {
+    ve();
+    doi(Number(i.value) / 100);
+  });
+  if (xong) i.addEventListener('change', xong);
+  ve();
   return h('label', { class: 'thanh' }, h('span', {}, ten), i);
 }
 /** Ô chọn có hình vẽ (canvas nạp sau). */
 export function oHinh(ten: string, ve: Promise<HTMLCanvasElement>, tt: Tt = {}): HTMLButtonElement {
-  const khung = h('span', { class: 'o-hinh' }); void ve.then((c) => { khung.append(c); });
+  const khung = h('span', { class: 'o-hinh' });
+  void ve.then((c) => {
+    khung.append(c);
+  });
   return h('button', { type: 'button', class: 'o', ...tt }, khung, h('span', { class: 'o-ten' }, ten));
 }

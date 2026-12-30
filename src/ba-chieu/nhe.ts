@@ -5,83 +5,441 @@ import * as T from 'three';
 export const LOP_BONG = 2;
 /** Lớp riêng cho gương phòng thay đồ: gương chỉ soi căn phòng, váy và nhân vật, không vẽ lại cả nhà. */
 export const LOP_GUONG = 3;
-const v = new T.Vector3(), n3 = new T.Vector3();
+const v = new T.Vector3(),
+  n3 = new T.Vector3();
 
 /** Gộp các đỉnh nằm chung một ô lập phương, bỏ tam giác dẹt. `giu`: giữ màu, pháp tuyến để vẽ thật; không giữ thì chỉ để đổ bóng. */
 export function rut(g: T.BufferGeometry, o: number, giu: boolean, m?: T.Matrix4): T.BufferGeometry {
-  const p = g.getAttribute('position'), n = giu ? g.getAttribute('normal') : null, ix = g.index, dem = ix ? ix.count : p.count;
-  const moi = new Int32Array(p.count).fill(-1), kho = new Map<number, number>(), goc: number[] = [], vt: number[] = [], nt: number[] = [], sl: number[] = [];
-  const lay = (i: number) => { if (moi[i] >= 0) return moi[i]; v.fromBufferAttribute(p, i); if (m) v.applyMatrix4(m); let k = ((Math.round(v.x / o) + 4096) * 8192 + Math.round(v.y / o) + 4096) * 8192 + Math.round(v.z / o) + 4096;
-    if (n) { n3.fromBufferAttribute(n, i); const a = Math.abs(n3.x), b = Math.abs(n3.y), c = Math.abs(n3.z); k = k * 6 + (a >= b && a >= c ? (n3.x > 0 ? 0 : 1) : b >= c ? (n3.y > 0 ? 2 : 3) : n3.z > 0 ? 4 : 5); }
-    let j = kho.get(k); if (j === undefined) { j = goc.length; kho.set(k, j); goc.push(i); vt.push(0, 0, 0); nt.push(0, 0, 0); sl.push(0); } vt[j * 3] += v.x; vt[j * 3 + 1] += v.y; vt[j * 3 + 2] += v.z; sl[j]++; if (n) { nt[j * 3] += n3.x; nt[j * 3 + 1] += n3.y; nt[j * 3 + 2] += n3.z; } return (moi[i] = j); };
-  const ra: number[] = []; for (let i = 0; i < dem; i += 3) { const a = lay(ix ? ix.getX(i) : i), b = lay(ix ? ix.getX(i + 1) : i + 1), c = lay(ix ? ix.getX(i + 2) : i + 2); if (a !== b && b !== c && a !== c) ra.push(a, b, c); }
-  for (let j = 0; j < sl.length; j++) { vt[j * 3] /= sl[j]; vt[j * 3 + 1] /= sl[j]; vt[j * 3 + 2] /= sl[j]; }
-  const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(vt, 3));
-  if (n) { for (let j = 0; j < sl.length; j++) { const l = Math.hypot(nt[j * 3], nt[j * 3 + 1], nt[j * 3 + 2]) || 1; nt[j * 3] /= l; nt[j * 3 + 1] /= l; nt[j * 3 + 2] /= l; } q.setAttribute('normal', new T.Float32BufferAttribute(nt, 3)); for (const [ten, a] of Object.entries(g.attributes)) { if (ten === 'position' || ten === 'normal') continue; const s = a.itemSize, r = new Float32Array(goc.length * s); goc.forEach((i, j) => { for (let k = 0; k < s; k++) r[j * s + k] = a.getComponent(i, k); }); q.setAttribute(ten, new T.BufferAttribute(r, s)); } }
-  q.setIndex(vt.length / 3 > 65535 ? new T.Uint32BufferAttribute(ra, 1) : new T.Uint16BufferAttribute(ra, 1)); q.computeBoundingSphere(); if (giu) q.userData.goc = goc; return q;
+  const p = g.getAttribute('position'),
+    n = giu ? g.getAttribute('normal') : null,
+    ix = g.index,
+    dem = ix ? ix.count : p.count;
+  const moi = new Int32Array(p.count).fill(-1),
+    kho = new Map<number, number>(),
+    goc: number[] = [],
+    vt: number[] = [],
+    nt: number[] = [],
+    sl: number[] = [];
+  const lay = (i: number) => {
+    if (moi[i] >= 0) return moi[i];
+    v.fromBufferAttribute(p, i);
+    if (m) v.applyMatrix4(m);
+    let k = ((Math.round(v.x / o) + 4096) * 8192 + Math.round(v.y / o) + 4096) * 8192 + Math.round(v.z / o) + 4096;
+    if (n) {
+      n3.fromBufferAttribute(n, i);
+      const a = Math.abs(n3.x),
+        b = Math.abs(n3.y),
+        c = Math.abs(n3.z);
+      k = k * 6 + (a >= b && a >= c ? (n3.x > 0 ? 0 : 1) : b >= c ? (n3.y > 0 ? 2 : 3) : n3.z > 0 ? 4 : 5);
+    }
+    let j = kho.get(k);
+    if (j === undefined) {
+      j = goc.length;
+      kho.set(k, j);
+      goc.push(i);
+      vt.push(0, 0, 0);
+      nt.push(0, 0, 0);
+      sl.push(0);
+    }
+    vt[j * 3] += v.x;
+    vt[j * 3 + 1] += v.y;
+    vt[j * 3 + 2] += v.z;
+    sl[j]++;
+    if (n) {
+      nt[j * 3] += n3.x;
+      nt[j * 3 + 1] += n3.y;
+      nt[j * 3 + 2] += n3.z;
+    }
+    return (moi[i] = j);
+  };
+  const ra: number[] = [];
+  for (let i = 0; i < dem; i += 3) {
+    const a = lay(ix ? ix.getX(i) : i),
+      b = lay(ix ? ix.getX(i + 1) : i + 1),
+      c = lay(ix ? ix.getX(i + 2) : i + 2);
+    if (a !== b && b !== c && a !== c) ra.push(a, b, c);
+  }
+  for (let j = 0; j < sl.length; j++) {
+    vt[j * 3] /= sl[j];
+    vt[j * 3 + 1] /= sl[j];
+    vt[j * 3 + 2] /= sl[j];
+  }
+  const q = new T.BufferGeometry();
+  q.setAttribute('position', new T.Float32BufferAttribute(vt, 3));
+  if (n) {
+    for (let j = 0; j < sl.length; j++) {
+      const l = Math.hypot(nt[j * 3], nt[j * 3 + 1], nt[j * 3 + 2]) || 1;
+      nt[j * 3] /= l;
+      nt[j * 3 + 1] /= l;
+      nt[j * 3 + 2] /= l;
+    }
+    q.setAttribute('normal', new T.Float32BufferAttribute(nt, 3));
+    for (const [ten, a] of Object.entries(g.attributes)) {
+      if (ten === 'position' || ten === 'normal') continue;
+      const s = a.itemSize,
+        r = new Float32Array(goc.length * s);
+      goc.forEach((i, j) => {
+        for (let k = 0; k < s; k++) r[j * s + k] = a.getComponent(i, k);
+      });
+      q.setAttribute(ten, new T.BufferAttribute(r, s));
+    }
+  }
+  q.setIndex(vt.length / 3 > 65535 ? new T.Uint32BufferAttribute(ra, 1) : new T.Uint16BufferAttribute(ra, 1));
+  q.computeBoundingSphere();
+  if (giu) q.userData.goc = goc;
+  return q;
 }
 
-const vlBong = new T.MeshBasicMaterial({ color: '#000000' }), tamGiac = (g: T.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3;
+const vlBong = new T.MeshBasicMaterial({ color: '#000000' }),
+  tamGiac = (g: T.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3;
 /** Gom mọi thứ đổ bóng trong nhóm thành một lưới bóng thô duy nhất, gắn vào chính nhóm đó nên ẩn hiện theo nhóm. */
 export function gomBong(goc: T.Object3D, o: number, bo?: (m: T.Mesh) => boolean): void {
-  goc.updateWorldMatrix(true, true); const nguoc = goc.matrixWorld.clone().invert(), m4 = new T.Matrix4(), p: number[] = [], ix: number[] = []; const ds: T.Mesh[] = [];
-  const tim = (x: T.Object3D) => { if (x !== goc && x.userData.bongRieng) return; if (x instanceof T.Mesh && x.castShadow && !(x instanceof T.SkinnedMesh) && x.name !== 'bong-tho') ds.push(x); for (const c of x.children) tim(c); }; tim(goc);
-  for (const x of ds) { if (bo?.(x)) { x.castShadow = false; continue; }
-    if (x instanceof T.InstancedMesh) { x.castShadow = false; const q = new T.InstancedMesh(rut(x.geometry, o * .7, false), vlBong, x.count); q.instanceMatrix = x.instanceMatrix; q.computeBoundingSphere(); q.castShadow = true; q.name = 'bong-tho'; q.layers.set(LOP_BONG); q.raycast = () => {}; x.add(q); continue; }
-    x.castShadow = false; m4.multiplyMatrices(nguoc, x.matrixWorld); const g = rut(x.geometry, o, false, m4), a = p.length / 3, q = g.getAttribute('position').array, hai = (x.material as T.Material).side === T.DoubleSide && x.name !== 'la'; for (let i = 0; i < q.length; i++) p.push(q[i]); const l = g.index!.array, lat = m4.determinant() < 0; for (let i = 0; i < l.length; i += 3) { const [b, c, d] = [l[i] + a, l[i + (lat ? 2 : 1)] + a, l[i + (lat ? 1 : 2)] + a]; ix.push(b, c, d); if (hai) ix.push(b, d, c); } }
-  if (!ix.length) return; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(p.length / 3 > 65535 ? new T.Uint32BufferAttribute(ix, 1) : new T.Uint16BufferAttribute(ix, 1)); const s = new T.Mesh(g, vlBong); s.castShadow = true; s.name = 'bong-tho'; s.layers.set(LOP_BONG); s.raycast = () => {}; goc.add(s);
+  goc.updateWorldMatrix(true, true);
+  const nguoc = goc.matrixWorld.clone().invert(),
+    m4 = new T.Matrix4(),
+    p: number[] = [],
+    ix: number[] = [];
+  const ds: T.Mesh[] = [];
+  const tim = (x: T.Object3D) => {
+    if (x !== goc && x.userData.bongRieng) return;
+    if (x instanceof T.Mesh && x.castShadow && !(x instanceof T.SkinnedMesh) && x.name !== 'bong-tho') ds.push(x);
+    for (const c of x.children) tim(c);
+  };
+  tim(goc);
+  for (const x of ds) {
+    if (bo?.(x)) {
+      x.castShadow = false;
+      continue;
+    }
+    if (x instanceof T.InstancedMesh) {
+      x.castShadow = false;
+      const q = new T.InstancedMesh(rut(x.geometry, o * 0.7, false), vlBong, x.count);
+      q.instanceMatrix = x.instanceMatrix;
+      q.computeBoundingSphere();
+      q.castShadow = true;
+      q.name = 'bong-tho';
+      q.layers.set(LOP_BONG);
+      q.raycast = () => {};
+      x.add(q);
+      continue;
+    }
+    x.castShadow = false;
+    m4.multiplyMatrices(nguoc, x.matrixWorld);
+    const g = rut(x.geometry, o, false, m4),
+      a = p.length / 3,
+      q = g.getAttribute('position').array,
+      hai = (x.material as T.Material).side === T.DoubleSide && x.name !== 'la';
+    for (let i = 0; i < q.length; i++) p.push(q[i]);
+    const l = g.index!.array,
+      lat = m4.determinant() < 0;
+    for (let i = 0; i < l.length; i += 3) {
+      const [b, c, d] = [l[i] + a, l[i + (lat ? 2 : 1)] + a, l[i + (lat ? 1 : 2)] + a];
+      ix.push(b, c, d);
+      if (hai) ix.push(b, d, c);
+    }
+  }
+  if (!ix.length) return;
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.setIndex(p.length / 3 > 65535 ? new T.Uint32BufferAttribute(ix, 1) : new T.Uint16BufferAttribute(ix, 1));
+  const s = new T.Mesh(g, vlBong);
+  s.castShadow = true;
+  s.name = 'bong-tho';
+  s.layers.set(LOP_BONG);
+  s.raycast = () => {};
+  goc.add(s);
 }
 
 /** Chia một lưới lớn trải khắp vườn thành từng ô, để ô ngoài khung hình khỏi phải vẽ. */
 export function chiaO(m: T.Mesh, co: number): T.Mesh[] {
-  const g = m.geometry as T.BufferGeometry, p = g.getAttribute('position'), ix = g.index; if (!ix || m instanceof T.InstancedMesh) return [m]; const xo = new Map<string, number[]>();
-  for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i), b = ix.getX(i + 1), c = ix.getX(i + 2), k = Math.floor((p.getX(a) + p.getX(b) + p.getX(c)) / 3 / co) + ',' + Math.floor((p.getZ(a) + p.getZ(b) + p.getZ(c)) / 3 / co); let x = xo.get(k); if (!x) xo.set(k, (x = [])); x.push(a, b, c); }
-  if (xo.size < 2) return [m]; const cha = m.parent!; const ra = [...xo.values()].map((ds) => { const q = new T.BufferGeometry(); for (const [t, a] of Object.entries(g.attributes)) q.setAttribute(t, a); q.setIndex(p.count > 65535 ? new T.Uint32BufferAttribute(ds, 1) : new T.Uint16BufferAttribute(ds, 1)); const b = new T.Box3(); for (const i of ds) b.expandByPoint(v.fromBufferAttribute(p, i)); q.boundingBox = b; q.boundingSphere = b.getBoundingSphere(new T.Sphere()); const x = new T.Mesh(q, m.material); x.name = m.name; x.position.copy(m.position); x.quaternion.copy(m.quaternion); x.scale.copy(m.scale); x.castShadow = m.castShadow; x.receiveShadow = m.receiveShadow; cha.add(x); return x; }); cha.remove(m); return ra;
+  const g = m.geometry as T.BufferGeometry,
+    p = g.getAttribute('position'),
+    ix = g.index;
+  if (!ix || m instanceof T.InstancedMesh) return [m];
+  const xo = new Map<string, number[]>();
+  for (let i = 0; i < ix.count; i += 3) {
+    const a = ix.getX(i),
+      b = ix.getX(i + 1),
+      c = ix.getX(i + 2),
+      k = Math.floor((p.getX(a) + p.getX(b) + p.getX(c)) / 3 / co) + ',' + Math.floor((p.getZ(a) + p.getZ(b) + p.getZ(c)) / 3 / co);
+    let x = xo.get(k);
+    if (!x) xo.set(k, (x = []));
+    x.push(a, b, c);
+  }
+  if (xo.size < 2) return [m];
+  const cha = m.parent!;
+  const ra = [...xo.values()].map((ds) => {
+    const q = new T.BufferGeometry();
+    for (const [t, a] of Object.entries(g.attributes)) q.setAttribute(t, a);
+    q.setIndex(p.count > 65535 ? new T.Uint32BufferAttribute(ds, 1) : new T.Uint16BufferAttribute(ds, 1));
+    const b = new T.Box3();
+    for (const i of ds) b.expandByPoint(v.fromBufferAttribute(p, i));
+    q.boundingBox = b;
+    q.boundingSphere = b.getBoundingSphere(new T.Sphere());
+    const x = new T.Mesh(q, m.material);
+    x.name = m.name;
+    x.position.copy(m.position);
+    x.quaternion.copy(m.quaternion);
+    x.scale.copy(m.scale);
+    x.castShadow = m.castShadow;
+    x.receiveShadow = m.receiveShadow;
+    cha.add(x);
+    return x;
+  });
+  cha.remove(m);
+  return ra;
 }
 
 /** Chia một lưới lặp thành từng cụm theo chỗ đứng, để cụm ngoài khung hình khỏi phải vẽ. */
 export function chiaCum(m: T.InstancedMesh, co: number): T.InstancedMesh[] {
-  const xo = new Map<string, number[]>(), a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) { const k = Math.floor(a[i * 16 + 12] / co) + ',' + Math.floor(a[i * 16 + 14] / co); let x = xo.get(k); if (!x) xo.set(k, (x = [])); x.push(i); } if (xo.size < 2) return [m];
-  const cha = m.parent!, m4 = new T.Matrix4(), c = new T.Color(); const ra = [...xo.values()].map((ds) => { const q = new T.InstancedMesh(m.geometry, m.material, ds.length); ds.forEach((i, j) => { m.getMatrixAt(i, m4); q.setMatrixAt(j, m4); if (m.instanceColor) { m.getColorAt(i, c); q.setColorAt(j, c); } }); q.name = m.name; q.position.copy(m.position); q.quaternion.copy(m.quaternion); q.scale.copy(m.scale); q.receiveShadow = m.receiveShadow; q.castShadow = m.castShadow; q.computeBoundingSphere(); cha.add(q); return q; }); for (const o of [...m.children]) ra[0].add(o); cha.remove(m); m.dispose(); return ra;
+  const xo = new Map<string, number[]>(),
+    a = m.instanceMatrix.array;
+  for (let i = 0; i < m.count; i++) {
+    const k = Math.floor(a[i * 16 + 12] / co) + ',' + Math.floor(a[i * 16 + 14] / co);
+    let x = xo.get(k);
+    if (!x) xo.set(k, (x = []));
+    x.push(i);
+  }
+  if (xo.size < 2) return [m];
+  const cha = m.parent!,
+    m4 = new T.Matrix4(),
+    c = new T.Color();
+  const ra = [...xo.values()].map((ds) => {
+    const q = new T.InstancedMesh(m.geometry, m.material, ds.length);
+    ds.forEach((i, j) => {
+      m.getMatrixAt(i, m4);
+      q.setMatrixAt(j, m4);
+      if (m.instanceColor) {
+        m.getColorAt(i, c);
+        q.setColorAt(j, c);
+      }
+    });
+    q.name = m.name;
+    q.position.copy(m.position);
+    q.quaternion.copy(m.quaternion);
+    q.scale.copy(m.scale);
+    q.receiveShadow = m.receiveShadow;
+    q.castShadow = m.castShadow;
+    q.computeBoundingSphere();
+    cha.add(q);
+    return q;
+  });
+  for (const o of [...m.children]) ra[0].add(o);
+  cha.remove(m);
+  m.dispose();
+  return ra;
 }
 
 /** Trộn thứ tự các bản lặp, để chỉ vẽ một phần đầu vẫn thưa đều. */
-function tron(m: T.InstancedMesh) { const a = m.instanceMatrix.array, c = m.instanceColor?.array; let h = 1234567; for (let i = m.count - 1; i > 0; i--) { h = (h * 1103515245 + 12345) & 0x7fffffff; const j = h % (i + 1); for (let k = 0; k < 16; k++) { const t = a[i * 16 + k]; a[i * 16 + k] = a[j * 16 + k]; a[j * 16 + k] = t; } if (c) for (let k = 0; k < 3; k++) { const t = c[i * 3 + k]; c[i * 3 + k] = c[j * 3 + k]; c[j * 3 + k] = t; } } }
+function tron(m: T.InstancedMesh) {
+  const a = m.instanceMatrix.array,
+    c = m.instanceColor?.array;
+  let h = 1234567;
+  for (let i = m.count - 1; i > 0; i--) {
+    h = (h * 1103515245 + 12345) & 0x7fffffff;
+    const j = h % (i + 1);
+    for (let k = 0; k < 16; k++) {
+      const t = a[i * 16 + k];
+      a[i * 16 + k] = a[j * 16 + k];
+      a[j * 16 + k] = t;
+    }
+    if (c)
+      for (let k = 0; k < 3; k++) {
+        const t = c[i * 3 + k];
+        c[i * 3 + k] = c[j * 3 + k];
+        c[j * 3 + k] = t;
+      }
+  }
+}
 
 /** Gần thì lưới đẹp, xa thì lưới thưa; cây cỏ xa thì vẽ ít bản hơn. */
 export class GanXa {
-  private luoi: { m: T.Mesh; cao: T.BufferGeometry; thap: T.BufferGeometry; x: number; z: number; r: number; xa: boolean }[] = []; private cay: { m: T.InstancedMesh; n: number; x: number; z: number; r: number; it: number }[] = []; private i = 0; heSo = 1;
-  them(goc: T.Object3D, o = .03, toiThieu = 1200) { goc.updateWorldMatrix(true, true); const ds: T.Mesh[] = []; goc.traverse((x) => { if (x instanceof T.Mesh && !(x instanceof T.SkinnedMesh) && x.name !== 'bong-tho' && x.name !== 'dat' && tamGiac(x.geometry) > toiThieu && !(x instanceof T.InstancedMesh)) ds.push(x); });
-    for (const m of ds) { const cao = m.geometry as T.BufferGeometry, thap = rut(cao, o, true); if (tamGiac(thap) > tamGiac(cao) * .75) continue; if (!cao.boundingSphere) cao.computeBoundingSphere(); const s = cao.boundingSphere!.clone().applyMatrix4(m.matrixWorld); this.luoi.push({ m, cao, thap, x: s.center.x, z: s.center.z, r: Math.min(s.radius, 5) * .7, xa: false }); } }
-  themCay(m: T.InstancedMesh, it: number) { tron(m); if (!m.boundingSphere) m.computeBoundingSphere(); const s = m.boundingSphere!; this.cay.push({ m, n: m.count, x: s.center.x, z: s.center.z, r: s.radius, it }); }
-  tatCa(xa: boolean) { for (const q of this.luoi) { q.xa = xa; q.m.geometry = xa ? q.thap : q.cao; } }
+  private luoi: { m: T.Mesh; cao: T.BufferGeometry; thap: T.BufferGeometry; x: number; z: number; r: number; xa: boolean }[] = [];
+  private cay: { m: T.InstancedMesh; n: number; x: number; z: number; r: number; it: number }[] = [];
+  private i = 0;
+  heSo = 1;
+  them(goc: T.Object3D, o = 0.03, toiThieu = 1200) {
+    goc.updateWorldMatrix(true, true);
+    const ds: T.Mesh[] = [];
+    goc.traverse((x) => {
+      if (
+        x instanceof T.Mesh &&
+        !(x instanceof T.SkinnedMesh) &&
+        x.name !== 'bong-tho' &&
+        x.name !== 'dat' &&
+        tamGiac(x.geometry) > toiThieu &&
+        !(x instanceof T.InstancedMesh)
+      )
+        ds.push(x);
+    });
+    for (const m of ds) {
+      const cao = m.geometry as T.BufferGeometry,
+        thap = rut(cao, o, true);
+      if (tamGiac(thap) > tamGiac(cao) * 0.75) continue;
+      if (!cao.boundingSphere) cao.computeBoundingSphere();
+      const s = cao.boundingSphere!.clone().applyMatrix4(m.matrixWorld);
+      this.luoi.push({ m, cao, thap, x: s.center.x, z: s.center.z, r: Math.min(s.radius, 5) * 0.7, xa: false });
+    }
+  }
+  themCay(m: T.InstancedMesh, it: number) {
+    tron(m);
+    if (!m.boundingSphere) m.computeBoundingSphere();
+    const s = m.boundingSphere!;
+    this.cay.push({ m, n: m.count, x: s.center.x, z: s.center.z, r: s.radius, it });
+  }
+  tatCa(xa: boolean) {
+    for (const q of this.luoi) {
+      q.xa = xa;
+      q.m.geometry = xa ? q.thap : q.cao;
+    }
+  }
   /** Đổi màu nhà thì chép màu mới sang lưới thưa. */
-  toMau() { for (const q of this.luoi) { const a = q.cao.getAttribute('color'), b = q.thap.getAttribute('color') as T.BufferAttribute | undefined, g = q.thap.userData.goc as number[]; if (!a || !b) continue; for (let j = 0; j < g.length; j++) for (let k = 0; k < b.itemSize; k++) b.setComponent(j, k, a.getComponent(g[j], k)); b.needsUpdate = true; } }
+  toMau() {
+    for (const q of this.luoi) {
+      const a = q.cao.getAttribute('color'),
+        b = q.thap.getAttribute('color') as T.BufferAttribute | undefined,
+        g = q.thap.userData.goc as number[];
+      if (!a || !b) continue;
+      for (let j = 0; j < g.length; j++) for (let k = 0; k < b.itemSize; k++) b.setComponent(j, k, a.getComponent(g[j], k));
+      b.needsUpdate = true;
+    }
+  }
   /** Mỗi khung chỉ xét một phần danh sách, nên không có khung nào nặng hẳn lên. */
-  cap(x: number, z: number, trong: boolean, het = false) { const N = this.luoi.length, k = het ? N : Math.min(N, 12); for (let j = 0; j < k; j++) { const q = this.luoi[(this.i = (this.i + 1) % N)], d = Math.hypot(q.x - x, q.z - z) - q.r, xa = d > (q.xa ? 4.4 : 5) * (trong ? .55 : 1); if (xa !== q.xa) { q.xa = xa; q.m.geometry = xa ? q.thap : q.cao; } }
-    for (const c of this.cay) { const d = Math.max(0, Math.hypot(c.x - x, c.z - z) - c.r), t = c.r > 9 ? (trong ? c.it : 1) : T.MathUtils.clamp(1 - (d - 2) / 13, c.it, 1) * (trong ? .6 : 1); c.m.count = Math.ceil(c.n * Math.max(c.it, t) * this.heSo); } }
+  cap(x: number, z: number, trong: boolean, het = false) {
+    const N = this.luoi.length,
+      k = het ? N : Math.min(N, 12);
+    for (let j = 0; j < k; j++) {
+      const q = this.luoi[(this.i = (this.i + 1) % N)],
+        d = Math.hypot(q.x - x, q.z - z) - q.r,
+        xa = d > (q.xa ? 4.4 : 5) * (trong ? 0.55 : 1);
+      if (xa !== q.xa) {
+        q.xa = xa;
+        q.m.geometry = xa ? q.thap : q.cao;
+      }
+    }
+    for (const c of this.cay) {
+      const d = Math.max(0, Math.hypot(c.x - x, c.z - z) - c.r),
+        t = c.r > 9 ? (trong ? c.it : 1) : T.MathUtils.clamp(1 - (d - 2) / 13, c.it, 1) * (trong ? 0.6 : 1);
+      c.m.count = Math.ceil(c.n * Math.max(c.it, t) * this.heSo);
+    }
+  }
 }
 
 /** Dùng chung khung xương cho các lưới cùng xương, để mỗi khung chỉ gửi một lần. */
-export function chungXuong(goc: T.Object3D) { const co: T.Skeleton[] = []; goc.traverse((o) => { if (!(o instanceof T.SkinnedMesh)) return; const s = o.skeleton, g = co.find((q) => q === s || (q.bones.length === s.bones.length && q.bones.every((b, i) => b === s.bones[i]) && q.boneInverses.every((b, i) => { const c = s.boneInverses[i].elements; return b.elements.every((e, k) => Math.abs(e - c[k]) < 1e-5); }))); if (!g) co.push(s); else if (g !== s) { s.dispose(); o.skeleton = g; } }); return co.length; }
+export function chungXuong(goc: T.Object3D) {
+  const co: T.Skeleton[] = [];
+  goc.traverse((o) => {
+    if (!(o instanceof T.SkinnedMesh)) return;
+    const s = o.skeleton,
+      g = co.find(
+        (q) =>
+          q === s ||
+          (q.bones.length === s.bones.length &&
+            q.bones.every((b, i) => b === s.bones[i]) &&
+            q.boneInverses.every((b, i) => {
+              const c = s.boneInverses[i].elements;
+              return b.elements.every((e, k) => Math.abs(e - c[k]) < 1e-5);
+            })),
+      );
+    if (!g) co.push(s);
+    else if (g !== s) {
+      s.dispose();
+      o.skeleton = g;
+    }
+  });
+  return co.length;
+}
 
 /** Nhịp khung hình: làm tròn theo nhịp màn hình để bước đi đều, và ghi số đo cho màn hiện số. */
 export class Nhip {
-  private ky = 1 / 60; private gan: number[] = []; tb = 16.7; cham = 0; dt = 1 / 60; private du = 0;
+  private ky = 1 / 60;
+  private gan: number[] = [];
+  tb = 16.7;
+  cham = 0;
+  dt = 1 / 60;
+  private du = 0;
   /** `that` tính bằng mili giây; trả về bước thời gian (giây) để tính chuyển động. */
-  buoc(that: number) { const g = Math.min(.1, Math.max(.001, that / 1000)); this.gan.push(that); if (this.gan.length > 120) this.gan.shift(); this.tb += (Math.min(that, 120) - this.tb) * .05;
-    if (this.gan.length % 30 === 0 || this.gan.length === 120) { const s = [...this.gan].sort((a, b) => a - b), q = s[s.length >> 2] / 1000; for (const k of [1 / 120, 1 / 90, 1 / 80, 1 / 60, 1 / 48, 1 / 30]) if (Math.abs(q - k) < k * .12) { this.ky = k; break; } }
-    const n = Math.max(1, Math.round(g / this.ky)); let d = Math.abs(g - n * this.ky) < this.ky * .3 ? n * this.ky : g; this.du = Math.max(-.02, Math.min(.02, this.du + g - d)); const bu = this.du * .08; d += bu; this.du -= bu; return (this.dt = Math.min(.06, d)); }
+  buoc(that: number) {
+    const g = Math.min(0.1, Math.max(0.001, that / 1000));
+    this.gan.push(that);
+    if (this.gan.length > 120) this.gan.shift();
+    this.tb += (Math.min(that, 120) - this.tb) * 0.05;
+    if (this.gan.length % 30 === 0 || this.gan.length === 120) {
+      const s = [...this.gan].sort((a, b) => a - b),
+        q = s[s.length >> 2] / 1000;
+      for (const k of [1 / 120, 1 / 90, 1 / 80, 1 / 60, 1 / 48, 1 / 30])
+        if (Math.abs(q - k) < k * 0.12) {
+          this.ky = k;
+          break;
+        }
+    }
+    const n = Math.max(1, Math.round(g / this.ky));
+    let d = Math.abs(g - n * this.ky) < this.ky * 0.3 ? n * this.ky : g;
+    this.du = Math.max(-0.02, Math.min(0.02, this.du + g - d));
+    const bu = this.du * 0.08;
+    d += bu;
+    this.du -= bu;
+    return (this.dt = Math.min(0.06, d));
+  }
   /** 60 khung tệ nhất: khung chậm hơn 1,6 lần nhịp thường. */
-  so() { const s = [...this.gan].sort((a, b) => a - b), giua = s[s.length >> 1] ?? 16; return { fps: Math.round(1000 / (this.gan.reduce((a, b) => a + b, 0) / Math.max(1, this.gan.length))), giua, xau: s[Math.floor(s.length * .95)] ?? giua, ky: Math.round(1 / this.ky) }; }
-  xoa() { this.gan.length = 0; this.tb = 16.7; }
+  so() {
+    const s = [...this.gan].sort((a, b) => a - b),
+      giua = s[s.length >> 1] ?? 16;
+    return {
+      fps: Math.round(1000 / (this.gan.reduce((a, b) => a + b, 0) / Math.max(1, this.gan.length))),
+      giua,
+      xau: s[Math.floor(s.length * 0.95)] ?? giua,
+      ky: Math.round(1 / this.ky),
+    };
+  }
+  xoa() {
+    this.gan.length = 0;
+    this.tb = 16.7;
+  }
 }
 /** Đồ chuyển động (nhân vật, mèo, xích đu) tự đổ bóng bằng lưới của mình. */
-export function batBong(g: T.Object3D) { g.traverse((o) => { if (o instanceof T.Mesh && o.castShadow) o.layers.enable(LOP_BONG); }); }
+export function batBong(g: T.Object3D) {
+  g.traverse((o) => {
+    if (o instanceof T.Mesh && o.castShadow) o.layers.enable(LOP_BONG);
+  });
+}
 /** Món đồ nặn bằng mã: gộp đỉnh trùng và chi tiết dưới 6 mm. */
-export function gonMon(g: T.Object3D, o = .006) { g.traverse((x) => { if (!(x instanceof T.Mesh) || x instanceof T.InstancedMesh || tamGiac(x.geometry) < 1500) return; const c = x.geometry as T.BufferGeometry, r = rut(c, o, true); if (tamGiac(r) < tamGiac(c) * .85) { r.userData = {}; x.geometry = r; c.dispose(); } }); }
+export function gonMon(g: T.Object3D, o = 0.006) {
+  g.traverse((x) => {
+    if (!(x instanceof T.Mesh) || x instanceof T.InstancedMesh || tamGiac(x.geometry) < 1500) return;
+    const c = x.geometry as T.BufferGeometry,
+      r = rut(c, o, true);
+    if (tamGiac(r) < tamGiac(c) * 0.85) {
+      r.userData = {};
+      x.geometry = r;
+      c.dispose();
+    }
+  });
+}
 /** Nhóm đứng yên: khỏi tính lại vị trí mỗi khung. */
-export function dungYen(g: T.Object3D) { g.updateMatrixWorld(true); g.updateMatrixWorld = () => {}; }
+export function dungYen(g: T.Object3D) {
+  g.updateMatrixWorld(true);
+  g.updateMatrixWorld = () => {};
+}
 /** Một chất liệu dùng cho cả lưới thường và lưới lặp sẽ bắt máy đổi chương trình vẽ qua lại mỗi khung: tách bản riêng cho lưới lặp. */
-export function tachChat(goc: T.Object3D, kho = new Map<T.Material, T.Material>()) { goc.traverse((o) => { if (!(o instanceof T.InstancedMesh) || o.name === 'bong-tho') return; const m = o.material as T.Material; if (m.userData.lap) return; let c = kho.get(m); if (!c) { c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.userData.lap = true; kho.set(m, c); } o.material = c; }); }
-export function vaoGuong(g: T.Object3D) { g.traverse((o) => { if (o.name !== 'bong-tho') o.layers.enable(LOP_GUONG); }); }
+export function tachChat(goc: T.Object3D, kho = new Map<T.Material, T.Material>()) {
+  goc.traverse((o) => {
+    if (!(o instanceof T.InstancedMesh) || o.name === 'bong-tho') return;
+    const m = o.material as T.Material;
+    if (m.userData.lap) return;
+    let c = kho.get(m);
+    if (!c) {
+      c = m.clone();
+      c.onBeforeCompile = m.onBeforeCompile;
+      c.customProgramCacheKey = m.customProgramCacheKey;
+      c.userData.lap = true;
+      kho.set(m, c);
+    }
+    o.material = c;
+  });
+}
+export function vaoGuong(g: T.Object3D) {
+  g.traverse((o) => {
+    if (o.name !== 'bong-tho') o.layers.enable(LOP_GUONG);
+  });
+}
