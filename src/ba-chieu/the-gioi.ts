@@ -6,6 +6,7 @@ import '@fontsource/lora/500.css';
 import '@fontsource/mali/500.css';
 import '../giao-dien/kieu.css';
 import './the-gioi.css';
+import './may-nho.css';
 import * as T from 'three';
 import { GanXa, LOP_BONG, LOP_GUONG, Nhip, batBong, chiaCum, chiaO, dungYen, gomBong, gonMon, rut, tachChat, vaoGuong } from './nhe';
 import { ganPhongCach, tenBuoi, type Buoi } from '../phong-cach';
@@ -139,7 +140,8 @@ async function batDau() {
   const ghi = () => {
     if (!luu(tt) && !loiLuu) {
       loiLuu = true;
-      bao('Trình duyệt này không cho lưu. Mở bằng Safari hoặc Chrome thường nhé.');
+      // chờ các lời chỉ dẫn lúc mới vào hiện xong, không thì bị đè mất ngay
+      setTimeout(() => bao('Trình duyệt này không cho lưu. Mở bằng Safari hoặc Chrome thường nhé.', 9000), 15000);
     }
   };
   const thamSo = new URLSearchParams(location.search);
@@ -178,7 +180,14 @@ async function batDau() {
       [1.1, 0.4, 1024],
       [1, 0.3, 1024],
     ] as const;
-  let muc = CAM ? (thamSo.has('muc') ? kep(Number(thamSo.get('muc')) || 0, 0, 5) : kep((Number(localStorage.getItem('anni6m.net')) || 2) - 1, 1, 4)) : 0,
+  const netCu = () => {
+    try {
+      return Number(localStorage.getItem('anni6m.net')) || 2;
+    } catch {
+      return 2;
+    }
+  };
+  let muc = CAM ? (thamSo.has('muc') ? kep(Number(thamSo.get('muc')) || 0, 0, 5) : kep(netCu() - 1, 1, 4)) : 0,
     diem = Math.min(DPR, MUC[muc][0]),
     diemSoi = false;
   const canh = new T.Scene(),
@@ -1733,6 +1742,10 @@ async function batDau() {
       );
       return;
     }
+    if (leo) {
+      bao('Đi hết cầu thang rồi mình bày đồ nhé');
+      return;
+    }
     if (p.id === 'bancong') {
       bao('Vào trong phòng rồi mình bày đồ nhé');
       return;
@@ -1839,6 +1852,7 @@ async function batDau() {
           tt: () => tt,
           daDoi: () => ghi(),
           doiBuoi: (b) => {
+            epBuoi = null;
             tt.cai.buoi = b;
             doiTroi();
             veTren();
@@ -2226,6 +2240,7 @@ async function batDau() {
           : [
               nut(tt.cai.buoi, tt.cai.buoi === 'that' ? 'Giờ thật' : tenBuoi[tt.cai.buoi], () => {
                 const ds = ['that', 'ngay', 'chieu', 'dem', 'mua'] as const;
+                epBuoi = null;
                 tt.cai.buoi = ds[(ds.indexOf(tt.cai.buoi) + 1) % 5];
                 doiTroi();
                 veTren();
@@ -2602,6 +2617,12 @@ async function batDau() {
       }
     }
     const ban = !!(soi || bay || phoi || lopMan.childElementCount);
+    // bỏ ngang đường đi (mở khay, ngắm gần) thì bỏ luôn việc hẹn ở cuối đường, không thì nút thang bị treo
+    if (!dich && (henLeo || henNoc || henNgoi || henMon)) {
+      if (henNoc) dangNoc = false;
+      henLeo = henNoc = henNgoi = null;
+      henMon = 0;
+    }
     if (!!soi !== diemSoi) {
       diemSoi = !!soi;
       coCanh();

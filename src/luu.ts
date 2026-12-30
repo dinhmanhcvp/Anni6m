@@ -289,6 +289,12 @@ function docNha3(v: unknown): Nha3 {
       }),
     ),
   };
+  // mỗi món một mã riêng, trùng thì món sau nhận mã mới
+  const daCo = new Set<number>();
+  for (const m of r.mon) {
+    if (daCo.has(m.i)) m.i = Math.max(...daCo) + 1;
+    daCo.add(m.i);
+  }
   if (typeof v.kieu === 'string' && /^[a-z]{2,6}$/.test(v.kieu)) r.kieu = v.kieu;
   if (v.hai) {
     r.hai = 1;
@@ -417,16 +423,17 @@ export function doc(v: unknown): TienTrinh | null {
       const b = Array.isArray(v.boDo) ? v.boDo[i] : null;
       return laObj(b) ? docNhanVat(b, g.nhanVat) : null;
     }),
+    ...(laObj(v.truocCuoi) ? { truocCuoi: docMac3(v.truocCuoi) } : {}),
     gio: docHoa(v.gio, 24),
     vuon: mang(v.vuon)
       .slice(0, 400)
       .map((c) => ({
         i: so(c.i, 0, 1e9, 0),
         loai: chu(c.loai, ''),
-        mau: so(c.mau, 0, 20, 0),
+        mau: Math.round(so(c.mau, 0, 20, 0)),
         x: so(c.x, 0, 1, 0.5),
         y: so(c.y, 0, 1, 0.5),
-        chang: so(c.chang, 0, 3, 0),
+        chang: Math.round(so(c.chang, 0, 3, 0)),
         luc: so(c.luc, 0, 9e15, Date.now()),
       })),
     kyNiem: (Array.isArray(v.kyNiem) ? v.kyNiem : []).filter((n): n is number => typeof n === 'number'),
@@ -529,7 +536,14 @@ export function luu(t: TienTrinh): boolean {
     localStorage.setItem(KHOA, s);
     return true;
   } catch {
-    return false;
+    // gần đầy: bỏ bản dự phòng cũ để nhường chỗ cho bản đang chơi
+    try {
+      localStorage.removeItem(KHOA_TRUOC);
+      localStorage.setItem(KHOA, s);
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 export function xinLuuLau() {

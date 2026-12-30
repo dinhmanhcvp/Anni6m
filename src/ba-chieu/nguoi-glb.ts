@@ -499,6 +499,10 @@ export class NguoiMoi {
   /** Mặc theo tủ đồ. */
   thay(n: NguoiMac, mat = true) {
     this.nac = n;
+    // bộ vừa chọn nằm ở tệp chưa nạp (mở nhà từ mã, bộ đã lưu): gọi nạp, xong thì themTep tự mặc lại
+    if (n.vay.id === 'vay-cuoi' && !this.luoi.has('cuoi_than_ren')) void this.themTep('vay-cuoi');
+    if ([n.vay.id, n.khoac?.id, ...n.phuKien.map((p) => p.id)].some((i) => boDo3.find((b) => b.id === i && b.them && !b.luoi.every((l) => this.luoi.has(l)))))
+      void this.themTep('tu-do-them');
     const cuoi = n.vay.id === 'vay-cuoi' && n.cuoi && this.luoi.has(n.cuoi.than) ? n.cuoi : null;
     if (cuoi)
       n = {
