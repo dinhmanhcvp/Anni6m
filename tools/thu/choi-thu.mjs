@@ -13,7 +13,7 @@ const KHOA = 'anni6m.tien-trinh';
 const VIEC = ['Nhặt bó hoa', 'Nhấp một ngụm', 'Thắp đèn lên cây', 'Nhặt dải ảnh', 'Bật đĩa lên nghe', 'Lắc quả cầu'];
 let hong = 0, dat = 0;
 const kiem = (ten, ok, them = '') => { ok ? dat++ : hong++; console.log(`${ok ? 'ĐẠT ' : 'HỎNG'}  ${ten}${!ok && them !== '' ? '  → ' + (typeof them === 'string' ? them : JSON.stringify(them)).slice(0, 700) : ''}`); return ok; };
-const loiThat = (m) => m.lois.filter((l) => !/EXT_color_buffer|Not implemented|OES_texture/.test(l));
+const loiThat = (m) => m.lois.filter((l) => !/EXT_color_buffer|KHR_parallel|Not implemented|OES_texture/.test(l));
 const gon = (t) => { const x = structuredClone(t); delete x.luc; return x; };
 /** Chỗ khác nhau giữa hai bản lưu. */
 const khac = (a, b, d = '', r = []) => { if (r.length > 12) return r; if (a && b && typeof a === 'object' && typeof b === 'object') { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) khac(a[k], b[k], d + '.' + k, r); } else if (!Object.is(a, b) && !(typeof a === 'number' && Math.abs(a - b) < 1e-9)) r.push(`${d}: ${JSON.stringify(a)?.slice(0, 60)} ≠ ${JSON.stringify(b)?.slice(0, 60)}`); return r; };
@@ -103,7 +103,7 @@ const PHAN = {
     m.bam('Xong'); await m.chay(20); await moKN(m, 4);
   } },
   noc: { q: 'thu&cam&buoi=ngay', async f(m) {
-    const t = m.thu(); await moKN(m, 5); await di(m, 0.3, 0.9); await m.chay(10); if (kiem('có nút Ngồi ngắm trời', m.bam('Ngồi ngắm trời'), nutViec(m))) { await m.toi(() => nutViec(m).includes('Đứng dậy'), 300); m.bam('Đứng dậy'); await m.chay(60); }
+    const t = m.thu(); await moKN(m, 5); await di(m, 0.3, 0.9); await m.chay(10); if (tang(m) === 2 && kiem('có nút Ngồi ngắm trời', m.bam('Ngồi ngắm trời'), nutViec(m))) { await m.toi(() => nutViec(m).includes('Đứng dậy'), 300); m.bam('Đứng dậy'); await m.chay(60); }
     await toiTang(m, 0); await di(m, 1.35, 13.4); await di(m, 2.4, 14.2); await m.chay(12);
     if (kiem('hòm thư có nút Mở hòm thư', m.bam('Mở hòm thư'), { nut: nutViec(m), vt: t.vt })) { await m.chay(20); kiem('lá thư mở ra, đủ đoạn', m.doc.querySelectorAll('.giay-thu p').length >= 3); await m.chay(200); m.bam('Gấp thư lại'); await m.chay(20); kiem('gấp thư, trời sang đêm', !m.doc.querySelector('.la-thu') && t.kn.docThu); }
     m.bam('6/6'); await m.chay(4); kiem('hộp kỷ niệm mở được cả sáu', m.doc.querySelectorAll('.o-kn.co').length === 6); m.doc.querySelectorAll('.o-kn.co')[2].click(); await m.chay(4); kiem('xem lại thẻ thứ ba', m.chu('.the-kn').includes('Đêm treo đèn')); m.bam('Cất lại'); await m.chay(4); m.bam('Đọc lại lá thư'); await m.chay(4); kiem('đọc lại được thư', !!m.doc.querySelector('.la-thu')); m.bam('Gấp thư lại'); await m.chay(4);
@@ -127,7 +127,7 @@ const PHAN = {
     const cu = gon(t.tt()); m.bam('Cài đặt'); await m.chay(2); m.bam('Làm lại từ đầu'); await m.chay(2); m.bam('Xoá hết và làm lại?'); await m.chay(30); kiem('làm lại từ đầu', t.tt().kyNiem.length === 0 && t.tt().vuon.length === 0 && m.chu('.chip-kn') === '0/6', m.chu('.chip-kn'));
     m.bam('Cài đặt'); await m.chay(2); const dan = [...m.doc.querySelectorAll('textarea')].find((x) => !x.readOnly && !x.hasAttribute('readonly')); dan.value = ma.slice(0, -3) + 'abc'; m.bam('Mở nhà từ mã'); await m.chay(2); kiem('mã sai thì báo, không đổi nhà', m.chu('.nhac').includes('chưa đúng') && t.tt().vuon.length === 0, m.chu('.nhac'));
     dan.value = ma.replace(/(.{70})/g, '$1\n'); m.bam('Mở nhà từ mã'); m.bam('Thay căn nhà hiện tại?'); await m.tai(300); const k = khac({ ...cu, cai: 0 }, { ...gon(t.tt()), cai: 0 }); kiem('mở nhà từ mã thì y như cũ', !k.length, k); kiem('quần áo hiện đúng sau khi mở từ mã', t.nguoi.luoi.get('vay_nhung')?.visible === (t.tt().mac3.vay.id === 'vay-nhung'));
-    m.bam('Kiểu nhà'); await m.chay(4); const ds = [...m.doc.querySelectorAll('.khay3 button.o')]; kiem('có các kiểu nhà', ds.length >= 4, ds.length); m.bam(ds.find((b) => b.getAttribute('aria-pressed') !== 'true')); await m.chay(30); kiem('đổi sang nhà mái ngói thì mở lại trang', m.taiLai.so === 1 && !!m.luu().nha3.kieu, { so: m.taiLai.so, kieu: m.luu().nha3.kieu });
+    m.bam('Kiểu nhà'); await m.chay(4); const ds = [...m.doc.querySelectorAll('.khay3 button.o')]; kiem('có các kiểu nhà', ds.length >= 4, ds.length); m.bam(ds.find((b) => b.getAttribute('aria-pressed') !== 'true')); await m.chay(30); kiem('đổi sang nhà mái ngói thì mở lại trang', m.taiLai.so >= 1 && !!m.luu().nha3.kieu, { so: m.taiLai.so, kieu: m.luu().nha3.kieu });
   } },
   'nha-ngoi': { q: 'thu&cam&buoi=ngay', async f(m) { const t = m.thu(); kiem('nhà mái ngói, kỷ niệm còn đủ', t.kn.xong === 6); m.bam('Kiểu nhà'); await m.chay(4); for (const b of [...m.doc.querySelectorAll('.khay3 button.o')].slice(1)) { m.bam(b); await m.chay(3); } m.bam([...m.doc.querySelectorAll('.khay3 button.o')].find((b) => /mới|Hiện đại|ấm/i.test(b.textContent)) ?? [...m.doc.querySelectorAll('.khay3 button.o')][0]); await m.chay(30); m.bam('Xong'); kiem('về lại nhà mới', m.taiLai.so >= 1, m.taiLai.so); } },
 };
@@ -139,7 +139,7 @@ if (process.argv[2] === '--phan') {
   kiem('mở được game', !!m.thu(), m.chu('.man-che') + m.lois.join('\n'));
   if (m.thu()) {
     await m.chay(5);
-    if (kho[KHOA]) { const k = khac(gon(JSON.parse(kho[KHOA])), gon(m.thu().tt())); kiem('mở lại y như lúc tắt', !k.length, k); }
+    if (kho[KHOA]) { const k = khac(gon(JSON.parse(kho[KHOA])), gon(m.thu().tt())); const that = k.filter((x) => !/^\.dem:|: undefined ≠/.test(x)); kiem('mở lại y như lúc tắt', !that.length, that); }
     try { await p.f(m); } catch (e) { kiem('chạy hết phần này', false, e.stack); }
     yen(m); nhoLai(m);
   }

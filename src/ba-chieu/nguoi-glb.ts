@@ -597,7 +597,11 @@ export class NguoiMoi {
           const w = g.getAttribute('skinWeight'),
             j = g.getAttribute('skinIndex'),
             // bèo ở vai trần may theo cả xương vai, nên hai bộ này bỏ thêm phần vai
-            khop = /^ao_(be_vai|ren_trang)$/.test(l) ? /^(vai|arm|nua_vai|nua_khuyu|forearm|hand)_/ : /^(arm|nua_vai|nua_khuyu|forearm|hand)_/,
+            khop = /^ao_(be_vai|ren_trang)$/.test(l)
+              ? /^(den_satin|kem_vien)$/.test((o.material as T.Material).name)
+                ? /^(chest|(vai|arm|nua_vai|nua_khuyu|forearm|hand)_)/
+                : /^(vai|arm|nua_vai|nua_khuyu|forearm|hand)_/
+              : /^(arm|nua_vai|nua_khuyu|forearm|hand)_/,
             tay = new Set(o.skeleton.bones.map((b, i) => (khop.test(b.name) ? i : -1))),
             la = (v: number) => {
               let t = 0;
