@@ -313,7 +313,7 @@ export const phanNgoai: Phan[] = [
         ten: 'Màu ánh đèn',
         loai: 'den',
         macDinh: 'am',
-        chon: [m('am', 'Vàng ấm', '#ffc766'), m('trang', 'Trắng dịu', '#fff0d2'), m('hong', 'Hồng ấm', '#ffae9e')],
+        chon: [m('am', 'Vàng ấm', '#ffc766'), m('trang', 'Trắng dịu', '#fff0d2'), m('hong', 'Hồng ấm', '#ffbfa6')],
       },
     ],
   },

@@ -23,6 +23,7 @@ export interface NoiTrang {
   sanMoi?: T.Object3D;
   mauDen?(mau: string): void;
   vuon: T.Object3D;
+  /** Trả mọi lưới về bản dày trước khi tô. */ truocMau(): void;
   /** Chép màu mới sang lưới thưa nhìn từ xa. */ toMau(): void;
   /** Một tệp hình vừa về. */ ve(): void;
 }
@@ -436,8 +437,9 @@ export class TrangTri {
     const lam = (khe: string, f: (m: string | null) => void) => {
       const v = dangChon(n, 'ngoai', khe);
       if (!this.doi('ngoai', khe, v === timKhe.get(khe)!.macDinh ? '' : v)) return;
-      f(mau(khe));
+      if (!doi) this.noi.truocMau();
       doi = true;
+      f(mau(khe));
     };
     const vo: T.Mesh[] = [];
     this.noi.nha?.traverse((o) => {

@@ -41,6 +41,7 @@ export interface NoiBay {
   dong(): void;
   bao(s: string): void;
   chup(l: LoaiDo3, mau: string, kieu?: number, chat?: number): HTMLCanvasElement;
+  /** Quay máy về nhìn thẳng mặt tiền. */ quayTruoc?(): void;
   /** Đứng ngoài sân: chỉ có thẻ mặt ngoài và vườn. */ ngoai?: boolean;
   /** Mã các rèm của một phòng. */ remCua?(phong: string): string[];
   chamRem?(tia: T.Ray): number;
@@ -140,6 +141,10 @@ export class BayDo {
   get ngoai() {
     return !!this.noi.ngoai;
   }
+  /** Đang ở trong nhà mà mở thẻ Mặt ngoài: cảnh chuyển ra sân cho thấy. */
+  get ngoNgoai() {
+    return !this.noi.ngoai && this.the === 'ngoai';
+  }
   /** Góc máy quay cho phần đang chỉnh. */
   gocNhin() {
     return NHIN[this.nhin];
@@ -211,6 +216,7 @@ export class BayDo {
     return tia.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -this.noi.san), v) ? { x: v.x, y: 0, z: v.z } : null;
   }
   xuong(tia: T.Raycaster): boolean {
+    if (this.the === 'ngoai') return false;
     const c = tia.intersectObjects(
       [...this.noi.doNha.nhom.values()].filter((g) => g.visible && g.userData.phong === this.noi.phong()),
       true,
@@ -303,11 +309,12 @@ export class BayDo {
   }
   /** Chạm vào chỗ không có món nào: tường, ốp, sàn, rèm, khung cửa thì mở đúng thẻ của phần đó. */
   cham(tia: T.Raycaster) {
-    const p = this.noi.ngoai ? (this.noi.chamNgoai?.(tia) ?? null) : this.phanTai(tia.ray);
+    const ra = this.the === 'ngoai',
+      p = ra ? (this.noi.chamNgoai?.(tia) ?? null) : this.phanTai(tia.ray);
     if (!p) return this.chonMon(null);
-    if (this.noi.coPhan && this.noi.ngoai && !this.noi.coPhan(p)) return;
+    if (ra && this.noi.coPhan && !this.noi.coPhan(p)) return;
     amThanh.phat('cham');
-    this.moPhan(this.noi.ngoai ? 'ngoai' : 'phong', p);
+    this.moPhan(ra ? 'ngoai' : 'phong', p);
   }
   private phanTai(tia: T.Ray): string | null {
     const ph = this.noi.phong(),
@@ -343,7 +350,7 @@ export class BayDo {
     this.phan[the] = phan;
     this.chon = null;
     this.veVien();
-    this.nhin = (the === 'phong' ? phanPhong : the === 'ngoai' && this.noi.ngoai ? phanNgoai : []).find((p) => p.id === phan)?.nhin ?? (this.noi.ngoai ? 'nha' : 'mon');
+    this.nhin = (the === 'phong' ? phanPhong : the === 'ngoai' ? phanNgoai : []).find((p) => p.id === phan)?.nhin ?? (the === 'ngoai' ? 'nha' : 'mon');
     this.ve();
   }
 
@@ -614,10 +621,11 @@ export class BayDo {
         ? []
         : [
             cacTab(tenThe, this.the, (t) => {
+              if (t === 'ngoai') this.noi.quayTruoc?.();
+              if (t === 'ngoai') return this.moPhan(t, this.phan.ngoai);
               this.the = t;
               this.nhin = 'mon';
               this.ve();
-              if (t === 'ngoai') this.noi.bao('Chọn ở đây, bước ra sân là thấy');
             }),
           ]),
       chip,

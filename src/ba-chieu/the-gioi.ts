@@ -428,6 +428,7 @@ async function batDau() {
     sanMoi: nhaMoi?.san,
     mauDen: (m) => nhaMoi?.mauDen(m),
     vuon,
+    truocMau: () => ganXa.tatCa(false),
     toMau: () => ganXa.toMau(),
     ve: () => {
       if (bay instanceof BayDo) bay.ve();
@@ -791,7 +792,10 @@ async function batDau() {
     bayK = 0,
     xaBay = 9.2;
   const tamBay = new T.Vector3(),
-    nhinBay = [0.92, 1.14, 0, 1.5];
+    nhinBay = [0.92, 1.14, 0, 1.5],
+    choThat = new T.Vector3(),
+    dichBay = new T.Vector3();
+  let daNgo = false;
   /** Ngắm gần: 0 là góc đi chơi, 1 là ngang tầm mặt. `ngam` đang bật, `hetNgam` là lúc tự lùi ra (0 là chờ người chơi). */
   let phuP = 0.2,
     ngam = false,
@@ -1899,10 +1903,14 @@ async function batDau() {
     veVo,
     dong,
     bao,
+    quayTruoc: () => {
+      yaw = Math.round(yaw / 6.2832) * 6.2832;
+    },
     chup: chupDo,
     remCua: (p: string) => nha.cacRem.filter((r) => r.ma.startsWith(p + '-')).map((r) => r.ma),
     chamRem: (t: T.Ray) => cacRem.cham(t, tang, id)?.d ?? -1,
     coPhan: (p: string) => MOI || !/^(tuong-ngoai|go-ngoai|bui)$/.test(p),
+    chamNgoai: (t: T.Raycaster) => (noc ? null : trangTri.chamNgoai(t)),
     dangTai: (f: string) => trangTri.cho.has(f),
     doiNot: () => {
       for (const i of doNha.sau) void nen.viec(() => doNha.capNhat('-', i), false, true);
@@ -1924,7 +1932,6 @@ async function batDau() {
       bay = new BayDo({
         ...noiBay('ngoai'),
         ngoai: true,
-        chamNgoai: (t) => (noc ? null : trangTri.chamNgoai(t)),
         kieuNha: (ve2) =>
           oKieuNha(
             {
@@ -3370,6 +3377,18 @@ async function batDau() {
     });
     if (sk) khungSK(sk, dt, t, ban, ml, by);
     else {
+      // đang ở trong nhà mà chỉnh mặt ngoài: cả khung này vẽ như thể đứng ngoài sân, cuối khung trả lại chỗ đứng
+      const ngoNgoai = bay instanceof BayDo && bay.ngoNgoai,
+        tangThat = tang;
+      choThat.copy(vt);
+      if (ngoNgoai) {
+        vt.set(0.4, 0, 8);
+        tang = 0;
+      }
+      if (ngoNgoai !== daNgo) {
+        daNgo = ngoNgoai;
+        if (!ngoNgoai) [vt.x, vt.y, vt.z].forEach((q, i) => camLx[i].dat(q));
+      }
       // trong hay ngoài
       nangNguoi.huong.value.copy(huongNang);
       nangNguoi.mau.value.copy(nang.color).lerp(mTam.set('#fff1e2'), 0.4 + 0.4 * trong);
@@ -3561,15 +3580,19 @@ async function batDau() {
       yawDich = yaw;
       void yawDich;
       const bd = bay instanceof BayDo ? bay : null,
-        pb = bd && !bd.ngoai ? (phongTai(vt.x, vt.z, tang) ?? phong3[0]) : null;
+        pb = bd && !bd.ngoai && !bd.ngoNgoai ? (phongTai(vt.x, vt.z, tang) ?? phong3[0]) : null;
       trangTri.anDen = !!bd && bd.nhin !== 'tran';
       if (bd) for (let i = 0; i < 4; i++) nhinBay[i] += (bd.gocNhin()[i] - nhinBay[i]) * Math.min(1, dt * 5);
       else nhinBay.splice(0, 4, 0.92, 1.14, 0, 1.5);
-      if (bd && !pb) tamBay.set(...(noc ? ([vt.x, vt.y, vt.z] as const) : bd.nhin === 'nha' ? ([0, 1.9, 1] as const) : ([0.3, 0.2, 9.6] as const)));
+      if (bd && !pb) dichBay.set(...(noc ? ([vt.x, vt.y, vt.z] as const) : bd.nhin === 'nha' ? ([0, 1.9, 1] as const) : ([0.3, 0.2, 9.6] as const)));
       if (bay instanceof ChamVuon) tamBay.set(...bay.khu);
       bayK += ((bay ? 1 : 0) - bayK) * Math.min(1, dt * 5);
       soiK += ((soi ? 1 : 0) - soiK) * Math.min(1, dt * 5);
-      if (pb) tamBay.set((pb.x0 + pb.x1) / 2, tang ? SAN2 : SAN, (pb.z0 + pb.z1) / 2 + 0.2);
+      if (pb) dichBay.set((pb.x0 + pb.x1) / 2, tang ? SAN2 : SAN, (pb.z0 + pb.z1) / 2 + 0.2);
+      if (bd) {
+        if (bayK < 0.1) tamBay.copy(dichBay);
+        else tamBay.lerp(dichBay, Math.min(1, dt * 6));
+      }
       if (dem < 2) {
         camLx[0].dat(vt.x);
         camLx[1].dat(vt.y);
@@ -3717,6 +3740,8 @@ async function batDau() {
         canhHoa.setMatrixAt(i, m4.compose(p3.set(c.x, ye, c.z), qt.setFromEuler(eu), mot));
       });
       canhHoa.instanceMatrix.needsUpdate = true;
+      vt.copy(choThat);
+      tang = tangThat;
       // nút gần món đồ
       if (dem % 20 === 7) {
         bayBoTD();

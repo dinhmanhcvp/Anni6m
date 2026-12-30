@@ -108,6 +108,7 @@ const PHAN = {
     tab(m, 'Đồ nhỏ'); tab(m, 'Gối tựa'); await m.chay(2); m.bam('Thêm 2'); m.bam([...m.doc.querySelectorAll('.chinh-mon .mau')][1]); await m.chay(3); kiem('gối tựa trên sofa', N3().mon.some((q) => q.goi === 2 && q.mauGoi && !q.tang)); m.bam('Bỏ chọn');
     tab(m, 'Phòng'); tab(m, 'Sàn'); await m.chay(50); await cham(m, -2.7, 1.62, -2.59); await m.chay(3); kiem('chạm tường mở thẻ Tường', dangThe() === 'Phòng/Tường', dangThe());
     await m.chay(40); await cham(m, -0.6, 0.2, 2.2); await m.chay(3); kiem('chạm sàn mở thẻ Sàn', dangThe() === 'Phòng/Sàn', dangThe());
+    tab(m, 'Mặt ngoài'); await m.chay(20); tab(m, 'Lối đá'); m.bam([...m.doc.querySelectorAll('.tt-mau .mau')][3]); await m.chay(30); kiem('chỉnh mặt ngoài từ trong nhà, người vẫn đứng yên', N3().trang?.ngoai?.loi === 'hong' && cach(m, 0.6, 1.5) < 0.5, { t: N3().trang, vt: t.vt });
     m.bam('Xong'); await m.chay(20); await moKN(m, 4);
   } },
   noc: { q: 'thu&cam&buoi=ngay', async f(m) {
