@@ -622,10 +622,10 @@ const veVoi = () =>
     for (let i = 0; i < 150; i++) {
       const L = 22 + r() * 60,
         a = -0.6 + (r() - 0.5) * 1.1 + (r() < 0.3 ? 1.5 : 0),
-        d = 2 + r() * 9;
+        d = 5 + r() * 12;
       quaMep(g, w, w, r() * w, r() * w, L, () => {
         g.rotate(a);
-        g.strokeStyle = r() < 0.6 ? 'rgba(255,255,255,.1)' : 'rgba(170,156,140,.07)';
+        g.strokeStyle = r() < 0.6 ? 'rgba(255,255,255,.09)' : 'rgba(170,156,140,.03)';
         g.lineWidth = d;
         g.beginPath();
         g.moveTo(-L / 2, 0);
