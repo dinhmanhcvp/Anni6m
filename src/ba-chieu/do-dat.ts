@@ -321,7 +321,7 @@ export class DoNha {
     for (const m of this.tt().nha3.mon) {
       const l = this.loai(m);
       if (!l) continue;
-      if (!PHONG_TAM && m.tang && m.z < -2.75) continue; // đồ trong phòng tắm: chưa mở phòng thì cất, vẫn giữ trong bản lưu
+      if (m.tang && m.z < -2.75 && (!PHONG_TAM || (this.tt().nha3.kieu ?? 'moi') !== 'moi')) continue; // đồ trong phòng tắm: chưa mở phòng thì cất, vẫn giữ trong bản lưu
       con.add(m.i);
       const kh = this.khoa(m);
       let g = this.nhom.get(m.i);

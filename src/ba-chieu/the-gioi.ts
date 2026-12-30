@@ -25,6 +25,8 @@ import { moTrangDiem3, moTuDo3 } from './guong';
 import { napBoTrangDiem } from './trang-suc';
 import { cuaTren, cuaTrong, moiPhong, PHONG_TAM, phong3, phongTai, phongTren, THANG } from '../du-lieu/nha-3d';
 import { PhongTam } from './phong-tam';
+import { capAm } from './anh-am';
+import { ThuAnhAm } from './thu-anh-am';
 import { dungCanhXa } from './canh-xa';
 import { dungMayTroi, dungNuiMoi } from './nui-xa';
 import { MeoCon, type Nem } from './meo-con';
@@ -425,6 +427,7 @@ async function batDau() {
     for (const p of moiPhong) if (nha.san[p.id]) nha.san[p.id].material = chatLieu(`san:${tt.nha3.vo[p.id].san}`);
   };
   veVo();
+  const thuAm = thamSo.has('thu-anh-am') ? new ThuAnhAm(canh, nha, doNha) : null;
   let kieuDang = 'do';
   const veKieu = () => {
     if (laNhaMoi(tt.nha3.kieu) !== MOI) {
@@ -3409,6 +3412,8 @@ async function batDau() {
           !(!o && Math.hypot(g.position.x - vt.x, g.position.z - vt.z) > (g.userData.nho ? 4.5 : 8.5));
       });
       nha.canhCua.visible = nha.tuong[1].nhom.visible;
+      capAm(troi.den);
+      thuAm?.cap();
       const gc = !noc && Math.hypot(vt.x - CUA.x, vt.z - RZ) < 1.9 ? 1 : 0;
       moCua += (gc - moCua) * Math.min(1, dt * 5);
       nha.canhCua.rotation.y = moCua * 1.75;

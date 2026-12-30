@@ -485,7 +485,7 @@ const VO0: Nha3['vo'] = {
 };
 /** Cửa phòng tắm mở ra trên tường bắc phòng ngủ: món nào đang chắn lối thì dời vào trong phòng tắm, món khác giữ nguyên chỗ. */
 export function themPhongTam(n: Nha3): Nha3 {
-  if (!PHONG_TAM) return n;
+  if (!PHONG_TAM || (n.kieu && n.kieu !== 'moi')) return n;
   const { x, w } = CUA_TAM;
   let k = 0;
   for (const q of n.mon) {
