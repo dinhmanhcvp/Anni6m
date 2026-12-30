@@ -224,8 +224,12 @@ function nhuomDinh(m: T.Mesh, loc: Loc, tu: string, sang: string | null, pha = 1
     else {
       // phần lốm đốm của màu gốc chỉ giữ một phần khi đổi sang tông khác hẳn
       const s = (r * mm.r) / c1.r / 3 + (q * mm.g) / c1.g / 3 + (b * mm.b) / c1.b / 3,
-        t = (x: number, o: number, n: number, k: number) => Math.min(1, ((x / o) * pha + s * (1 - pha)) * n) / k;
-      a.setXYZ(i, t(r * mm.r, c1.r, c2.r, mm.r), t(q * mm.g, c1.g, c2.g, mm.g), t(b * mm.b, c1.b, c2.b, mm.b));
+        x = ((r * mm.r) / c1.r) * pha + s * (1 - pha),
+        y = ((q * mm.g) / c1.g) * pha + s * (1 - pha),
+        z = ((b * mm.b) / c1.b) * pha + s * (1 - pha),
+        // vượt quá sáng nhất thì hạ đều cả ba, để màu không ngả vàng
+        k = 1 / Math.max(1, x * c2.r, y * c2.g, z * c2.b);
+      a.setXYZ(i, (x * c2.r * k) / mm.r, (y * c2.g * k) / mm.g, (z * c2.b * k) / mm.b);
     }
   }
   a.needsUpdate = true;
@@ -291,7 +295,7 @@ export class TrangTri {
     for (const { id: p } of phongTT) {
       const v = n.vo[p];
       if (!v) continue;
-      const mauT = luaDang(n, p, 'mau-tuong')?.mau ?? '#f6ead8',
+      const mauT = luaDang(n, p, 'mau-tuong')?.mau ?? '#faf1e2',
         lt = timKhe.get('tuong')!.chon.find((c) => c.id === v.tuong),
         ls = timKhe.get('san')!.chon.find((c) => c.id === v.san),
         ds = this.noi.tuong.filter((t) => t.phong === p);
@@ -444,7 +448,7 @@ export class TrangTri {
       for (const o of vo) if (/tuong|san_thuong|dai_giua|mai/.test(ten(o))) nhuomDinh(o, laTuong, '#f7ead4', m, 0.35);
     });
     lam('go-ngoai', (m) => {
-      for (const o of vo) if (!/^nen/.test(ten(o))) nhuomDinh(o, laGo, '#9a6242', m, 0.4);
+      for (const o of vo) if (!/^nen/.test(ten(o))) nhuomDinh(o, laGo, '#9a6242', m, 0.1);
     });
     const cr = luaDang(n, 'ngoai', 'rao');
     if (this.coTep(cr))

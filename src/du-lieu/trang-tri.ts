@@ -35,15 +35,15 @@ export interface Phan {
 }
 const m = (id: string, ten: string, mau: string, them: Partial<LuaChon> = {}): LuaChon => ({ id, ten, mau, ...them });
 const mauSon: LuaChon[] = [
-    m('kem', 'Kem', '#f6ead8'),
+    m('kem', 'Kem', '#faf1e2'),
     m('trang', 'Trắng sữa', '#fbf7ef'),
-    m('hong', 'Hồng phấn', '#f1cfc8'),
-    m('dao', 'Đào nhạt', '#f3cdb0'),
-    m('xanh-la', 'Xanh lá dịu', '#cfdcc4'),
-    m('xanh-may', 'Xanh mây', '#cbdbe3'),
-    m('oai-huong', 'Oải hương', '#dbd2e6'),
-    m('cat', 'Cát ấm', '#e2cdb2'),
-    m('dat', 'Đất nung', '#d3997e'),
+    m('hong', 'Hồng phấn', '#f9e4de'),
+    m('dao', 'Đào nhạt', '#f8dcc4'),
+    m('xanh-la', 'Xanh lá dịu', '#d3e3d2'),
+    m('xanh-may', 'Xanh mây', '#d2e2ec'),
+    m('oai-huong', 'Oải hương', '#e4dcf0'),
+    m('cat', 'Cát ấm', '#ead9c0'),
+    m('dat', 'Đất nung', '#dba58c'),
     m('dem', 'Xanh đêm', '#66788c'),
   ],
   mauGo: LuaChon[] = [
@@ -52,8 +52,8 @@ const mauSon: LuaChon[] = [
     m('oc-cho', 'Óc chó', '#9a6a4c'),
     m('kem', 'Sơn kem', '#fff3e0'),
     m('hong', 'Sơn hồng', '#f3cdc6'),
-    m('xanh-la', 'Sơn xanh lá', '#bfd0b4'),
-    m('xanh-may', 'Sơn xanh mây', '#bccfda'),
+    m('xanh-la', 'Sơn xanh lá', '#c0dac9'),
+    m('xanh-may', 'Sơn xanh mây', '#c2d8e6'),
     m('dem', 'Sơn xanh đêm', '#71839a'),
   ];
 
@@ -371,21 +371,21 @@ export const boPhoi: BoPhoi[] = [
   {
     id: 'kem-soi',
     ten: 'Kem và gỗ sồi',
-    dai: ['#f6ead8', '#e3bd92', '#ecd0a8', '#fff8ec'],
+    dai: ['#faf1e2', '#e3bd92', '#ecd0a8', '#fff8ec'],
     khe: { tuong: 'voi', 'mau-tuong': 'kem', op: 'nan', 'mau-op': 'soi', san: 'xuong-ca', khung: 'soi', 'rem-chat': 'lanh', 'rem-mau': 'kem', 'mau-den': 'am', 'hat-tran': 'bat' },
     mon: { 'sofa-nhung': '#fdeedb', 'pouf-len': '#eebc6e', 'tham-det': '#c98a4c' },
   },
   {
     id: 'hong-phan',
     ten: 'Hồng phấn',
-    dai: ['#f1cfc8', '#fff3e0', '#efc9a0', '#f6cbc5'],
-    khe: { tuong: 'voi', 'mau-tuong': 'hong', op: 'pano', 'mau-op': 'kem', san: 'go-sang', khung: 'goc', 'rem-chat': 'nhung', 'rem-mau': 'hong', 'mau-den': 'hong', 'hat-tran': 'tat' },
+    dai: ['#f9e4de', '#fff3e0', '#efc9a0', '#fff8ec'],
+    khe: { tuong: 'voi', 'mau-tuong': 'hong', op: 'pano', 'mau-op': 'kem', san: 'go-sang', khung: 'goc', 'rem-chat': 'lanh', 'rem-mau': 'kem', 'mau-den': 'hong', 'hat-tran': 'tat' },
     mon: { 'sofa-nhung': '#d98a86', 'pouf-len': '#fdeedb', 'tham-det': '#cc5f6b' },
   },
   {
     id: 'xanh-la',
     ten: 'Xanh lá dịu',
-    dai: ['#cfdcc4', '#e3bd92', '#d99e6c', '#fff8ec'],
+    dai: ['#d3e3d2', '#e3bd92', '#d99e6c', '#fff8ec'],
     khe: { tuong: 'son', 'mau-tuong': 'xanh-la', op: 'tam', 'mau-op': 'soi', san: 'go', khung: 'soi', 'rem-chat': 'lanh', 'rem-mau': 'kem', 'mau-den': 'am', 'hat-tran': 'tat' },
     mon: { 'sofa-nhung': '#8fb2a4', 'pouf-len': '#eebc6e', 'tham-det': '#6f9a86' },
   },
@@ -406,7 +406,7 @@ export const boPhoi: BoPhoi[] = [
   {
     id: 'vuon-hoa',
     ten: 'Vườn hoa',
-    dai: ['#f7cfae', '#ea9a92', '#d99e6c', '#bfd0b4'],
+    dai: ['#f7cfae', '#ea9a92', '#d99e6c', '#c0dac9'],
     khe: { tuong: 'hoa-hong', op: 'pano', 'mau-op': 'xanh-la', san: 'go', khung: 'goc', 'rem-chat': 'voan', 'rem-mau': 'dao', 'mau-den': 'am', 'hat-tran': 'tat' },
     mon: { 'sofa-nhung': '#d98a86', 'pouf-len': '#8fb2a4', 'tham-det': '#cc5f6b' },
   },

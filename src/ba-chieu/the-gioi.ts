@@ -791,7 +791,7 @@ async function batDau() {
     bayK = 0,
     xaBay = 9.2;
   const tamBay = new T.Vector3(),
-    nhinBay = [0.92, 1, 0, 1.5];
+    nhinBay = [0.92, 1.1, 0, 1.2];
   /** Ngắm gần: 0 là góc đi chơi, 1 là ngang tầm mặt. `ngam` đang bật, `hetNgam` là lúc tự lùi ra (0 là chờ người chơi). */
   let phuP = 0.2,
     ngam = false,
@@ -3548,7 +3548,7 @@ async function batDau() {
         pb = bd && !bd.ngoai ? (phongTai(vt.x, vt.z, tang) ?? phong3[0]) : null;
       trangTri.anDen = !!bd && bd.nhin !== 'tran';
       if (bd) for (let i = 0; i < 4; i++) nhinBay[i] += (bd.gocNhin()[i] - nhinBay[i]) * Math.min(1, dt * 5);
-      else nhinBay.splice(0, 4, 0.92, 1, 0, 1.5);
+      else nhinBay.splice(0, 4, 0.92, 1.1, 0, 1.2);
       if (bd && !pb) tamBay.set(...(noc ? ([vt.x, vt.y, vt.z] as const) : bd.nhin === 'nha' ? ([0, 1.9, 1] as const) : ([0.3, 0.2, 9.6] as const)));
       if (bay instanceof ChamVuon) tamBay.set(...bay.khu);
       bayK += ((bay ? 1 : 0) - bayK) * Math.min(1, dt * 5);

@@ -69,7 +69,8 @@ export async function kiemKhay(goc: HTMLElement) {
     g.fill();
     return c;
   };
-  if (new URLSearchParams(location.search).get('kiem-khay') === 'bay') {
+  const kk = new URLSearchParams(location.search);
+  if (/^(bay|trang-tri)$/.test(kk.get('kiem-khay') ?? '')) {
     const T = await import('three'),
       { BayDo } = await import('./bay'),
       { nha3MacDinh, timDo3, theoKieu } = await import('../du-lieu/nha-3d'),
@@ -87,22 +88,32 @@ export async function kiemKhay(goc: HTMLElement) {
       vat: [],
       vatTren: [],
     };
-    const b2 = new BayDo({
-      tt: () => ({ nha3 }),
-      doNha,
-      tuong: [],
-      phong: () => 'ngu',
-      san: 0,
-      tang: 1,
-      maMoi: () => 9,
-      daDoi() {},
-      veVo() {},
-      dong() {},
-      bao() {},
-      chup: hinh,
-    } as unknown as ConstructorParameters<typeof BayDo>[0]);
-    goc.replaceChildren(b2.goc);
-    b2.chonMon(giuong.i);
+    // ?kiem-khay=trang-tri&the=phong|noi-that|do-nho|ngoai|bo&phan=...&san (đứng ngoài sân) &mon=giuong (chọn sẵn một món)
+    const { oKieuNha } = await import('./kieu-nha'),
+      p = kk.get('phong') ?? 'ngu',
+      ngoai = kk.has('san');
+    let kieu = 'moi';
+    const nen = h('div', { style: 'position:absolute;inset:0 0 42% 0;display:grid;place-items:center;background:#f7e6d2;color:#9a7566;font:500 15px Mali' }, 'Phòng hiện ở đây, khay không cao quá nét này'),
+      b2 = new BayDo({
+        tt: () => ({ nha3 }),
+        doNha,
+        tuong: [],
+        phong: () => (ngoai ? 'ngoai' : p),
+        ngoai,
+        san: 0,
+        tang: /^(ngu|thay|doc)$/.test(p) ? 1 : 0,
+        maMoi: () => 9,
+        daDoi() {},
+        veVo() {},
+        dong() {},
+        bao() {},
+        chup: hinh,
+        remCua: (q: string) => (q === 'thay' ? [] : [q + '-bac']),
+        kieuNha: ngoai ? (ve: () => void) => oKieuNha({ dang: () => kieu, chon: (id) => (kieu = id) }, ve) : undefined,
+      } as unknown as ConstructorParameters<typeof BayDo>[0]);
+    goc.replaceChildren(nen, b2.goc);
+    if (kk.get('kiem-khay') === 'bay' || kk.has('mon')) b2.chonMon(nha3.mon.find((m) => m.id === kk.get('mon'))?.i ?? giuong.i);
+    else if (kk.has('the')) b2.moPhan(kk.get('the') as Parameters<typeof b2.moPhan>[0], kk.get('phan') ?? (kk.get('the') === 'phong' ? 'tuong' : kk.get('the') === 'bo' ? 'phong' : kk.get('the') === 'ngoai' ? 'tuong-ngoai' : 'co'));
     return;
   }
   const k = new URLSearchParams(location.search).get('kiem-khay');

@@ -59,11 +59,11 @@ const tenThe: [The, string][] = [
 ];
 /** Máy quay nhìn vào đâu: góc ngẩng, xa gần, độ cao và độ lùi của điểm nhìn. */
 const NHIN: Record<Nhin, [number, number, number, number]> = {
-  mon: [0.92, 1, 0, 1.5],
+  mon: [0.92, 1.1, 0, 1.2],
   tuong: [0.4, 0.98, -0.35, 0.4],
-  san: [1.08, 0.98, 0, 1.7],
+  san: [1.08, 1.1, 0, 1.25],
   tran: [0.3, 1, 0.35, 0.3],
-  nha: [0.2, 1.75, -0.6, 0],
+  nha: [0.2, 1.95, -1.1, 0],
   'san-vuon': [0.5, 1.1, -0.4, 1],
 };
 export class BayDo {

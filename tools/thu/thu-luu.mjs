@@ -22,6 +22,7 @@ const LUC = {
   'trang điểm đang mở': { q: tang + '-1.72,1', f: async (m) => { await m.chay(12); if (!m.bam('Trang điểm')) throw new Error('nút: ' + [...m.doc.querySelectorAll('button')].map((b) => b.textContent)); await m.tai(300); m.bam([...m.doc.querySelectorAll('.khay3 button.o')][1]); await m.chay(4); } },
   'đang phối váy cưới': { q: tang + '5.9,1', f: async (m) => { await m.chay(12); m.bam('Phối váy cưới'); await m.tai(600); m.bam('Mặc thử'); await m.chay(4); m.bam([...m.doc.querySelectorAll('.khay3 button.o')][2]); await m.chay(4); } },
   'phối váy trên giá': { q: tang + '5.9,1', f: async (m) => { await m.chay(12); m.bam('Phối váy cưới'); await m.tai(600); m.bam([...m.doc.querySelectorAll('.khay3 button.o')][1]); await m.chay(4); } },
+  'đang trang trí': { q: tang + '0.4,1.6', f: async (m) => { await m.chay(8); m.bam('Bày đồ'); await m.chay(6); for (const t of ['Bộ phối', 'Đêm ấm', 'Đồ nhỏ', 'Gối tựa', 'Thêm 3']) { m.bam(t); await m.chay(3); } } },
   'đang kéo đồ': { q: '&o=0.5,1.5', f: async (m) => { await m.chay(8); m.bam('Bày đồ'); await m.chay(60); m.re('pointerdown', 195, 360); await m.chay(2); for (let i = 0; i < 8; i++) { m.re('pointermove', 195 + i * 8, 360 + i * 6); await m.chay(1); } } },
   'đang chăm vườn': { q: '&o=-4.6,7.4', f: async (m) => { await m.chay(12); m.bam('Chăm luống hoa'); await m.chay(60); for (let i = 0; i < 6; i++) { m.re('pointerdown', 120 + i * 30, 380); m.re('pointerup', 120 + i * 30, 380); } m.bam('Tưới'); await m.chay(2); m.bam('Tưới cả luống'); await m.chay(2); } },
   'thẻ kỷ niệm đang mở': { q: '&o=0.6,4', f: async (m) => { await m.toi(() => m.nut('Nhặt bó hoa'), 200); m.bam('Nhặt bó hoa'); await m.toi(() => m.doc.querySelector('.the-kn'), 100); } },
@@ -61,6 +62,7 @@ const ca = [];
 const day = structuredClone(CU['trước khi có giỏ hoa']);
 day.nha3.mon.find((m) => m.id === 'lo-hoa').hoa = [{ loai: 'hong', mau: 1 }]; day.gio = [{ loai: 'tulip', mau: 2 }]; day.kyNiem = []; day.mac3.khoac = { id: 'ao-len', mau: '#f3b8b0' }; day.mac3.boTD = 'hong'; day.cai.buoi = 'chieu';
 day.vuon = [{ i: 9001, loai: 'hong', mau: 1, x: 0.3, y: 0.4, chang: 2, luc: 5 }]; day.dem = 9002;
+day.nha3.trang = { khach: { op: 'nan', 'mau-op': 'soi', 'mau-tuong': 'dem' }, ngoai: { rao: 'hong', bui: 'tim' } }; day.nha3.vo.khach = { tuong: 'voi', san: 'xuong-ca' }; Object.assign(day.nha3.mon.find((m) => m.id === 'sofa-nhung'), { goi: 2, mauGoi: '#efb3ad' });
 const K = (t, them = {}) => ({ [KHOA]: JSON.stringify(t), ...them });
 for (const [ten, l] of Object.entries(LUC)) ca.push(async () => { const r = await chay({ ten: `tắt lúc ${ten}`, q: l.q, lam: ten }, K(day)); if (r.kho) await chay({ ten: `  mở lại sau khi tắt lúc ${ten}`, giong: r.tt, choi: 1 }, r.kho); });
 for (const [ten, t] of Object.entries(CU)) ca.push(() => chay({ ten: `bản lưu cũ: ${ten}`, choi: 1, kiem: t.vuon ? { 'vuon.length': t.vuon.length, daMoThu: true } : {} }, K(t)));
@@ -71,6 +73,7 @@ ca.push(
   () => chay({ ten: 'bản lưu là chữ vớ vẩn, không còn bản nào', kiem: { 'cai.buoi': 'that' }, choi: 1 }, { [KHOA]: 'xyz{{{' }),
   () => chay({ ten: 'bản lưu là null, mảng, số', choi: 1 }, { [KHOA]: 'null', [TRUOC]: '[1,2]' }),
   () => chay({ ten: 'từng phần của bản lưu bị sai kiểu', choi: 1 }, K({ ...day, nha3: { hai: 1, mon: [null, 3, { id: 'khong-co' }, { i: 'a', id: 'sofa-nhung', x: 'NaN', z: null, a: 1e99, co: -4, kieu: 77, chat: 5 }, ...day.nha3.mon], vo: { khach: { tuong: 'la-lam', san: 7 } } }, mac3: { vay: { id: 'khong-co' }, toc: 5, phuKien: [{ id: 'pl-tai', mau: 'red' }, null], cuoi: { than: 'x' }, ma: null }, vuon: [{ loai: 'la', chang: 1.5, mau: 9.7 }, { loai: 'hong', x: 9, y: -4, chang: 9 }], kyNiem: ['a', 100, 102, 1e9], boDo3: [{}, 1, 'x'], so: { sua: { a: { manh: [{ k: 'anh' }] } }, them: ['a', 'b'] }, cai: { buoi: 'x', nhac: 'a' }, gio: 'x' })),
+  () => chay({ ten: 'mã trang trí lạ hoặc sai kiểu', kiem: { 'nha3.trang': { khach: { op: 'kieu-chua-co' } } }, choi: 1 }, K({ ...day, nha3: { ...day.nha3, vo: { khach: { tuong: 'khong-co', san: 'cung-khong' } }, trang: { khach: { op: 'kieu-chua-co', 'mau-op': 7, '<b>': 'x' }, __proto__x: 3, bep: null, 'Lạ': { a: 'b' } } } })),
   () => chay({ ten: 'kho lưu mất, còn bản trong IndexedDB', kiem: { 'cai.buoi': 'dem' }, kdb: { tienTrinh: { 'moi-nhat': moiHon } }, choi: 1 }, {}),
   () => chay({ ten: 'IndexedDB mới hơn localStorage thì lấy bản mới', kiem: { 'cai.buoi': 'dem' }, kdb: { tienTrinh: { 'moi-nhat': moiHon } } }, K(day)),
   async () => { const r = await chay({ ten: 'kho gần đầy: vẫn ghi được bản đang chơi', lam: 'tủ đồ đang mở', tran: 1 }, K(day)); if (r.kho) await chay({ ten: '  mở lại sau khi kho gần đầy', giong: r.tt }, r.kho); },
