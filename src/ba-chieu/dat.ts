@@ -9,6 +9,8 @@ import { anhNen, traiNen, type VetToi } from './nen-dat';
 
 const nua = Math.PI / 2;
 export const RAO = { x0: -10.5, x1: 10.5, z0: -6.5, z1: 13 };
+/** Hai chậu hoa hai bên bậc thềm. */
+export const CHAU = { x: 1.35, r: 1.05, z: 4.62 };
 export const CONG = { x: 0.4, w: 1.7 };
 /** Lối đi: từ hiên nhà ra cổng rồi về phía phố. */
 export const LOI: V2[] = [
@@ -77,8 +79,10 @@ export const mauCo = (x: number, z: number) => {
     .lerp(new T.Color('#c3cf74'), Math.max(0, nhieu(x * 0.13 + 30, z * 0.13) - 0.6) * 1.1);
 };
 
-export function dungVuon(moi = false) {
+/** `kem`: rào, cổng, hòm thư, đá lát, viền luống lấy từ mô hình sân kem gỗ sồi (nha-moi.ts), ở đây chỉ còn đất và cây. */
+export function dungVuon(moi = false, kem = false) {
   nenMoi = moi;
+  if (kem) Object.assign(CHAU, { x: 1.1, r: 2.3, z: 4.75 });
   const goc = new T.Group();
   goc.name = 'vuon';
   const toi: VetToi[] = [],
@@ -137,7 +141,7 @@ export function dungVuon(moi = false) {
   }
 
   // ---------- Lối đá ----------
-  {
+  if (!kem) {
     const k = new Khoi(),
       r = ngau(14),
       L = loiCong.getLength();
@@ -180,7 +184,7 @@ export function dungVuon(moi = false) {
   }
 
   // ---------- Hàng rào trắng, cổng vòm hồng leo ----------
-  {
+  if (!kem) {
     const cot: { x: number; z: number; a: number }[] = [],
       buoc = 0.235;
     const canh = (x0: number, z0: number, x1: number, z1: number) => {
@@ -370,10 +374,12 @@ export function dungVuon(moi = false) {
           );
         }
       };
-      vien(x, z - d / 2, w, false);
-      vien(x, z + d / 2, w, false);
-      vien(x - w / 2, z, d, true);
-      vien(x + w / 2, z, d, true);
+      if (!kem) {
+        vien(x, z - d / 2, w, false);
+        vien(x, z + d / 2, w, false);
+        vien(x - w / 2, z, d, true);
+        vien(x + w / 2, z, d, true);
+      }
       for (let i = 0; i < 6; i++) {
         const zz = z - d / 2 + 0.4 + i * 0.72;
         k.ong(
@@ -448,8 +454,8 @@ export function dungVuon(moi = false) {
       }
     // chậu hoa hai bên bậc
     for (const s of [-1, 1])
-      k.nhom({ at: [1.35 + s * 1.05, 0, 4.62] }, () => {
-        chan(1.35 + s * 1.05, 4.62, 0.13, 0.22, 0.6);
+      k.nhom({ at: [CHAU.x + s * CHAU.r, 0, CHAU.z] }, () => {
+        chan(CHAU.x + s * CHAU.r, CHAU.z, 0.13, 0.22, 0.6);
         k.tien(
           [
             [0, 0],

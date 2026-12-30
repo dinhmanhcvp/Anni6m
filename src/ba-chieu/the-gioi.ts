@@ -48,7 +48,7 @@ import { dangNha, laNhaMoi, oKieuNha, sonNha, tepNha } from './kieu-nha';
 import { TrangTri } from './trang-tri';
 import { BAC, chonLo, HIEN, NhaMoi } from './nha-moi';
 import { caoBuc, moPhoiVay, PhongThayDo, TAM } from './phong-thay-do';
-import { CAY_HOA, caoDat, CONG, dungVuon, LUONG, RAO, TIEM, xaLoi } from './dat';
+import { CAY_HOA, caoDat, CHAU, CONG, dungVuon, LUONG, RAO, TIEM, xaLoi } from './dat';
 import { canhDao } from './la-cay';
 import { caoTiem, TiemHoa, trongTiem, kinhTiem } from './tiem-hoa';
 import { coGlb, gopGlb, napGlb, saoGlb } from './kho-glb';
@@ -389,7 +389,7 @@ async function batDau() {
   const nha = dungNha(MOI);
   toiCho(0.3);
   await nghiVe();
-  const vuon = dungVuon(MOI);
+  const vuon = dungVuon(MOI, KEM);
   toiCho(0.4);
   if (nhaMoi) {
     await nhaMoi
@@ -440,6 +440,7 @@ async function batDau() {
     nha: nhaMoi?.nha,
     sanMoi: nhaMoi?.san,
     mauDen: (m) => nhaMoi?.mauDen(m),
+    mauKem: KEM ? (p, m) => nhaMoi!.mauKem(p, m) : undefined,
     vuon,
     truocMau: () => ganXa.tatCa(false),
     toMau: () => ganXa.toMau(),
@@ -557,7 +558,7 @@ async function batDau() {
     for (const s of [-1, 1]) {
       if (MOI) vatNen.push({ x: s * 3.34, z: 3.8, w: 0, d: 0, a: 0, r: 0.1 });
       else hop(CUA.x + s * 1.08 - 0.07, b, CUA.x + s * 1.08 + 0.07, b + 1.24);
-      vatNen.push({ x: 1.35 + s * 1.05, z: 4.62, w: 0, d: 0, a: 0, r: 0.24 });
+      vatNen.push({ x: CHAU.x + s * CHAU.r, z: CHAU.z, w: 0, d: 0, a: 0, r: 0.24 });
     }
     const { x0, x1, z0, z1 } = RAO;
     hop(x0 - 0.1, z0, x0 + 0.1, z1);
@@ -569,8 +570,8 @@ async function batDau() {
     tr(CAY_HOA[0], CAY_HOA[1], 0.36);
     // hai chậu cây hai bên cửa và ghế bồn hoa ngoài hiên của nhà kem gỗ sồi
     if (KEM) {
-      for (const x of [0.4, 2.42]) vatNen.push({ x, z: 3.3, w: 0, d: 0, a: 0, r: 0.19 });
-      vatNen.push({ x: -2.09, z: 3.62, w: 1.75, d: 0.42, a: 0, r: 0 });
+      for (const x of [0.42, 2.42]) vatNen.push({ x, z: 3.28, w: 0, d: 0, a: 0, r: 0.24 });
+      vatNen.push({ x: -2.15, z: 3.65, w: 2.2, d: 0.6, a: 0, r: 0 });
     }
     if (nhaMoi) {
       for (const [k, ds] of Object.entries(nhaMoi.cho)) if (k.startsWith('cay')) for (const [x, z, , s] of ds) tr(x, z, 0.17 * s);
@@ -692,9 +693,9 @@ async function batDau() {
     dsVat = vatNoc;
     hop(-9.4, -4, 9.6, -2.7);
     hop(8.7, -4, 9.8, 4.4);
-    hop(3.3, 2, 9.8, 4.4);
-    hop(-9.4, 3.35, 9.8, 4.6);
-    hop(-9.4, 2.05, -3.3, 4.6);
+    hop(3.3, KEM ? 1.75 : 2, 9.8, 4.4);
+    hop(-9.4, KEM ? 3.05 : 3.35, 9.8, 4.6);
+    hop(-9.4, KEM ? 1.75 : 2.05, -3.3, 4.6);
     hop(-9.6, -4, -8.3, 4.4);
     hop(-8.5, -2.8, -3.3, 0.75);
     hop(-1.05, 0.3, 1.65, 1);
@@ -702,8 +703,8 @@ async function batDau() {
       [0.3, 1.75, 0.3],
       [-2.4, -0.6, 0.1],
       [3, -0.6, 0.1],
-      [-2.4, 2.9, 0.1],
-      [3, 2.9, 0.1],
+      [-2.4, KEM ? 2.6 : 2.9, 0.1],
+      [3, KEM ? 2.6 : 2.9, 0.1],
     ])
       vatNoc.push({ x, z, w: 0, d: 0, a: 0, r });
     dsVat = vatNen;
@@ -723,7 +724,7 @@ async function batDau() {
     if (trongNha(x, z)) return SAN;
     if (MOI && z > 1.8 && z < BAC.z1 && Math.abs(x) < HIEN.x) {
       if (z < HIEN.z1) return HIEN.y + 0.005;
-      if (x > BAC.x0 && x < BAC.x1) return BAC.y + 0.004;
+      if (x > BAC.x0 && x < BAC.x1) return (z < BAC.zGiua ? BAC.yTren : BAC.y) + 0.004;
     }
     if (!MOI && Math.abs(x - 1.35) < 1.28 && z >= RZ && z < 4.75)
       return z < 4.1 ? 0.2 : z < 4.5 ? T.MathUtils.lerp(0.2, 0.1, muot(z, 4.08, 4.22)) : T.MathUtils.lerp(0.1, 0, muot(z, 4.45, 4.62));
@@ -1943,7 +1944,7 @@ async function batDau() {
     chup: chupDo,
     remCua: (p: string) => nha.cacRem.filter((r) => r.ma.startsWith(p + '-')).map((r) => r.ma),
     chamRem: (t: T.Ray) => cacRem.cham(t, tang, id)?.d ?? -1,
-    coPhan: (p: string) => (KEM ? !/^(tuong-ngoai|go-ngoai)$/.test(p) : MOI || !/^(tuong-ngoai|go-ngoai|bui)$/.test(p)),
+    coPhan: (p: string) => MOI || !/^(tuong-ngoai|go-ngoai|bui)$/.test(p),
     chamNgoai: (t: T.Raycaster) => (noc ? null : trangTri.chamNgoai(t)),
     dangTai: (f: string) => trangTri.cho.has(f),
     doiNot: () => {

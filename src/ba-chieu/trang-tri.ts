@@ -23,6 +23,8 @@ export interface NoiTrang {
   /** Vỏ nhà hiện đại và cây sân, không có ở nhà mái ngói. */ nha?: T.Object3D;
   sanMoi?: T.Object3D;
   mauDen?(mau: string): void;
+  /** Nhà kem gỗ sồi: đổi màu theo phần, null là màu gốc. */
+  mauKem?: (phan: 'tuong' | 'go' | 'rao' | 'loi', mau: string | null) => void;
   vuon: T.Object3D;
   /** Trả mọi lưới về bản dày trước khi tô. */ truocMau(): void;
   /** Chép màu mới sang lưới thưa nhìn từ xa. */ toMau(): void;
@@ -450,14 +452,17 @@ export class TrangTri {
     });
     const ten = (o: T.Object3D) => (o.name + ' ' + (o.parent?.name ?? '')).toLowerCase();
     lam('tuong-ngoai', (m) => {
+      if (this.noi.mauKem) return this.noi.mauKem('tuong', m);
       for (const o of vo) if (/tuong|san_thuong|dai_giua|mai/.test(ten(o))) nhuomDinh(o, laTuong, '#f7ead4', m, 0.35);
     });
     lam('go-ngoai', (m) => {
+      if (this.noi.mauKem) return this.noi.mauKem('go', m);
       for (const o of vo) if (!/^nen/.test(ten(o))) nhuomDinh(o, laGo, '#9a6242', m, 0.1);
     });
     const cr = luaDang(n, 'ngoai', 'rao');
     if (this.coTep(cr))
       lam('rao', (m) => {
+        if (this.noi.mauKem) return this.noi.mauKem('rao', m);
         this.rao ??= this.theo(this.noi.vuon, 'rao').map((o) => ({ m: o, g: o.geometry }));
         for (const o of this.rao) {
           if (o.m instanceof T.InstancedMesh) o.m.geometry = cr?.glb ? gopGlb(cr.glb) : o.g;
@@ -465,6 +470,7 @@ export class TrangTri {
         }
       });
     lam('loi', (m) => {
+      if (this.noi.mauKem) return this.noi.mauKem('loi', m);
       for (const o of this.theo(this.noi.vuon, 'loi')) nhuomDinh(o, () => true, '#dcc8b2', m, 0.3);
     });
     lam('den-vuon', () => this.noi.mauDen?.(luaDang(n, 'ngoai', 'den-vuon')!.mau!));
@@ -488,7 +494,9 @@ export class TrangTri {
     if (o.userData.trang) return o.userData.trang as string;
     if (/^bui_/.test(ten)) return 'bui';
     if (/^den/.test(ten)) return 'den-vuon';
-    if (((o.material as T.Material).name ?? '') === 'vo_nha' && c.face) {
+    if (/^vo_nha/.test((o.material as T.Material).name ?? '') && c.face) {
+      const l = o.geometry.getAttribute('color_1');
+      if (l) return Math.round(l.getZ(c.face.a) * 255) === 120 ? 'go-ngoai' : 'tuong-ngoai';
       const a = o.geometry.getAttribute('color'),
         g = gocMau.get(a),
         i = c.face.a;

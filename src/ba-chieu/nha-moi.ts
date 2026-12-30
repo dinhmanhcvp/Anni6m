@@ -107,11 +107,15 @@ const LO_KEM: Record<string, LoCua[]> = {
   tang2_tuong_bac_thay: [],
 };
 export const chonLo = (kem: boolean) => {
-  if (kem) Object.assign(LO_MOI, LO_KEM);
+  if (!kem) return;
+  Object.assign(LO_MOI, LO_KEM);
+  Object.assign(HIEN, { x: 3.6, z1: 4.2, y: 0.2 });
+  Object.assign(BAC, { x0: -0.8, x1: 3, z0: 4.2, z1: 5.22, y: 0.085, zGiua: 4.72, yTren: 0.145 });
 };
 /** Hiên gỗ trước nhà và bậc đá. */
 export const HIEN = { x: 3.45, z0: 2.6, z1: 4.09, y: 0.19 },
-  BAC = { x0: 0.33, x1: 2.38, z0: 4.09, z1: 4.44, y: 0.1 };
+  /** Bậc dưới (và bậc trên, nếu nhà có hai bậc). */
+  BAC = { x0: 0.33, x1: 2.38, z0: 4.09, z1: 4.44, y: 0.1, zGiua: 0, yTren: 0 };
 export type ChoCay = Record<string, [number, number, number, number][]>;
 
 /** Lá hai mặt giữ pháp tuyến đã dựng, để tán lá không có mảng nâu tối. */
@@ -128,6 +132,7 @@ const giuPhap = (m: T.Material) => {
   m.needsUpdate = true;
 };
 
+const TAM = new T.Vector3();
 export class NhaMoi {
   readonly nha = new T.Group();
   readonly san = new T.Group();
@@ -205,6 +210,11 @@ export class NhaMoi {
       this.kinh.geometry = c;
       nha.add(this.kinhDuoi);
     }
+    if (this.kem) {
+      // chậu cây, ghế ngoài hiên và khung vòm trên ban công tách riêng: đứng trong nhà thì ẩn để không che phòng
+      this.tach(nha, 'nen', 'hien_do', (v) => v.y > 0.215 && v.z > 2.85 && Math.abs(v.x) < 3.3);
+      this.tach(nha, 'ban_cong', 'khung_ban_cong', (v) => v.y > 4.35);
+    }
     for (const o of nha.children) this.nut.set(o.name, o);
     const c0 = nha.getObjectByName('cua_chinh');
     this.cua = c0 ?? null;
@@ -216,7 +226,7 @@ export class NhaMoi {
       co = new T.Vector3();
     san.updateMatrixWorld(true);
     for (const [ten, ds] of Object.entries(cho)) {
-      if (!Array.isArray(ds)) continue;
+      if (!Array.isArray(ds) || (this.kem && ten === 'den_coc')) continue;
       this.cho[ten] = ds;
       for (const n of [ten, ten + '_den', ten + '_bong']) {
         const l = san.getObjectByName(n) as T.Mesh | undefined;
@@ -239,6 +249,137 @@ export class NhaMoi {
         this.san.add(im);
       }
     }
+    if (this.kem) await this.napSanKem(cao);
+  }
+  /** Tách các tam giác có tâm thoả `chon` ra một lưới riêng, dùng chung đỉnh. */
+  private tach(nha: T.Group, ten: string, moi: string, chon: (v: T.Vector3) => boolean) {
+    const o = nha.getObjectByName(ten) as T.Mesh,
+      g = o.geometry,
+      y = g.getAttribute('position'),
+      x = g.index!,
+      a: number[] = [],
+      b: number[] = [],
+      v = new T.Vector3();
+    o.updateWorldMatrix(true, false);
+    for (let i = 0; i < x.count; i += 3) {
+      const t = [x.getX(i), x.getX(i + 1), x.getX(i + 2)];
+      v.set(0, 0, 0);
+      for (const j of t) v.add(TAM.fromBufferAttribute(y, j));
+      v.divideScalar(3).applyMatrix4(o.matrixWorld);
+      (chon(v) ? b : a).push(...t);
+    }
+    const d = g.clone();
+    g.setIndex(a);
+    d.setIndex(b);
+    const m = new T.Mesh(d, o.material);
+    m.position.copy(o.position);
+    m.quaternion.copy(o.quaternion);
+    m.scale.copy(o.scale);
+    m.receiveShadow = true;
+    m.name = moi;
+    nha.add(m);
+  }
+  /** Sân kem gỗ sồi: phần đứng yên gom sẵn thành năm lưới, rào vẽ lặp, cánh cổng mở vào trong. */
+  private async napSanKem(cao: (x: number, z: number) => number) {
+    const [ghep, le, cho] = await Promise.all([
+      napGlb('nha/san_kem_go_ghep'),
+      napGlb('nha/san_kem_go'),
+      fetch('./mo-hinh/nha/san_kem_go.json').then((r) => r.json() as Promise<ChoCay>),
+    ]);
+    const nhan = (o: T.Mesh, trang = '') => {
+      const m = o.material as T.MeshStandardMaterial;
+      if (m.name === 'la_hoa') m.side = T.DoubleSide;
+      if (m.name === 'den_hat' && !this.hat.includes(m)) this.hat.push(m);
+      o.castShadow = m.name !== 'den_hat' && m.name !== 'da_loi_mau_nuong';
+      o.receiveShadow = true;
+      if (trang) o.userData.trang = trang;
+    };
+    const v = new T.Vector3();
+    ghep.updateMatrixWorld(true);
+    ghep.traverse((o) => {
+      if (!(o instanceof T.Mesh)) return;
+      nhan(o, o.name.includes('loi_da') ? 'loi' : o.name.includes('san_kem') ? 'rao' : '');
+      // chậu cây, ghế bồn ngoài hiên đã nằm trong vỏ nhà; phiến đá đầu nằm dưới bậc thềm
+      const g = o.geometry as T.BufferGeometry,
+        p = g.getAttribute('position'),
+        x = g.index!,
+        a: number[] = [],
+        da = o.name.includes('loi_da');
+      for (let i = 0; i < x.count; i += 3) {
+        v.set(0, 0, 0);
+        for (let j = 0; j < 3; j++) v.add(TAM.fromBufferAttribute(p, x.getX(i + j)));
+        v.divideScalar(3).applyMatrix4(o.matrixWorld);
+        if (Math.abs(v.x) < 3.5 && (da ? v.z < 5.16 : v.z > 2.6 && v.z < 4.25)) continue;
+        a.push(x.getX(i), x.getX(i + 1), x.getX(i + 2));
+      }
+      if (a.length < x.count) g.setIndex(a);
+    });
+    this.san.add(ghep);
+    le.updateMatrixWorld(true);
+    const mt = new T.Matrix4(),
+      q = new T.Quaternion(),
+      tr = new T.Vector3(0, 1, 0),
+      p = new T.Vector3(),
+      co = new T.Vector3();
+    for (const ten of ['rao_doan', 'rao_cot']) {
+      const ds = cho[ten];
+      le.getObjectByName(ten)!.traverse((l) => {
+        if (!(l instanceof T.Mesh)) return;
+        const im = new T.InstancedMesh(l.geometry, l.material as T.Material, ds.length);
+        ds.forEach(([x, z, a, s], i) => {
+          mt.compose(p.set(x, cao(x, z), z), q.setFromAxisAngle(tr, a), co.set(ten === 'rao_doan' ? s : 1, 1, 1)).multiply(l.matrixWorld);
+          im.setMatrixAt(i, mt);
+        });
+        im.name = ten;
+        nhan(im, 'rao');
+        im.computeBoundingSphere();
+        this.san.add(im);
+      });
+    }
+    for (const [ten, a] of [
+      ['cong_canh_trai', 1.75],
+      ['cong_canh_phai', -1.75],
+      ['hop_thu_nap', 0],
+    ] as const) {
+      const o = le.getObjectByName(ten)!,
+        [x, z, g] = cho[ten][0];
+      o.position.set(x, cao(x, z) + (ten === 'hop_thu_nap' ? 0.99 : 0), z);
+      o.rotation.set(0, g + a, 0);
+      o.traverse((l) => l instanceof T.Mesh && nhan(l));
+      this.san.add(o);
+    }
+    this.cho.den_coc = (cho.den_sang as unknown as number[][]).map(([x, z]) => [x, z, 0, 1]);
+  }
+  /** Đổi màu một phần của nhà kem gỗ sồi (null là về màu gốc). Tường và gỗ của vỏ nhà phân loại ở kênh lam của COLOR_1: 60 tường, 240 viền, 120 gỗ. */
+  mauKem(phan: 'tuong' | 'go' | 'rao' | 'loi', mau: string | null) {
+    const c = new T.Color();
+    if (phan === 'rao' || phan === 'loi') {
+      const ten = phan === 'rao' ? 'kem_mau_nuong' : 'da_loi_mau_nuong';
+      this.san.traverse((o) => {
+        const m = (o as T.Mesh).material as T.MeshStandardMaterial | undefined;
+        if (m?.name !== ten) return;
+        m.userData.goc ??= m.color.getHex();
+        if (mau) m.color.set(mau);
+        else m.color.setHex(m.userData.goc as number);
+      });
+      return;
+    }
+    const nen = new T.Color(phan === 'go' ? '#e0b88c' : '#fbf0e2');
+    c.set(mau ?? '#ffffff');
+    if (mau) c.setRGB(c.r / nen.r, c.g / nen.g, c.b / nen.b);
+    this.nha.traverse((o) => {
+      if (!(o instanceof T.Mesh) || !/^vo_nha/.test((o.material as T.Material).name)) return;
+      const a = o.geometry.getAttribute('color') as T.BufferAttribute | undefined,
+        l = o.geometry.getAttribute('color_1') as T.BufferAttribute | undefined;
+      if (!a || !l) return;
+      const g: Float32Array = (o.userData.goc ??= Float32Array.from({ length: a.count * 3 }, (_, i) => a.getComponent((i / 3) | 0, i % 3)));
+      for (let i = 0; i < a.count; i++) {
+        const q = Math.round(l.getZ(i) * 255);
+        if (phan === 'go' ? q !== 120 : q !== 60 && q !== 240) continue;
+        a.setXYZ(i, Math.min(1, g[i * 3] * c.r), Math.min(1, g[i * 3 + 1] * c.g), Math.min(1, g[i * 3 + 2] * c.b));
+      }
+      a.needsUpdate = true;
+    });
   }
   /** Đổi màu ánh đèn vườn. */
   mauDen(mau: string) {
@@ -253,14 +394,14 @@ export class NhaMoi {
   }
   /** Chỗ các đèn cọc và đèn tường, để đặt quầng sáng. */
   den(): [number, number, number][] {
-    return [...(this.cho.den_coc ?? []).map(([x, z]): [number, number, number] => [x, z, 0.56]), ...(this.kem ? [] : ([[-2.97, 2.95, 4.64], [2.97, 2.95, 4.64]] as [number, number, number][]))];
+    return [...(this.cho.den_coc ?? []).map(([x, z]): [number, number, number] => [x, z, 0.56]), ...((this.kem ? [[3, 2.11, 2.98]] : [[-2.97, 2.95, 4.64], [2.97, 2.95, 4.64]]) as [number, number, number][])];
   }
   /** Ngoài sân: vỏ nhà kèm kính vẽ sẵn. Trong nhà: chỉ mảng tường nào phòng đang hiện thì vỏ ngoài mới hiện theo. */
   cap(tt: { ngoai: boolean; kinh: boolean; tang: number; tuong: (ma: string) => boolean; truoc: boolean; mo: number; toi: number; dem: number }) {
     this.ds ??= [...this.nut].map(([ten, o]) => ({
       o,
       loai:
-        ten === 'nha_bong'
+        ten === 'nha_bong' || ten === 'hien_do' || ten === 'khung_ban_cong' || ten === 'nen_la'
           ? 1
           : ten === 'kinh'
             ? 2
@@ -292,7 +433,7 @@ export class NhaMoi {
       o.visible = v;
     }
     if (this.cua) this.cua.rotation.y = tt.mo * 1.75;
-    if (this.kinh) (this.kinh.material as T.MeshStandardMaterial).emissiveIntensity = T.MathUtils.lerp(0.35, 0.82, tt.toi);
+    if (this.kinh) (this.kinh.material as T.MeshStandardMaterial).emissiveIntensity = T.MathUtils.lerp(this.kem ? 0.5 : 0.35, 0.82, tt.toi);
     for (const m of this.hat) {
       m.emissive.copy(m.color);
       m.emissiveIntensity = T.MathUtils.lerp(0.25, 1.1, tt.toi);

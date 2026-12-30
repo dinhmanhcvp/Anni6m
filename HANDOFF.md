@@ -25,7 +25,7 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `canh-xa.ts` | Sông, thuyền nan, sen nhìn từ ban công | chưa đi tới được |
 | `nui-xa.ts` | Núi xa (ảnh `mo-hinh/nha/nui_xa.webp`, hai dải cong bán kính 130 m, 1 lượt vẽ) và chín đám mây trôi (`may_troi.webp`, 1 lượt vẽ); màu theo `uTroi`; ảnh lỗi thì bỏ qua, game vẫn mở | |
 | `nhe.ts` | Làm nhẹ cảnh: `rut` gộp đỉnh theo ô, `gomBong` lưới bóng thô, `chiaO` và `chiaCum` chia ô để bỏ phần ngoài khung hình, `GanXa` gần đẹp xa thưa, `Nhip` đo nhịp và làm đều bước thời gian | |
-| `nha-moi.ts` | Nhà hiện đại ấm cúng (kiểu mặc định `moi`): vỏ nhà, kính vẽ sẵn, cây sân từ `mo-hinh/nha/`; `LO_MOI` là lỗ cửa cho tường trong; `dungThangNoc` là thang nhỏ ở góc đọc sách | |
+| `nha-moi.ts` | Hai nhà cùng khung: `kem` (kem và gỗ sồi, mặc định từ 30/12, `nha_kem_go.glb` cùng sân `san_kem_go*.glb`, `napSanKem`, đổi màu bằng `mauKem`) và `moi` (hiện đại ấm cúng, bản 29/12): vỏ nhà, kính vẽ sẵn, cây sân từ `mo-hinh/nha/`; `LO_MOI` là lỗ cửa cho tường trong; `dungThangNoc` là thang nhỏ ở góc đọc sách | |
 | `trang-suc.ts` | Trang sức hoa pha lê gắn vào xương (`TrangSuc`), lấp lánh trong shader, thử nghiệm chỗ đeo theo từng áo; `kinCo` là áo kín cổ thì ẩn vòng cổ; `napBoTrangDiem` cho bộ bày trên bàn (`TD_CHO` trong `the-gioi.ts`) | |
 | `san-khau.ts` | Sân khấu cưới, một `Scene` riêng chỉ nạp khi bấm "Ra sân khấu" ở phòng váy cưới và bỏ hết (`huy()`) khi về. Rèm, dải lụa, bục, hoa voan nặn bằng mã; thảm lụa, đèn chùm, chim giấy, đồi hoa lấy từ `mo-hinh/san-khau/`, chỗ đặt ở `du-lieu/san-khau.ts`. Tối hay sáng là sóng sáng trong shader (`uSang`, `phuToi`), bật khi z < 4. Trong `the-gioi.ts`: `sangSK(len)` để vào ra, `khungSK` vẽ mỗi khung thay cho nhà, biến `sk`. Toạ độ đặt xa nhà (`SK_Z` = 400). Số loại đèn giữ bằng cảnh nhà để nhân vật không phải dịch lại shader | nhân vật thứ hai đứng ở `CHO_DUNG.man`, chờ duyệt mặt |
 | `ky-niem.ts` | Sáu cảnh kỷ niệm: đặt vật theo chỗ đồ đang đứng (`tim`), ánh sao dẫn chỗ, thẻ ảnh, hộp kỷ niệm, lá thư, câu mật khẩu. Chữ tạm ở `du-lieu/ky-niem-3d.ts`; tiến trình là `tt.kyNiem` = 100 đến 105, 200 là đã đọc thư | hạt hoa hiếm, nhân vật thứ hai ở đoạn kết |
@@ -33,6 +33,19 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `bay.ts` | Màn bày đồ: chọn, kéo, xoay, cỡ, màu, hoàn tác, tường, sàn | kéo nhiều món cùng lúc chưa có |
 | `guong.ts` | Tủ đồ và trang điểm trên nhân vật 3D | thêm món: `src/du-lieu/tu-do-3d.ts` |
 | `nguoi-glb.ts` | Nhân vật từ `public/mo-hinh/nhan-vat.glb` và lớp mặt trong `src/anh-mat/` (nằm thẳng trong mã, không tải riêng); tự lật mảnh ngược mặt; nét viền (`VIEN`, `netVien`), `nhe()` bỏ nét viền và bóng tóc khi máy chậm | động tác ôm hoa chưa dùng; tóc buộc cao, tóc tết đang ẩn; áo dài chưa ngồi được (`ngoiDuoc` trong `the-gioi.ts`) |
+| `man.ts` | Người đợi ở cuối thảm sân khấu cưới (`NguoiDoi`, `mo-hinh/nhan-vat-2.glb`, ba ảnh mặt trong `src/anh-man/`): vẫy tay khi sân khấu sáng, chớp mắt, cười và quay đầu theo; nút "Đứng cạnh nhau" ở `khungSK` | chưa xem trên iPhone |
+| `du-lieu/trang-tri.ts` | Một danh mục cho mọi thứ trang trí được (phần, khe, lựa chọn) và các bộ phối sẵn. Cách thêm: `tools/trang-tri.md` | cửa trong nhà, trần, dáng rào |
+| `trang-tri.ts` | `TrangTri`: áp lựa chọn. `ap()` chỉ làm lại phần đã đổi; `sanSang()` sau khi gom lưới; `khung/sang/den/quang` chỉ là đèn; `chuanBi()` chuẩn bị vân. Đổi màu đỉnh thì gọi `ganXa.tatCa(false)` trước, `toMau()` sau | |
+| `goi-them.ts` | Gối thêm trên sofa và giường (`mon.goi`, `mon.mauGoi`) | |
+| `gop-tinh.ts` | `GopTinh` gộp đồ đứng yên theo phòng và tường trong; lưới gốc nghỉ ở `LOP_NGHI` (lớp 6), tia chạm mới phải bật lớp này. Phần cử động trong một món thì thêm tên vào `DONG`. `BongNguoi` là bóng thô của nhân vật | các lô gộp dần, chừng 1.500 khung mới xong |
+| `loc-nhin.ts` | `LocNhin` chỉ vẽ cây và khúc lưới lọt khung hình. Vẽ `canh` bằng máy quay khác thì gọi `loc.theoMay(máy, ...)` trước. Thêm cây sau khi mở game thì gọi `loc.themCay` | |
+| `cho-trong.ts` | Chỗ đứng trống: đẩy người ra khỏi đồ vừa thả, chỗ sàn trống cho vật kỷ niệm | |
+| `viec-nen.ts` | `ViecNen` chia việc nền mỗi khung một ít (`nen.viec(f)`, `nen.luc(f)` chỉ khi đứng yên), `HamDan` (`ham.xep(nhóm)`) đưa ảnh, cách tô, lưới lên máy vẽ dần, `MocLen` cho món về trễ lớn dần lên | |
+| `bac-net.ts`, `man-cho.ts` | Bậc nét tự hạ, tự thử lên lại; màn mở cửa và vạch đợi (`toiCho(0..1)`) | |
+| `do-song.ts`, `rem-cua.ts`, `khung-tranh.ts`, `do-nho.ts`, `bien-nha.ts` | Phần cử động của đồ (đĩa hát, nến bánh), rèm kéo được, khung tranh vẽ sẵn hoặc ảnh (IndexedDB `anh`), đồ nhỏ, biển số nhà | rèm cho kính lớn mặt nam; chưa dọn ảnh đã thay |
+| `goc-anh.ts`, `do-vuon.ts` | Góc chụp ảnh (tệp tải riêng, năm phông, dải bốn ảnh); túi hạt và kéo ngoài vườn | bảng chia sẻ trên iPhone |
+| `anh-am.ts` | Ánh ấm không thêm đèn thật: đuôi tên chất liệu `_nuong`, `_hattren`, `_hatduoi`, `_hatNNN`, `_vantuong`, `_vango`, `_vanvai`, `_led`; nút `vet_sang`; `ChanDo`. Chất liệu sao chép phải gọi lại `lenAm` (`saoGlb` đã làm) | `ChanDo` và `vet_sang` mới chạy ở bản thử `?thu-anh-am` (`thu-anh-am.ts`) |
+| `phong-tam.ts` | Phòng tắm sau phòng ngủ, đang tắt; bật bằng `?phong-tam` hoặc `PHONG_TAM` trong `du-lieu/nha-3d.ts` | chờ mẫu |
 | `quang.ts` | Quầng sáng quanh bóng đèn, một lượt vẽ cho mọi đèn; độ sáng theo giờ | |
 | `chuyen-dong.ts` | Chuyển động: hoà động tác (tổng trọng số bằng 1), nhịp bước theo tốc độ đo từ động tác, ghim bàn chân xuống đất bằng hai khớp, lò xo tóc và váy (tự tìm chuỗi xương theo tên), thở, chớp mắt, ngoái nhìn, đổi chân trụ, ngồi xuống và đứng lên. Mọi phép mượt tính theo thời gian | mắt chưa đưa theo hướng nhìn vì vẽ liền trên ảnh mặt |
 | `sac-nguoi.ts` | Cách nhân vật bắt sáng: da ấm ở ranh giới sáng tối, quầng sáng mềm trên tóc, tính lại pháp tuyến (file `.glb` chỉ có 8 bit nên bị gãy bậc), màn sáng sau lưng lúc thay đồ | mô hình mới vẫn dùng được nếu giữ tên vật liệu `da`, `mat_mat`, `toc` |
@@ -52,6 +65,14 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 Điều khiển: rê ở nửa dưới màn hình để đi, rê ở nửa trên để xoay, hai ngón ở nửa trên để thu phóng, chạm để đi tới.
 
 ## Việc tiếp theo, theo thứ tự
+
+Từ 30/12, làm trước các việc cũ bên dưới:
+
+1. Phòng khách kem gỗ sồi (đã duyệt): `khach_vo.glb`, `khach_do.glb`, cách ghép ở mục "PHÒNG KHÁCH KEM GỖ SỒI" trong HANDOFF-3d.md. Phải bịt cửa sổ vòm tường bắc, thêm bục cao 14 cm, giữ phòng cũ làm một kiểu, 15 món vào `do3`.
+2. Quầng ấm trên cỏ quanh nhà kem (`vet_sang`), ban công lúc đứng trên lầu vẫn kiểu cũ.
+3. Bếp, phòng ngủ, phòng tắm kem gỗ sồi: chờ duyệt hình.
+4. Đồ hồng, hoa nhí và đồ treo (`do-them/`) vào danh mục.
+5. Đo trên iPhone: còn khựng thì nhìn "Hiện số đo khung hình". `pha.mjs vuon 7` còn lỗi đứng lún 0,17 m ở (4,49; 8,41) sau khi ngồi nghỉ.
 
 1. Nhận xét của người đặt game, nhất là còn khựng trên iPhone không (Cài đặt, Hiện số đo khung hình). Sửa trước.
 2. Nội dung thật cho kỷ niệm và lá thư, đóng gói như mục dưới.
@@ -73,6 +94,8 @@ node tools/rieng/ma-hoa.mjs      # hỏi câu mật khẩu, ghi public/rieng/goi
 Lần đầu mở game sẽ hỏi câu mật khẩu, đúng thì nhớ trên máy đó; bấm Để sau thì chơi với chữ tạm. Repo công khai thì ai cũng tải được file mã hoá, nên câu mật khẩu cần dài và khó đoán (không dùng ngày kỷ niệm hay tên). Câu gợi ý hiện công khai.
 
 ## Tránh khựng
+
+Số đo 30/12 (lượt vẽ / nghìn tam giác, cả bóng, ban ngày, 390x844), trước rồi sau khi gộp: vườn 180/570 → 143/333 (nhà kem); nhìn vào nhà 293/674 → 225/501; khách 258/557 → 143/415; ngủ 318/642 → 159/457; ban công 340/660 → 167/478; đọc sách 297/598 → 155/395; phòng hoa 275/614 → 156/456; sân thượng 116/395 → 74/232. Đo: `node tools/thu/ke-ve.mjs <bản dựng> "buoi=ngay&o=0,1.5" 1500 60`. Đừng gọi `coCanh()` sau khi vẽ: đặt `canCo = true`; đừng dùng chung một chất liệu cho lưới thường và lưới lặp; trong `khung` không cấp phát mỗi khung.
 
 - Đồ tải sau thì gọi `raiAnh(nhóm)`: ảnh và cách tô được đưa lên máy vẽ rải ra, ba khung một món.
 - Hình trong khay (`MayChup.chup`) trả khung trống ngay, mỗi khung hình vẽ một cái.
