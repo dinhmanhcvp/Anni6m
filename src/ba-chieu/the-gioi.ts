@@ -1426,7 +1426,7 @@ async function batDau() {
   tdNhom.visible = false;
   canh.add(tdNhom);
   let tdKhoa = '';
-  const TD_CHO: Record<number, [number, number, number]> = { 3: [0.54, 0.03, -0.1], 0: [0.13, -0.075, -0.2], 1: [0.04, -0.09, -0.15], 2: [0.1, -0.035, -0.2] };
+  const TD_CHO: Record<number, [number, number, number]> = { 3: [0.61, 0.13, -0.1], 0: [0.13, -0.075, -0.2], 1: [0.04, -0.09, -0.15], 2: [0.1, -0.035, -0.2] };
   const bayBoTD = () => {
     const k = tt.mac3.boTD;
     if (!k) {
