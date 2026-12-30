@@ -268,6 +268,22 @@ export const do3: LoaiDo3[] = [
       { ten: 'Mặt đá', mau: [], w: 0.5, d: 0.4, mat: { y: 0.54, w: 0.46, d: 0.34 }, chat: 'vang' },
     ],
   },
+  {
+    id: 'goc-anh',
+    ten: 'Góc chụp ảnh',
+    tenKieu: 'Hồng phấn',
+    nhom: 'ban',
+    be: 'san',
+    mau: [],
+    w: 1.58,
+    d: 1.0,
+    kieu: [
+      { ten: 'Hoa nhí', mau: [] },
+      { ten: 'Mây trời', mau: [] },
+      { ten: 'Đêm sao', mau: [] },
+      { ten: 'Caro xanh', mau: [] },
+    ],
+  },
   { id: 'lo-suoi', ten: 'Lò sưởi', nhom: 'ban', be: 'san', mau: ['#fbead6', '#e9b9b3', '#a5bb9f', '#a9bfd3'], w: 1.5, d: 0.5 },
   {
     id: 'den-cay',
@@ -460,6 +476,31 @@ const VO0: Nha3['vo'] = {
   doc: { tuong: 'la', san: 'go' },
   thay: { tuong: 'cuoi', san: 'go-sang' },
 };
+/** Góc chụp ảnh ở góc đông bắc phòng ngủ; chậu cây vốn ở đó dời sang bên kia giường. */
+const GOC_ANH = { x: 2.38, z: -1.86 },
+  CAY_CU = { x: 2.78, z: -2.2 },
+  CAY_MOI = { x: -2.06, z: -2.28 };
+/** Bản lưu có trước góc chụp ảnh: góc phòng còn trống (chỉ có chậu cây chưa dời) thì kê vào, có đồ khác thì để người chơi tự lấy trong khay. */
+export function themGocAnh(n: Nha3) {
+  if (n.gocAnh) return;
+  n.gocAnh = 1;
+  if (n.mon.some((q) => q.id === 'goc-anh')) return;
+  const cham = (x0: number, z0: number, x1: number, z1: number, tru?: Mon3) =>
+    n.mon.some((q) => {
+      const l = timDo3.get(q.id);
+      if (!q.tang || q === tru || !l || l.be !== 'san') return false;
+      const k = theoKieu(l, q.kieu),
+        c = Math.abs(Math.cos(q.a)),
+        s = Math.abs(Math.sin(q.a)),
+        w = ((k.w * c + k.d * s) / 2) * q.co,
+        d = ((k.w * s + k.d * c) / 2) * q.co;
+      return q.x + w > x0 && q.x - w < x1 && q.z + d > z0 && q.z - d < z1;
+    });
+  const cay = n.mon.find((q) => q.id === 'cay-la' && q.tang && Math.hypot(q.x - CAY_CU.x, q.z - CAY_CU.z) < 0.02);
+  if (cham(1.62, -2.6, 3.2, -1.3, cay) || (cay && cham(CAY_MOI.x - 0.22, CAY_MOI.z - 0.22, CAY_MOI.x + 0.22, CAY_MOI.z + 0.22))) return;
+  if (cay) Object.assign(cay, CAY_MOI, { co: Math.min(cay.co, 0.85) });
+  n.mon.push({ i: Math.max(0, ...n.mon.map((q) => q.i)) + 1, id: 'goc-anh', x: GOC_ANH.x, y: 0, z: GOC_ANH.z, a: 0, mau: '#ffffff', co: 1, tang: 1 });
+}
 /** Cách bày của căn nhà hai tầng lúc mới vào. */
 export function nha3MacDinh(): Nha3 {
   const cu = nha3Cu()
@@ -468,6 +509,7 @@ export function nha3MacDinh(): Nha3 {
   dem = 200;
   return {
     hai: 1,
+    gocAnh: 1,
     vo: structuredClone(VO0),
     mon: [
       ...cu,
@@ -485,7 +527,7 @@ export function nha3MacDinh(): Nha3 {
       t('day-den', 0, -2.54, 0, undefined, 2.45),
       t('sofa-nhung', 2.68, 1.42, -N, '#8fb2a4', 0, 0.95),
       t('den-cay', 2.8, 0.22, -0.6),
-      t('cay-la', 2.78, -2.2, 0.4, '#a9bfd3'),
+      t('cay-la', CAY_MOI.x, CAY_MOI.z, 0.4, '#a9bfd3', 0, 0.85),
       t('pouf-len', 1.5, 1.35, 0, '#e9b9b3', 0, 0.9),
       t('khung-anh', 0, -2.59, 0, '#fbead6', 1.78, 1.1),
       t('khung-anh', 3.19, 1.2, -N, '#d8a06a', 1.7),
@@ -505,6 +547,7 @@ export function nha3MacDinh(): Nha3 {
       t('khung-anh', -3.55, 1.0, -N, '#d8a06a', 1.65),
       t('khung-anh', -7.93, -1.05, N, '#fbead6', 1.6, 0.8),
       t('gio-len', -5.0, 1.45, 0.3),
+      t('goc-anh', GOC_ANH.x, GOC_ANH.z),
     ],
   };
 }

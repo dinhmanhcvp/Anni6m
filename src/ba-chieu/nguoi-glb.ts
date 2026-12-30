@@ -726,6 +726,10 @@ export class NguoiMoi {
   cuoi(giay = 2) {
     this.vui = giay;
   }
+  /** Giữ mắt mở trong hơn một giây, để ảnh chụp không dính lúc chớp mắt. */
+  moMat() {
+    this.chop = Math.max(this.chop, 1.2);
+  }
   /** Làm một động tác trong vài giây rồi trở về bình thường. 0 là giữ tới khi gọi thoi(). */
   private _tay = new T.Vector3();
   tay(ten: string) {

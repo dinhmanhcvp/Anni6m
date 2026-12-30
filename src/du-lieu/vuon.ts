@@ -11,6 +11,7 @@ export const loaiHoa: LoaiHoa[] = [
   { id: 'huong-duong', ten: 'Hướng dương', mau: ['#f7c95d', '#f0a860', '#fbe08e'], co: 1.4 },
   { id: 'cam-tu-cau', ten: 'Cẩm tú cầu', mau: ['#abc1ea', '#c9b2e4', '#f2b6c6', '#d2e3c0'], co: 1.2 },
   { id: 'pang-xe', ten: 'Păng xê', mau: ['#c8a0d8', '#f4cd72', '#f0a9a0', '#9db3e0'], co: 0.85 },
+  { id: 'thuoc-duoc', ten: 'Thược dược', mau: ['#e27d86', '#f3b48a', '#d9a3d6', '#fdeee0', '#c4576a'], co: 1.2 },
 ];
 export const timHoa = new Map(loaiHoa.map((h) => [h.id, h]));
 export const PHUT_TU_LON = 8; // không tưới thì mỗi chặng tự lớn sau chừng này phút, kể cả khi đã tắt game

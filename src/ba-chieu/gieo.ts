@@ -187,6 +187,54 @@ const TAN: Record<string, (k: Khoi, m: string, no: number, r: () => number) => v
       }
     }
   },
+  'thuoc-duoc'(k, m, no, r) {
+    for (let i = 0; i < 13; i++) la(k, 0.19 + r() * 0.05, 0.095, 0.015 + i * 0.016, i * 2.4, 0.98 - i * 0.03, i % 3 ? '#5f9457' : '#7bab62', 0.75);
+    for (let i = 0; i < 5; i++) {
+      const nu = i > 2 || !no,
+        a = i * 2.1 + 0.5,
+        q = i ? 0.1 + (i > 2 ? 0.045 : 0) : 0.012,
+        H = (i ? 0.38 - (i > 2 ? 0.05 : 0) : 0.52) + r() * 0.05,
+        d: V3 = [Math.cos(a) * q * 1.45, H, Math.sin(a) * q * 1.45];
+      than(k, { goc: [Math.cos(a) * q * 0.2, 0, Math.sin(a) * q * 0.2], dinh: d, r: 0.0095 }, '#7aa35c');
+      k.nhom({ at: d, xoay: [Math.sin(a) * (i ? 0.55 : 0.2) + 0.42, 0, -Math.cos(a) * (i ? 0.45 : 0.1)] }, () => {
+        // đài hoa
+        for (let j = 0; j < 5; j++)
+          k.nhom({ xoay: [0, (j / 5) * 6.283, 0] }, () =>
+            k.them(phien(0.038, 0.024, 0.3, 0.3, { nu: 2, nv: 3 }), { at: [0, -0.012, 0.006], xoay: [nu ? 0.35 : 1.5, 0, 0], mau: '#7aa35c', mauTren: LA2, vl: 'la' }),
+          );
+        if (nu) {
+          k.cau(0.027, { at: [0, 0.014, 0], co: [1, 0.95, 1], mau: tron(m, LA2, 0.45), mauTren: tron(m, '#fff4e4', 0.1), vl: 'la', seg: 9 });
+          for (let j = 0; j < 7; j++)
+            k.nhom({ xoay: [0, (j / 7) * 6.283, 0] }, () =>
+              k.them(phien(0.05, 0.03, -0.55, 0.5, { nu: 2, nv: 3, bung: 0.5 }), { at: [0, 0, 0.017], xoay: [0.22, 0, 0], mau: tron(m, LA2, 0.35), mauTren: m, vl: 'la' }),
+            );
+          return;
+        }
+        // bảy tầng cánh cuộn, ngoài nở ngang, trong khép dần
+        const R = i ? 0.088 : 0.104;
+        for (const [l, y, n, c, sau] of [
+          [0.9, -0.004, 13, 1.78, 0.24],
+          [1, 0.004, 14, 1.5, 0.3],
+          [0.94, 0.012, 13, 1.25, 0.22],
+          [0.82, 0.02, 12, 1.0, 0.14],
+          [0.66, 0.026, 10, 0.76, 0.05],
+          [0.48, 0.03, 8, 0.5, -0.03],
+          [0.32, 0.033, 5, 0.24, -0.1],
+        ] as const)
+          for (let j = 0; j < n; j++)
+            k.nhom({ at: [0, y, 0], xoay: [0, ((j + l * 3.1) / n) * 6.283, 0] }, () =>
+              k.them(phien(R * l, R * (0.27 + 0.2 * l), -0.12 - (1 - l) * 0.75, 0.55, { nu: 2, nv: 5, bung: 0.64, mui: 0.55 }), {
+                at: [0, 0, 0.004],
+                xoay: [c, 0, 0],
+                mau: tron(m, '#a3304a', 0.15 - sau * 0.3),
+                mauTren: tron(m, '#fff3ea', 0.1 + sau * 0.6),
+                vl: 'la',
+              }),
+            );
+        k.cau(R * 0.13, { at: [0, 0.036, 0], mau: tron(m, '#f6c56a', 0.45), vl: 'la', seg: 7 });
+      });
+    }
+  },
   'pang-xe'(k, m, no, r) {
     for (let i = 0; i < 13; i++) la(k, 0.11 + r() * 0.05, 0.055, 0.01, i * 2.4, 0.8 + r() * 0.3);
     for (let i = 0; i < 6; i++) {
@@ -255,6 +303,7 @@ const CAT: Record<string, [number, number]> = {
   'huong-duong': [0.44, 0.0],
   'cam-tu-cau': [0.6, 0.06],
   'pang-xe': [0.95, 0.05],
+  'thuoc-duoc': [0.56, 0.06],
 };
 const khoCat = new Map<string, T.BufferGeometry>();
 /** Nhành hoa đã hái: khóm hoa đang nở, bỏ lá sát gốc cho vừa miệng lọ. */
@@ -483,7 +532,7 @@ export class ChamVuon {
     new T.MeshBasicMaterial({ color: '#fff6de', transparent: true, opacity: 0.9, side: T.DoubleSide, depthWrite: false }),
   );
   constructor(
-    private noi: NoiVuon3 & { luong: LuongHoa; dong(): void; tuoi(x: number, z: number): void; chup(khoa: string, dung: () => T.Object3D): HTMLCanvasElement },
+    private noi: NoiVuon3 & { luong: LuongHoa; dong(): void; tuoi(x: number, z: number): void; /** Vừa gieo hay vừa hái một khóm: để diễn túi hạt, kéo. */ lam?(viec: 'gieo' | 'hai', c: Cay, mau: string, cao: number): void; chup(khoa: string, dung: () => T.Object3D): HTMLCanvasElement },
   ) {
     this.vong.rotation.x = -Math.PI / 2;
     this.vong.visible = false;
@@ -557,6 +606,7 @@ export class ChamVuon {
     v.push({ i, loai: this.loai, mau: this.mau, ...o, chang: 0, luc: Date.now() });
     this.noi.luong.nay(i);
     amThanh.phat('gieo');
+    this.noi.lam?.('gieo', v[v.length - 1], timHoa.get(this.loai)?.mau[this.mau] ?? '#ffffff', 0);
     return true;
   }
   private tuoi(tia: T.Raycaster) {
@@ -585,8 +635,10 @@ export class ChamVuon {
       this.noi.tt().vuon = this.noi.tt().vuon.filter((c) => c !== cay);
       this.noi.luong.thuc();
       this.tay.doi = true;
-      amThanh.phat('cat');
+      if (cay.chang < 3) amThanh.phat('cat');
       if (cay.chang === 3) {
+        const l = timHoa.get(cay.loai);
+        this.noi.lam?.('hai', cay, l?.mau[cay.mau % l.mau.length] ?? '#ffffff', cay.loai === 'huong-duong' ? 0.95 : 0.46);
         const g = this.noi.tt().gio;
         if (g.length >= 24) g.shift();
         g.push({ loai: cay.loai, mau: cay.mau });
