@@ -730,7 +730,7 @@ export function chatLieu(vl: Vl): T.Material {
       m = vienMem(S({ side: T.DoubleSide, roughness: 0.95 }), 0.35, '#fff0dc');
       break;
     case 'kinh':
-      m = S({ transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0, depthWrite: false, side: T.DoubleSide });
+      m = S({ transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0, depthWrite: false, side: T.DoubleSide, forceSinglePass: true });
       break;
     case 'den':
       m = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false });

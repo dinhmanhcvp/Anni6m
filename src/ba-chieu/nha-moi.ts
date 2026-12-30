@@ -115,6 +115,10 @@ export class NhaMoi {
   private kinhDuoi: T.Mesh | null = null;
   private cua: T.Object3D | null = null;
   private hat: T.MeshStandardMaterial[] = [];
+  /** Loại của từng nút, tính một lần: 1 bóng, 2 kính trên, 3 kính dưới, 4 mái, 5 mảng tường, 6 phần tầng trên, 7 cửa chính, 0 luôn hiện. */
+  private ds: { o: T.Object3D; loai: number; duoi: boolean; ma: string }[] | null = null;
+  /** Tệp nhà không về được: vẫn vào chơi, chỉ thiếu vỏ nhà, phòng bên trong hiện thẳng ra ngoài. */
+  hong = false;
   async nap(cao: (x: number, z: number) => number) {
     const [nha, san, cho] = await Promise.all([
       napGlb('nha/nha_moi'),
@@ -212,16 +216,37 @@ export class NhaMoi {
   }
   /** Ngoài sân: vỏ nhà kèm kính vẽ sẵn. Trong nhà: chỉ mảng tường nào phòng đang hiện thì vỏ ngoài mới hiện theo. */
   cap(tt: { ngoai: boolean; kinh: boolean; tang: number; tuong: (ma: string) => boolean; truoc: boolean; mo: number; toi: number; dem: number }) {
-    for (const [ten, o] of this.nut) {
+    this.ds ??= [...this.nut].map(([ten, o]) => ({
+      o,
+      loai:
+        ten === 'nha_bong'
+          ? 1
+          : ten === 'kinh'
+            ? 2
+            : ten === 'kinh_duoi'
+              ? 3
+              : /^(mai|san_thuong|day_den|cua_tum)/.test(ten)
+                ? 4
+                : /^tang[12]_/.test(ten)
+                  ? 5
+                  : /^(ban_cong|dai_giua|den_tuong)/.test(ten)
+                    ? 6
+                    : ten === 'cua_chinh'
+                      ? 7
+                      : 0,
+      duoi: ten[4] === '1',
+      ma: ten.replace(/_la$/, ''),
+    }));
+    for (const { o, loai, duoi, ma } of this.ds) {
       let v = true;
-      if (ten === 'nha_bong') v = tt.ngoai;
-      else if (ten === 'kinh') v = tt.ngoai && tt.kinh;
-      else if (ten === 'kinh_duoi') v = tt.ngoai ? tt.kinh : tt.tang === 1;
+      if (loai === 1) v = tt.ngoai;
+      else if (loai === 2) v = tt.ngoai && tt.kinh;
+      else if (loai === 3) v = tt.ngoai ? tt.kinh : tt.tang === 1;
       else if (!tt.ngoai) {
-        if (/^(mai|san_thuong|day_den|cua_tum)/.test(ten)) v = false;
-        else if (/^tang[12]_/.test(ten)) v = (tt.tang === 1 || ten[4] === '1') && tt.tuong(ten.replace(/_la$/, ''));
-        else if (/^(ban_cong|dai_giua|den_tuong)/.test(ten)) v = tt.tang === 1;
-        else if (ten === 'cua_chinh') v = tt.truoc;
+        if (loai === 4) v = false;
+        else if (loai === 5) v = (tt.tang === 1 || duoi) && tt.tuong(ma);
+        else if (loai === 6) v = tt.tang === 1;
+        else if (loai === 7) v = tt.truoc;
       }
       o.visible = v;
     }

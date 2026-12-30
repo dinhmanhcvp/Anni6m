@@ -106,6 +106,7 @@ function bongTuong(L: number): T.Mesh {
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
+    forceSinglePass: true,
     polygonOffset: true,
     polygonOffsetFactor: -1,
   });

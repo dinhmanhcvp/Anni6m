@@ -287,6 +287,16 @@ export class GanXa {
     const s = m.boundingSphere!;
     this.cay.push({ m, n: m.count, x: s.center.x, z: s.center.z, r: s.radius, it });
   }
+  /** Các lưới thưa của một nhóm, để hâm trước khi lần đầu nhìn từ xa. */
+  luoiThua(goc: T.Object3D): T.Group {
+    const g = new T.Group();
+    for (const q of this.luoi) {
+      let o: T.Object3D | null = q.m;
+      while (o && o !== goc) o = o.parent;
+      if (o) g.add(new T.Mesh(q.thap, q.m.material));
+    }
+    return g;
+  }
   tatCa(xa: boolean) {
     for (const q of this.luoi) {
       q.xa = xa;
@@ -358,15 +368,18 @@ export class Nhip {
   cham = 0;
   dt = 1 / 60;
   private du = 0;
+  private xep = new Float64Array(120);
+  private luot = 0;
   /** `that` tính bằng mili giây; trả về bước thời gian (giây) để tính chuyển động. */
   buoc(that: number) {
     const g = Math.min(0.1, Math.max(0.001, that / 1000));
-    this.gan.push(that);
-    if (this.gan.length > 120) this.gan.shift();
+    if (this.gan.length < 120) this.gan.push(that);
+    else this.gan[this.luot % 120] = that;
+    this.luot++;
     this.tb += (Math.min(that, 120) - this.tb) * 0.05;
-    if (this.gan.length % 30 === 0 || this.gan.length === 120) {
-      const s = [...this.gan].sort((a, b) => a - b),
-        q = s[s.length >> 2] / 1000;
+    // mỗi 30 khung mới xét lại nhịp màn hình, dùng một mảng có sẵn để không sinh rác
+    if (this.luot % 30 === 0) {
+      const q = this.sapXep()[this.gan.length >> 2] / 1000;
       for (const k of [1 / 120, 1 / 90, 1 / 80, 1 / 60, 1 / 48, 1 / 30])
         if (Math.abs(q - k) < k * 0.12) {
           this.ky = k;
@@ -381,9 +394,15 @@ export class Nhip {
     this.du -= bu;
     return (this.dt = Math.min(0.06, d));
   }
+  private sapXep() {
+    const n = this.gan.length,
+      s = n === 120 ? this.xep : this.xep.subarray(0, n);
+    for (let i = 0; i < n; i++) s[i] = this.gan[i];
+    return s.sort();
+  }
   /** 60 khung tệ nhất: khung chậm hơn 1,6 lần nhịp thường. */
   so() {
-    const s = [...this.gan].sort((a, b) => a - b),
+    const s = this.sapXep(),
       giua = s[s.length >> 1] ?? 16;
     return {
       fps: Math.round(1000 / (this.gan.reduce((a, b) => a + b, 0) / Math.max(1, this.gan.length))),
@@ -394,6 +413,7 @@ export class Nhip {
   }
   xoa() {
     this.gan.length = 0;
+    this.luot = 0;
     this.tb = 16.7;
   }
 }
@@ -422,11 +442,26 @@ export function dungYen(g: T.Object3D) {
   g.updateMatrixWorld = () => {};
 }
 /** Một chất liệu dùng cho cả lưới thường và lưới lặp sẽ bắt máy đổi chương trình vẽ qua lại mỗi khung: tách bản riêng cho lưới lặp. */
-export function tachChat(goc: T.Object3D, kho = new Map<T.Material, T.Material>()) {
+const sauLap = new T.MeshDepthMaterial(),
+  sauXuong = new T.MeshDepthMaterial();
+/** Lúc vẽ bóng, three dùng chung một chất cho lưới thường, lưới lặp và lưới có xương, nên khung nào cũng phải tính lại cách tô vài lần. Cho mỗi loại một chất riêng. */
+export function sauRieng(goc: T.Object3D) {
+  goc.traverse((o) => {
+    if (!(o instanceof T.Mesh) || o.customDepthMaterial) return;
+    const m = [o.material].flat()[0] as T.MeshStandardMaterial;
+    if (m.alphaTest > 0 || m.alphaMap || m.displacementMap) return;
+    if (o instanceof T.InstancedMesh) o.customDepthMaterial = sauLap;
+    else if (o instanceof T.SkinnedMesh) o.customDepthMaterial = sauXuong;
+  });
+}
+const khoMau = new Map<T.Material, T.Material>();
+export function tachChat(goc: T.Object3D, khoLap = new Map<T.Material, T.Material>()) {
   goc.traverse((o) => {
     if (!(o instanceof T.InstancedMesh) || o.name === 'bong-tho') return;
     const m = o.material as T.Material;
     if (m.userData.lap) return;
+    // lưới lặp có màu riêng từng bản cũng là một cách tô khác
+    const kho = o.instanceColor ? khoMau : khoLap;
     let c = kho.get(m);
     if (!c) {
       c = m.clone();

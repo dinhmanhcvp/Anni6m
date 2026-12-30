@@ -208,6 +208,10 @@ export class KyNiem {
       }),
     ];
     await Promise.allSettled(lam);
+    this.timLai();
+  }
+  /** Đồ trong nhà vừa dựng thêm: tìm lại chỗ đặt vật kỷ niệm. */
+  timLai() {
     this.daN = -1;
     this.cu.clear();
   }

@@ -7,6 +7,7 @@ import '@fontsource/mali/500.css';
 import '../giao-dien/kieu.css';
 import './the-gioi.css';
 import * as T from 'three';
+import { sauRieng } from './nhe';
 import { GanXa, LOP_BONG, LOP_GUONG, Nhip, batBong, chiaCum, chiaO, dungYen, gomBong, gonMon, rut, tachChat, vaoGuong } from './nhe';
 import { ganPhongCach, tenBuoi, type Buoi } from '../phong-cach';
 import { dungThangNoc } from './nha-moi';
@@ -36,7 +37,7 @@ import { vatBep } from './bep';
 import { laNhaMoi, moKieuNha, sonNha } from './kieu-nha';
 import { BAC, HIEN, NhaMoi } from './nha-moi';
 import { caoBuc, moPhoiVay, PhongThayDo, TAM } from './phong-thay-do';
-import { CAY_HOA, caoDat, CONG, dungVuon, LUONG, RAO, xaLoi } from './dat';
+import { CAY_HOA, caoDat, CONG, dungVuon, LUONG, RAO, TIEM, xaLoi } from './dat';
 import { canhDao } from './la-cay';
 import { caoTiem, TiemHoa, trongTiem, kinhTiem } from './tiem-hoa';
 import { coGlb, gopGlb, napGlb, saoGlb } from './kho-glb';
@@ -46,6 +47,9 @@ import { dan, gocGon, LoXo } from './chuyen-dong';
 import { manNen, nangNguoi } from './sac-nguoi';
 import { canhLuong, ChamVuon, LuongHoa } from './gieo';
 import type { SanKhau } from './san-khau';
+import { HamDan, MocLen, ViecNen } from './viec-nen';
+import { BacNet } from './bac-net';
+import { moManCho } from './man-cho';
 
 ganPhongCach();
 const kep = T.MathUtils.clamp,
@@ -124,17 +128,25 @@ const DEN_VUON: [number, number, number][] = [
   [-1.35, 9.6, 1.75],
   [1.75, 11.4, 1.75],
 ];
+/** Nhường một nhịp cho trình duyệt vẽ màn đợi giữa hai việc nặng. */
+const nghiVe = () => new Promise<void>((r) => setTimeout(r, 12));
 async function batDau() {
   const goc = document.getElementById('khung')!,
     cv = document.getElementById('canh') as HTMLCanvasElement;
-  const man = h('div', { class: 'man-che' }, 'Đang mở cửa');
-  goc.append(man);
+  const { man, toi: toiCho } = moManCho(goc);
   await new Promise((r) => setTimeout(r, 30));
   document.documentElement.dataset.cho = '1';
   let tt: TienTrinh = await moBanLuu();
   const napNguoi = NguoiMoi.nap(tt.mac3);
   napNguoi.catch(() => {});
-  const napDo = Promise.all([napDoGlb(), napDang().catch(() => null)]);
+  // Vào chơi sớm: đứng ngoài vườn chỉ cần vỏ nhà, vườn và nhân vật; đồ trong nhà, tiệm hoa, phòng hoa tới sau, theo thứ tự gần xa.
+  const TS0 = new URLSearchParams(location.search),
+    vuonTruoc = laNhaMoi(tt.nha3.kieu) && !['o', 'tang', 'noc', 'xem', 'dung', 'day-du', 'kiem-khay', 'kiem-mat'].some((k) => TS0.has(k)),
+    napVoNha = laNhaMoi(tt.nha3.kieu) ? ['nha/nha_moi', 'nha/san_moi'].map((k) => napGlb(k)) : [];
+  for (const p of napVoNha) p.catch(() => {});
+  const canTruoc = Promise.allSettled([napNguoi, ...napVoNha]),
+    napDo = (vuonTruoc ? canTruoc : Promise.resolve()).then(() => Promise.all([napDoGlb(), napDang().catch(() => null)]));
+  void napNguoi.then(() => toiCho(0.45)).catch(() => {});
   let loiLuu = false;
   const ghi = () => {
     if (!luu(tt) && !loiLuu) {
@@ -178,7 +190,8 @@ async function batDau() {
       [1.1, 0.4, 1024],
       [1, 0.3, 1024],
     ] as const;
-  let muc = CAM ? (thamSo.has('muc') ? kep(Number(thamSo.get('muc')) || 0, 0, 5) : kep((Number(localStorage.getItem('anni6m.net')) || 2) - 1, 1, 4)) : 0,
+  // nhớ bậc lần trước; lên lại thì `BacNet` tự thử khi đã êm lâu
+  let muc = CAM ? kep(Math.floor(Number(thamSo.get('muc') ?? localStorage.getItem('anni6m.net') ?? 1)) || 0, thamSo.has('muc') ? 0 : 1, thamSo.has('muc') ? 5 : 4) : 0,
     diem = Math.min(DPR, MUC[muc][0]),
     diemSoi = false;
   const canh = new T.Scene(),
@@ -323,11 +336,22 @@ async function batDau() {
   // ---------- Dựng cảnh ----------
   const MOI = laNhaMoi(tt.nha3.kieu),
     nhaMoi = MOI ? new NhaMoi() : null;
-  await napDo;
-  const nha = dungNha(MOI),
-    vuon = dungVuon(MOI);
+  const napTroi = [dungMayTroi(uTroi, dongHo), dungNuiMoi(uTroi, dongHo)].map((p) => p.then((m) => (canh.add(m), m)).catch(() => null));
+  if (!vuonTruoc) await napDo;
+  toiCho(0.2);
+  await nghiVe();
+  const nha = dungNha(MOI);
+  toiCho(0.3);
+  await nghiVe();
+  const vuon = dungVuon(MOI);
+  toiCho(0.4);
   if (nhaMoi) {
-    await nhaMoi.nap((x, z) => caoDat(x, z));
+    await nhaMoi
+      .nap((x, z) => caoDat(x, z))
+      .catch((e) => {
+        console.warn('Không nạp được vỏ nhà', e);
+        nhaMoi.hong = true;
+      });
     canh.add(nhaMoi.nha, nhaMoi.san);
   }
   const denVuon3 = nhaMoi ? nhaMoi.den() : DEN_VUON.slice(1),
@@ -385,7 +409,7 @@ async function batDau() {
   }
   const mayChup = new MayChup(ve, canh.environment);
   // mây trôi, cánh hoa rơi
-  for (const m of await Promise.all([dungMayTroi(uTroi, dongHo), dungNuiMoi(uTroi, dongHo)].map((p) => p.catch(() => null)))) if (m) canh.add(m);
+  await Promise.race([Promise.all(napTroi), new Promise((r) => setTimeout(r, vuonTruoc ? 900 : 6000))]);
   // mưa: sợi mưa rơi quanh ống kính, chỉ ngoài trời
   const uMua = { t: dongHo, tam: { value: new T.Vector3() }, k: { value: 0 } };
   const mua = (() => {
@@ -628,6 +652,7 @@ async function batDau() {
 
   // ---------- Nhân vật ----------
   const nguoi = await napNguoi;
+  toiCho(0.6);
   canh.add(nguoi.goc);
   const vt = new T.Vector3(1.3, 0, 7.6),
     v = new T.Vector3(),
@@ -738,17 +763,26 @@ async function batDau() {
     xa = 1,
     yawDich = 0;
   const tam = new T.Vector3().copy(vt);
+  const nhipDo = new Nhip(),
+    bacNet = new BacNet(1, 5);
+  let coCu = '',
+    canCo = false;
   const coCanh = () => {
     const w = goc.clientWidth,
-      ht = goc.clientHeight;
-    ve.setPixelRatio(diemSoi ? Math.max(diem, Math.min(DPR, 2.25)) : diem);
-    ve.setSize(w, ht, false);
+      ht = goc.clientHeight,
+      net = diemSoi ? Math.max(diem, Math.min(DPR, 2.25)) : diem;
+    // đặt lại cỡ là khung vẽ bị xoá trắng và cấp lại bộ nhớ, nên chỉ làm khi cỡ đổi thật
+    if (coCu !== `${w},${ht},${net}`) {
+      coCu = `${w},${ht},${net}`;
+      ve.setDrawingBufferSize(w, ht, net);
+    }
     may.aspect = w / ht;
     may.fov = w < ht ? 44 : 34;
     may.updateProjectionMatrix();
   };
   coCanh();
-  new ResizeObserver(coCanh).observe(goc);
+  // đổi cỡ ở đầu khung sau, trước khi vẽ, để không có khung nào trống
+  new ResizeObserver(() => (canCo = true)).observe(goc);
 
   // ---------- Ngón tay: rê ở nửa dưới để đi, rê ở nửa trên để xoay, chạm để đi tới ----------
   const can = h('div', { class: 'can' }, h('i', {})),
@@ -763,6 +797,10 @@ async function batDau() {
     da: boolean;
   }
   const ng = new Map<number, Ng>();
+  const dangXoay = () => {
+    for (const q of ng.values()) if (!q.di) return true;
+    return false;
+  };
   let chum = 0;
   /** Xoay góc nhìn: phần còn nợ được trả dần mỗi khung, thả tay thì trôi thêm một chút rồi dừng. */
   let yawCho = 0,
@@ -775,7 +813,23 @@ async function batDau() {
     tia.setFromCamera(new T.Vector2((e.clientX / goc.clientWidth) * 2 - 1, 1 - (e.clientY / goc.clientHeight) * 2), may);
     return tia;
   };
+  /** Bỏ mọi ngón đang ghi: điện thoại có lúc nuốt mất lần nhấc tay (cuộc gọi, vuốt về màn hình chính), để lại là không đi được nữa. */
+  const boTayHet = () => {
+    ng.clear();
+    chum = 0;
+    muonDi.set(0, 0);
+    can.style.opacity = '0';
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) boTayHet();
+    else {
+      nhipDo.xoa();
+      bacNet.cho(3);
+    }
+  });
+  for (const k of ['gesturestart', 'dblclick']) document.addEventListener(k, (e) => e.preventDefault(), { passive: false });
   cv.addEventListener('pointerdown', (e) => {
+    if (e.isPrimary && ng.size) boTayHet();
     amThanh.bat();
     if (bay && ng.size === 0 && bay.xuong(tiaTu(e))) {
       ng.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), di: false, da: false });
@@ -967,7 +1021,9 @@ async function batDau() {
         }
     }
   };
-  const tiem = new TiemHoa();
+  const nen = new ViecNen(),
+    mocLen = new MocLen();
+  const tiem = vuonTruoc ? new TiemHoa(napDo, (f) => nen.viec(f)) : new TiemHoa();
   tiem.khiXong = (g) => ganXa.them(g, 0.03);
   canh.add(tiem.nhom);
   const XICH = { x: 6.4, z: 9.9, vat: { x: 6.4, z: 9.9, w: 2, d: 0.9, a: 0 } as Vat, ghe: null as T.Object3D | null };
@@ -993,7 +1049,17 @@ async function batDau() {
   const phongBo = new PhongBoHoa();
   canh.add(phongBo.nhom);
   const cayTo = vuon.getObjectByName('cay-hoa')!;
+  /** Bóng thô cho từng món trong phòng thay đồ; gọi lại sau khi đổi món thì chỉ làm món mới. */
+  const bongThay = () => {
+    for (const c of [...thay.nhom.children])
+      if (c !== thay.gia && !c.userData.bongRieng) {
+        c.userData.bongRieng = true;
+        gomBong(c, 0.03);
+      }
+    batBong(thay.nhom);
+  };
   const vatKN: Vat[] = [];
+  doNha.tu = vuonTruoc;
   const xepLai = () => {
     doNha.capNhat();
     vat.splice(
@@ -1004,8 +1070,10 @@ async function batDau() {
     tinhLuoi();
   };
   xepLai();
-  await Promise.race([Promise.allSettled([tiem.xong]), new Promise((r) => setTimeout(r, 6000))]);
-  if (coDang()) {
+  toiCho(0.7);
+  await nghiVe();
+  if (!vuonTruoc) await Promise.race([Promise.allSettled([tiem.xong]), new Promise((r) => setTimeout(r, 6000))]);
+  if (!vuonTruoc && coDang()) {
     thay.doiDo();
     xepLai();
   }
@@ -1059,12 +1127,7 @@ async function batDau() {
       }
     });
     for (const g of [vuon, canhXa, ...khoi.filter((g) => g !== nha.canhCua)]) dungYen(g);
-    for (const c of [...thay.nhom.children])
-      if (c !== thay.gia) {
-        c.userData.bongRieng = true;
-        gomBong(c, 0.03);
-      }
-    batBong(thay.nhom);
+    bongThay();
     for (const g of [thay.nhom, nguoi.goc, namTren, nha.san.thay]) vaoGuong(g);
     canh.traverse((o) => {
       if ((o as T.Light).isLight) o.layers.enable(LOP_GUONG);
@@ -1368,8 +1431,6 @@ async function batDau() {
   };
   // ---------- Phòng thay đồ váy cưới ----------
   ph0 = () => phongTai(vt.x, vt.z, tang)?.id ?? '';
-  const hangAnh: T.Texture[] = [],
-    hangDich: T.Mesh[] = [];
   let raiThay = () => {};
   let phoi = false,
     phoiK = 0,
@@ -1739,6 +1800,7 @@ async function batDau() {
     }
     dungDay();
     dich = null;
+    doNha.dungHet();
     amThanh.phat('nhac-len');
     goc.classList.add('mo-khay');
     xaBay = 9.2;
@@ -2005,7 +2067,7 @@ async function batDau() {
             meo.datNem(nemMeo(0));
             r();
           })
-          .catch(() => {}),
+          .catch(() => r()),
       600,
     );
   });
@@ -2184,9 +2246,13 @@ async function batDau() {
       ? [{ hinh: 'tim', ten: kn.docThu ? 'Đọc lại lá thư' : 'Mở hòm thư', viec: moThuCuoi }]
       : [];
   };
+  let chipCu = '';
   const chipKN = h('button', { type: 'button', class: 'chip-kn kinh', 'aria-label': 'Hộp kỷ niệm', onclick: () => moHop() }),
     veChip = () => {
-      const n = kn.xong;
+      const n = kn.xong,
+        moi = `${n}${kn.docThu}`;
+      if (moi === chipCu) return;
+      chipCu = moi;
       chipKN.replaceChildren(hinhNho('tim'), h('span', {}, n >= canhKyNiem.length && !kn.docThu ? 'Có thư' : `${n}/${canhKyNiem.length}`));
       chipKN.classList.toggle('sang', n >= canhKyNiem.length && !kn.docThu);
     };
@@ -2263,6 +2329,10 @@ async function batDau() {
   }
   const theoMa = new Map([...nha.tuong, ...nha.tuongTren].filter((u) => u.ma).map((u) => [u.ma!, u.nhom] as const));
   let kinhMo = false;
+  const trongTan = (x: number, y: number, z: number) => {
+    for (const q of tan) if ((x - q[0]) ** 2 + (y - q[1]) ** 2 + (z - q[2]) ** 2 < q[3] ** 2) return true;
+    return false;
+  };
   const chanMay = (x: number, y: number, z: number) =>
     noc
       ? y < SAN3 + 0.3 ||
@@ -2272,11 +2342,11 @@ async function batDau() {
         ? (!trongTiem(vt.x, vt.z) && Math.abs(x - 12.5) < 3.3 && z > 18 && z < 23.9 && y < 4.8) ||
           (y < 6.2 && z > -3.1 && ((x > -8.5 && x < 8.9 && z < 2.1) || (Math.abs(x) < 3.6 && z < 2.95))) ||
           (Math.abs(x) < 3.6 && z > 2.8 && z < 4.15 && y > 2.7 && y < 3.9) ||
-          tan.some((q) => (x - q[0]) ** 2 + (y - q[1]) ** 2 + (z - q[2]) ** 2 < q[3] ** 2)
+          trongTan(x, y, z)
         : (!trongTiem(vt.x, vt.z) && Math.abs(x - 12.5) < 3.3 && z > 18 && z < 23.9 && y < 4.8) ||
           (Math.abs(x) < RX + 0.55 && Math.abs(z) < RZ + 0.6 && y < 6.3 + Math.max(0, 2 - Math.abs(z) * 0.62)) ||
           (Math.abs(x - CUA.x) < 1.5 && z > 0 && z < 4.3 && y > 1.9 && y < 3.4) ||
-          tan.some((q) => (x - q[0]) ** 2 + (y - q[1]) ** 2 + (z - q[2]) ** 2 < q[3] ** 2);
+          trongTan(x, y, z);
   let xaThat = 5.6,
     nocK = noc ? 1 : 0;
   // ---------- Mỗi khung hình ----------
@@ -2305,6 +2375,7 @@ async function batDau() {
       bay: () => bay,
       meo,
       xepLai: () => xepLai(),
+      nen,
       sangNoc,
       sangSK,
       sk: () => sk,
@@ -2319,7 +2390,6 @@ async function batDau() {
     dong2 = thamSo.has('dung');
   const xoayLx = new LoXo(10.5, 1),
     camLx = [new LoXo(11, 1), new LoXo(8, 1), new LoXo(11, 1)];
-  const nhipDo = new Nhip();
   let vatNhin: T.Vector3 | null = null;
   let boTruoc = -1,
     truoc = performance.now(),
@@ -2327,7 +2397,6 @@ async function batDau() {
     moCua = 0,
     tuongAn = 1,
     boNet = false,
-    yenMuc = 0,
     tuXoay = 0;
   const bx = new T.Vector3(),
     by = new T.Vector3(),
@@ -2352,7 +2421,7 @@ async function batDau() {
       boNet = true;
       nguoi.nhe();
     }
-    coCanh();
+    canCo = true;
     nhipDo.xoa();
     try {
       localStorage.setItem('anni6m.net', String(m));
@@ -2361,12 +2430,11 @@ async function batDau() {
     }
   };
   ganXa.heSo = MUC[muc][1];
-  let thuMuc: { giua: number; muc: number } | null = null;
-  const viecRanh: (() => void)[] = [];
   hienSo(thamSo.has('so'));
   // vẽ thử vào một chấm nhỏ để máy dịch sẵn chất liệu và nhận sẵn lưới, ảnh; lần đầu nhìn thấy món nào cũng không phải đợi
   const amMay = (g: T.Object3D, ca = false) => {
     const an: T.Object3D[] = [],
+      guong: T.Object3D[] = [],
       cat: T.Object3D[] = [];
     for (let c = g.parent; c; c = c.parent)
       if (!c.visible) {
@@ -2374,7 +2442,11 @@ async function batDau() {
         c.visible = true;
       }
     g.traverse((o) => {
-      if (!o.visible) {
+      if ((o as { isReflector?: boolean }).isReflector) {
+        // gương soi lại cả phòng, tốn gấp đôi: để `ham` lo riêng
+        if (o.visible) guong.push(o);
+        o.visible = false;
+      } else if (!o.visible) {
         an.push(o);
         o.visible = true;
       }
@@ -2392,59 +2464,37 @@ async function batDau() {
       ve.render(canh, may);
     }
     for (const o of an) o.visible = false;
+    for (const o of guong) o.visible = true;
     for (const o of cat) o.frustumCulled = true;
     ve.setScissorTest(false);
-    coCanh();
+    ve.setViewport(0, 0, goc.clientWidth, goc.clientHeight);
   };
-  /** Ảnh của đồ tải sau: đưa lên máy vẽ rải ra vài khung một tấm, kể cả lúc đang đi, thay vì dồn vào khung vừa bước vào phòng. */
-  const daRai = new WeakSet<object>();
-  const raiAnh = (g: T.Object3D) => {
-    g.traverse((o) => {
-      if (!(o instanceof T.Mesh)) return;
-      for (const m of [o.material].flat() as T.Material[]) {
-        if (!daRai.has(m)) {
-          daRai.add(m);
-          hangDich.push(o);
-        }
-        for (const v of Object.values(m))
-          if (v instanceof T.Texture && v.image && !v.isRenderTargetTexture && !daRai.has(v)) {
-            daRai.add(v);
-            hangAnh.push(v);
-          }
-      }
-    });
-  };
+  // ---------- Đồ tới sau: dựng và hâm rải ra từng khung, theo thứ tự gần xa ----------
+  const ham = new HamDan(ve, canh, nen),
+    soiRT = thay.anhSoi();
   let ranh = 0;
   raiThay = () => {
-    raiAnh(thay.nhom);
-    raiAnh(nguoi.goc);
+    ham.xep(thay.nhom, soiRT);
+    ham.xep(nguoi.goc, soiRT);
   };
+  /** Đợi lúc không ai đi hay xoay, quá `toiDa` giây thì thôi đợi. */
+  const doiYen = (giay: number, toiDa: number) =>
+    new Promise<void>((r) => {
+      let t = 0;
+      const xet = () => {
+        if (ranh > giay || (t += 0.25) > toiDa) r();
+        else setTimeout(xet, thamSo.has('thu') ? 10 : 250);
+      };
+      xet();
+    });
   let napHoa = false;
-  const napPhongHoa = () => {
+  const napPhongHoa = async (gap = false) => {
+    if (gap) phongBo.lam = (f) => nen.viec(f, true);
     if (napHoa) return;
     napHoa = true;
-    void phongBo
-      .nap()
-      .then(() => {
-        raiAnh(phongBo.nhom);
-        viecRanh.push(
-          () =>
-            void nguoi
-              .themTep('vay-cuoi')
-              .then(() => {
-                capGia();
-                raiThay();
-              })
-              .catch(() => {}),
-        );
-        const ds = [...phongBo.nhom.children];
-        for (let i = 0; i < ds.length; i += 3) viecRanh.push(() => ds.slice(i, i + 3).forEach((c) => amMay(c)));
-        viecRanh.push(() => {
-          if (ranh > 5) void nguoi.themTep('tu-do-them');
-          else viecRanh.push(() => void nguoi.themTep('tu-do-them'));
-        });
-      })
-      .catch(() => {});
+    if (!gap) phongBo.lam = (f) => nen.viec(f);
+    await phongBo.nap();
+    ham.xep(phongBo.nhom, null, gap);
   };
   const hangKhay: T.Mesh[] = [],
     raiKhay = (g: T.Object3D) => {
@@ -2456,32 +2506,98 @@ async function batDau() {
         }
       });
     };
-  viecRanh.push(napPhongHoa, () => {
+  /** Đồ trong nhà: món gần trước. Ngọc Anh đứng sẵn trong phòng thì món mới lớn dần lên. */
+  const dungDoDan = async () => {
+    let het = false;
+    const xong = napDo.then(
+      () => (het = true),
+      () => (het = true),
+    );
+    while (doNha.hang.size) {
+      const i = doNha.keTiep(vt.x, vt.z, tang, het);
+      if (i < 0) {
+        await Promise.race([xong, new Promise((r) => setTimeout(r, 60))]);
+        continue;
+      }
+      const g = await doNha.dungDan(i, (f) => nen.viec(f));
+      if (!g) continue;
+      if (trongNha(vt.x, vt.z)) mocLen.them(g);
+      ham.xep(g, null, true);
+    }
+    await xong;
+    if (vuonTruoc && coDang()) {
+      await nen.viec(() => thay.doiDo());
+      await nen.viec(() => {
+        bongThay();
+        vaoGuong(thay.nhom);
+        xepLai();
+      });
+    }
+  };
+  const napDan = async () => {
+    const thu2 = async (f: () => Promise<unknown>) => {
+      try {
+        await f();
+      } catch (e) {
+        console.warn('Chưa nạp được một nơi', e);
+      }
+    };
+    // món kỷ niệm đầu tiên nằm ngay trước hiên nên đi trước hết
+    await thu2(async () => {
+      await kn.nap();
+      ham.xep(kn.nhom);
+    });
+    await thu2(dungDoDan);
+    kn.timLai();
+    await thu2(async () => {
+      await tiem.xong;
+      if (!vuonTruoc) return;
+      const thua = ganXa.luoiThua(tiem.nhom);
+      thua.visible = false;
+      canh.add(thua);
+      ham.xep(tiem.nhom);
+      ham.xep(thua);
+      await nen.viec(() => {
+        canh.remove(thua);
+        tiem.san = true;
+        // đang nhìn về phía tiệm thì cho mọc lên, không thì hiện sẵn
+        may.getWorldDirection(nhinT);
+        if ((TIEM.x - vt.x) * nhinT.x + (TIEM.z - vt.z) * nhinT.z > 0) mocLen.them(tiem.nhom);
+      });
+    });
+    await thu2(async () => {
+      await meoNap;
+      ham.xep(meo.goc);
+    });
+    raiThay();
+    await thu2(() => napPhongHoa());
+    // tủ váy cưới và tủ đồ thêm: nặng, chọn lúc đang đứng yên; đi lâu quá thì cứ rải ra mà làm
+    for (const t of ['vay-cuoi', 'tu-do-them']) {
+      await doiYen(1, 25);
+      await thu2(async () => {
+        if (!(await nguoi.themTep(t))) return;
+        if (t === 'vay-cuoi') await nen.viec(capGia);
+        raiThay();
+      });
+    }
     raiKhay(nguoi.goc);
     raiKhay(doNha.goc);
-  });
+  };
+  nguoi.lam = (f) => nen.viec(f, true);
   if (!thamSo.has('thu') || thamSo.has('am')) {
     nguoi.anhMat().forEach((q) => ve.initTexture(q));
     may.position.set(0, 3, 12);
     may.lookAt(0, 1, 0);
+    // gửi mọi cách tô đi dịch cùng một lượt, máy dịch song song trong lúc vạch đợi còn chạy
+    toiCho(0.8);
+    sauRieng(canh);
+    await Promise.race([ve.compileAsync(canh, may).catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
+    toiCho(0.95);
+    await nghiVe();
     amMay(canh, true);
+    ham.coi(canh);
   }
-  // mèo và món kỷ niệm tải sau: đợi lúc đứng yên thì hâm trước để khỏi khựng khi vừa hiện ra
-  void meoNap.then(() => {
-    raiAnh(meo.goc);
-    viecRanh.unshift(() => amMay(meo.goc));
-  });
-  setTimeout(
-    () =>
-      void kn
-        .nap()
-        .then(() => {
-          raiAnh(kn.nhom);
-          viecRanh.unshift(() => amMay(kn.nhom));
-        })
-        .catch(() => {}),
-    thamSo.has('thu') ? 0 : 900,
-  );
+  void napDan();
   // mở game: Ngọc Anh đứng quay mặt lại, máy ở gần rồi lùi ra
   if (!thamSo.has('huong') && !xem) {
     gocNguoi = yaw + 0.12;
@@ -2581,10 +2697,28 @@ async function batDau() {
     ve.render(s.canh, may);
   };
   if (thamSo.has('san-khau')) void sangSK(true);
+  // vật dùng lại mỗi khung, để khỏi sinh rác bộ nhớ: rác nhiều thì lâu lâu máy dừng lại dọn, thành một cú khựng
+  interface DenGan {
+    p: T.Vector3;
+    mau: string;
+    luc: number;
+    xa: number;
+    deu?: boolean;
+  }
+  const huongDi = new T.Vector2(),
+    che: Record<string, boolean> = {};
+  let dsDen: DenGan[] = [],
+    dsDenO = '';
   const khung = (nay: number) => {
     const that = nay - truoc,
       dt = nhipDo.buoc(that);
     truoc = nay;
+    if (canCo) {
+      canCo = false;
+      coCanh();
+    }
+    nen.lam(ng.size > 0 || !!dich);
+    mocLen.cap(dt);
     dongHo.value += dt;
     const t = dongHo.value;
     gio.value = 0.8 + 0.35 * Math.sin(t * 0.23) + 0.2 * Math.sin(t * 0.61);
@@ -2671,7 +2805,7 @@ async function batDau() {
         yenLau = 0;
       }
     }
-    const w = new T.Vector2(mx * Math.cos(yaw) + my * Math.sin(yaw), -mx * Math.sin(yaw) + my * Math.cos(yaw));
+    const w = huongDi.set(mx * Math.cos(yaw) + my * Math.sin(yaw), -mx * Math.sin(yaw) + my * Math.cos(yaw));
     let tocMuon = ml < 0.75 ? (ml / 0.75) * 1.45 : T.MathUtils.lerp(1.45, 2.9, T.MathUtils.smoothstep(ml, 0.75, 1));
     if (ml) w.normalize();
     if (!ml && dich && !(ngoiO && ngoiO.pha === 'ngoi')) {
@@ -2912,7 +3046,7 @@ async function batDau() {
       const hx = Math.sin(yaw),
         hz = Math.cos(yaw),
         ph = o ? phongTai(vt.x, vt.z, tang)! : null;
-      const che: Record<string, boolean> = {};
+      for (const p of moiPhong) che[p.id] = false;
       for (const p of tang ? phongTren : phong3) {
         che[p.id] = false;
         if (ph && p !== ph) {
@@ -2947,7 +3081,7 @@ async function batDau() {
       uMua.k.value += ((buoi() === 'mua' && !o ? 1 : 0) - uMua.k.value) * Math.min(1, dt * 2);
       mua.visible = uMua.k.value > 0.02;
       uMua.tam.value.copy(may.position).setY(Math.max(1, may.position.y));
-      if (ph?.id === 'hoa') void phongBo.nap().catch(() => {});
+      if (ph?.id === 'hoa' && dem % 30 === 0) void napPhongHoa(true).catch(() => {});
       if (canhTu.length && Math.abs(moTuDich - moTu) > 0.002) {
         moTu += (moTuDich - moTu) * Math.min(1, dt * 4);
         for (const c of canhTu) c.rotation.y = -1.2 * moTu;
@@ -2966,7 +3100,7 @@ async function batDau() {
       if (nhaMoi) {
         const gan = !o && !noc && (moCua > 0.02 || Math.hypot(vt.x - CUA.x, vt.z - RZ) < (kinhMo ? 3 : 2.6));
         kinhMo = gan;
-        const hien = !!o || gan;
+        const hien = !!o || gan || nhaMoi.hong;
         nha.goc.visible = hien;
         doNha.goc.visible = hien;
         if (!hien) {
@@ -3008,7 +3142,10 @@ async function batDau() {
       kinhVang.visible = !o && !MOI;
       (kinhVang.material as T.MeshBasicMaterial).opacity = T.MathUtils.clamp((troi.den - 0.6) * 0.42, 0, 0.46);
       {
-        const ds: { p: T.Vector3; mau: string; luc: number; xa: number; deu?: boolean }[] = noc
+        // đèn nào gần nhất thì xét lại bốn khung một lần, hoặc ngay khi đổi chỗ
+        const oDen = noc ? 'noc' : (ph?.id ?? (t2 ? 'tiem' : 'vuon'));
+        if (dem % 4 === 0 || oDen !== dsDenO)
+          dsDen = noc
           ? [
               { p: new T.Vector3(0.3, 7.75, 1.7), mau: '#ffc070', luc: 6 * Math.max(0, troi.den - 0.3), xa: 7 },
               { p: new T.Vector3(-5.05, 7.6, 1.5), mau: '#ffc070', luc: 3 * Math.max(0, troi.den - 0.3), xa: 4 },
@@ -3028,8 +3165,9 @@ async function batDau() {
                       xa: 7,
                     }))),
               ].sort((a, b) => a.p.distanceToSquared(vt) - b.p.distanceToSquared(vt));
+        dsDenO = oDen;
         den.forEach((l, i) => {
-          const q = ds[i];
+          const q = dsDen[i];
           const m = q
             ? q.luc *
               (q.mau === '#ff9d55'
@@ -3051,7 +3189,7 @@ async function batDau() {
       }
       // camera
       tuXoay +=
-        ((!o && ml > 0.1 && ![...ng.values()].some((q) => !q.di) ? -mx * T.MathUtils.smoothstep(Math.abs(mx), 0.15, 0.6) * 0.34 : 0) - tuXoay) * dan(3, dt);
+        ((!o && ml > 0.1 && !dangXoay() ? -mx * T.MathUtils.smoothstep(Math.abs(mx), 0.15, 0.6) * 0.34 : 0) - tuXoay) * dan(3, dt);
       yaw += tuXoay * dt;
       yawDich = yaw;
       void yawDich;
@@ -3071,10 +3209,10 @@ async function batDau() {
         P = kep(pitch + (phuP += ((ph?.id === 'bancong' ? -0.24 : 0.2) - phuP) * dan(2.4, dt)) * trong - 0.22 * nocK, 0.06, noc ? 0.3 : 1.2),
         cy = tam.y + T.MathUtils.lerp(0.92, 0.76, trong);
       let gan = D;
-      if (!o)
+      if (!o) {
+        const cham2 = (q: number) => chanMay(tam.x + Math.sin(yaw) * Math.cos(P) * q, cy + Math.sin(P) * q, tam.z + Math.cos(yaw) * Math.cos(P) * q);
         for (let i = 4; i <= 24; i++) {
           const q = (D * i) / 24;
-          const cham2 = (q: number) => chanMay(tam.x + Math.sin(yaw) * Math.cos(P) * q, cy + Math.sin(P) * q, tam.z + Math.cos(yaw) * Math.cos(P) * q);
           if (cham2(q)) {
             let a = (D * (i - 1)) / 24,
               b = q;
@@ -3087,6 +3225,7 @@ async function batDau() {
             break;
           }
         }
+      }
       xaThat += (gan - xaThat) * Math.min(1, dt * (gan < xaThat ? 6 : 1.8));
       const DD = xaThat;
       may.position.set(tam.x + Math.sin(yaw) * Math.cos(P) * DD, cy + Math.sin(P) * DD, tam.z + Math.cos(yaw) * Math.cos(P) * DD);
@@ -3327,29 +3466,15 @@ async function batDau() {
       nang.shadow.needsUpdate = true;
       ve.render(canh, may);
     }
-    if (dem === 420) napPhongHoa();
-    if (dem % 3 === 0) {
-      if (hangAnh.length) ve.initTexture(hangAnh.shift()!);
-      else if (hangDich.length) ve.compile(hangDich.shift()!, may, canh);
-      else if (hangKhay.length) mayChup.am(hangKhay.shift()!);
-    }
+    if (dem % 3 === 0 && hangKhay.length && !nen.con) mayChup.am(hangKhay.shift()!);
     mayChup.lam();
     ranh = ng.size || ml || dich || ban || leo ? 0 : ranh + dt;
-    if (++dem % 12 === 0 && viecRanh.length && ranh > (viecRanh.length > 1 ? 1.2 : 6)) viecRanh.shift()!();
+    dem++;
     // máy vẽ không kịp thì hạ nét từng nấc; hạ hai nấc mà nhịp vẫn đứng yên thì máy đang tự giữ nhịp thấp, trả lại nét
-    if (dem % 45 === 0 && dem > 120 && !dong2 && !xem && CAM && !document.hidden && dem > yenMuc) {
-      const q = nhipDo.so();
-      if (q.giua > 18.6 || q.xau > 30) {
-        if (thuMuc && Math.abs(q.giua - 33.3) < 1.6 && q.xau < 37 && muc >= thuMuc.muc + 2) {
-          datMuc(thuMuc.muc);
-          yenMuc = dem + 5400;
-          thuMuc = null;
-        } else if (muc < 5) {
-          thuMuc ??= { giua: q.giua, muc };
-          datMuc(muc + 1);
-          yenMuc = dem + 75;
-        }
-      } else thuMuc = null;
+    if (dem % 45 === 0 && dem > 120 && !dong2 && !xem && CAM && !document.hidden && !thamSo.has('muc')) {
+      if (nen.con) bacNet.cho(1.6);
+      const m = bacNet.xet(nhipDo.so(), muc, 0.75, ranh > 0.8 && !sk);
+      if (m !== null) datMuc(m);
     }
     if (oSo && dem % 30 === 0) {
       const q = nhipDo.so();

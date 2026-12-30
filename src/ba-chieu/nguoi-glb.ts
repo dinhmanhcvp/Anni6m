@@ -1,8 +1,7 @@
 // Nhân vật từ file mô hình (public/mo-hinh/nhan-vat.glb): động tác có sẵn, thay váy áo, tóc, giày, trang điểm vẽ lên ảnh mặt.
 import * as T from 'three';
 import { LOP_BONG, LOP_GUONG, chungXuong } from './nhe';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { taiGlb } from './kho-glb';
 import type { NguoiMac } from '../luu';
 import { minPhapTuyen, netVien, sacNguoi } from './sac-nguoi';
 import { ChuyenDong, type NhipDi } from './chuyen-dong';
@@ -10,8 +9,7 @@ import { phanCuoi } from './phan-cuoi';
 import { TrangSuc } from './trang-suc';
 import { boDo3, type MonMac3 } from '../du-lieu/tu-do-3d';
 
-const kep = T.MathUtils.clamp,
-  GOC = import.meta.env.BASE_URL + 'mo-hinh/';
+const kep = T.MathUtils.clamp;
 export type NetMat = 'mo' | 'nham' | 'cuoi';
 const LOP = ['ma', 'phan_mat', 'mui', 'mat_mo', 'mat_nham', 'mat_cuoi', 'may', 'mieng_ha', 'mieng_cuoi', 'son'] as const;
 /** Các lớp mặt nằm thẳng trong mã: không tải riêng, nên không lớp nào về trễ, bị chặn hay bị coi là ảnh của trang khác. */
@@ -183,7 +181,7 @@ function vaiVoan(m: T.MeshStandardMaterial) {
 
 export class NguoiMoi {
   readonly goc = new T.Group();
-  readonly luoi = new Map<string, T.Object3D>();
+  luoi = new Map<string, T.Object3D>();
   private xuong = new Map<string, T.Object3D>();
   private lop: Partial<Record<(typeof LOP)[number], HTMLImageElement | null>> = {};
   private mat!: Record<NetMat, T.CanvasTexture>;
@@ -227,9 +225,15 @@ export class NguoiMoi {
   suc!: TrangSuc;
 
   static async nap(n: NguoiMac): Promise<NguoiMoi> {
-    const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
-      [g, ...anh] = await Promise.all([l.loadAsync(GOC + 'nhan-vat.glb'), ...LOP.map(napAnh)]);
+    // bộ đang mặc nằm ở tệp khác thì tải cùng lúc, khỏi đợi hai lượt
+    const can: string[] = [];
+    if ([n.vay.id, n.khoac?.id, ...n.phuKien.map((p) => p.id)].some((i) => boDo3.find((b) => b.id === i)?.them)) can.push('tu-do-them');
+    if (n.vay.id === 'vay-cuoi') can.push('vay-cuoi');
+    const sanTep = can.map((t) => [t, taiGlb(t)] as const);
+    for (const [, p] of sanTep) p.catch(() => {});
+    const [g, ...anh] = await Promise.all([taiGlb('nhan-vat'), ...LOP.map(napAnh)]);
     const o = new NguoiMoi();
+    for (const [t, p] of sanTep) o.sanTep.set(t, p);
     LOP.forEach((k, i) => {
       o.lop[k] = anh[i];
     });
@@ -288,8 +292,7 @@ export class NguoiMoi {
     o.vatMat.map = o.mat.mo;
     o.vatMat.needsUpdate = true;
     o.nac = n;
-    if ([n.vay.id, n.khoac?.id, ...n.phuKien.map((p) => p.id)].some((i) => boDo3.find((b) => b.id === i)?.them)) await o.themTep('tu-do-them');
-    if (n.vay.id === 'vay-cuoi') await o.themTep('vay-cuoi');
+    for (const t of can) await o.themTep(t);
     o.thay(n);
     chungXuong(o.goc);
     return o;
@@ -297,6 +300,9 @@ export class NguoiMoi {
 
   private nac!: NguoiMac;
   private tepDa = new Map<string, Promise<boolean>>();
+  private sanTep = new Map<string, ReturnType<typeof taiGlb>>();
+  /** Cách làm từng mẩu khi may thêm quần áo; lúc đang chơi thì đổi thành việc nền để rải ra nhiều khung. */
+  lam: <R>(f: () => R) => Promise<R> = async (f) => f();
   private soiVat = new Set<T.Material>();
   /** Nạp thêm một tệp quần áo và may vào xương đang có. Gọi nhiều lần vẫn chỉ tải một lần. */
   themTep(ten: string): Promise<boolean> {
@@ -304,7 +310,7 @@ export class NguoiMoi {
     if (p) return p;
     p = (async () => {
       try {
-        const d = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(GOC + ten + '.glb'),
+        const d = await (this.sanTep.get(ten) ?? taiGlb(ten)),
           cha = this.luoi.get('than')!.parent!,
           ds: T.SkinnedMesh[] = [];
         d.scene.traverse((o) => {
@@ -330,15 +336,31 @@ export class NguoiMoi {
           n.visible = false;
           tam.add(n);
         }
-        this.soan(tam);
-        for (const n of [...tam.children]) {
-          this.luoi.set(n.name, n);
-          cha.add(n);
-        }
-        this.thay(this.nac, false);
-        chungXuong(this.goc);
+        // soạn từng món một; tên lưới giữ riêng, đủ cả tệp rồi mới cho dùng
+        const ten2 = new Map<string, T.Object3D>();
+        for (const n of [...tam.children])
+          await this.lam(() => {
+            const cu = this.luoi,
+              mot = new T.Group();
+            mot.name = tam.name;
+            mot.add(n);
+            this.luoi = ten2;
+            try {
+              this.soan(mot);
+            } finally {
+              this.luoi = cu;
+            }
+            ten2.set(n.name, n);
+          });
+        await this.lam(() => {
+          for (const [k, x] of ten2) this.luoi.set(k, x);
+          for (const n of nhom) cha.add(n);
+          this.thay(this.nac, false);
+        });
+        await this.lam(() => chungXuong(this.goc));
         return true;
       } catch (e) {
+        this.sanTep.delete(ten);
         console.warn('Không nạp được', ten, e);
         this.tepDa.delete(ten);
         return false;
@@ -373,6 +395,8 @@ export class NguoiMoi {
           else if (m.name === 'toc') sacNguoi(m, 'toc');
           else if (!/^(vang|bac|da_hong)$/.test(m.name)) sacNguoi(m, 'vai');
           if (m.name === 'khan_voan') vaiVoan(m);
+          // ren mỏng: vẽ một lượt hai mặt, khỏi phải tính lại cách tô hai lần mỗi khung
+          if (m.name === 'ren') m.forceSinglePass = true;
         }
         if (m.name === 'mat_mat') o.vatMat = m;
         if (m.name === 'da' || m.name === 'mat_mat') x.receiveShadow = false;

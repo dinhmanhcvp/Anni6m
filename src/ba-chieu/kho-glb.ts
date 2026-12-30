@@ -1,6 +1,6 @@
 // Kho mô hình .glb dùng chung: nạp một lần, nhân bản nhiều lần, đổi màu từng nhóm vật liệu.
 import * as T from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -18,10 +18,33 @@ function mattGuong(m: T.MeshStandardMaterial) {
 const may = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
   kho = new Map<string, T.Group>(),
   cho = new Map<string, Promise<T.Group>>();
+/** Tệp mà trang đã gọi sớm ngay trong the-gioi.html, trước cả khi mã tải xong. */
+const som = (globalThis as unknown as { napSom?: Record<string, Promise<ArrayBuffer | null> | undefined> }).napSom ?? {};
+/** Tải một tệp .glb: dùng bản gọi sớm nếu có, mạng chập chờn thì thử lại hai lần rồi mới báo lỗi. */
+export async function taiGlb(ten: string): Promise<GLTF> {
+  const p = som[ten];
+  if (p) {
+    delete som[ten];
+    const b = await p;
+    if (b)
+      try {
+        return await may.parseAsync(b, './mo-hinh/');
+      } catch {
+        /* tệp gọi sớm bị hỏng: tải lại như thường */
+      }
+  }
+  for (let i = 0; ; i++)
+    try {
+      return await may.loadAsync(`./mo-hinh/${ten}.glb`);
+    } catch (e) {
+      if (i > 1) throw e;
+      await new Promise((r) => setTimeout(r, 500 + i * 1500));
+    }
+}
 export function napGlb(ten: string): Promise<T.Group> {
   let p = cho.get(ten);
   if (!p) {
-    p = may.loadAsync(`./mo-hinh/${ten}.glb`).then((g) => {
+    p = taiGlb(ten).then((g) => {
       g.scene.updateMatrixWorld(true);
       g.scene.traverse((o) => {
         if (!(o instanceof T.Mesh)) return;
@@ -70,7 +93,7 @@ export function napGlb(ten: string): Promise<T.Group> {
   return p;
 }
 /** Mô hình có động tác, nạp riêng, không dùng chung. */
-export const napHoat = (ten: string) => may.loadAsync(`./mo-hinh/${ten}.glb`);
+export const napHoat = (ten: string) => taiGlb(ten);
 export const coGlb = (ten: string) => kho.has(ten);
 /** Bản sao dùng chung hình; vật liệu chỉ sao khi cần đổi màu. */
 export function saoGlb(ten: string, mau = '#ffffff', nhuom: RegExp | null = null, nut: string[] | null = null): T.Group {

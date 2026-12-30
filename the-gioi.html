@@ -11,7 +11,14 @@
   <link rel="icon" href="./bieu-tuong-192.png" />
 </head>
 <body>
-  <main id="khung"><canvas id="canh" aria-label="Căn nhà và khu vườn"></canvas></main>
+  <main id="khung"><canvas id="canh" aria-label="Căn nhà và khu vườn"></canvas><div class="man-che">Đang mở cửa</div></main>
+  <script>
+    // Gọi sớm các tệp phải có mới vào chơi được, để chúng về cùng lúc với mã. Lỗi thì mã tự tải lại.
+    window.napSom = {};
+    ['nhan-vat', 'nha/nha_moi', 'nha/san_moi'].forEach(function (t) {
+      napSom[t] = fetch('./mo-hinh/' + t + '.glb').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).catch(function () { return null; });
+    });
+  </script>
   <script type="module" src="/src/ba-chieu/the-gioi.ts"></script>
 </body>
 </html>

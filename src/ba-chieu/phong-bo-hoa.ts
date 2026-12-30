@@ -58,6 +58,8 @@ export class PhongBoHoa {
     });
   }
   /** Nạp kệ và các bó bản nhẹ; gọi khi máy rảnh hoặc lúc sắp vào phòng. */
+  /** Cách làm từng mẩu việc; lúc đang chơi thì đổi thành việc nền để rải ra nhiều khung. */
+  lam: <R>(f: () => R) => Promise<R> = async (f) => f();
   nap(): Promise<void> {
     return (this.xongNhe ??= (async () => {
       await Promise.all(['do/ke_hoa', 'do/be_trung_bay', 'do/lo_trong', 'do/the_loi_nhan'].map(napGlb));
@@ -76,7 +78,8 @@ export class PhongBoHoa {
         g.position.set(c.x, c.y, c.z);
         if (c.bo) {
           await napGlb(`bo-hoa/bo-${c.bo.ma}-nhe`);
-          const m = new T.Mesh(gopGlb(`bo-hoa/bo-${c.bo.ma}-nhe`), this.vl);
+          const ma = c.bo.ma,
+            m = await this.lam(() => new T.Mesh(gopGlb(`bo-hoa/bo-${ma}-nhe`), this.vl));
           m.castShadow = m.receiveShadow = true;
           m.name = 'nhe';
           g.add(m);
@@ -92,10 +95,10 @@ export class PhongBoHoa {
         this.hinh[i] = g;
         this.nhom.add(g);
       }
-      for (const c of this.nhom.children)
+      for (const c of [...this.nhom.children])
         if (!c.userData.bongRieng) {
-          gomBong(c, 0.03);
           c.userData.bongRieng = true;
+          await this.lam(() => gomBong(c, 0.03));
         }
     })());
   }

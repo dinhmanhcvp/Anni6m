@@ -55,8 +55,8 @@ const MON: [string, number, number, number, number, number][] = [
 ];
 /** Kính cửa sổ sau tiệm: tối trời thì sáng đèn vàng. */
 export const kinhTiem = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, emissive: '#ffb75e', emissiveIntensity: 0 });
-/** Mái ngói, lưng và hai hông của tiệm: từ ban công và sân thượng nhìn xuống là thấy. Gốc là chân cửa tiệm. */
-function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
+/** Các chỗ `yield` chia việc nặn thành mẩu nhỏ để rải ra nhiều khung. Mái ngói, lưng và hai hông của tiệm: từ ban công và sân thượng nhìn xuống là thấy. Gốc là chân cửa tiệm. */
+function* lungTiem(): Generator<undefined, { o: T.Group; ra: [number, number] | null }[]> {
   const KEM = '#fffaf0',
     GO = '#b9805a',
     NGOI = ['#cf8d78', '#d99c86', '#c4806c', '#dba793'],
@@ -73,9 +73,10 @@ function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
       L = Math.hypot(y0 - y1, z0 - z1),
       g = Math.atan2(y0 - y1, z0 - z1),
       n = 17;
-    mai.nhom({ at: [0, y0, z0], xoay: [-g, 0, 0] }, () => {
-      mai.hop(W, 0.07, L, { at: [0, -0.05, -L / 2], mau: '#e9cdb0', vl: 'go', bo: 0.012 });
-      for (let i = n - 1; i >= 0; i--) {
+    mai.nhom({ at: [0, y0, z0], xoay: [-g, 0, 0] }, () => mai.hop(W, 0.07, L, { at: [0, -0.05, -L / 2], mau: '#e9cdb0', vl: 'go', bo: 0.012 }));
+    for (let i = n - 1; i >= 0; i--) {
+      if (i % 3 === 0) yield;
+      mai.nhom({ at: [0, y0, z0], xoay: [-g, 0, 0] }, () => {
         const z = (-(i + 1) * L) / n,
           dl = (L / n) * 1.32,
           ph = i % 2 ? 0.5 : 0,
@@ -97,7 +98,10 @@ function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
           ),
           { vl: 'mo' },
         );
-      }
+      });
+    }
+    yield;
+    mai.nhom({ at: [0, y0, z0], xoay: [-g, 0, 0] }, () => {
       // ô kính trời
       for (const x of [-1.35, 1.35])
         mai.nhom({ at: [x, 0.1, -L * 0.5] }, () => {
@@ -118,6 +122,7 @@ function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
       q.closePath();
       mai.nhom({ at: [s * 3, 2.7, -0.1], xoay: [0, -Math.PI / 2, 0] }, () => mai.tam(q, 0.05, { mau: '#f6e2c8', vl: 'vua', vat: 0 }));
     }
+    yield;
     // nẹp góc trước, che chỗ ván mặt tiền giáp vách bên
     for (const s of [-1, 1]) mai.hop(0.07, 2.62, 0.2, { at: [s * 3.05, 1.41, -0.17], mau: KEM, bo: 0.015 });
     // ống khói nhỏ đội chậu hoa
@@ -133,6 +138,7 @@ function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
           });
       });
     });
+    yield;
     // vòng hoa treo lưng bảng hiệu
     mai.nhom({ at: [0, 4.12, -0.36], xoay: [0, Math.PI, 0] }, () => {
       for (let i = 0; i < 22; i++) {
@@ -207,9 +213,11 @@ function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
       q: V3 = [0, Math.PI, 0];
     chanTuong(sau, 6.02, [0, 0, Z], q);
     for (const s of [-1, 1]) {
+      yield;
       cuaSo(sau, [s * 1.75, 1.55, Z], 0.95, 1.1, q, 61 + s);
       sau.hop(0.12, 2.8, 0.12, { at: [s * 2.98, 1.4, Z + 0.02], mau: KEM, bo: 0.02 });
     }
+    yield;
     // giàn mắt cáo và hồng leo ở giữa
     sau.nhom({ at: [0, 0.5, Z - 0.05], xoay: q }, () => {
       for (let i = 0; i < 6; i++) {
@@ -229,6 +237,7 @@ function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
       ],
       81,
     );
+    yield;
     leoHong(
       sau,
       [
@@ -240,8 +249,11 @@ function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
       ],
       82,
     );
+    yield;
     thung(sau, [-2.55, 0, Z - 0.42], 3);
+    yield;
     thung(sau, [-2.05, 0, Z - 0.36], 4);
+    yield;
     thung(sau, [2.5, 0, Z - 0.4], 5);
     sau.nhom({ at: [1.0, 0, Z - 0.36], xoay: [0, 0.2, 0] }, () => {
       for (const [y, a] of [
@@ -257,11 +269,15 @@ function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
         });
     });
   }
-  const hong = (s: number) => {
+  const hong = function* (s: number): Generator<undefined, Khoi> {
     const k = new Khoi(),
       q: V3 = [0, (s * Math.PI) / 2, 0];
     chanTuong(k, 4.95, [s * 3, 0, -2.48], q);
-    for (const z of [-1.35, -3.6]) cuaSo(k, [s * 3, 1.55, z], 0.9, 1.1, q, 71 + z * 3);
+    for (const z of [-1.35, -3.6]) {
+      yield;
+      cuaSo(k, [s * 3, 1.55, z], 0.9, 1.1, q, 71 + z * 3);
+    }
+    yield;
     leoHong(
       k,
       [
@@ -273,6 +289,7 @@ function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
       ],
       90 + s,
     );
+    yield;
     leoHong(
       k,
       [
@@ -283,7 +300,9 @@ function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
       ],
       94 + s,
     );
+    yield;
     thung(k, [s * 3.4, 0, -4.5], 7 + s);
+    yield;
     thung(k, [s * 3.36, 0, -2.0], 9 + s);
     return k;
   };
@@ -294,12 +313,20 @@ function lungTiem(): { o: T.Group; ra: [number, number] | null }[] {
     });
     return o;
   };
-  return [
-    { o: g(mai), ra: null },
-    { o: g(sau), ra: [0, -1] },
-    { o: g(hong(-1)), ra: [-1, 0] },
-    { o: g(hong(1)), ra: [1, 0] },
-  ];
+  const trai = yield* hong(-1);
+  yield;
+  const phai = yield* hong(1),
+    ra: { o: T.Group; ra: [number, number] | null }[] = [];
+  for (const [k, h2] of [
+    [mai, null],
+    [sau, [0, -1]],
+    [trai, [-1, 0]],
+    [phai, [1, 0]],
+  ] as [Khoi, [number, number] | null][]) {
+    yield;
+    ra.push({ o: g(k), ra: h2 });
+  }
+  return ra;
 }
 export class TiemHoa {
   readonly nhom = new T.Group();
@@ -320,7 +347,11 @@ export class TiemHoa {
   private quanh = new T.Group();
   private cua: T.Object3D | null = null;
   private mo = 0;
-  constructor() {
+  /** `doi`: đợi xong mới tải; `lam`: cách làm từng mẩu việc, lúc đang chơi thì rải ra nhiều khung. */
+  constructor(
+    private doi: Promise<unknown> | null = null,
+    private lam: <R>(f: () => R) => Promise<R> = async (f) => f(),
+  ) {
     this.nhom.name = 'tiem-hoa';
     const r = ngau(501);
     const hop = (x: number, z: number, w: number, d: number, a = 0) => this.vat.push({ x: SX + x, z: ZT + z, w, d, a });
@@ -377,17 +408,23 @@ export class TiemHoa {
     this.xong = this.nap().catch(() => {});
   }
   xong: Promise<void> = Promise.resolve();
+  /** Dựng xong hết mới cho hiện. */
+  san = false;
   private async nap() {
+    if (this.doi) await this.doi;
     await Promise.all([...new Set(['tiem_hoa', ...MON.map((m) => m[0])])].map((f) => napGlb('pho/' + f)));
-    const g = saoGlb('pho/tiem_hoa');
+    const g = await this.lam(() => saoGlb('pho/tiem_hoa'));
     g.position.set(SX, 0, ZT);
     this.nhom.add(g);
     this.nhom.updateMatrixWorld(true);
-    this.tach(g);
+    await this.tach(g);
     this.cua = g.getObjectByName('canh_cua') ?? null;
     const hien = g.getObjectByName('mai_hien');
     if (hien) this.phan.push({ o: hien, ra: null });
-    for (const p of lungTiem()) {
+    const nan = lungTiem();
+    let b = nan.next();
+    while (!b.done) b = await this.lam(() => nan.next());
+    for (const p of b.value) {
       p.o.position.set(SX, 0, ZT);
       this.nhom.add(p.o);
       this.phan.push(p);
@@ -399,17 +436,19 @@ export class TiemHoa {
       this.quanh.add(m);
     }
     this.nhom.add(this.quanh);
-    this.nheBot();
+    await this.nheBot();
+    // dựng rải ra lúc đang chơi thì nơi gọi tự bật, sau khi đã hâm máy vẽ
+    if (!this.doi) this.san = true;
   }
-  private nheBot() {
+  private async nheBot() {
     const k = [...this.phan.map((p) => p.o), this.quanh, ...(this.cua ? [this.cua] : [])];
     for (const g of k) g.userData.bongRieng = true;
-    for (const g of [...k, this.nhom]) gomBong(g, 0.05);
-    this.khiXong(this.nhom);
+    for (const g of [...k, this.nhom]) await this.lam(() => gomBong(g, 0.05));
+    for (const g of [...this.nhom.children.filter((c) => c !== this.quanh), ...this.quanh.children]) await this.lam(() => this.khiXong(g));
   }
-  khiXong: (g: T.Group) => void = () => {};
+  khiXong: (g: T.Object3D) => void = () => {};
   /** Chia lưới căn tiệm theo chỗ đứng của từng tam giác: phía trên, mặt tiền, ba vách, còn lại. */
-  private tach(g: T.Group) {
+  private async tach(g: T.Group) {
     const luoi: T.Mesh[] = [];
     g.traverse((o) => {
       if (o instanceof T.Mesh && !this.cuaCua(o)) luoi.push(o);
@@ -447,12 +486,13 @@ export class TiemHoa {
       }
       p.needsUpdate = true;
     }
-    for (const m of luoi) {
+    const chia = function* (m: T.Mesh) {
       const ge = m.geometry as T.BufferGeometry,
         p = ge.getAttribute('position'),
         ix = ge.index!,
         ra: Record<string, number[]> = { tren: [], truoc: [], trai: [], phai: [], sau: [], con: [] };
       for (let i = 0; i < ix.count; i += 3) {
+        if (i && i % 9000 === 0) yield;
         const id = [0, 1, 2].map((k) => ix.getX(i + k));
         id.forEach((q, k) => {
           v[k].fromBufferAttribute(p, q).applyMatrix4(m.matrixWorld);
@@ -493,6 +533,10 @@ export class TiemHoa {
       c.setIndex(ra.con);
       m.geometry = c;
       m.visible = ra.con.length > 0;
+    };
+    for (const m of luoi) {
+      const q = chia(m);
+      while (!(await this.lam(() => q.next())).done);
     }
   }
   private cuaCua(o: T.Object3D | null): boolean {
@@ -503,6 +547,7 @@ export class TiemHoa {
     return false;
   }
   cap(trong: boolean, hx: number, hz: number, vt?: T.Vector3, dt = 0) {
+    if (!this.san) this.nhom.visible = false;
     if (vt) this.quanh.visible = Math.hypot(vt.x - SX, vt.z - ZT) < 17;
     for (const t of this.phan) t.o.visible = !trong || (!!t.ra && t.ra[0] * hx + t.ra[1] * hz <= 0.12);
     if (this.cua) {

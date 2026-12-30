@@ -493,6 +493,10 @@ export class PhongThayDo {
   hinhBuc(ten: string) {
     return ten ? (coGlb(TEP_THAY) ? saoGlb(TEP_THAY, '#ffffff', null, [ten]) : null) : this.bucTron.clone(true);
   }
+  /** Khung ảnh của gương, để hâm sẵn cách tô khi soi. */
+  anhSoi(): T.WebGLRenderTarget | null {
+    return this.guong instanceof Reflector ? this.guong.getRenderTarget() : null;
+  }
   private yeu = false;
   /** Máy yếu: thôi soi gương. */
   nhe() {

@@ -61,3 +61,7 @@
 .rem-cuoi { background: radial-gradient(120% 80% at 50% 40%, #6d3f4b, #33202a); pointer-events: auto; display: grid; place-items: center; transition-duration: .6s; }
 .rem-cuoi span { color: #fbe6df; font: 500 1.35rem/1.4 var(--tay, inherit); letter-spacing: .02em; }
 .o-san-khau .chip-kn { display: none; }
+.chu-cho { display: grid; justify-items: center; gap: 16px; }
+.vach-cho { display: block; width: 132px; height: 5px; border-radius: 3px; overflow: hidden; background: rgba(201, 123, 120, .16); opacity: 0; animation: vach-hien .7s 1s forwards; }
+.vach-cho i { display: block; width: 100%; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #f0b9ae, #d98a86); transform: scaleX(.06); transform-origin: 0 50%; transition: transform .9s cubic-bezier(.25, .7, .3, 1); }
+@keyframes vach-hien { to { opacity: 1; } }

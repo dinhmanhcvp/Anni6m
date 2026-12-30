@@ -205,7 +205,7 @@ function bongChan(ph = phong3, san = SAN): T.Mesh {
   g.setIndex(ix);
   const m = new T.Mesh(
     g,
-    new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }),
+    new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -2 }),
   );
   m.renderOrder = 1;
   return m;
@@ -218,6 +218,59 @@ export class DoNha {
   private hinh = new Map<number, string>();
   vat: Vat[] = [];
   vatTren: Vat[] = [];
+  /** Dựng dần: món chưa dựng nằm trong `hang`, mỗi lần `dungMot` một món. Chỗ va chạm thì có ngay từ đầu. */
+  tu = false;
+  readonly hang = new Set<number>();
+  private duoc = -1;
+  /** Món gần chỗ đứng nhất mà tệp hình đã về; -1 là chưa có món nào dựng được. */
+  keTiep(x: number, z: number, tang: number, het: boolean): number {
+    let r = -1,
+      g = 1e9;
+    for (const i of this.hang) {
+      const m = this.tim(i),
+        f = m && MON_GLB[m.id];
+      if (m && !het && (canDang(m) ? !coDang() : f && !coGlb(f.f))) continue;
+      const d = m ? Math.hypot(m.x - x, m.z - z) + ((m.tang ?? 0) === tang ? 0 : 20) : 0;
+      if (d < g) {
+        g = d;
+        r = i;
+      }
+    }
+    return r;
+  }
+  private sanCo = new Map<number, { g: T.Group; kh: string }>();
+  private khoa(m: Mon3) {
+    return `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${m.hoa && !m.kieu ? JSON.stringify(m.hoa) : ''}${canDang(m) && coDang() ? 'x' : ''}`;
+  }
+  private nanMon(m: Mon3) {
+    return m.id === 'lo-hoa' && m.hoa?.length && !m.kieu ? loCam(m.mau, m.hoa) : dungMon(m.id, m.mau, m.i, m.kieu, m.chat);
+  }
+  /** Như `dungMot` nhưng chia ba mẩu: nặn, gọn đỉnh, bóng. */
+  async dungDan(i: number, lam: <R>(f: () => R) => Promise<R>) {
+    const m = this.tim(i);
+    if (m && this.loai(m)) {
+      const kh = this.khoa(m),
+        g = await lam(() => this.nanMon(m));
+      if (!g.userData.chung) await lam(() => gonMon(g));
+      await lam(() => gomBong(g, 0.022));
+      this.sanCo.set(i, { g, kh });
+    }
+    return lam(() => (this.hang.has(i) ? this.dungMot(i) : undefined));
+  }
+  dungMot(i: number) {
+    this.hang.delete(i);
+    this.duoc = i;
+    this.capNhat();
+    this.duoc = -1;
+    if (!this.hang.size) this.tu = false;
+    return this.nhom.get(i);
+  }
+  dungHet() {
+    if (!this.tu) return;
+    this.tu = false;
+    this.hang.clear();
+    this.capNhat();
+  }
   readonly chan = [
     bongChan(),
     bongChan(
@@ -248,13 +301,19 @@ export class DoNha {
       const l = this.loai(m);
       if (!l) continue;
       con.add(m.i);
-      const kh = `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${m.hoa && !m.kieu ? JSON.stringify(m.hoa) : ''}${canDang(m) && coDang() ? 'x' : ''}`;
+      const kh = this.khoa(m);
       let g = this.nhom.get(m.i);
-      if (!g || this.hinh.get(m.i) !== kh) {
+      if (!g && this.tu && this.duoc !== m.i) this.hang.add(m.i);
+      else if (!g || this.hinh.get(m.i) !== kh) {
         if (g) this.bo(g);
-        g = m.id === 'lo-hoa' && m.hoa?.length && !m.kieu ? loCam(m.mau, m.hoa) : dungMon(m.id, m.mau, m.i, m.kieu, m.chat);
-        if (!g.userData.chung) gonMon(g);
-        gomBong(g, 0.022);
+        const co = this.sanCo.get(m.i);
+        this.sanCo.delete(m.i);
+        if (co?.kh === kh) g = co.g;
+        else {
+          g = this.nanMon(m);
+          if (!g.userData.chung) gonMon(g);
+          gomBong(g, 0.022);
+        }
         g.userData.i = m.i;
         if (m.id === 'lo-suoi') g.add(lua());
         if (l.be === 'san' || l.be === 'nho') {
@@ -438,6 +497,7 @@ export class MayChup {
   }
   /** Mỗi khung hình vẽ một hình còn chờ; hình của khay đã đóng thì bỏ. */
   lam() {
+    if (!this.hang.size) return;
     for (const [khoa, j] of [...this.hang]) {
       if (!j.ra.some((c) => c.isConnected)) {
         if (++j.cho > 90) this.hang.delete(khoa);
