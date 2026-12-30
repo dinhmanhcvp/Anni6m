@@ -2494,7 +2494,7 @@ async function batDau() {
       let t = 0;
       const xet = () => {
         if (ranh > giay || (t += 0.25) > toiDa) r();
-        else setTimeout(xet, thamSo.has('thu') ? 10 : 250);
+        else setTimeout(xet, 250);
       };
       xet();
     });
@@ -2531,6 +2531,8 @@ async function batDau() {
         await Promise.race([xong, new Promise((r) => setTimeout(r, 60))]);
         continue;
       }
+      // đồ ở tầng khác: đợi lúc đứng yên cho khỏi vấp bước; đi mãi thì cách hơn một giây làm một món
+      if ((doNha.tim(i)?.tang ?? 0) !== tang) await doiYen(0.35, 1.5);
       const g = await doNha.dungDan(i, (f) => nen.viec(f));
       if (!g) continue;
       if (trongNha(vt.x, vt.z)) mocLen.them(g);
