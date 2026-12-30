@@ -963,7 +963,7 @@ export class GocAnh {
     }
   }
   /** Gọi ngay trước khi vẽ khung thường: chụp một tấm nhỏ bằng chính máy vẽ, khung thường vẽ đè lên sau đó. */
-  chup() {
+  chup(truocVe?: (m: T.PerspectiveCamera) => void) {
     if (this.can < 0 || !this.mo) return;
     const n = this.noi,
       v = n.ve,
@@ -996,6 +996,8 @@ export class GocAnh {
     if (tu) tu.visible = false;
     if (don) don.visible = false;
     v.setViewport(0, 0, W / dpr, HH / dpr);
+    M.updateMatrixWorld();
+    truocVe?.(M);
     v.render(n.canh, M);
     const gl = v.getContext(),
       d = new Uint8Array(W * HH * 4);

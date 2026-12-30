@@ -3908,8 +3908,8 @@ async function batDau() {
       ganXa.cap(vt.x, vt.z, !!o, dem < 2);
       gop.cap(dem, vt.x, vt.y, vt.z, !!bay || !!phoi || phongBo.ngam >= 0);
       bongNguoi.cap(dem, !!soi || ngamKK > 0.05 || !!gocAnh?.mo);
+      gocAnh?.chup((m) => loc.theoMay(m, vt.x, vt.z, !!o));
       loc.cap(may, vt.x, vt.z, !!o);
-      gocAnh?.chup();
       nang.shadow.needsUpdate = true;
       ve.render(canh, may);
     }

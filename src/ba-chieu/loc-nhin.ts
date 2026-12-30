@@ -58,6 +58,7 @@ export class LocNhin {
   private kh = new T.Frustum();
   private h = new T.Vector3();
   private vi = new T.Vector3();
+  private i = 0;
   heSo = 1;
   /** `it`: phần cây tối thiểu còn lại ở xa; 1 là không bớt. Các cây phải được trộn thứ tự trước. */
   themCay(m: T.InstancedMesh, it: number) {
@@ -83,14 +84,28 @@ export class LocNhin {
     m.frustumCulled = false;
     this.luoi.push({ m, dau: dauMoi() });
   }
+  /** Vẽ bằng một máy khác (chụp ảnh, soi): lọc lại hết theo máy đó, khung sau tự lọc lại theo máy chính. */
+  theoMay(may: T.PerspectiveCamera, x: number, z: number, trong: boolean) {
+    for (const c of this.cay) c.dau.f = -1;
+    for (const q of this.luoi) q.dau.f = -1;
+    this.cap(may, x, z, trong);
+    for (const c of this.cay) c.dau.f = -1;
+    for (const q of this.luoi) q.dau.f = -1;
+  }
   boLuoi(m: T.Mesh) {
     const i = this.luoi.findIndex((q) => q.m === m);
     if (i >= 0) this.luoi.splice(i, 1);
   }
-  /** Máy đã dời hay xoay đủ xa so với lần lọc trước chưa. */
+  private suat = 0;
+  /** Máy đã dời hay xoay đủ xa so với lần lọc trước chưa. Lệch ít thì mỗi khung chỉ lọc lại hai nhóm, cho dữ liệu gửi đi rải đều; lệch nhiều mới lọc ngay. */
   private doi(d: Dau, f: number) {
     const { h, vi } = this;
-    if (d.f === f && (d.x - vi.x) ** 2 + (d.y - vi.y) ** 2 + (d.z - vi.z) ** 2 < 0.04 && d.hx * h.x + d.hy * h.y + d.hz * h.z > 0.9985) return false;
+    if (d.f === f) {
+      const x = (d.x - vi.x) ** 2 + (d.y - vi.y) ** 2 + (d.z - vi.z) ** 2,
+        g = d.hx * h.x + d.hy * h.y + d.hz * h.z;
+      if (x < 0.03 && g > 0.9988) return false;
+      if (x < 0.3 && g > 0.9945 && this.suat-- <= 0) return false;
+    }
     d.x = vi.x;
     d.y = vi.y;
     d.z = vi.z;
@@ -114,7 +129,15 @@ export class LocNhin {
     this.kh.setFromProjectionMatrix(m4.multiplyMatrices(m.projectionMatrix, may.matrixWorldInverse));
     this.san = true;
     const khoa = may.fov + may.aspect + (trong ? 1000 : 0) + this.heSo * 10000;
-    for (const c of this.cay) if (this.doi(c.dau, khoa)) this.locCay(c, x, z, trong);
+    this.suat = 2;
+    // khởi đầu từ nhóm khác nhau mỗi khung để nhóm nào cũng tới lượt
+    const N = this.cay.length;
+    this.i = N ? (this.i + 2) % N : 0;
+    for (let k = 0; k < N; k++) {
+      const c = this.cay[(k + this.i) % N];
+      if (this.doi(c.dau, khoa)) this.locCay(c, x, z, trong);
+    }
+    this.suat = 2;
     for (const q of this.luoi) {
       if (!q.m.visible) continue;
       const g = q.m.geometry as T.BufferGeometry;
@@ -133,7 +156,7 @@ export class LocNhin {
     // bỏ mặt gần và mặt xa cho nhanh
     for (let i = 0; i < 4; i++) {
       const n = p[i].normal;
-      if (n.x * x + n.y * y + n.z * z + p[i].constant < -r) return false;
+      if (n.x * x + n.y * y + n.z * z + p[i].constant < -r - 0.2) return false;
     }
     return true;
   }
