@@ -20,6 +20,8 @@ export interface NoiKN {
   cao: (x: number, z: number) => number;
   hien: number;
   sanNoc: number;
+  /** Chỗ trống trên sàn gần (x, z) mà người đi tới được; không có thì trả lại đúng chỗ đó. */
+  trong?: (x: number, z: number, tang: 0 | 1) => [number, number];
 }
 /** Tầng: 0 dưới đất và ngoài vườn, 1 trên lầu, 2 sân thượng. */
 export interface ChoKN {
@@ -28,6 +30,10 @@ export interface ChoKN {
   z: number;
   a: number;
   tang: 0 | 1 | 2;
+  /** Món đỡ vật chưa dựng xong: chỗ tạm, dò lại cho tới khi món hiện ra. */
+  tam?: boolean;
+  /** Đặt trên sàn vì món đỡ đã cất: đồ nào dời cũng phải xem lại. */
+  duoiSan?: boolean;
 }
 export const CAY_THONG = { x: 3.0, z: 10.1 };
 export const HOM_THU = { x: CONG.x + CONG.w / 2 + 0.55, z: RAO.z1 + 0.42 };
@@ -121,7 +127,7 @@ export class KyNiem {
   private khoa = '';
   private daN = -1;
   private dem = 1;
-  private cu = new Map<number, ChoKN | null>();
+  private cu = new Map<number, ChoKN>();
   constructor(private noi: NoiKN) {
     this.nhom.name = 'ky-niem';
     noi.canh.add(this.nhom, this.sao);
@@ -216,25 +222,36 @@ export class KyNiem {
     this.cu.clear();
   }
   /** Mặt trên của một món đồ ở đúng chỗ đang đứng, để đặt vật lên. */
-  private mat(m: Mon3, x: number, z: number): ChoKN | null {
+  private mat(m: Mon3, x: number, z: number): ChoKN {
     const g = this.noi.nhomMon(m.i);
-    if (!g) return null;
     const c = Math.cos(m.a),
       s = Math.sin(m.a),
       X = m.x + (x * c + z * s) * m.co,
       Z = m.z + (-x * s + z * c) * m.co,
       san = m.tang ? SAN2 : SAN;
+    // đồ tới muộn hoặc tệp hình lỗi: vẫn phải có chỗ để ánh sao dẫn tới và nhặt được
+    if (!g) return { x: X, y: san, z: Z, a: m.a, tang: m.tang ? 1 : 0, tam: true };
     g.updateMatrixWorld(true);
-    this.tia.set(new T.Vector3(X, san + 1.15, Z), new T.Vector3(0, -1, 0));
-    const q = this.tia.intersectObject(g, true).find((e) => e.object.name !== 'bong-tho'); // mặt đá, mặt sơn cũng tên 'bong' nên đừng lọc tên đó
-    return { x: X, y: q?.point.y ?? san, z: Z, a: m.a, tang: m.tang ? 1 : 0 };
+    // mặt nhỏ, mặt tròn thì chỗ định đặt có khi ra ngoài mép: lùi dần vào giữa món
+    for (const k of [1, 0.7, 0.4, 0]) {
+      const x2 = m.x + (X - m.x) * k,
+        z2 = m.z + (Z - m.z) * k;
+      this.tia.set(new T.Vector3(x2, san + 1.15, z2), new T.Vector3(0, -1, 0));
+      const q = this.tia.intersectObject(g, true).find((e) => e.object.name !== 'bong-tho' && e.point.y > san + 0.12); // mặt đá, mặt sơn cũng tên 'bong' nên đừng lọc tên đó
+      if (q) return { x: x2, y: q.point.y, z: z2, a: m.a, tang: m.tang ? 1 : 0 };
+    }
+    const [x3, z3] = this.noi.trong?.(X, Z, m.tang ? 1 : 0) ?? [X, Z];
+    return { x: x3, y: san, z: z3, a: m.a, tang: m.tang ? 1 : 0, duoiSan: true };
   }
-  private tim(i: number): ChoKN | null {
+  private tim(i: number): ChoKN {
     const n = this.noi,
       ds = n.tt().nha3.mon,
-      mon = (id: string, tang: number) => ds.find((m) => m.id === id && (m.tang ?? 0) === tang),
+      mon = (id: string, tang: number) => ds.find((m) => m.id === id && (m.tang ?? 0) === tang && !(tang && m.z < -2.75)),
       id = canhKyNiem[i].id,
-      san = (x: number, z: number, tang: 0 | 1): ChoKN => ({ x, y: tang ? SAN2 : SAN, z, a: 0, tang });
+      san = (x: number, z: number, tang: 0 | 1): ChoKN => {
+        const [X, Z] = n.trong?.(x, z, tang) ?? [x, z];
+        return { x: X, y: tang ? SAN2 : SAN, z: Z, a: 0, tang, duoiSan: true };
+      };
     if (id === 'hoa') return { x: n.moi ? 0.42 : 2.2, y: n.hien, z: n.moi ? 3.02 : 3.2, a: 0.5, tang: 0 };
     if (id === 'ly') {
       const m = mon('ban-tra', 0);
@@ -245,7 +262,7 @@ export class KyNiem {
       const m = mon('tu-dau-giuong', 1);
       if (!m) return san(0, 1.0, 1);
       const c = this.mat(m, 0.02, 0.13);
-      if (c) c.a += 1.42;
+      c.a += 1.42;
       return c;
     }
     if (id === 'dia') {
@@ -261,23 +278,24 @@ export class KyNiem {
   dat() {
     const n = this.xong;
     if (n === this.daN && !--this.dem) {
+      const tren = this.cho.some((c) => c?.duoiSan);
       const k = JSON.stringify(
         this.noi
           .tt()
-          .nha3.mon.filter((m) => /^(ban-tra|tu-dau-giuong|may-hat|tu-thap)$/.test(m.id))
+          .nha3.mon.filter((m) => tren || /^(ban-tra|tu-dau-giuong|may-hat|tu-thap)$/.test(m.id))
           .map((m) => [m.x, m.z, m.a, m.y, m.co, m.kieu]),
       );
       this.dem = 4;
       if (k !== this.khoa) {
         this.khoa = k;
         this.cu.clear();
-      } else return;
+      } else if (!this.cho.some((c) => c?.tam)) return;
     } else if (n === this.daN) return;
     this.daN = n;
     this.dem ||= 4;
     for (let i = 0; i < canhKyNiem.length; i++) {
       const con = i === n || (i < n && !/^(hoa|anh)$/.test(canhKyNiem[i].id));
-      if (con && !this.cu.has(i)) this.cu.set(i, this.tim(i));
+      if (con && (this.cu.get(i)?.tam ?? true)) this.cu.set(i, this.tim(i));
       this.cho[i] = con ? this.cu.get(i)! : null;
       const v = this.vat[i],
         c = this.cho[i];

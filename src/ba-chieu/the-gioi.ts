@@ -23,6 +23,7 @@ import { canhKyNiem } from '../du-lieu/ky-niem-3d';
 import { goiRieng, moLai, napVo } from '../rieng';
 import { moTrangDiem3, moTuDo3 } from './guong';
 import { napBoTrangDiem } from './trang-suc';
+import { doLun, oGanNhat, sanTrong } from './cho-trong';
 import { cuaTren, cuaTrong, moiPhong, PHONG_TAM, phong3, phongTai, phongTren, THANG } from '../du-lieu/nha-3d';
 import { PhongTam } from './phong-tam';
 import { capAm } from './anh-am';
@@ -1153,33 +1154,24 @@ async function batDau() {
   };
   /** Đồ vừa bày đè lên chỗ đang đứng: dời sang ô trống gần nhất trong cùng phòng, không để đồ đẩy người qua tường. */
   const thoatDo = () => {
-    const ph = noc || leo || sk ? null : phongTai(vt.x, vt.z, tang);
-    if (!ph) return;
-    const p = vt.clone();
+    if (noc || leo || sk || doLun(vat, vt.x, vt.z, RN) <= 0.01) return;
+    const ph = phongTai(vt.x, vt.z, tang),
+      p = vt.clone();
     day(p);
-    const q = p.clone();
-    day(q);
-    if (p.distanceTo(vt) < 0.35 && q.distanceTo(p) < 0.02 && phongTai(p.x, p.z, tang) === ph) return;
-    let gan = 1e9;
-    for (let j = 0; j < NZ; j++)
-      for (let i = 0; i < NX; i++) {
-        const x = X0 + (i + 0.5) * O,
-          z = Z0 + (j + 0.5) * O;
-        if (chan[j * NX + i] || x < ph.x0 + 0.15 || x > ph.x1 - 0.15 || z < ph.z0 + 0.15 || z > ph.z1 - 0.15) continue;
-        const d = (x - vt.x) ** 2 + (z - vt.z) ** 2;
-        if (d < gan) {
-          gan = d;
-          p.x = x;
-          p.z = z;
-        }
-      }
-    if (gan < 1e9) {
-      vt.x = p.x;
-      vt.z = p.z;
-      v.set(0, 0, 0);
-      dich = null;
-      loTrinh = [];
-    }
+    // kẹt giữa hai vật thì `day` cứ đẩy qua đẩy lại: phải đo lại xem đã thật sự ra ngoài chưa
+    if (ph && p.distanceTo(vt) < 0.35 && doLun(vat, p.x, p.z, RN) < 0.01 && phongTai(p.x, p.z, tang) === ph) return;
+    if (!ph && !tang && doLun(vat, p.x, p.z, RN) < 0.01) return;
+    const l = { chan, NX, NZ, O, X0, Z0 },
+      q =
+        oGanNhat(l, vt.x, vt.z, (x, z) =>
+          ph ? x > ph.x0 + 0.15 && x < ph.x1 - 0.15 && z > ph.z0 + 0.15 && z < ph.z1 - 0.15 : tang ? !!phongTai(x, z, tang) : !phongTai(x, z, 0),
+        ) ?? oGanNhat(l, vt.x, vt.z, (x, z) => !!phongTai(x, z, tang));
+    if (!q) return;
+    vt.x = q[0];
+    vt.z = q[1];
+    v.set(0, 0, 0);
+    dich = null;
+    loTrinh = [];
   };
   xepLai();
   toiCho(0.7);
@@ -2457,7 +2449,11 @@ async function batDau() {
     return !!dich;
   };
   // ---------- Kỷ niệm, phong bì, lá thư ----------
-  const kn = new KyNiem({ tt: () => tt, canh, nhomMon: (i) => doNha.nhom.get(i), moi: MOI, cao: caoDat, hien: MOI ? 0.19 : cao(2.2, 3.2), sanNoc: SAN3 });
+  const sanTrongKN = (x: number, z: number, g: 0 | 1) => {
+    const ph = phongTai(x, z, g);
+    return sanTrong(g ? [...vatTren, ...thay.vat, ...doNha.vatTren] : [...vatNen, ...doNha.vat, ...phongBo.vat], x, z, 0.24, (a, b) => !!ph && phongTai(a, b, g) === ph);
+  };
+  const kn = new KyNiem({ tt: () => tt, canh, nhomMon: (i) => doNha.nhom.get(i), moi: MOI, cao: caoDat, hien: MOI ? 0.19 : cao(2.2, 3.2), sanNoc: SAN3, trong: sanTrongKN });
   const domDom = new DomDom();
   canh.add(domDom.diem);
   let coGoi: { goiY: string } | null = null;
