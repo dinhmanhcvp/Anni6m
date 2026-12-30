@@ -2584,6 +2584,8 @@ async function batDau() {
       await meoNap;
       ham.xep(meo.goc);
     });
+    // xích đu, bình tưới và những món lẻ nạp riêng: món nào chưa hâm thì hâm nốt
+    ham.xep(canh);
     raiThay();
     await thu2(() => napPhongHoa());
     // tủ váy cưới và tủ đồ thêm: nặng, chọn lúc đang đứng yên; đi lâu quá thì cứ rải ra mà làm
