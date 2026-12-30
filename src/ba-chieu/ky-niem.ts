@@ -226,7 +226,7 @@ export class KyNiem {
       san = m.tang ? SAN2 : SAN;
     g.updateMatrixWorld(true);
     this.tia.set(new T.Vector3(X, san + 1.15, Z), new T.Vector3(0, -1, 0));
-    const q = this.tia.intersectObject(g, true).find((e) => e.object.name !== 'bong-tho' && e.object.name !== 'bong');
+    const q = this.tia.intersectObject(g, true).find((e) => e.object.name !== 'bong-tho'); // mặt đá, mặt sơn cũng tên 'bong' nên đừng lọc tên đó
     return { x: X, y: q?.point.y ?? san, z: Z, a: m.a, tang: m.tang ? 1 : 0 };
   }
   private tim(i: number): ChoKN | null {

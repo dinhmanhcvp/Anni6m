@@ -25,13 +25,13 @@ export const DANG_GLB: Record<string, DangGlb> = {
   'ban-trang-diem#2': { nut: ['ban_trang_diem_vang'], co: 1.08, nhuom: VAI_VANG, z: -0.2, kem: { nut: 'don_voso', z: 0.27 } },
   'pouf-len#1': { nut: ['don_may'], co: 1.08, nhuom: VAI_MAY },
   'pouf-len#2': { nut: ['don_voso'], co: 1.08, nhuom: VAI_VANG },
-  'tu-quan-ao#1': { nut: ['tu_quan_ao_may', 'tu_ao_may_cua_trai', 'tu_ao_may_cua_phai'], co: 1.12, nhuom: VAI_MAY },
+  'tu-quan-ao#1': { nut: ['tu_quan_ao_may', 'tu_ao_may_cua_trai', 'tu_ao_may_cua_phai'], co: 1.12, nhuom: /^(vai_xanh_la|chan_kem|dan_may)$/ },
   'tu-quan-ao#2': { nut: ['tu_quan_ao_man', 'tu_ao_man_cua_trai', 'tu_ao_man_cua_phai'], co: 1.12, nhuom: VAI_VANG },
   'guong-dung#0': { f: TEP_THAY, nut: ['guong_vom'], co: 0.96 },
   'guong-dung#1': { f: TEP_THAY, nut: ['guong_hoa'], co: 1 },
   'guong-dung#2': { f: TEP_THAY, nut: ['guong_bau'], co: 1 },
   'den-cay#1': { nut: ['den_cay_may'], co: 1.06 },
-  'den-cay#2': { nut: ['den_cay_man'], co: 1.06, nhuom: VAI_VANG },
+  'den-cay#2': { nut: ['den_cay_man'], co: 1.06, nhuom: /^(vai_tim|chan_trang_hong|voan_man|chup_den)$/ },
 };
 
 const khoMau = new Map<string, T.Material>();
@@ -42,12 +42,14 @@ export function nhuomDang<G extends T.Object3D>(g: G, re: RegExp | undefined, ma
       if (!(o instanceof T.Mesh)) return;
       const m = o.material as T.MeshStandardMaterial;
       if (!re.test(m.name)) return;
+      // tấm mây và chụp đèn: màu đầu giữ nguyên như mẫu, các màu sau mới nhuộm
+      if (/^(dan_may|chup_den)$/.test(m.name) && /^#(b9cba3|f2b4bc)$/.test(mau)) return;
       const k = m.uuid + mau;
       let r = khoMau.get(k) as T.MeshStandardMaterial | undefined;
       if (!r) {
         r = m.clone();
         r.color.set(mau);
-        const t = m.name === 'chan_kem' ? 0.62 : m.name === 'chan_trang_hong' ? 0.5 : m.name === 'voan_man' ? 0.72 : 0;
+        const t = m.name === 'chan_kem' ? 0.62 : m.name === 'chan_trang_hong' ? 0.5 : m.name === 'voan_man' ? 0.72 : m.name === 'dan_may' ? 0.3 : m.name === 'chup_den' ? 0.45 : 0;
         if (t) r.color.lerp(new T.Color('#fff6ec'), t);
         khoMau.set(k, r);
       }

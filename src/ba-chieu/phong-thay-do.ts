@@ -533,6 +533,7 @@ export class PhongThayDo {
     this.phan.clear();
     for (const [ten, o] of ds) {
       o.visible = ten === 'than_gia';
+      if (ten === 'cuoi_luoc_ngoc') o.position.set(0, -0.41, 0.11); // giá không có đầu, lược cài ở sau cổ như khăn
       this.phan.set(ten, o);
       this.gia.add(o);
     }

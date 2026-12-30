@@ -1,0 +1,27 @@
+// Thử gói riêng đã mã hoá bằng chữ bịa: node tools/thu/thu-rieng.mjs [thư mục bản dựng]
+import { execFileSync, spawnSync } from 'child_process';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { createCanvas } from '@napi-rs/canvas';
+import { moGame } from './may-gia.mjs';
+const TEP = fileURLToPath(import.meta.url), GOC = path.resolve(path.dirname(TEP), '../..');
+let dat = 0, hong = 0; const kiem = (t, ok, x = '') => { ok ? dat++ : hong++; console.log(ok ? 'ĐẠT  ' : 'HỎNG ', t, ok ? '' : String(x).slice(0, 400)); };
+const go = async (m, cau) => { const o = m.doc.querySelector('.hoi-cau input'); o.value = cau; m.doc.querySelector('.hoi-cau').dispatchEvent(new m.win.Event('submit', { cancelable: true, bubbles: true })); for (let i = 0; i < 60 && /Đang mở/.test(m.chu('.hoi-cau .sai') || (i < 2 ? 'Đang mở' : '')); i++) { await m.nghi(60); await m.chay(1); } };
+const BUOC = {
+  async lanDau(m) { await m.toi(() => m.doc.querySelector('.hoi-cau'), 90); kiem('lần đầu hỏi câu mật khẩu, có câu gợi ý', m.chu('.hoi-cau').includes('Con vật nào'), m.chu('.hoi-cau')); await go(m, 'con chó xanh'); kiem('sai thì báo và hỏi lại', m.chu('.hoi-cau .sai').includes('Chưa đúng'), m.chu('.sai')); await go(m, ''); kiem('bỏ trống cũng báo', m.chu('.hoi-cau .sai').includes('Chưa đúng')); await go(m, '  Con MÈO   vàng '); await m.toi(() => m.doc.querySelector('.phong-bi'), 60); kiem('đúng thì ra phong bì, tên người nhận trong gói', m.chu('.phong-bi').includes('Bạn Bắp'), m.chu('.phong-bi')); const b = m.doc.querySelector('.mo-dau'); b.click(); await m.chay(60); b.click(); await m.chay(40); },
+  async moLai(m) { await m.nghi(700); await m.chay(20); kiem('mở lại không hỏi nữa', !m.doc.querySelector('.hoi-cau') && !m.doc.querySelector('.mo-dau')); m.thu().kn.giu(0); m.thu().kn.giu(1); await m.chay(40); m.bam('2/6'); await m.chay(4); kiem('hộp kỷ niệm dùng tiêu đề trong gói', m.chu('.hop-kn').includes('Chuyện bịa một') && !m.chu('.hop-kn').includes('Nhập câu'), m.chu('.hop-kn')); m.doc.querySelector('.o-kn.co').click(); await m.chay(4); kiem('thẻ có ngày, lời, ảnh trong gói', m.chu('.the-kn').includes('1/1/2001') && m.chu('.the-kn').includes('Lời bịa một') && /^data:image\/png/.test(m.doc.querySelector('.the-kn img')?.getAttribute('src') ?? '')); },
+  async deSau(m) { await m.toi(() => m.doc.querySelector('.hoi-cau'), 90); m.bam('Để sau'); await m.chay(4); kiem('Để sau vẫn ra phong bì với chữ tạm', !!m.doc.querySelector('.phong-bi') && !m.chu('.phong-bi').includes('Bạn Bắp')); const b = m.doc.querySelector('.mo-dau'); b.click(); await m.chay(60); b.click(); await m.chay(60); m.bam('0/6'); await m.chay(4); kiem('hộp kỷ niệm mời nhập câu', !!m.nut('Nhập câu mật khẩu')); m.bam('Nhập câu mật khẩu'); await m.chay(2); await go(m, 'conmèovàng'); await m.toi(() => m.doc.querySelector('.hop-kn'), 40); kiem('nhập đúng thì về hộp, hết mời', !!m.doc.querySelector('.hop-kn') && !m.nut('Nhập câu mật khẩu')); },
+  async doiCau(m) { await m.nghi(700); await m.chay(30); m.bam('0/6'); await m.chay(4); kiem('gói đổi câu mật khẩu thì hộp mời nhập lại', !!m.nut('Nhập câu mật khẩu'), m.chu('.hop-kn')); },
+  async goiHong(m) { await m.chay(60); kiem('gói hỏng hoặc không có thì vào thẳng phong bì', !!m.doc.querySelector('.phong-bi')); },
+};
+if (process.argv[2] === '--buoc') { const [, , , ten, dist, goi, kho, q] = process.argv, m = await moGame({ dist, query: 'thu&cam&buoi=ngay' + q, kho: fs.existsSync(kho) ? JSON.parse(fs.readFileSync(kho)) : {}, doiFile: { 'rieng/goi.json': fs.existsSync(goi) ? fs.readFileSync(goi) : null } }); await m.chay(4); await BUOC[ten](m); m.roi(); const l = m.lois.filter((x) => !/EXT_color|KHR_par|OES_/.test(x)); kiem('không lỗi', !l.length, l[0]); fs.writeFileSync(kho, JSON.stringify(m.kho())); console.log(`#${dat},${hong}`); process.exit(0); }
+const dist = path.resolve(process.argv[2] ?? path.join(GOC, 'dist')), T = fs.mkdtempSync(path.join(os.tmpdir(), 'thu-rieng-')), g = path.join(T, 'goi.json');
+fs.mkdirSync(path.join(T, 'nd')); fs.writeFileSync(path.join(T, 'nd/a.png'), createCanvas(8, 8).toBuffer('image/png'));
+fs.writeFileSync(path.join(T, 'nd/noi-dung.json'), JSON.stringify({ goiY: 'Con vật nào màu gì?', nguoiNhan: 'Bạn Bắp', nguoiGui: 'Bạn Khoai', kyNiem: [{ tieuDe: 'Chuyện bịa một', ngay: '1/1/2001', loi: 'Lời bịa một', anh: 'a.png' }], thu: ['Đoạn bịa 1', 'Đoạn bịa 2'] }));
+const ma = (cau, ra) => execFileSync(process.execPath, [path.join(GOC, 'tools/rieng/ma-hoa.mjs'), path.join(T, 'nd')], { env: { ...process.env, CAU: cau, RA: ra } });
+ma('con mèo vàng', g); kiem('trong gói không còn chữ thường nào đọc được', !/Bắp|bịa/.test(fs.readFileSync(g, 'utf8')));
+const g2 = path.join(T, 'goi2.json'); ma('câu mới hẳn', g2); const xau = path.join(T, 'xau.json'); fs.writeFileSync(xau, '{"v":1,'); let D = dat, H = hong;
+for (const [ten, goi, kho, q] of [['lanDau', g, 'a', '&phong-bi'], ['moLai', g, 'a', ''], ['deSau', g, 'b', '&phong-bi'], ['doiCau', g2, 'b', ''], ['goiHong', xau, 'c', '&phong-bi'], ['goiHong', path.join(T, 'khong'), 'd', '&phong-bi']]) { const r = spawnSync(process.execPath, [TEP, '--buoc', ten, dist, goi, path.join(T, kho + '.kho'), q], { encoding: 'utf8' }); const n = r.stdout.match(/#(\d+),(\d+)/); console.log(r.stdout.replace(/#.*\n/, '').trim(), n ? '' : r.stderr); D += n ? +n[1] : 0; H += n ? +n[2] : 1; }
+console.log(`${D} đạt, ${H} hỏng`); process.exit(H ? 1 : 0);

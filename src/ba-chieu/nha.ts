@@ -122,6 +122,8 @@ export interface Tuong {
   giay: T.Mesh | null;
   /** Tấm ốp phía trong, không thấy từ ngoài. */ trong: boolean;
   /** Tên mảng vỏ ngoài đi cùng, khi dùng nhà hiện đại. */ ma?: string;
+  /** Cửa trên tường theo trục riêng của mảng tường, và nửa chiều dài tường. */ lo: Lo[];
+  nua: number;
 }
 export function dungNha(moi = false) {
   const goc = new T.Group();
@@ -314,6 +316,8 @@ export function dungNha(moi = false) {
     dsT.push({
       nhom: n,
       ra: [-Math.sin(xoay), 0, -Math.cos(xoay)],
+      lo: los,
+      nua: L,
       phong,
       giay: (n.children.find((c) => c.name.startsWith('giay')) as T.Mesh) ?? null,
       trong: kieu === 'trong',

@@ -1,0 +1,21 @@
+/* Màn nhỏ, màn ngang và lớp chồng nhau của bản 3D */
+/* Lời nhắn luôn nằm trên tấm Cài đặt và hộp kỷ niệm, không thì bấm Chép mã mà không thấy gì */
+.nhac { z-index: 15; }
+/* Sáu nút trên cùng rộng khoảng 390 điểm ảnh, thu lại để nút Cài đặt không tràn ra ngoài mép */
+.tren > .cum { max-width: 100%; }
+@media (max-width: 440px) { .tren > .cum .nut { flex: 1 1 auto; min-width: 42px; padding-inline: 4px; font-size: 11.6px; } }
+@media (max-width: 360px) { .tren > .cum .nut { min-width: 38px; padding-inline: 2px; font-size: 10.2px; } }
+/* Thẻ kỷ niệm cao hơn màn thì cuộn được, nút Cất luôn tới được */
+.phu-mo.giua { place-items: start center; overflow-y: auto; }
+.phu-mo.giua > * { margin-block: auto; }
+.the-kn .anh { max-height: 46vh; width: 100%; }
+@media (max-height: 700px) { .the-kn { gap: 9px; padding-bottom: 16px; } }
+/* Điện thoại xoay ngang: dùng hết màn, khay đồ nằm bên phải để còn thấy Ngọc Anh */
+@media (orientation: landscape) and (max-height: 500px) {
+  #khung { width: 100vw; min-width: 0; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
+  .khay3 { left: auto; right: 0; top: 0; bottom: 0; width: 42vw; max-width: none; overflow-y: auto; border-radius: 26px 0 0 26px; padding-right: env(safe-area-inset-right, 0px); padding-top: calc(var(--tren) + 10px); }
+  .tren { left: calc(env(safe-area-inset-left, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 12px); }
+  .chip-kn { left: calc(env(safe-area-inset-left, 0px) + 14px); top: calc(var(--tren) + 14px); }
+  .cho-nut { bottom: calc(var(--duoi, 0px) + 26px); }
+  .the-kn { width: min(100%, 300px); }
+}

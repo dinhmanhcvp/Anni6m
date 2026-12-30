@@ -6,6 +6,7 @@ import '@fontsource/lora/500.css';
 import '@fontsource/mali/500.css';
 import '../giao-dien/kieu.css';
 import './the-gioi.css';
+import './may-nho.css';
 import * as T from 'three';
 import { sauRieng } from './nhe';
 import { GanXa, LOP_BONG, LOP_GUONG, Nhip, batBong, chiaCum, chiaO, dungYen, gomBong, gonMon, rut, tachChat, vaoGuong } from './nhe';
@@ -154,7 +155,8 @@ async function batDau() {
   const ghi = () => {
     if (!luu(tt) && !loiLuu) {
       loiLuu = true;
-      bao('Trình duyệt này không cho lưu. Mở bằng Safari hoặc Chrome thường nhé.');
+      // chờ các lời chỉ dẫn lúc mới vào hiện xong, không thì bị đè mất ngay
+      setTimeout(() => bao('Trình duyệt này không cho lưu. Mở bằng Safari hoặc Chrome thường nhé.', 9000), 15000);
     }
   };
   const thamSo = new URLSearchParams(location.search);
@@ -193,8 +195,15 @@ async function batDau() {
       [1.1, 0.4, 1024],
       [1, 0.3, 1024],
     ] as const;
-  // nhớ bậc lần trước; lên lại thì `BacNet` tự thử khi đã êm lâu
-  let muc = CAM ? kep(Math.floor(Number(thamSo.get('muc') ?? localStorage.getItem('anni6m.net') ?? 1)) || 0, thamSo.has('muc') ? 0 : 1, thamSo.has('muc') ? 5 : 4) : 0,
+  // nhớ bậc lần trước (máy chặn bộ nhớ thì thôi); lên lại thì `BacNet` tự thử khi đã êm lâu
+  const netCu = () => {
+    try {
+      return localStorage.getItem('anni6m.net');
+    } catch {
+      return null;
+    }
+  };
+  let muc = CAM ? kep(Math.floor(Number(thamSo.get('muc') ?? netCu() ?? 1)) || 0, thamSo.has('muc') ? 0 : 1, thamSo.has('muc') ? 5 : 4) : 0,
     diem = Math.min(DPR, MUC[muc][0]),
     diemSoi = false;
   const canh = new T.Scene(),
@@ -1079,6 +1088,37 @@ async function batDau() {
       ...(noc ? vatNoc : tang ? [...vatTren, ...thay.vat, ...doNha.vatTren] : [...vatNen, ...doNha.vat, ...phongBo.vat, ...tiem.vat, XICH.vat, ...vatKN]),
     );
     tinhLuoi();
+    thoatDo();
+  };
+  /** Đồ vừa bày đè lên chỗ đang đứng: dời sang ô trống gần nhất trong cùng phòng, không để đồ đẩy người qua tường. */
+  const thoatDo = () => {
+    const ph = noc || leo || sk ? null : phongTai(vt.x, vt.z, tang);
+    if (!ph) return;
+    const p = vt.clone();
+    day(p);
+    const q = p.clone();
+    day(q);
+    if (p.distanceTo(vt) < 0.35 && q.distanceTo(p) < 0.02 && phongTai(p.x, p.z, tang) === ph) return;
+    let gan = 1e9;
+    for (let j = 0; j < NZ; j++)
+      for (let i = 0; i < NX; i++) {
+        const x = X0 + (i + 0.5) * O,
+          z = Z0 + (j + 0.5) * O;
+        if (chan[j * NX + i] || x < ph.x0 + 0.15 || x > ph.x1 - 0.15 || z < ph.z0 + 0.15 || z > ph.z1 - 0.15) continue;
+        const d = (x - vt.x) ** 2 + (z - vt.z) ** 2;
+        if (d < gan) {
+          gan = d;
+          p.x = x;
+          p.z = z;
+        }
+      }
+    if (gan < 1e9) {
+      vt.x = p.x;
+      vt.z = p.z;
+      v.set(0, 0, 0);
+      dich = null;
+      loTrinh = [];
+    }
   };
   xepLai();
   toiCho(0.7);
@@ -1805,6 +1845,10 @@ async function batDau() {
       );
       return;
     }
+    if (leo || (dangNoc && !henNoc)) {
+      bao('Đi hết cầu thang rồi mình bày đồ nhé');
+      return;
+    }
     if (p.id === 'bancong') {
       bao('Vào trong phòng rồi mình bày đồ nhé');
       return;
@@ -1912,6 +1956,7 @@ async function batDau() {
           tt: () => tt,
           daDoi: () => ghi(),
           doiBuoi: (b) => {
+            epBuoi = null;
             tt.cai.buoi = b;
             doiTroi();
             veTren();
@@ -2303,6 +2348,7 @@ async function batDau() {
           : [
               nut(tt.cai.buoi, tt.cai.buoi === 'that' ? 'Giờ thật' : tenBuoi[tt.cai.buoi], () => {
                 const ds = ['that', 'ngay', 'chieu', 'dem', 'mua'] as const;
+                epBuoi = null;
                 tt.cai.buoi = ds[(ds.indexOf(tt.cai.buoi) + 1) % 5];
                 doiTroi();
                 veTren();
@@ -2757,6 +2803,12 @@ async function batDau() {
       }
     }
     const ban = !!(soi || bay || phoi || lopMan.childElementCount);
+    // bỏ ngang đường đi (mở khay, ngắm gần) thì bỏ luôn việc hẹn ở cuối đường, không thì nút thang bị treo
+    if (!dich && (henLeo || henNoc || henNgoi || henMon)) {
+      if (henNoc) dangNoc = false;
+      henLeo = henNoc = henNgoi = null;
+      henMon = 0;
+    }
     if (!!soi !== diemSoi) {
       diemSoi = !!soi;
       coCanh();
