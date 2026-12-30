@@ -477,6 +477,16 @@ export const veTham = (chinh: string) =>
 const veGiay = (kieu: string): T.CanvasTexture => {
   if (kieu === 'hoa-xanh') return giayHoa('#dfe9e4', '#8fb0cf', '#8fae92');
   if (kieu === 'hoa-hong') return giayHoa('#f7cfae', '#ea9a92', '#93ab7d');
+  if (kieu === 'kem')
+    return anh(128, 128, (g, w) => {
+      g.fillStyle = '#fbf1e2';
+      g.fillRect(0, 0, w, w);
+      const r = ngau(21);
+      for (let i = 0; i < 260; i++) {
+        g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.1)' : 'rgba(214,178,140,.06)';
+        g.fillRect(r() * w, r() * w, 1 + r() * 3, 1 + r() * 2);
+      }
+    });
   if (kieu === 'cuoi')
     return anh(512, 512, (g, w) => {
       g.fillStyle = '#f0bcb0';

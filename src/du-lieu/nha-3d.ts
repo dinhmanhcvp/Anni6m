@@ -15,19 +15,25 @@ export const phong3: Phong3[] = [
   { id: 'bep', ten: 'Bếp', x0: -7.94, x1: -3.54, z0: -2.6, z1: 1.8 },
   { id: 'hoa', ten: 'Phòng hoa', x0: 3.54, x1: 8.34, z0: -2.6, z1: 1.8 },
 ];
+/** Phòng tắm sau phòng ngủ (tầng trên, nhà hiện đại). Đang chờ hình mẫu: chỉ bật khi thử bằng `?phong-tam`; duyệt rồi thì đổi thành `true`. */
+export const PHONG_TAM: boolean = typeof location !== 'undefined' && /[?&]phong-tam\b/.test(location.search);
 /** Phòng ở tầng trên, cùng khung với phòng ngay bên dưới; ban công nằm trước phòng ngủ. */
 export const phongTren: Phong3[] = [
   { id: 'ngu', ten: 'Phòng ngủ', x0: -3.2, x1: 3.2, z0: -2.6, z1: 2.6 },
   { id: 'thay', ten: 'Phòng thay đồ', x0: 3.54, x1: 8.34, z0: -2.6, z1: 1.8 },
   { id: 'doc', ten: 'Góc đọc sách', x0: -7.94, x1: -3.54, z0: -2.6, z1: 1.8 },
   { id: 'bancong', ten: 'Ban công', x0: -2.3, x1: 2.3, z0: 2.8, z1: 3.66 },
+  // luôn đứng cuối, để các phòng cũ giữ nguyên thứ tự
+  ...(PHONG_TAM ? [{ id: 'tam', ten: 'Phòng tắm', x0: -3.2, x1: 0.6, z0: -5.3, z1: -2.94 }] : []),
 ];
+/** Cửa phòng tắm trên tường bắc phòng ngủ, thay cho cửa sổ phía tây của tường đó. */
+export const CUA_TAM = { x: -2.06, w: 0.92, h: 2.1 };
 export const moiPhong = [...phong3, ...phongTren];
 export const cuaTren = { doc: { x: -3.37, z: -0.6, w: 1.1 }, thay: { x: 3.37, z: -0.2, w: 1.2 }, bancong: { x: 0, z: 2.68, w: 1.3 } };
 /** Cầu thang sát tường bắc: chân thang ở x0 (tầng dưới), đầu thang ở x1. */
 export const THANG = { x0: -4.0, x1: -7.3, z0: -2.6, z1: -1.62, bac: 14 };
 export const phongTai = (x: number, z: number, tang = 0) =>
-  (tang ? phongTren : phong3).find((p) => x > p.x0 - 0.18 && x < p.x1 + 0.18 && z > p.z0 - 0.1 && z < p.z1 + 0.18) ?? null;
+  (tang ? phongTren : phong3).find((p) => x > p.x0 - 0.18 && x < p.x1 + 0.18 && z > p.z0 - 0.1 && z < p.z1 + (p.id === 'tam' ? 0.26 : 0.18)) ?? null;
 /** Cửa thông phòng, trên tường trái và phải của phòng khách. */
 export const cuaTrong = { bep: { x: -3.37, z: -1.2, w: 1 }, hoa: { x: 3.37, z: 1.1, w: 1 } };
 
@@ -475,7 +481,28 @@ const VO0: Nha3['vo'] = {
   bep: { tuong: 'la', san: 'go-sang' },
   doc: { tuong: 'la', san: 'go' },
   thay: { tuong: 'cuoi', san: 'go-sang' },
+  tam: { tuong: 'kem', san: 'go-sang' },
 };
+/** Cửa phòng tắm mở ra trên tường bắc phòng ngủ: món nào đang chắn lối thì dời vào trong phòng tắm, món khác giữ nguyên chỗ. */
+export function themPhongTam(n: Nha3): Nha3 {
+  if (!PHONG_TAM || (n.kieu && n.kieu !== 'moi')) return n;
+  const { x, w } = CUA_TAM;
+  let k = 0;
+  for (const q of n.mon) {
+    const l = timDo3.get(q.id);
+    if (!q.tang || !l || q.z < -2.75 || q.z > -1.5) continue;
+    const d = theoKieu(l, q.kieu),
+      c = Math.abs(Math.cos(q.a)),
+      s = Math.abs(Math.sin(q.a)),
+      nx = ((d.w * c + d.d * s) / 2) * q.co,
+      nz = ((d.w * s + d.d * c) / 2) * q.co;
+    if (Math.abs(q.x - x) > w / 2 - 0.06 + nx || l.be === 'tham') continue;
+    if (l.be === 'tuong') {
+      if (q.y < CUA_TAM.h + 0.15 && q.z < -2.5) Object.assign(q, { x: -2.7 + 0.5 * (k++ % 3), z: -5.29 });
+    } else if (l.be === 'san' && q.z - nz < -1.8) Object.assign(q, { x: 0.24, z: -3.3 - 0.42 * (k++ % 4) });
+  }
+  return n;
+}
 /** Góc chụp ảnh ở góc đông bắc phòng ngủ; chậu cây vốn ở đó dời sang bên kia giường. */
 const GOC_ANH = { x: 2.38, z: -1.86 },
   CAY_CU = { x: 2.78, z: -2.2 },
@@ -507,7 +534,7 @@ export function nha3MacDinh(): Nha3 {
     .mon.filter((q) => q.x > -3.4)
     .map((q) => (q.id === 'meo' ? { ...q, mau: '#f3c3bd' } : q));
   dem = 200;
-  return {
+  return themPhongTam({
     hai: 1,
     gocAnh: 1,
     vo: structuredClone(VO0),
@@ -549,7 +576,7 @@ export function nha3MacDinh(): Nha3 {
       t('gio-len', -5.0, 1.45, 0.3),
       t('goc-anh', GOC_ANH.x, GOC_ANH.z),
     ],
-  };
+  });
 }
 /** Cách bày của căn nhà một tầng trước ngày 28/12, để nhận ra bản lưu chưa dời món nào. */
 export function nha3Cu(): Nha3 {

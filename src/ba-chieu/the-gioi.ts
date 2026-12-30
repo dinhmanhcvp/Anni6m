@@ -23,7 +23,10 @@ import { canhKyNiem } from '../du-lieu/ky-niem-3d';
 import { goiRieng, moLai, napVo } from '../rieng';
 import { moTrangDiem3, moTuDo3 } from './guong';
 import { napBoTrangDiem } from './trang-suc';
-import { cuaTren, cuaTrong, moiPhong, phong3, phongTai, phongTren, THANG } from '../du-lieu/nha-3d';
+import { cuaTren, cuaTrong, moiPhong, PHONG_TAM, phong3, phongTai, phongTren, THANG } from '../du-lieu/nha-3d';
+import { PhongTam } from './phong-tam';
+import { capAm } from './anh-am';
+import { ThuAnhAm } from './thu-anh-am';
 import { dungCanhXa } from './canh-xa';
 import { dungMayTroi, dungNuiMoi } from './nui-xa';
 import { MeoCon, type Nem } from './meo-con';
@@ -391,6 +394,8 @@ async function batDau() {
       });
     canh.add(nhaMoi.nha, nhaMoi.san);
   }
+  const tam7 = MOI && PHONG_TAM ? new PhongTam(nhaMoi!) : null;
+  if (tam7) canh.add(tam7.nhom);
   const denVuon3 = nhaMoi ? nhaMoi.den() : DEN_VUON.slice(1),
     denSan = nhaMoi ? [[1.35, 3.5, 2.5] as [number, number, number], ...nhaMoi.den()] : DEN_VUON;
   canh.add(nha.goc, nha.tren, vuon);
@@ -439,6 +444,7 @@ async function batDau() {
     trangTri.docLai();
   };
   veVo();
+  const thuAm = thamSo.has('thu-anh-am') ? new ThuAnhAm(canh, nha, doNha) : null;
   let kieuDang = 'do';
   const veKieu = () => {
     if (laNhaMoi(tt.nha3.kieu) !== MOI) {
@@ -584,6 +590,7 @@ async function batDau() {
   }
   hop(THANG.x1 - 0.15, THANG.z0, THANG.x0 - 0.36, THANG.z1 + 0.04);
   vatNen.push(...vatBep());
+  if (tam7) vatNen.push(...tam7.vatDuoi);
   {
     dsVat = vatTren;
     const a = RX + DAY,
@@ -594,7 +601,8 @@ async function batDau() {
         hop(x - 0.19, c.z + c.w / 2, x + 0.19, b);
       },
       c = cuaTren.bancong;
-    hop(D2.x0 - DAY, -b, H2.x1 + DAY, -RZ);
+    if (tam7) tam7.vaCham(hop, D2.x0 - DAY, H2.x1 + DAY);
+    else hop(D2.x0 - DAY, -b, H2.x1 + DAY, -RZ);
     khe(cuaTren.doc.x, cuaTren.doc);
     khe(cuaTren.thay.x, cuaTren.thay);
     hop(-a, RZ, c.x - c.w / 2, b);
@@ -2687,7 +2695,8 @@ async function batDau() {
         ? (!trongTiem(vt.x, vt.z) && Math.abs(x - 12.5) < 3.3 && z > 18 && z < 23.9 && y < 4.8) ||
           (y < 6.2 && z > -3.1 && ((x > -8.5 && x < 8.9 && z < 2.1) || (Math.abs(x) < 3.6 && z < 2.95))) ||
           (Math.abs(x) < 3.6 && z > 2.8 && z < 4.15 && y > 2.7 && y < 3.9) ||
-          trongTan(x, y, z)
+          trongTan(x, y, z) ||
+          !!tam7?.che(x, y, z)
         : (!trongTiem(vt.x, vt.z) && Math.abs(x - 12.5) < 3.3 && z > 18 && z < 23.9 && y < 4.8) ||
           (Math.abs(x) < RX + 0.55 && Math.abs(z) < RZ + 0.6 && y < 6.3 + Math.max(0, 2 - Math.abs(z) * 0.62)) ||
           (Math.abs(x - CUA.x) < 1.5 && z > 0 && z < 4.3 && y > 1.9 && y < 3.4) ||
@@ -3447,6 +3456,7 @@ async function batDau() {
       doNha.chan[1].visible = !!tang;
       thay.nhom.visible = !!tang && !che.thay;
       if (thangNoc) thangNoc.visible = !!tang && !che.doc;
+      tam7?.hien(!o, tang, !!che.tam);
       if (tang) {
         thay.soi(ph?.id === 'thay' && (phoi || muc < 3));
         thay.cap(dt);
@@ -3477,6 +3487,8 @@ async function batDau() {
           !(!o && Math.hypot(g.position.x - vt.x, g.position.z - vt.z) > (g.userData.nho ? 4.5 : 8.5));
       });
       nha.canhCua.visible = nha.tuong[1].nhom.visible;
+      capAm(troi.den);
+      thuAm?.cap();
       const gc = !noc && Math.hypot(vt.x - CUA.x, vt.z - RZ) < 1.9 ? 1 : 0;
       moCua += (gc - moCua) * Math.min(1, dt * 5);
       nha.canhCua.rotation.y = moCua * 1.75;
@@ -3535,7 +3547,7 @@ async function batDau() {
               { p: new T.Vector3(-5.05, 7.6, 1.5), mau: '#ffc070', luc: 3 * Math.max(0, troi.den - 0.3), xa: 4 },
             ]
           : tang
-            ? [...(ph?.id === 'thay' ? thay.den() : []), ...trangTri.den(ph?.id ?? ''), ...doNha.den(1)].sort((a, b) => a.p.distanceToSquared(vt) - b.p.distanceToSquared(vt))
+            ? [...(ph?.id === 'thay' ? thay.den() : []), ...(tam7 && ph?.id === 'tam' ? tam7.den : []), ...trangTri.den(ph?.id ?? ''), ...doNha.den(1)].sort((a, b) => a.p.distanceToSquared(vt) - b.p.distanceToSquared(vt))
             : [
                 ...(o || Math.hypot(vt.x, vt.z) < 9 ? doNha.den() : []),
                 ...trangTri.den(ph?.id ?? ''),

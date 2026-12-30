@@ -1,6 +1,7 @@
 // Kho mô hình .glb dùng chung: nạp một lần, nhân bản nhiều lần, đổi màu từng nhóm vật liệu.
 import * as T from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { lenAm, lenAmNhom, type TuyAm } from './anh-am';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -84,6 +85,7 @@ export function napGlb(ten: string): Promise<T.Group> {
           o.castShadow = false;
         }
       });
+      lenAmNhom(g.scene);
       kho.set(ten, g.scene);
       return g.scene;
     });
@@ -118,6 +120,7 @@ export function saoGlb(ten: string, mau = '#ffffff', nhuom: RegExp | null = null
       let k = sao.get(m);
       if (!k) {
         k = m.clone();
+        if (m.userData.am) lenAm(k, m.userData.am as TuyAm); // bản sao không mang theo cách tô
         (k as T.MeshStandardMaterial).color.multiply(c);
         sao.set(m, k);
       }
