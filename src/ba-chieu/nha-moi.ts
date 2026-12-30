@@ -87,6 +87,28 @@ export const LO_MOI: Record<string, LoCua[]> = {
   tang2_tuong_bac_doc: [],
   tang2_tuong_bac_thay: [],
 };
+/** Nhà kem gỗ sồi: cùng khung, vài ô cửa xê dịch (theo nha_kem_go_lo.json). Gọi trước khi dựng phòng. */
+const LO_KEM: Record<string, LoCua[]> = {
+  tang1_tuong_nam_khach: [{ x: 0, y: 0, w: 5.5, h: 2.42 }],
+  tang1_tuong_nam_bep: [{ x: 0.21, y: 0.8, w: 2.8, h: 1.55 }],
+  tang1_tuong_nam_hoa: [{ x: 0.04, y: 0.42, w: 3.9, h: 2.0 }],
+  tang2_tuong_nam_ngu: [{ x: 0, y: 0, w: 5.0, h: 2.3 }],
+  tang2_tuong_nam_doc: [{ x: 0.71, y: 0.63, w: 2.2, h: 1.65 }],
+  tang2_tuong_nam_thay: [{ x: 0.89, y: 0.3, w: 2.1, h: 1.96, vom: true }, { x: -1.36, y: 0.3, w: 1.3, h: 1.96 }],
+  tang1_tuong_tay_bep: [{ x: -0.6, y: 0.9, w: 1.1, h: 1.2 }],
+  tang1_tuong_dong_hoa: [{ x: 0, y: 0.86, w: 1.45, h: 1.4, vom: true }],
+  tang2_tuong_tay_doc: [{ x: -0.45, y: 0.9, w: 1.1, h: 1.2 }],
+  tang2_tuong_dong_thay: [],
+  tang1_tuong_bac_khach: [{ x: 0, y: 0.86, w: 1.75, h: 1.55, vom: true }],
+  tang1_tuong_bac_bep: [],
+  tang1_tuong_bac_hoa: [],
+  tang2_tuong_bac_ngu: [{ x: -1.9, y: 0.9, w: 0.95, h: 1.3, vom: true }, { x: 1.9, y: 0.9, w: 0.95, h: 1.3, vom: true }],
+  tang2_tuong_bac_doc: [],
+  tang2_tuong_bac_thay: [],
+};
+export const chonLo = (kem: boolean) => {
+  if (kem) Object.assign(LO_MOI, LO_KEM);
+};
 /** Hiên gỗ trước nhà và bậc đá. */
 export const HIEN = { x: 3.45, z0: 2.6, z1: 4.09, y: 0.19 },
   BAC = { x0: 0.33, x1: 2.38, z0: 4.09, z1: 4.44, y: 0.1 };
@@ -110,6 +132,7 @@ export class NhaMoi {
   readonly nha = new T.Group();
   readonly san = new T.Group();
   cho: ChoCay = {};
+  private kem = false;
   private nut = new Map<string, T.Object3D>();
   private kinh: T.Mesh | null = null;
   private kinhDuoi: T.Mesh | null = null;
@@ -119,12 +142,19 @@ export class NhaMoi {
   private ds: { o: T.Object3D; loai: number; duoi: boolean; ma: string }[] | null = null;
   /** Tệp nhà không về được: vẫn vào chơi, chỉ thiếu vỏ nhà, phòng bên trong hiện thẳng ra ngoài. */
   hong = false;
-  async nap(cao: (x: number, z: number) => number) {
+  async nap(cao: (x: number, z: number) => number, tep = 'nha/nha_moi') {
     const [nha, san, cho] = await Promise.all([
-      napGlb('nha/nha_moi'),
+      napGlb(tep),
       napGlb('nha/san_moi'),
       fetch('./mo-hinh/nha/san_moi.json').then((r) => r.json() as Promise<ChoCay>),
     ]);
+    this.kem = tep !== 'nha/nha_moi';
+    if (this.kem) {
+      // ngưỡng gỗ che khe giữa sàn phòng khách và hiên
+      const k = new Khoi();
+      k.hop(6.4, 0.05, 0.62, { at: [0, 0.166, 2.88], mau: '#dcb68a', vl: 'go', bo: 0.006 });
+      this.nha.add(k.ra());
+    }
     this.nha.name = 'nha-moi';
     this.san.name = 'san-moi';
     this.nha.add(nha);
@@ -143,7 +173,7 @@ export class NhaMoi {
       const m = o.material as T.MeshStandardMaterial;
       vat(m);
       o.castShadow = false;
-      o.receiveShadow = m.name === 'vo_nha';
+      o.receiveShadow = m.name.startsWith('vo_nha');
       if (o.name === 'nha_bong') {
         o.castShadow = true;
         o.layers.set(LOP_BONG);
@@ -223,7 +253,7 @@ export class NhaMoi {
   }
   /** Chỗ các đèn cọc và đèn tường, để đặt quầng sáng. */
   den(): [number, number, number][] {
-    return [...(this.cho.den_coc ?? []).map(([x, z]): [number, number, number] => [x, z, 0.56]), [-2.97, 2.95, 4.64], [2.97, 2.95, 4.64]];
+    return [...(this.cho.den_coc ?? []).map(([x, z]): [number, number, number] => [x, z, 0.56]), ...(this.kem ? [] : ([[-2.97, 2.95, 4.64], [2.97, 2.95, 4.64]] as [number, number, number][]))];
   }
   /** Ngoài sân: vỏ nhà kèm kính vẽ sẵn. Trong nhà: chỉ mảng tường nào phòng đang hiện thì vỏ ngoài mới hiện theo. */
   cap(tt: { ngoai: boolean; kinh: boolean; tang: number; tuong: (ma: string) => boolean; truoc: boolean; mo: number; toi: number; dem: number }) {

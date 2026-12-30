@@ -19,8 +19,13 @@ export const kieuNha: KieuNha[] = [
 ];
 /** Kiểu mặc định: nhà hiện đại, vỏ nhà là mô hình riêng (nha-moi.ts), không phải đổi màu nhà ngói. */
 export const NHA_MOI = 'moi',
-  laNhaMoi = (k?: string) => (k ?? NHA_MOI) === NHA_MOI;
-const dsKieu = (): KieuNha[] => [{ ...kieuNha[0], id: NHA_MOI, ten: 'Hiện đại ấm cúng' }, ...kieuNha];
+  NHA_KEM = 'kem',
+  /** Bản lưu chưa chọn kiểu nào thì ở nhà này. */
+  MAC_DINH = NHA_KEM,
+  dangNha = (k?: string) => k ?? MAC_DINH,
+  laNhaMoi = (k?: string) => dangNha(k) === NHA_MOI || dangNha(k) === NHA_KEM,
+  tepNha = (k?: string) => (dangNha(k) === NHA_KEM ? 'nha/nha_kem_go' : 'nha/nha_moi');
+const dsKieu = (): KieuNha[] => [{ ...kieuNha[0], id: NHA_KEM, ten: 'Kem và gỗ sồi' }, { ...kieuNha[0], id: NHA_MOI, ten: 'Hiện đại ấm cúng' }, ...kieuNha];
 type Loai = 'tuong' | 'ngoi' | 'chop' | 'da';
 const hsl = { h: 0, s: 0, l: 0 },
   c = new T.Color(),
@@ -80,7 +85,7 @@ export function sonNha(nhom: T.Object3D[], id: string) {
     });
 }
 /** Hình nhỏ của nhà hiện đại. */
-const hinhMoi = () => {
+const hinhMoi = (kem = false) => {
   const e = document.createElement('canvas');
   e.width = e.height = 176;
   const v = e.getContext('2d')!,
@@ -88,8 +93,9 @@ const hinhMoi = () => {
       v.fillStyle = m;
       v.fillRect(x, y, w, c);
     };
-  o('#f7efe2', 14, 62, 148, 90);
-  o('#9a6242', 14, 66, 40, 40);
+  o(kem ? '#fbe9d6' : '#f7efe2', 14, 62, 148, 90);
+  o(kem ? '#d6a672' : '#9a6242', 14, 66, 40, 40);
+  if (kem) for (let x = 17; x < 54; x += 5) o('#c08e5c', x, 66, 1.5, 40);
   o('#fffaf0', 8, 56, 160, 7);
   o('#fffaf0', 52, 60, 70, 4);
   o('#f3c58d', 60, 68, 54, 34);
@@ -177,7 +183,7 @@ const hinh = (k: KieuNha) => {
 /** Các ô kiểu nhà cho khay trang trí. */
 export function oKieuNha(noi: { dang(): string; chon(id: string): void }, ve: () => void): HTMLElement[] {
   return dsKieu().map((k) => {
-    const o = h('button', { type: 'button', class: 'o', 'aria-pressed': String(noi.dang() === k.id) }, h('span', { class: 'o-hinh' }, k.id === NHA_MOI ? hinhMoi() : hinh(k)), h('span', { class: 'o-ten' }, k.ten));
+    const o = h('button', { type: 'button', class: 'o', 'aria-pressed': String(noi.dang() === k.id) }, h('span', { class: 'o-hinh' }, k.id === NHA_MOI || k.id === NHA_KEM ? hinhMoi(k.id === NHA_KEM) : hinh(k)), h('span', { class: 'o-ten' }, k.ten));
     o.addEventListener('click', () => {
       amThanh.phat('no');
       noi.chon(k.id);

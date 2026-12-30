@@ -15,7 +15,7 @@
   <script>
     // Gọi sớm các tệp phải có mới vào chơi được, để chúng về cùng lúc với mã. Lỗi thì mã tự tải lại.
     window.napSom = {};
-    ['nhan-vat', 'nha/nha_moi', 'nha/san_moi'].forEach(function (t) {
+    ['nhan-vat', 'nha/nha_kem_go', 'nha/san_moi'].forEach(function (t) {
       napSom[t] = fetch('./mo-hinh/' + t + '.glb').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).catch(function () { return null; });
     });
   </script>

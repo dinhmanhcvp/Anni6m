@@ -44,9 +44,9 @@ import type { MonMac3 } from '../du-lieu/tu-do-3d';
 import { tron } from './khoi';
 import { CAO, CUA, DAY, dungNha, RX, RZ, SAN, SAN2 } from './nha';
 import { vatBep } from './bep';
-import { laNhaMoi, oKieuNha, sonNha } from './kieu-nha';
+import { dangNha, laNhaMoi, oKieuNha, sonNha, tepNha } from './kieu-nha';
 import { TrangTri } from './trang-tri';
-import { BAC, HIEN, NhaMoi } from './nha-moi';
+import { BAC, chonLo, HIEN, NhaMoi } from './nha-moi';
 import { caoBuc, moPhoiVay, PhongThayDo, TAM } from './phong-thay-do';
 import { CAY_HOA, caoDat, CONG, dungVuon, LUONG, RAO, TIEM, xaLoi } from './dat';
 import { canhDao } from './la-cay';
@@ -159,7 +159,7 @@ async function batDau() {
   // Vào chơi sớm: đứng ngoài vườn chỉ cần vỏ nhà, vườn và nhân vật; đồ trong nhà, tiệm hoa, phòng hoa tới sau, theo thứ tự gần xa.
   const TS0 = new URLSearchParams(location.search),
     vuonTruoc = laNhaMoi(tt.nha3.kieu) && !['o', 'tang', 'noc', 'xem', 'dung', 'day-du', 'kiem-khay', 'kiem-mat'].some((k) => TS0.has(k)),
-    napVoNha = laNhaMoi(tt.nha3.kieu) ? ['nha/nha_moi', 'nha/san_moi'].map((k) => napGlb(k)) : [];
+    napVoNha = laNhaMoi(tt.nha3.kieu) ? [tepNha(tt.nha3.kieu), 'nha/san_moi'].map((k) => napGlb(k)) : [];
   for (const p of napVoNha) p.catch(() => {});
   const canTruoc = Promise.allSettled([napNguoi, ...napVoNha]),
     napDo = (vuonTruoc ? canTruoc : Promise.resolve()).then(async () => {
@@ -378,11 +378,14 @@ async function batDau() {
   };
   // ---------- Dựng cảnh ----------
   const MOI = laNhaMoi(tt.nha3.kieu),
+    KEM = MOI && tepNha(tt.nha3.kieu) !== 'nha/nha_moi',
+    tepVo = tepNha(tt.nha3.kieu),
     nhaMoi = MOI ? new NhaMoi() : null;
   const napTroi = [dungMayTroi(uTroi, dongHo), dungNuiMoi(uTroi, dongHo)].map((p) => p.then((m) => (canh.add(m), m)).catch(() => null));
   if (!vuonTruoc) await napDo;
   toiCho(0.2);
   await nghiVe();
+  chonLo(KEM);
   const nha = dungNha(MOI);
   toiCho(0.3);
   await nghiVe();
@@ -390,7 +393,7 @@ async function batDau() {
   toiCho(0.4);
   if (nhaMoi) {
     await nhaMoi
-      .nap((x, z) => caoDat(x, z))
+      .nap((x, z) => caoDat(x, z), tepVo)
       .catch((e) => {
         console.warn('Không nạp được vỏ nhà', e);
         nhaMoi.hong = true;
@@ -452,7 +455,7 @@ async function batDau() {
   const thuAm = thamSo.has('thu-anh-am') ? new ThuAnhAm(canh, nha, doNha) : null;
   let kieuDang = 'do';
   const veKieu = () => {
-    if (laNhaMoi(tt.nha3.kieu) !== MOI) {
+    if (laNhaMoi(tt.nha3.kieu) !== MOI || (MOI && tepNha(tt.nha3.kieu) !== tepVo)) {
       luu(tt);
       man.style.pointerEvents = 'auto';
       man.style.visibility = 'visible';
@@ -564,6 +567,11 @@ async function batDau() {
     hop(CONG.x + CONG.w / 2 - 0.05, z1 - 0.1, x1, z1 + 0.1);
     const tr = (x: number, z: number, r: number) => vatNen.push({ x, z, w: 0, d: 0, a: 0, r });
     tr(CAY_HOA[0], CAY_HOA[1], 0.36);
+    // hai chậu cây hai bên cửa và ghế bồn hoa ngoài hiên của nhà kem gỗ sồi
+    if (KEM) {
+      for (const x of [0.4, 2.42]) vatNen.push({ x, z: 3.3, w: 0, d: 0, a: 0, r: 0.19 });
+      vatNen.push({ x: -2.09, z: 3.62, w: 1.75, d: 0.42, a: 0, r: 0 });
+    }
     if (nhaMoi) {
       for (const [k, ds] of Object.entries(nhaMoi.cho)) if (k.startsWith('cay')) for (const [x, z, , s] of ds) tr(x, z, 0.17 * s);
     } else
@@ -1935,7 +1943,7 @@ async function batDau() {
     chup: chupDo,
     remCua: (p: string) => nha.cacRem.filter((r) => r.ma.startsWith(p + '-')).map((r) => r.ma),
     chamRem: (t: T.Ray) => cacRem.cham(t, tang, id)?.d ?? -1,
-    coPhan: (p: string) => MOI || !/^(tuong-ngoai|go-ngoai|bui)$/.test(p),
+    coPhan: (p: string) => (KEM ? !/^(tuong-ngoai|go-ngoai)$/.test(p) : MOI || !/^(tuong-ngoai|go-ngoai|bui)$/.test(p)),
     chamNgoai: (t: T.Raycaster) => (noc ? null : trangTri.chamNgoai(t)),
     dangTai: (f: string) => trangTri.cho.has(f),
     doiNot: () => {
@@ -1961,7 +1969,7 @@ async function batDau() {
         kieuNha: (ve2) =>
           oKieuNha(
             {
-              dang: () => tt.nha3.kieu ?? 'moi',
+              dang: () => dangNha(tt.nha3.kieu),
               chon: (k) => {
                 tt.nha3.kieu = k;
                 veKieu();
