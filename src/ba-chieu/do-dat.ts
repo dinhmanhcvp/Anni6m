@@ -40,8 +40,10 @@ const DEN: Record<string, { p: [number, number, number]; mau: string; luc: numbe
   'goc-anh': { p: [0, 1.55, 0.35], mau: '#ffd39a', luc: 2.4, xa: 4 },
   'den-tuong': { p: [0, 0.44, 0.45], mau: '#ffcf96', luc: 1.8, xa: 3.6 },
 };
+/** Dải đèn sau gương viền sáng, tính vào đám đèn chung như mọi ngọn đèn khác. */
+const GUONG_SANG = { p: [0, 0.5, 0.6] as [number, number, number], mau: '#ffcb92', luc: 3.4, xa: 5.5 };
 /** Đèn theo dáng: đèn mây và đèn tua rua có bóng ở giữa. */
-const denCua = (m: Mon3) => (m.id === 'den-cay' && m.kieu ? { ...DEN['den-cay'], p: [0, 1.32, 0] as [number, number, number] } : DEN[m.id]);
+const denCua = (m: Mon3): (typeof DEN)[string] | undefined => (m.id === 'guong-tron' ? (m.kieu === 3 ? GUONG_SANG : undefined) : m.id === 'den-cay' && m.kieu ? { ...DEN['den-cay'], p: [0, 1.32, 0] as [number, number, number] } : DEN[m.id]);
 let tia: T.MeshBasicMaterial | null = null;
 const khoBong = new Map<string, T.ShaderMaterial>();
 /** Bóng mềm ôm theo chân đồ: đậm ở dưới, tan dần trong khoảng `le` mét quanh mép. Cỡ thật lấy từ tỉ lệ của tấm nên mép luôn mềm đều. */
@@ -115,7 +117,20 @@ export const canKhach = (m: { id: string; kieu?: number }) => DANG_GLB[`${m.id}#
 let dangNapKhach: Promise<void> | null = null;
 export const napKhach = (): Promise<void> =>
   (dangNapKhach ??= napGlb(TEP_KHACH).then(
-    () => khiCoKhach.xong?.(),
+    (g) => {
+      const guong = new T.MeshStandardMaterial({ name: 'guong_ve', vertexColors: true, roughness: 0.35, emissive: '#6b5544', emissiveIntensity: 0.35 });
+      g.traverse((o) => {
+        if (!(o instanceof T.Mesh)) return;
+        const m = o.material as T.MeshStandardMaterial;
+        if (m.name === 'guong') o.material = guong; // mặt gương của tệp này đã vẽ sẵn ánh phòng kem ở màu đỉnh
+        if (m.name === 'den_hat') {
+          m.color.set('#ffe3c2');
+          m.emissive.set('#ffc793');
+          m.emissiveIntensity = 1.05;
+        }
+      });
+      khiCoKhach.xong?.();
+    },
     (e) => {
       dangNapKhach = null;
       throw e;
@@ -530,9 +545,9 @@ export class DoNha {
   }
   den(tang = 0): Den[] {
     return this.tt()
-      .nha3.mon.filter((m) => DEN[m.id] && !m.tat && (m.tang ?? 0) === tang)
+      .nha3.mon.filter((m) => denCua(m) && !m.tat && (m.tang ?? 0) === tang)
       .map((m) => {
-        const d = denCua(m),
+        const d = denCua(m)!,
           c = Math.cos(m.a),
           s = Math.sin(m.a);
         return { p: new T.Vector3(m.x + d.p[0] * c + d.p[2] * s, sanMon(m) + m.y + d.p[1], m.z - d.p[0] * s + d.p[2] * c), mau: d.mau, luc: d.luc, xa: d.xa };

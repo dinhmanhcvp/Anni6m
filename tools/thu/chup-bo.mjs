@@ -10,8 +10,11 @@ const { boDo3 } = await nhap('tu-do-3d'), { do3, theoKieu, chat3 } = await nhap(
 void zlib;
 const noi = loai === 'noi-that' || loai === 'dang', W = noi ? 260 : 190, H = noi ? 220 : 330;
 const m = await moGame({ dist, query: loai === 'gia' ? 'thu&cam&buoi=ngay&tang=1&o=5.9,1.2&huong=0' : noi ? 'thu&cam&buoi=ngay&o=0,2.2&huong=0' : 'thu&cam&buoi=ngay&o=1.35,5.6&huong=0', w: W, h: H, ve: true });
-const t = m.thu(); await m.chay(10); await Promise.all([t.nguoi.themTep('tu-do-them'), t.nguoi.themTep('vay-cuoi')]);
-for (const c of ['#f0a3b6', '#b4c9ec', '#bb9be0']) await t.nguoi.suc.nap(c); await m.tai(600);
+// việc trong game chạy theo đồng hồ giả: vừa đợi vừa phải cho khung chạy, không thì đợi mãi
+const doi = async (p) => { let xong = false; p.then(() => (xong = true), (e) => { console.log('HỎNG', e); xong = true; }); while (!xong) await m.chay(1); };
+if (!(await m.toi(() => m.thu(), 1500))) { console.log('Game chưa mở được:', m.chu('.man-che'), m.lois.slice(0, 5).join('\n')); process.exit(1); }
+const t = m.thu(); await m.chay(10); await doi(Promise.all([t.nguoi.themTep('tu-do-them'), t.nguoi.themTep('vay-cuoi')]));
+for (const c of ['#f0a3b6', '#b4c9ec', '#bb9be0']) await doi(t.nguoi.suc.nap(c)); await m.tai(600);
 // máy quay riêng: [lệch ngang, cao, ra trước, nhìn cao, góc]
 let may = [0, 0.62, 2.35, 0.62, 30], huong = 0, tam = null; const goc = t.may.updateMatrixWorld.bind(t.may);
 t.may.updateMatrixWorld = (f) => { const p = tam ?? t.nguoi.goc.position; if (t.may.fov !== may[4]) { t.may.fov = may[4]; t.may.updateProjectionMatrix(); } const s = Math.sin(huong), k = Math.cos(huong); t.may.position.set(p.x + may[0] * k + may[2] * s, p.y + may[1], p.z - may[0] * s + may[2] * k); t.may.lookAt(p.x, p.y + may[3], p.z); goc(f); };
@@ -25,7 +28,7 @@ if (loai === 'khoac') for (const k of lat(boDo3.filter((b) => b.nhom === 'khoac'
 if (loai === 'phu') for (const p of lat(boDo3.filter((b) => b.nhom === 'phu-kien').flatMap((p) => (p.mau.length ? p.mau : ['#ffffff']).map((c) => [p, c])))) { const x = structuredClone(nen); x.vay = { id: 'vay-voan', mau: '#ffffff' }; x.phuKien = [{ id: p[0].id, mau: p[1] }]; mac(x); may = p[0].cho === 'tai' || p[0].cho === 'cai' || p[0].id === 'no-toc' ? [0, 1.05, 1.35, 1.0, 30] : p[0].id === 'tui-xam' ? [0, 0.62, 2.35, 0.62, 30] : ['tay', 'nhan'].includes(p[0].cho) ? [0, 0.6, 1.2, 0.55, 30] : [0, 1.0, 0.95, 0.93, 30]; if (p[0].cho === 'tai' || p[0].cho === 'cai') { huong = 0.75; await chup(p[0].ten + ' chếch', 5); } await xem(p[0].ten, p[0].luoi); }
 if (loai === 'cuoi') { const { THAN_CUOI: A, CHAN_CUOI: B, TAY_CUOI: C, KHAN_CUOI: D } = CU; const ds = A.flatMap((a) => B.flatMap((b) => C.flatMap((c) => D.map((d) => [a, b, c, d])))).filter((_, i) => i % 3 === 0 || i < 12); for (const [a, b, c, d] of lat(ds)) { mac({ ...structuredClone(nen), vay: { id: 'vay-cuoi', mau: '#ffffff' }, cuoi: { than: a.id, chan: b.id, tay: c.id, khan: d.id, hoa: '', mau: '#ffffff' } }); may = [0, 0.62, 2.7, 0.6, 32]; const q = thieu([a.id, b.id, c.id, d.id].filter(Boolean)); if (q.length) console.log('THIẾU', q); huong = 0.35; await chup([a, b, c, d].map((x) => x.ten).join(', '), 5); huong = 2.7; await chup('sau', 1); } }
 if (noi) {
-  const tt = t.tt(); tt.nha3.mon = []; t.xepLai(); await m.tai(300); const ds = [];
+  const tt = t.tt(); tt.nha3.mon = []; t.xepLai(); await m.tai(300); { tt.nha3.mon = [{ i: 6999, id: 'den-tuong', x: 0, y: 1.2, z: -2.59, a: 0, mau: '#ffffff', co: 1 }]; t.xepLai(); await m.tai(600); } /* tệp đồ phòng khách kem chỉ tải khi có món */  const ds = [];
   for (const d of do3) for (let k = 0; k <= (d.kieu?.length ?? 0); k++) { const q = theoKieu(d, k); if (loai === 'dang') ds.push([q, k, q.mau[0] ?? '#ffffff', 0]); else { q.mau.forEach((c) => ds.push([q, k, c, 0])); if (q.chat) chat3[q.chat].forEach((_, i) => i && ds.push([q, k, q.mau[0] ?? '#ffffff', i])); if (!q.mau.length && !q.chat) ds.push([q, k, '#ffffff', 0]); } }
   t.nguoi.goc.scale.setScalar(0.001);
   for (const [d, k, mau, chat] of lat(ds)) {

@@ -42,7 +42,7 @@ export const BO_KHACH_KEM: { ten: string; phong: 'khach'; vo: 'kem'; dai: string
   phong: 'khach',
   vo: 'kem',
   dai: ['#f7efe2', '#e6c39b', '#f3eadb', '#ebcfb6'],
-  khe: { tuong: 'son', 'mau-tuong': 'kem', op: 'khong', san: 'go-sang', khung: 'soi', 'rem-mau': 'kem', 'mau-den': 'am' },
+  khe: { tuong: 'son', 'mau-tuong': 'kem', op: 'khong', san: 'go-sang', khung: 'soi', 'rem-mau': 'kem', 'mau-den': 'am', 'do-sang': 'sang', 'hat-tran': 'bat' },
   mon: [
     { id: 'tham-det', kieu: 3, mau: '#f4eadb', x: -1.08, z: 0.32, a: 0, y: 0 },
     { id: 'sofa-nhung', kieu: 3, mau: VAI, x: 0.29, z: -1.955, a: 0, y: 0.14 },
@@ -62,7 +62,7 @@ export const BO_KHACH_KEM: { ten: string; phong: 'khach'; vo: 'kem'; dai: string
     { id: 'rem-voan', mau: '#fbf4e8', x: 2.05, z: 2.38, a: Math.PI, y: 0 },
     // món có việc riêng (nhạc, scrapbook, chỗ ngủ của mèo, lọ hoa hái): đi theo sang bộ mới
     { id: 'may-hat', x: 2.95, z: 0.1, a: -N, y: 0.5, giu: 1 },
-    { id: 'cuon-so', x: -0.99, z: 0.21, a: -0.12, y: 0.355, giu: 1 },
+    { id: 'cuon-so', x: -0.92, z: 0.24, a: 0.06, y: 0.355, giu: 1 },
     { id: 'lo-hoa', x: 1.95, z: 1.95, a: 0, y: 0.44, giu: 1 },
     { id: 'meo', mau: '#f3dba6', x: -2.78, z: 0.6, a: N, y: 0, giu: 1 },
   ],
