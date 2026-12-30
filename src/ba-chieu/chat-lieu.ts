@@ -597,6 +597,128 @@ const veGiay = (kieu: string): T.CanvasTexture => {
         }
   });
 };
+let vanSon: T.Texture | null = null,
+  vanVoi: T.Texture | null = null;
+/** Vữa vôi: mây loang rất nhạt, vệt bay quét chéo. Vẽ trắng xám để tô được mọi màu. */
+const veVoi = () =>
+  anh(512, 512, (g, w) => {
+    const r = ngau(31);
+    g.fillStyle = '#efece8';
+    g.fillRect(0, 0, w, w);
+    for (let i = 0; i < 90; i++) {
+      const R = 34 + r() * 84,
+        s = r() < 0.55;
+      quaMep(g, w, w, r() * w, r() * w, R, () => {
+        g.rotate(r() * 3);
+        g.scale(1, 0.55 + r() * 0.4);
+        const q = g.createRadialGradient(0, 0, 0, 0, 0, R);
+        q.addColorStop(0, s ? 'rgba(255,255,255,.2)' : 'rgba(196,184,170,.17)');
+        q.addColorStop(1, s ? 'rgba(255,255,255,0)' : 'rgba(196,184,170,0)');
+        g.fillStyle = q;
+        g.fillRect(-R, -R, R * 2, R * 2);
+      });
+    }
+    g.lineCap = 'round';
+    for (let i = 0; i < 150; i++) {
+      const L = 22 + r() * 60,
+        a = -0.6 + (r() - 0.5) * 1.1 + (r() < 0.3 ? 1.5 : 0),
+        d = 2 + r() * 9;
+      quaMep(g, w, w, r() * w, r() * w, L, () => {
+        g.rotate(a);
+        g.strokeStyle = r() < 0.6 ? 'rgba(255,255,255,.1)' : 'rgba(170,156,140,.07)';
+        g.lineWidth = d;
+        g.beginPath();
+        g.moveTo(-L / 2, 0);
+        g.quadraticCurveTo(0, 6, L / 2, 0);
+        g.stroke();
+      });
+    }
+  });
+/** Sàn sồi xếp xương cá: lưới 8 × 8 ô, mỗi thanh dài bốn ô; xoay 45 độ lúc dán. */
+const veXuongCa = () =>
+  anh(1024, 1024, (g, w) => {
+    const r = ngau(17),
+      o = w / 8;
+    const thanh = (x: number, y: number, ngang: boolean, mau: string, van: number[]) => {
+      g.save();
+      g.translate(x, y);
+      if (!ngang) {
+        g.rotate(Math.PI / 2);
+        g.translate(0, -o);
+      }
+      g.beginPath();
+      g.rect(0, 0, o * 4, o);
+      g.clip();
+      g.fillStyle = mau;
+      g.fillRect(0, 0, o * 4, o);
+      for (let i = 0; i < van.length; i += 3) {
+        g.strokeStyle = van[i + 2] > 0.72 ? 'rgba(255,246,228,.22)' : `rgba(136,92,56,${0.07 + van[i + 2] * 0.15})`;
+        g.lineWidth = 0.9 + van[i + 1] * 2.2;
+        g.beginPath();
+        for (let q = 0; q <= o * 4; q += 24) g.lineTo(q, van[i] * o + Math.sin(q / 120 + van[i + 1] * 7) * 5);
+        g.stroke();
+      }
+      g.strokeStyle = 'rgba(104,66,40,.36)';
+      g.lineWidth = 3.2;
+      g.strokeRect(0, 0, o * 4, o);
+      g.restore();
+    };
+    for (let j = 0; j < 8; j++)
+      for (let i = 0; i < 8; i++) {
+        const d = (((i - j) % 8) + 8) % 8,
+          ngang = d === 0;
+        if (d !== 0 && d !== 7) continue;
+        const v = r(),
+          mau = `rgb(${(222 + v * 20) | 0},${(188 + v * 20) | 0},${(143 + v * 22) | 0})`,
+          van = Array.from({ length: 42 }, () => r());
+        for (const qx of [0, -w]) for (const qy of [0, -w]) thanh(i * o + qx, j * o + qy, ngang, mau, van);
+      }
+  });
+/** Sàn đá mềm màu kem, viên to so le, mạch mảnh. */
+const veDa = () =>
+  anh(1024, 1024, (g, w) => {
+    const r = ngau(23),
+      o = w / 2;
+    for (let j = 0; j < 2; j++)
+      for (let i = 0; i < 2; i++) {
+        const v = r(),
+          x0 = i * o + (j ? o / 2 : 0);
+        for (const q of [0, -w]) {
+          g.fillStyle = `rgb(${(236 + v * 9) | 0},${(227 + v * 9) | 0},${(212 + v * 11) | 0})`;
+          g.fillRect(x0 + q, j * o, o, o);
+        }
+      }
+    for (let i = 0; i < 130; i++) {
+      const R = 26 + r() * 100,
+        s = r();
+      quaMep(g, w, w, r() * w, r() * w, R, () => {
+        g.rotate(r() * 3);
+        g.scale(1, 0.4 + r() * 0.5);
+        const q = g.createRadialGradient(0, 0, 0, 0, 0, R),
+          c = s < 0.5 ? '255,252,244' : s < 0.8 ? '214,196,172' : '226,204,190';
+        q.addColorStop(0, `rgba(${c},.2)`);
+        q.addColorStop(1, `rgba(${c},0)`);
+        g.fillStyle = q;
+        g.fillRect(-R, -R, R * 2, R * 2);
+      });
+    }
+    for (let i = 0; i < 420; i++) {
+      g.fillStyle = r() < 0.5 ? 'rgba(176,152,124,.2)' : 'rgba(255,255,255,.3)';
+      g.beginPath();
+      g.arc(r() * w, r() * w, 0.8 + r() * 1.8, 0, 7);
+      g.fill();
+    }
+    const mach = (x: number, y: number, a: number, b: number) => {
+      g.fillStyle = 'rgba(150,124,98,.14)';
+      g.fillRect(x - (a > b ? 0 : 4), y - (a > b ? 4 : 0), a > b ? a : 10, a > b ? 10 : b);
+      g.fillStyle = 'rgba(158,132,106,.5)';
+      g.fillRect(x, y, a > b ? a : 3, a > b ? 3 : b);
+    };
+    for (let j = 0; j < 2; j++) {
+      mach(0, j * o, w, 3);
+      for (let i = 0; i < 2; i++) mach((i * o + (j ? o / 2 : 0)) % w, j * o, 3, o);
+    }
+  });
 const kho = new Map<Vl, T.Material>();
 /** Viền sáng mềm quanh khối, cho cảm giác nhung và nắng hắt. */
 export function vienMem(m: T.Material, luc: number, mau = '#ffe9d6') {
@@ -663,6 +785,19 @@ export function chatLieu(vl: Vl): T.Material {
     t.repeat.set(x, y);
     return t;
   };
+  if (vl.startsWith('giay:son') || vl.startsWith('giay:voi')) {
+    // sơn trơn, vữa vôi: chung một vân, mỗi màu một chất
+    m = S({ map: vl[5] === 's' ? (vanSon ??= lap(vanVua(), 0.9)) : (vanVoi ??= lap(veVoi(), 0.42)), color: vl.slice(8) || '#f6ead8', roughness: 0.95 });
+    kho.set(vl, m);
+    return m;
+  }
+  if (vl === 'san:xuong-ca' || vl === 'san:da') {
+    const t = vl === 'san:da' ? lap(veDa(), 1 / 1.3) : lap(veXuongCa(), 1 / 0.76);
+    if (vl !== 'san:da') t.rotation = Math.PI / 4;
+    m = S({ map: t, bumpMap: t, bumpScale: vl === 'san:da' ? 0.5 : 0.8, roughness: vl === 'san:da' ? 0.6 : 0.52 });
+    kho.set(vl, m);
+    return m;
+  }
   if (vl.startsWith('giay:')) {
     const t = lap(veGiay(vl.slice(5)), 1.25);
     m = S({ map: t, roughness: 0.95 });
@@ -739,5 +874,21 @@ export function chatLieu(vl: Vl): T.Material {
       m = vienMem(S({}), 0.16);
   }
   kho.set(vl, m);
+  return m;
+}
+
+const khoNhuom = new Map<string, T.Material>();
+/** Cùng chất liệu nhưng nhân thêm một màu; dùng lại cách tô của chất gốc nên không phải dịch shader mới. */
+export function nhuomChat(vl: Vl, mau: string): T.Material {
+  const k = vl + mau;
+  let m = khoNhuom.get(k);
+  if (!m) {
+    const g = chatLieu(vl) as T.MeshStandardMaterial;
+    m = g.clone();
+    m.onBeforeCompile = g.onBeforeCompile;
+    m.customProgramCacheKey = g.customProgramCacheKey;
+    (m as T.MeshStandardMaterial).color.set(mau);
+    khoNhuom.set(k, m);
+  }
   return m;
 }

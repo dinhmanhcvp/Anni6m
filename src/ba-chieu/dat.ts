@@ -174,7 +174,9 @@ export function dungVuon(moi = false) {
       }
       s += 0.42 + r() * 0.05;
     }
-    goc.add(k.ra({ do: false }));
+    const loi = k.ra({ do: false });
+    for (const o of loi.children) o.userData.trang = 'loi';
+    goc.add(loi);
   }
 
   // ---------- Hàng rào trắng, cổng vòm hồng leo ----------
@@ -216,6 +218,7 @@ export function dungVuon(moi = false) {
       im.setMatrixAt(i, m);
     });
     im.castShadow = im.receiveShadow = true;
+    im.userData.trang = 'rao';
     goc.add(im);
     const k = new Khoi();
     const ray = (a0: number, b0: number, a1: number, b1: number) => {
@@ -336,7 +339,9 @@ export function dungVuon(moi = false) {
         0.06,
       );
     });
-    goc.add(k.ra());
+    const rao = k.ra();
+    for (const o of rao.children) if (o.name === 'mo') o.userData.trang = 'rao';
+    goc.add(rao);
   }
 
   // ---------- Bồn, luống, ghế, đèn ----------

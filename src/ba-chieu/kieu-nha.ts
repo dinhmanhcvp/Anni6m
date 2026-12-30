@@ -1,7 +1,7 @@
 // Kiểu mặt ngoài của căn nhà: đổi màu ngói, tường, cửa chớp, cửa chính ngay trên hình đã dựng, không phải xếp lại đồ.
 import * as T from 'three';
 import { amThanh } from '../am-thanh';
-import { h, nut } from '../giao-dien/chung';
+import { h } from '../giao-dien/chung';
 
 export interface KieuNha {
   id: string;
@@ -174,30 +174,15 @@ const hinh = (k: KieuNha) => {
   v.fill();
   return e;
 };
-export function moKieuNha(noi: { dang(): string; chon(id: string): void; dong(): void }): HTMLElement {
-  const day = h('div', { class: 'day' });
-  const ve = () =>
-    day.replaceChildren(
-      ...dsKieu().map((k) => {
-        const o = h(
-          'button',
-          { type: 'button', class: 'o', 'aria-pressed': String(noi.dang() === k.id) },
-          h('span', { class: 'o-hinh' }, k.id === NHA_MOI ? hinhMoi() : hinh(k)),
-          h('span', { class: 'o-ten' }, k.ten),
-        );
-        o.addEventListener('click', () => {
-          amThanh.phat('no');
-          noi.chon(k.id);
-          ve();
-        });
-        return o;
-      }),
-    );
-  ve();
-  return h(
-    'section',
-    { class: 'khay3', role: 'dialog', 'aria-label': 'Kiểu nhà' },
-    h('header', {}, h('span', { class: 'ten-tay' }, 'Kiểu nhà'), nut('xong', 'Xong', noi.dong, 'chinh')),
-    h('div', { class: 'khay3-than', style: 'min-height:0' }, day),
-  );
+/** Các ô kiểu nhà cho khay trang trí. */
+export function oKieuNha(noi: { dang(): string; chon(id: string): void }, ve: () => void): HTMLElement[] {
+  return dsKieu().map((k) => {
+    const o = h('button', { type: 'button', class: 'o', 'aria-pressed': String(noi.dang() === k.id) }, h('span', { class: 'o-hinh' }, k.id === NHA_MOI ? hinhMoi() : hinh(k)), h('span', { class: 'o-ten' }, k.ten));
+    o.addEventListener('click', () => {
+      amThanh.phat('no');
+      noi.chon(k.id);
+      ve();
+    });
+    return o;
+  });
 }

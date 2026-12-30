@@ -178,6 +178,7 @@ export function chiaO(m: T.Mesh, co: number): T.Mesh[] {
     q.boundingSphere = b.getBoundingSphere(new T.Sphere());
     const x = new T.Mesh(q, m.material);
     x.name = m.name;
+    if (m.userData.trang) x.userData.trang = m.userData.trang;
     x.position.copy(m.position);
     x.quaternion.copy(m.quaternion);
     x.scale.copy(m.scale);
@@ -215,6 +216,7 @@ export function chiaCum(m: T.InstancedMesh, co: number): T.InstancedMesh[] {
       }
     });
     q.name = m.name;
+    if (m.userData.trang) q.userData.trang = m.userData.trang;
     q.position.copy(m.position);
     q.quaternion.copy(m.quaternion);
     q.scale.copy(m.scale);

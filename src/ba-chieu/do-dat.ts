@@ -12,6 +12,7 @@ import { dongHo, vienMem } from './chat-lieu';
 import type { Quang } from './quang';
 import { nan3 } from './do-kieu';
 import { ganPhan } from './do-song';
+import { xepGoi } from './goi-them';
 import { danAnh, hatKhung, khoaKhung } from './khung-tranh';
 import { DANG_GLB, nhuomDang, TEP_KIEU, TEP_THAY, thayChat } from './kieu-do';
 
@@ -259,10 +260,12 @@ export class DoNha {
   }
   private sanCo = new Map<number, { g: T.Group; kh: string }>();
   private khoa(m: Mon3) {
-    return `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${m.hoa && !m.kieu ? JSON.stringify(m.hoa) : ''}${canDang(m) && coDang() ? 'x' : ''}${khoaKhung(m)}${m.id === 'goc-anh' && xuongGocAnh.dung ? 'g' : ''}`;
+    return `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${m.hoa && !m.kieu ? JSON.stringify(m.hoa) : ''}${canDang(m) && coDang() ? 'x' : ''}${khoaKhung(m)}${m.goi ? `g${m.goi}${m.mauGoi ?? ''}` : ''}${m.id === 'goc-anh' && xuongGocAnh.dung ? 'g' : ''}`;
   }
   private nanMon(m: Mon3) {
-    return m.id === 'lo-hoa' && m.hoa?.length && !m.kieu ? loCam(m.mau, m.hoa) : dungMon(m.id, m.mau, hatKhung(m), m.kieu, m.chat);
+    const g = m.id === 'lo-hoa' && m.hoa?.length && !m.kieu ? loCam(m.mau, m.hoa) : dungMon(m.id, m.mau, hatKhung(m), m.kieu, m.chat);
+    if (m.goi) xepGoi(g, m);
+    return g;
   }
   /** Như `dungMot` nhưng chia ba mẩu: nặn, gọn đỉnh, bóng. */
   async dungDan(i: number, lam: <R>(f: () => R) => Promise<R>) {

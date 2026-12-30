@@ -210,6 +210,10 @@ export class NhaMoi {
       }
     }
   }
+  /** Đổi màu ánh đèn vườn. */
+  mauDen(mau: string) {
+    for (const m of this.hat) m.color.set(mau);
+  }
   /** Chỗ các đèn cọc và đèn tường, để đặt quầng sáng. */
   den(): [number, number, number][] {
     return [...(this.cho.den_coc ?? []).map(([x, z]): [number, number, number] => [x, z, 0.56]), [-2.97, 2.95, 4.64], [2.97, 2.95, 4.64]];

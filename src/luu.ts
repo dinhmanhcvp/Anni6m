@@ -95,6 +95,8 @@ export interface Mon3 {
   /** Dáng của món, 0 hoặc trống là dáng đầu. */ kieu?: number;
   /** Chất liệu của món. */ chat?: number;
   /** Hoa hái ngoài vườn đang cắm trong lọ. */ hoa?: HoaCat[];
+  /** Gối tựa xếp thêm trên sofa, giường, và màu gối. */ goi?: number;
+  mauGoi?: string;
   /** Mẫu tranh đã chọn cho khung, 0 đến 3. */ tranh?: number;
   /** Mã ảnh người chơi lồng vào khung, ảnh nằm trong kho riêng. */ anh?: string;
 }
@@ -109,6 +111,8 @@ export interface Nha3 {
   /** Đã xét chỗ kê góc chụp ảnh. */ gocAnh?: 1;
   mon: Mon3[];
   vo: Record<string, { tuong: string; san: string }>;
+  /** Trang trí từng phần: mã phòng hoặc 'ngoai' → mã khe → mã lựa chọn, danh mục ở du-lieu/trang-tri.ts. Chỉ ghi khe khác mặc định. */
+  trang?: Record<string, Record<string, string>>;
   /** Mã các cửa sổ đang khép rèm. */ rem?: string[];
   /** Số trên biển nhà cạnh cửa, trống thì là hoa. */ bien?: string;
 }
@@ -272,6 +276,21 @@ export const docBien = (s: string) =>
     .toUpperCase()
     .replace(/[^0-9A-Z/-]/g, '')
     .slice(0, 6);
+/** Mã trang trí: chỉ nhận chữ thường, số, gạch nối. Mã chưa có trong danh mục thì giữ lại, lúc vẽ coi như mặc định. */
+const MA_TRANG = /^[a-z0-9]{1,16}(-[a-z0-9]{1,16}){0,4}$/;
+function docTrang3(v: unknown): Nha3['trang'] {
+  if (!laObj(v)) return undefined;
+  const ma = (s: unknown): s is string => typeof s === 'string' && MA_TRANG.test(s),
+    r: NonNullable<Nha3['trang']> = {};
+  for (const [noi, o] of Object.entries(v).slice(0, 20)) {
+    if (!ma(noi) || !laObj(o)) continue;
+    const d = Object.entries(o)
+      .filter((q): q is [string, string] => ma(q[0]) && ma(q[1]))
+      .slice(0, 40);
+    if (d.length) r[noi] = Object.fromEntries(d);
+  }
+  return Object.keys(r).length ? r : undefined;
+}
 function docNha3(v: unknown): Nha3 {
   const g = nha3MacDinh();
   if (!laObj(v) || !Array.isArray(v.mon)) return g;
@@ -292,6 +311,8 @@ function docNha3(v: unknown): Nha3 {
         ...(m.tang ? { tang: 1 as const } : {}),
         ...(m.kieu ? { kieu: Math.round(so(m.kieu, 0, 9, 0)) } : {}),
         ...(m.chat ? { chat: Math.round(so(m.chat, 0, 9, 0)) } : {}),
+        ...(m.goi ? { goi: Math.round(so(m.goi, 0, 3, 0)) } : {}),
+        ...(typeof m.mauGoi === 'string' ? { mauGoi: hex(m.mauGoi, '#fdf1e0') } : {}),
         ...(Array.isArray(m.hoa) && m.hoa.length ? { hoa: docHoa(m.hoa, 3) } : {}),
         ...(typeof m.tranh === 'number' ? { tranh: Math.round(so(m.tranh, 0, 3, 0)) } : {}),
         ...(laAnhMay(m.anh) ? { anh: m.anh } : {}),
@@ -312,6 +333,8 @@ function docNha3(v: unknown): Nha3 {
   if (typeof v.kieu === 'string' && /^[a-z]{2,6}$/.test(v.kieu)) r.kieu = v.kieu;
   const rem = (Array.isArray(v.rem) ? v.rem : []).filter((x): x is string => typeof x === 'string' && /^[a-z]{2,8}-[a-z]{2,5}\d?$/.test(x)).slice(0, 20);
   if (rem.length) r.rem = [...new Set(rem)];
+  const trang = docTrang3(v.trang);
+  if (trang) r.trang = trang;
   if (typeof v.bien === 'string') {
     const b = docBien(v.bien);
     if (b) r.bien = b;
@@ -332,7 +355,7 @@ function docNha3(v: unknown): Nha3 {
       return m.i === d.i && m.id === d.id && m.mau === d.mau && Math.abs(m.x - d.x) + Math.abs(m.y - d.y) + Math.abs(m.z - d.z) + Math.abs(m.a - d.a) < 0.001;
     })
   )
-    return { ...g, vo: r.vo };
+    return { ...g, vo: r.vo, ...(r.trang ? { trang: r.trang } : {}) };
   for (const m of r.mon)
     if (m.x < -3.4) {
       m.x = Math.max(-3.19, Math.min(3.19, ((m.x + 5.74) * 6.4) / 4.4));

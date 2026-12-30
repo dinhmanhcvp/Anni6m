@@ -1,7 +1,28 @@
 // Bày đồ trong nhà 3D: chạm để chọn, kéo để dời, khay đồ ở dưới, hoàn tác từng bước.
 import * as T from 'three';
 import type { Mon3, TienTrinh } from '../luu';
-import { chat3, do3, moiPhong, theoKieu, timDo3, nhomDo3, san3, tuong3, type LoaiDo3 } from '../du-lieu/nha-3d';
+import { chat3, moiPhong, nha3MacDinh, phongTai, theoKieu, timDo3, type LoaiDo3 } from '../du-lieu/nha-3d';
+import {
+  apBo,
+  boPhoi,
+  coGoi,
+  dangChon,
+  datChon,
+  goiMau,
+  GOI_NHIEU,
+  monCua,
+  nhomDoNho,
+  nhomNoiThat,
+  phanNgoai,
+  phanPhong,
+  phongTT,
+  theCua,
+  type BoPhoi,
+  type Khe,
+  type LuaChon,
+  type Nhin,
+  type Phan,
+} from '../du-lieu/trang-tri';
 import { amThanh } from '../am-thanh';
 import { cacTab, h, hangMau, nut } from '../giao-dien/chung';
 import { CAO, type Tuong } from './nha';
@@ -20,24 +41,54 @@ export interface NoiBay {
   dong(): void;
   bao(s: string): void;
   chup(l: LoaiDo3, mau: string, kieu?: number, chat?: number): HTMLCanvasElement;
+  /** Đứng ngoài sân: chỉ có thẻ mặt ngoài và vườn. */ ngoai?: boolean;
+  /** Mã các rèm của một phòng. */ remCua?(phong: string): string[];
+  chamRem?(tia: T.Ray): number;
+  /** Chạm ngoài sân trúng phần nào. */ chamNgoai?(tia: T.Raycaster): string | null;
+  /** Các ô chọn kiểu nhà. */ kieuNha?(xong: () => void): HTMLElement[];
+  /** Nhà đang dùng có đổi được phần này không. */ coPhan?(id: string): boolean;
+  dangTai?(tep: string): boolean;
 }
+type The = 'phong' | 'noi-that' | 'do-nho' | 'ngoai' | 'bo';
+const tenThe: [The, string][] = [
+  ['phong', 'Phòng'],
+  ['noi-that', 'Nội thất'],
+  ['do-nho', 'Đồ nhỏ'],
+  ['ngoai', 'Mặt ngoài'],
+  ['bo', 'Bộ phối'],
+];
+/** Máy quay nhìn vào đâu: góc ngẩng, xa gần, độ cao và độ lùi của điểm nhìn. */
+const NHIN: Record<Nhin, [number, number, number, number]> = {
+  mon: [0.92, 1, 0, 1.5],
+  tuong: [0.4, 0.98, -0.35, 0.4],
+  san: [1.08, 0.98, 0, 1.7],
+  tran: [0.3, 1, 0.35, 0.3],
+  nha: [0.2, 1.75, -0.6, 0],
+  'san-vuon': [0.5, 1.1, -0.4, 1],
+};
 export class BayDo {
+  /** Phần nhà đang chỉnh, để máy quay nhìn vào đó. */ nhin: Nhin = 'mon';
+  private the: The;
+  private phan: Record<The, string> = { phong: 'tuong', 'noi-that': 'co', 'do-nho': 'co', ngoai: 'tuong-ngoai', bo: 'phong' };
+  private cuon = new Map<string, number>();
+  private ten = h('span', { class: 'ten-tay' }, 'Bày đồ');
   chon: number | null = null;
   readonly goc: HTMLElement;
   private lichSu: string[] = [];
   private keo: { i: number; con: { i: number; x: number; z: number; y: number }[]; m0: Mon3; lech: T.Vector2; da: boolean; truoc: string } | null = null;
   private than = h('div', { class: 'khay3-than' });
   private nutLui: HTMLButtonElement;
-  private tab: string = 'ngoi';
-  private tabMon: 'kieu' | 'mau' | 'chat' = 'kieu';
+  private tabMon: 'kieu' | 'mau' | 'chat' | 'goi' = 'kieu';
   readonly vien = new T.BoxHelper(new T.Object3D(), '#a4594f');
   constructor(private noi: NoiBay) {
+    this.the = noi.ngoai ? 'ngoai' : 'phong';
+    if (noi.ngoai) this.phan.ngoai = 'kieu-nha';
     this.nutLui = nut('lui', 'Hoàn tác', () => this.lui());
     this.nutLui.disabled = true;
     this.goc = h(
       'section',
       { class: 'khay3 bay', 'aria-label': 'Bày đồ' },
-      h('header', {}, h('span', { class: 'ten-tay' }, 'Bày đồ'), this.nutLui, nut('xong', 'Xong', noi.dong, 'chinh')),
+      h('header', {}, this.ten, this.nutLui, nut('xong', 'Xong', noi.dong, 'chinh')),
       this.than,
     );
     (this.vien.material as T.LineBasicMaterial).depthTest = false;
@@ -84,9 +135,21 @@ export class BayDo {
       this.vien.setFromObject(g);
     }
   }
+  get ngoai() {
+    return !!this.noi.ngoai;
+  }
+  /** Góc máy quay cho phần đang chỉnh. */
+  gocNhin() {
+    return NHIN[this.nhin];
+  }
   chonMon(i: number | null) {
     if (this.chon === i) return;
     this.chon = i;
+    const m = i === null ? null : this.noi.doNha.tim(i);
+    if (m) {
+      this.the = theCua(m.id);
+      this.nhin = 'mon';
+    }
     this.veVien();
     this.ve();
   }
@@ -236,6 +299,51 @@ export class BayDo {
   dangKeo() {
     return !!this.keo;
   }
+  /** Chạm vào chỗ không có món nào: tường, ốp, sàn, rèm, khung cửa thì mở đúng thẻ của phần đó. */
+  cham(tia: T.Raycaster) {
+    const p = this.noi.ngoai ? (this.noi.chamNgoai?.(tia) ?? null) : this.phanTai(tia.ray);
+    if (!p) return this.chonMon(null);
+    if (this.noi.coPhan && this.noi.ngoai && !this.noi.coPhan(p)) return;
+    amThanh.phat('cham');
+    this.moPhan(this.noi.ngoai ? 'ngoai' : 'phong', p);
+  }
+  private phanTai(tia: T.Ray): string | null {
+    const ph = this.noi.phong(),
+      o = moiPhong.find((q) => q.id === ph),
+      v = new T.Vector3();
+    let r: string | null = null,
+      gan = 1e9;
+    const xet = (d: number, p: string) => {
+      if (d >= 0 && d < gan) {
+        gan = d;
+        r = p;
+      }
+    };
+    if (o && tia.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -this.noi.san), v) && v.x > o.x0 && v.x < o.x1 && v.z > o.z0 && v.z < o.z1) xet(v.distanceTo(tia.origin), 'san');
+    for (const t of this.noi.tuong) {
+      if (t.phong !== ph || !t.nhom.visible) continue;
+      const c = t.nhom.position,
+        n = new T.Vector3(-t.ra[0], 0, -t.ra[2]);
+      if (tia.direction.dot(n) > -0.02 || !tia.intersectPlane(new T.Plane().setFromNormalAndCoplanarPoint(n, c), v)) continue;
+      const u = (v.x - c.x) * n.z - (v.z - c.z) * n.x,
+        y = v.y - c.y;
+      if (Math.abs(u) > t.nua || y < 0 || y > CAO) continue;
+      const trongLo = (le: number) => t.lo.some((l) => Math.abs(u - l.x) < l.w / 2 + le && y > l.y - (l.y > 0.1 ? le : 0) && y < l.y + l.h + le);
+      if (trongLo(-0.03)) continue;
+      xet(v.distanceTo(tia.origin), trongLo(0.12) || y > CAO - 0.14 ? 'khung' : y < 0.82 ? 'op' : 'tuong');
+    }
+    const d = this.noi.chamRem?.(tia) ?? -1;
+    if (d >= 0) xet(d - 0.2, 'rem');
+    return r;
+  }
+  moPhan(the: The, phan: string) {
+    this.the = the;
+    this.phan[the] = phan;
+    this.chon = null;
+    this.veVien();
+    this.nhin = (the === 'phong' ? phanPhong : the === 'ngoai' && this.noi.ngoai ? phanNgoai : []).find((p) => p.id === phan)?.nhin ?? (this.noi.ngoai ? 'nha' : 'mon');
+    this.ve();
+  }
 
   private them(l: LoaiDo3, mau: string, kieu = 0, chat = 0) {
     this.sua(() => {
@@ -348,10 +456,11 @@ export class BayDo {
   /** Ba thẻ của món đang chọn: Kiểu, Màu, Chất liệu; chỉ hiện thẻ món đó có. */
   private chinh(m: Mon3, l: LoaiDo3): HTMLElement {
     const goc = timDo3.get(m.id)!,
-      co: ['kieu' | 'mau' | 'chat', string][] = [];
+      co: ['kieu' | 'mau' | 'chat' | 'goi', string][] = [];
     if (goc.kieu) co.push(['kieu', 'Kiểu']);
     if (l.mau.length) co.push(['mau', 'Màu']);
     if (l.chat) co.push(['chat', 'Chất liệu']);
+    if (coGoi(m.id)) co.push(['goi', 'Gối']);
     if (!co.length) return h('span', {});
     const t = co.some((c) => c[0] === this.tabMon) ? this.tabMon : co[0][0];
     let than: HTMLElement;
@@ -388,6 +497,38 @@ export class BayDo {
           m.mau = c;
         }),
       );
+    else if (t === 'goi')
+      than = h(
+        'div',
+        { class: 'tt-goi' },
+        h(
+          'div',
+          { class: 'tt-so', role: 'group', 'aria-label': 'Số gối thêm' },
+          ...Array.from({ length: GOI_NHIEU + 1 }, (_, i) =>
+            h(
+              'button',
+              {
+                type: 'button',
+                'aria-pressed': String((m.goi ?? 0) === i),
+                onclick: () => {
+                  amThanh.phat('vai');
+                  this.sua(() => {
+                    if (i) m.goi = i;
+                    else delete m.goi;
+                  });
+                },
+              },
+              i ? `Thêm ${i}` : 'Không thêm',
+            ),
+          ),
+        ),
+        hangMau(goiMau, m.mauGoi ?? goiMau[0], (c) =>
+          this.sua(() => {
+            m.mauGoi = c;
+            m.goi ??= 1;
+          }),
+        ),
+      );
     else
       than = h(
         'div',
@@ -421,14 +562,16 @@ export class BayDo {
   ve() {
     const m = this.chon === null ? null : this.noi.doNha.tim(this.chon),
       l = m && this.noi.doNha.loai(m);
+    this.ten.textContent = m && l ? l.ten : this.noi.ngoai ? 'Mặt ngoài, vườn' : 'Bày đồ';
+    this.goc.classList.toggle('co-mon', !!(m && l));
     if (m && l) {
       const N = Math.PI / 4;
       this.than.replaceChildren(
-        h('div', { class: 'khay3-ten' }, l.ten, h('button', { type: 'button', class: 'nut-dai phu', onclick: () => this.chonMon(null) }, 'Bỏ chọn')),
         this.chinh(m, l),
         h(
           'div',
           { class: 'hang-nut' },
+          nut('truocTrang', 'Bỏ chọn', () => this.chonMon(null)),
           ...(l.be === 'tuong'
             ? []
             : [
@@ -463,50 +606,223 @@ export class BayDo {
       );
       return;
     }
-    const day = h('div', { class: 'day' });
-    const vo = (this.noi.tt().nha3.vo[this.noi.phong()] ??= { tuong: 'la', san: 'go' });
-    if (this.tab === 'tuong-nha' || this.tab === 'san-nha') {
-      const k = this.tab === 'tuong-nha' ? 'tuong' : 'san';
-      day.append(
-        ...(k === 'tuong' ? tuong3 : san3).map(([id, ten]) => {
-          const o = h(
-            'button',
-            { type: 'button', class: 'o', 'aria-pressed': String(vo?.[k] === id) },
-            h('span', { class: `o-hinh vo-${id}` }),
-            h('span', { class: 'o-ten' }, ten),
-          );
-          o.addEventListener('click', () => {
-            amThanh.phat('vai');
-            this.sua(() => {
-              this.noi.tt().nha3.vo[this.noi.phong()][k] = id;
-            });
-          });
-          return o;
-        }),
+    const [chip, than] = this.veThe();
+    this.than.replaceChildren(
+      ...(this.noi.ngoai
+        ? []
+        : [
+            cacTab(tenThe, this.the, (t) => {
+              this.the = t;
+              this.nhin = 'mon';
+              this.ve();
+              if (t === 'ngoai') this.noi.bao('Chọn ở đây, bước ra sân là thấy');
+            }),
+          ]),
+      chip,
+      than,
+    );
+    for (const e of this.than.querySelectorAll<HTMLElement>('.tab, .tt-hang')) {
+      const k = e.classList.contains('tab') ? (e.classList.contains('tt-phan') ? 'p' + this.the : 't') : 'h' + this.the + this.phan[this.the];
+      e.scrollLeft = this.cuon.get(k) ?? 0;
+      e.addEventListener('scroll', () => this.cuon.set(k, e.scrollLeft), { passive: true });
+    }
+  }
+  private chip(ds: [string, string][], chon: (id: string) => void) {
+    const r = cacTab(ds, this.phan[this.the], chon);
+    r.classList.add('tt-phan');
+    return r;
+  }
+  private trongPhongNay = (m: Mon3) => (phongTai(m.x, m.z, m.tang)?.id ?? (m.tang ? 'ngu' : 'khach')) === this.noi.phong() && (m.tang ?? 0) === this.noi.tang;
+  /** Hàng chip và hàng ô chọn của thẻ đang mở. */
+  private veThe(): [HTMLElement, HTMLElement] {
+    const n = this.noi.tt().nha3,
+      t = this.the;
+    if (t === 'phong' || t === 'ngoai') {
+      const noi = t === 'phong' ? this.noi.phong() : 'ngoai',
+        ds = (t === 'phong' ? phanPhong.filter((p) => p.id !== 'rem' || this.noi.remCua?.(noi).length) : phanNgoai).filter((p) => !this.noi.coPhan || this.noi.coPhan(p.id)),
+        co: [string, string][] = ds.map((p) => [p.id, p.ten]);
+      if (t === 'ngoai' && this.noi.kieuNha) co.unshift(['kieu-nha', 'Kiểu nhà']);
+      if (!co.some(([k]) => k === this.phan[t])) this.phan[t] = co[0]?.[0] ?? '';
+      const p = ds.find((q) => q.id === this.phan[t]);
+      return [
+        this.chip(co, (k) => this.moPhan(t, k)),
+        p
+          ? this.hangKhe(p, noi)
+          : h('div', { class: 'tt-hang' }, h('div', { class: 'tt-nhom' }, h('span', { class: 'tt-nhan' }, 'Cả căn nhà'), h('div', { class: 'tt-o' }, ...(this.noi.kieuNha?.(() => this.ve()) ?? [])))),
+      ];
+    }
+    if (t === 'bo') {
+      const ca = this.phan.bo === 'nha',
+        dich = ca ? phongTT.map((p) => p.id) : [this.noi.phong()];
+      return [
+        this.chip(
+          [
+            ['phong', 'Phòng này'],
+            ['nha', 'Cả nhà'],
+          ],
+          (k) => {
+            this.phan.bo = k;
+            this.ve();
+          },
+        ),
+        h(
+          'div',
+          { class: 'tt-hang' },
+          h(
+            'div',
+            { class: 'tt-nhom' },
+            h('span', { class: 'tt-nhan' }, 'Chọn một bộ rồi chỉnh thêm từng phần'),
+            h(
+              'div',
+              { class: 'tt-o' },
+              ...boPhoi.map((b) => {
+                const dang = dich.every((p) => Object.entries(b.khe).every(([k, v]) => dangChon(n, p, k) === v));
+                return this.oBo(b.ten, b.dai, dang, () => this.sua(() => dich.forEach((p) => apBo(n, p, b, this.monO(p)))));
+              }),
+              this.oBo('Như ban đầu', ['#f7cfae', '#fbeeda', '#d99e6c', '#fff8ec'], dich.every((p) => !n.trang?.[p]) && dich.every((p) => this.voGoc(p)), () =>
+                this.sua(() => {
+                  const g = nha3MacDinh().vo;
+                  for (const p of dich) {
+                    if (g[p]) n.vo[p] = { ...g[p] };
+                    if (n.trang) delete n.trang[p];
+                  }
+                  if (n.trang && !Object.keys(n.trang).length) delete n.trang;
+                }),
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
+    const nhom = t === 'noi-that' ? nhomNoiThat : nhomDoNho,
+      sofa = n.mon.filter((q) => coGoi(q.id) && this.trongPhongNay(q)),
+      ds: [string, string][] = [['co', 'Đang có'], ...nhom.map((g): [string, string] => [g.id, g.ten])];
+    if (t === 'do-nho' && sofa.length) ds.splice(1, 0, ['goi', 'Gối tựa']);
+    const chip = this.chip(ds, (k) => {
+      if (k === 'goi') {
+        this.tabMon = 'goi';
+        this.chonMon(sofa[0].i);
+        return;
+      }
+      this.phan[t] = k;
+      this.ve();
+    });
+    const o = h('div', { class: 'tt-o' }),
+      g = nhom.find((q) => q.id === this.phan[t]);
+    if (g)
+      o.append(
+        ...monCua(g).map((d) =>
+          this.oMon(
+            d.ten,
+            () => this.noi.chup(d, d.mau[0] ?? '#ffffff'),
+            () => this.them(d, d.mau[0] ?? '#ffffff'),
+            d.kieu ? `${d.kieu.length + 1} kiểu` : '',
+          ),
+        ),
       );
-    } else
-      day.append(
-        ...do3
-          .filter((d) => d.nhom === this.tab)
-          .map((d) => {
-            const o = h(
-              'button',
-              { type: 'button', class: 'o' },
-              h('span', { class: 'o-hinh' }),
-              h('span', { class: 'o-ten' }, d.ten),
-              ...(d.kieu ? [h('span', { class: 'so-kieu' }, `${d.kieu.length + 1} kiểu`)] : []),
+    else
+      o.append(
+        ...n.mon
+          .filter((q) => this.trongPhongNay(q) && this.noi.doNha.loai(q) && theCua(q.id) === t)
+          .map((q) => {
+            const k = this.noi.doNha.loai(q)!;
+            return this.oMon(
+              k.ten,
+              () => this.noi.chup(k, q.mau, q.kieu ?? 0, q.chat ?? 0),
+              () => {
+                amThanh.phat('cham');
+                this.chonMon(q.i);
+              },
             );
-            requestAnimationFrame(() => o.firstElementChild!.append(this.noi.chup(d, d.mau[0] ?? '#ffffff')));
-            o.addEventListener('click', () => this.them(d, d.mau[0] ?? '#ffffff'));
-            return o;
           }),
       );
-    this.than.replaceChildren(
-      cacTab([...nhomDo3, ['tuong-nha', 'Tường'], ['san-nha', 'Sàn']] as [string, string][], this.tab, (t) => {
-        this.tab = t;
-        this.ve();
+    if (!o.childElementCount) o.append(h('p', { class: 'loi-nho' }, 'Phòng này chưa có món nào ở thẻ này.'));
+    return [chip, h('div', { class: 'tt-hang' }, h('div', { class: 'tt-nhom' }, h('span', { class: 'tt-nhan' }, g ? 'Chạm để thêm vào phòng' : 'Chạm một món để đổi kiểu, màu, chất liệu'), o))];
+  }
+  private voGoc(p: string) {
+    const a = nha3MacDinh().vo[p],
+      b = this.noi.tt().nha3.vo[p];
+    return !a || (a.tuong === b?.tuong && a.san === b?.san);
+  }
+  private monO(p: string) {
+    return this.noi.tt().nha3.mon.filter((m) => (phongTai(m.x, m.z, m.tang)?.id ?? (m.tang ? 'ngu' : 'khach')) === p);
+  }
+  private oMon(ten: string, hinh: () => HTMLCanvasElement, f: () => void, goc = '') {
+    const o = h('button', { type: 'button', class: 'o' }, h('span', { class: 'o-hinh' }), h('span', { class: 'o-ten' }, ten), ...(goc ? [h('span', { class: 'so-kieu' }, goc)] : []));
+    requestAnimationFrame(() => o.firstElementChild!.append(hinh()));
+    o.addEventListener('click', f);
+    return o;
+  }
+  private oBo(ten: string, dai: BoPhoi['dai'], dang: boolean, f: () => void) {
+    const o = h(
+      'button',
+      { type: 'button', class: 'o tt-bo', 'aria-pressed': String(dang) },
+      h('span', { class: 'o-hinh' }, ...dai.map((m) => h('i', { style: `background:${m}` }))),
+      h('span', { class: 'o-ten' }, ten),
+    );
+    o.addEventListener('click', () => {
+      amThanh.phat('no');
+      f();
+    });
+    return o;
+  }
+  /** Các khe của một phần xếp thành từng cụm trong một hàng cuộn ngang. */
+  private hangKhe(p: Phan, noi: string) {
+    const n = this.noi.tt().nha3,
+      co = p.khe.filter((k) => !k.khi || k.khi.la.includes(dangChon(n, noi, k.khi.khe)));
+    return h('div', { class: 'tt-hang' }, ...co.map((k) => h('div', { class: 'tt-nhom' }, h('span', { class: 'tt-nhan' }, k.ten, this.tenDang(k, noi)), k.loai === 'mau' ? this.oMauKhe(k, noi) : this.oKhe(k, noi))));
+  }
+  private dang(k: Khe, noi: string) {
+    if (k.id !== 'rem-dong') return dangChon(this.noi.tt().nha3, noi, k.id);
+    const r = this.noi.remCua?.(noi) ?? [],
+      kh = this.noi.tt().nha3.rem ?? [];
+    return r.length && r.every((m) => kh.includes(m)) ? 'khep' : 'ven';
+  }
+  private tenDang(k: Khe, noi: string) {
+    const c = k.loai === 'mau' ? k.chon.find((q) => q.id === this.dang(k, noi)) : null;
+    return c ? h('b', {}, c.ten) : null;
+  }
+  private dat(k: Khe, noi: string, c: LuaChon) {
+    if (this.dang(k, noi) === c.id) return;
+    amThanh.phat(k.id === 'rem-dong' ? 'keo-rem' : 'vai');
+    this.sua(() => {
+      const n = this.noi.tt().nha3;
+      if (k.id === 'rem-dong') {
+        const r = this.noi.remCua?.(noi) ?? [],
+          ds = (n.rem ?? []).filter((m) => !r.includes(m));
+        if (c.id === 'khep') ds.push(...r);
+        if (ds.length) n.rem = ds;
+        else delete n.rem;
+      } else datChon(n, noi, k.id, c.id);
+    });
+  }
+  private oKhe(k: Khe, noi: string) {
+    const d = this.dang(k, noi);
+    return h(
+      'div',
+      { class: 'tt-o', role: 'group', 'aria-label': k.ten },
+      ...k.chon.map((c) => {
+        const o = h(
+          'button',
+          { type: 'button', class: 'o' + (c.glb && this.noi.dangTai?.(c.glb) ? ' cho' : ''), 'aria-pressed': String(d === c.id) },
+          h('span', { class: `o-hinh vo-${c.id}`, style: c.nen ? `background:${c.nen}` : c.mau ? `background:radial-gradient(circle at 50% 45%,#fffaf0 0 8%,${c.mau} 38%,#f8ecdd 72%)` : undefined }),
+          h('span', { class: 'o-ten' }, c.ten),
+        );
+        o.addEventListener('click', () => this.dat(k, noi, c));
+        return o;
       }),
-      day,
+    );
+  }
+  private oMauKhe(k: Khe, noi: string) {
+    const d = this.dang(k, noi);
+    return h(
+      'div',
+      { class: 'tt-mau', role: 'group', 'aria-label': k.ten },
+      ...k.chon.map((c) => {
+        const b = h('button', { type: 'button', class: 'mau' + (c.nen ? ' tron' : ''), style: `--m:${c.nen ?? c.mau}`, 'aria-label': c.ten, 'aria-pressed': String(d === c.id) });
+        b.addEventListener('click', () => this.dat(k, noi, c));
+        return b;
+      }),
     );
   }
 }

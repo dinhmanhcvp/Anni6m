@@ -60,7 +60,7 @@ const hinhCo = (l: Lo, them: number, trong = 0): T.Shape => {
 
 /** Góc tường và dưới phào trần tối dần, cho phòng có chiều sâu. */
 let vlGoc: T.MeshBasicMaterial | null = null;
-function bongTuong(L: number): T.Mesh {
+export function bongTuong(L: number, thap = false): T.Mesh {
   const p: number[] = [],
     c: number[] = [],
     ix: number[] = [],
@@ -82,7 +82,7 @@ function bongTuong(L: number): T.Mesh {
     [0.28, 0.055],
     [0.75, 0],
   ];
-  for (const s of [-1, 1]) dai(M.map(([k, a]) => [s * (L - k), 0.8, s * (L - k), CAO - 0.1, a]));
+  for (const s of [-1, 1]) dai(M.map(([k, a]) => [s * (L - k), thap ? 0.1 : 0.8, s * (L - k), CAO - 0.1, a]));
   dai(
     [
       [0, 0.2],
@@ -91,6 +91,7 @@ function bongTuong(L: number): T.Mesh {
       [0.5, 0],
     ].map(([k, a]) => [-L, CAO - 0.1 - k, L, CAO - 0.1 - k, a]),
   );
+  if (!thap)
   dai(
     [
       [0, 0.15],
@@ -255,14 +256,15 @@ export function dungNha(moi = false) {
       }
       doan.push([a, L]);
     }
+    const op = new Khoi(); // riêng một lưới để đổi được kiểu ốp (trang-tri.ts)
     for (const [a, b] of doan) {
       const w = b - a,
         c = (a + b) / 2;
       if (w < 0.06) continue;
-      k.hop(w, HO, 0.02, { at: [c, HO / 2, 0.01], mau: KEM, bo: 0.004 });
-      k.hop(w, 0.13, 0.045, { at: [c, 0.065, 0.022], mau: KEM, bo: 0.014, toi: 0.12 });
-      k.hop(w, 0.05, 0.055, { at: [c, HO, 0.027], mau: '#fffaf0', bo: 0.02, seg: 3 });
-      k.hop(w, 0.025, 0.035, { at: [c, HO - 0.05, 0.017], mau: KEM, bo: 0.01 });
+      op.hop(w, HO, 0.02, { at: [c, HO / 2, 0.01], mau: KEM, bo: 0.004 });
+      op.hop(w, 0.13, 0.045, { at: [c, 0.065, 0.022], mau: KEM, bo: 0.014, toi: 0.12 });
+      op.hop(w, 0.05, 0.055, { at: [c, HO, 0.027], mau: '#fffaf0', bo: 0.02, seg: 3 });
+      op.hop(w, 0.025, 0.035, { at: [c, HO - 0.05, 0.017], mau: KEM, bo: 0.01 });
       const n = Math.max(1, Math.round(w / 0.62)),
         o = w / n;
       for (let i = 0; i < n; i++) {
@@ -275,8 +277,8 @@ export function dungNha(moi = false) {
           [-W / 2, 0, 0.022, 0.5],
           [W / 2, 0, 0.022, 0.5],
         ] as const)
-          k.hop(ww, hh, 0.02, { at: [x + X, 0.45 + Y, 0.024], mau: '#fffaf0', bo: 0.008 });
-        k.hop(W - 0.02, 0.46, 0.004, { at: [x, 0.45, 0.021], mau: '#f3dfc6', bo: 0.001 });
+          op.hop(ww, hh, 0.02, { at: [x + X, 0.45 + Y, 0.024], mau: '#fffaf0', bo: 0.008 });
+        op.hop(W - 0.02, 0.46, 0.004, { at: [x, 0.45, 0.021], mau: '#f3dfc6', bo: 0.001 });
       }
     }
     k.hop(dai, 0.07, 0.07, { at: [0, CAO - 0.035, 0.034], mau: '#fffaf0', bo: 0.025, seg: 3 });
@@ -315,6 +317,11 @@ export function dungNha(moi = false) {
     if (!moi && kieu === 'thong') gocDa(k, (ten === 'tay' ? -1 : 1) * (L + DAY), ten);
     const n = k.ra();
     n.add(bongTuong(L));
+    {
+      const o = op.ra();
+      o.name = 'op';
+      n.add(o);
+    }
     n.position.set(...at);
     n.rotation.y = xoay;
     n.name = 'tuong-' + ten;

@@ -24,11 +24,21 @@ const nua = Math.PI / 2,
 const rong = (l: LoRem) => l.w / 2 + 0.34,
   dinhRem = (l: LoRem) => l.y + l.h + 0.17;
 
-let vlVai: T.Material | null = null;
-function vaiRem(): T.Material {
-  if (vlVai) return vlVai;
-  const m = vienMem(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.95 }), 0.35, '#fff0dc'),
-    cu = m.onBeforeCompile;
+const khoVai = new Map<string, T.Material>();
+const vaiRem = () => vaiMau('#ffffff', 'lanh');
+/** Vải rèm theo màu và chất: lanh (gốc), nhung có viền sáng đậm hơn, voan nhìn xuyên nhẹ. Lanh và nhung chung một cách tô. */
+export function vaiMau(mau: string, chat: string): T.Material {
+  const khoa = mau + chat;
+  let m = khoVai.get(khoa) as T.MeshStandardMaterial | undefined;
+  if (m) return m;
+  const nhung = chat === 'nhung',
+    voan = chat === 'voan';
+  m = vienMem(
+    new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: nhung ? 0.72 : 0.95, color: mau, ...(voan ? { transparent: true, opacity: 0.66, depthWrite: false, forceSinglePass: true } : {}) }),
+    nhung ? 1.05 : 0.35,
+    nhung ? '#ffe6da' : '#fff0dc',
+  ) as T.MeshStandardMaterial;
+  const cu = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     cu.call(m, s, r);
     s.uniforms.uNangQua = nangQua;
@@ -40,7 +50,8 @@ function vaiRem(): T.Material {
       .replace('#include <opaque_fragment>', 'outgoingLight += vec3(1., .74, .44) * vSoi * uNangQua;\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'rem-cua';
-  return (vlVai = m);
+  khoVai.set(khoa, m);
+  return m;
 }
 /** Thanh gỗ và móc vàng, đứng yên nên nằm chung với tường. */
 export function thanhRem(k: Khoi, l: LoRem) {
@@ -112,6 +123,10 @@ export class RemCua {
     tuong.updateWorldMatrix(true, false);
     tuong.localToWorld(this.cho.set(l.x, 0, 0.55));
     this.ra.transformDirection(tuong.matrixWorld);
+  }
+  /** Đổi vải, giữ nguyên nếp và hoa viền. */
+  doiVai(m: T.Material) {
+    if (this.vai) this.vai.material = m;
   }
   /** Điểm trên tấm vải bên s, u từ mép tường vào giữa cửa, v từ gấu lên thanh. */
   private f(s: number, u: number, v: number, k: number): V3 {
