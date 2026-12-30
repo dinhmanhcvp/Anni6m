@@ -43,6 +43,7 @@ import { coGlb, gopGlb, napGlb, saoGlb } from './kho-glb';
 import { NguoiMoi } from './nguoi-glb';
 import { CacRem, type RemCua } from './rem-cua';
 import { DoSong } from './do-song';
+import { BienNha, moBienNha } from './bien-nha';
 import { khiCoAnh, moKhungTranh, quenThieu } from './khung-tranh';
 import { QuangDen } from './quang';
 import { dan, gocGon, LoXo } from './chuyen-dong';
@@ -333,6 +334,11 @@ async function batDau() {
     }
   };
 
+  /** Mặt ngoài của tường trước tại một điểm, dò bằng tia từ sân vào. */
+  const matTuong = (o: T.Object3D, x: number, y: number, z: number) => {
+    o.updateMatrixWorld(true);
+    return new T.Raycaster(new T.Vector3(x, y, z + 0.9), new T.Vector3(0, 0, -1), 0, 1.6).intersectObject(o, true)[0]?.point.z ?? z;
+  };
   // ---------- Dựng cảnh ----------
   const MOI = laNhaMoi(tt.nha3.kieu),
     nhaMoi = MOI ? new NhaMoi() : null;
@@ -347,6 +353,8 @@ async function batDau() {
     denSan = nhaMoi ? [[1.35, 3.5, 2.5] as [number, number, number], ...nhaMoi.den()] : DEN_VUON;
   canh.add(nha.goc, nha.tren, vuon);
   const cacRem = new CacRem(nha.cacRem, () => tt.nha3.rem);
+  const bienNha = new BienNha(nhaMoi ? [3.17, 1.72, matTuong(nhaMoi.nha, 3.17, 1.72, RZ + DAY)] : [CUA.x - 1.16, 1.42, RZ + DAY + 0.002]);
+  canh.add(bienNha.nhom);
   const canhXa = dungCanhXa(uTroi);
   canh.add(canhXa);
   const namTren = nha.tuongTren.find((u) => u.phong === 'thay' && u.ra[2] > 0.5)!.nhom,
@@ -934,7 +942,7 @@ async function batDau() {
         void moPhoi();
         return;
       }
-      if (!sk && (chamMeo() || chamMon())) return;
+      if (!sk && (chamMeo() || chamMon() || chamBien())) return;
       matSan.constant = -vt.y;
       if (tia.ray.intersectPlane(matSan, cham) && cham.distanceTo(vt) < 26) {
         dungDay();
@@ -2027,7 +2035,46 @@ async function batDau() {
     nutDang = '';
     ghi();
   };
+  const doiBien = () => {
+    dungDay();
+    dich = null;
+    loTrinh = [];
+    amThanh.phat('nhac-len');
+    lopPhu.replaceChildren(
+      moTam(
+        moBienNha({
+          so: tt.nha3.bien ?? '',
+          doi: (b) => {
+            if (b) tt.nha3.bien = b;
+            else delete tt.nha3.bien;
+            ghi();
+          },
+          dong: dongPhu,
+        }),
+        false,
+        dongPhu,
+      ),
+    );
+  };
+  const ganBien = (xa: number) => bienNha.nhom.visible && Math.hypot(bienNha.nhom.position.x - vt.x, bienNha.nhom.position.z - vt.z) < xa;
+  const chamBien = () => {
+    if (!ganBien(3.4) || tia.ray.distanceSqToPoint(bienNha.nhom.position) > 0.045) return false;
+    doiBien();
+    return true;
+  };
+  /** Chỗ trống trong phòng gần một vật trên tường nhất: lùi dần từ tường ra, để không đi vòng ra sau nhà. */
+  const choTruoc = (x: number, z: number, nx: number, nz: number): [number, number] => {
+    const p = ph0();
+    for (let d = 0.45; d < 2.1; d += 0.2)
+      for (const s of [0, 0.35, -0.35, 0.75, -0.75, 1.15, -1.15]) {
+        const X = x + nx * d + nz * s,
+          Z = z + nz * d - nx * s;
+        if (phongTai(X, Z, tang)?.id === p && !chan[Math.floor((Z - Z0) / O) * NX + Math.floor((X - X0) / O)]) return [X, Z];
+      }
+    return [vt.x, vt.z];
+  };
   const viecRem = () => {
+    if (ganBien(1.15)) return [{ hinh: 'nha', ten: 'Biển số nhà', viec: doiBien }];
     if (noc || ngoiO || !phongTai(vt.x, vt.z, tang)) return [];
     const r = cacRem.gan(vt.x, vt.z, tang, ph0());
     return r ? [{ hinh: 'rem', ten: r.dich ? 'Vén rèm' : 'Khép rèm', viec: () => keoRem(r) }] : [];
@@ -2052,7 +2099,7 @@ async function batDau() {
       if (Math.hypot(re.r.cho.x - vt.x, re.r.cho.z - vt.z) < 2.1) keoRem(re.r);
       else {
         dungDay();
-        dich = timDuong(re.r.cho.x, re.r.cho.z);
+        dich = timDuong(...choTruoc(re.r.cho.x - re.r.ra.x * 0.55, re.r.cho.z - re.r.ra.z * 0.55, re.r.ra.x, re.r.ra.z));
         ket = 0;
         if (dich) henNgoi = () => keoRem(re.r);
         else keoRem(re.r);
@@ -2064,7 +2111,7 @@ async function batDau() {
       v.viec();
       return true;
     }
-    dich = timDuong(m.x, m.z);
+    dich = doNha.loai(m)?.be === 'tuong' ? timDuong(...choTruoc(m.x, m.z, Math.sin(m.a), Math.cos(m.a))) : timDuong(m.x, m.z);
     ket = 0;
     henMon = m.i;
     return true;
@@ -2798,7 +2845,7 @@ async function batDau() {
           henLeo = null;
           if (Math.hypot(dich === null ? vt.x - (tang ? xDau : xChan) : 0, vt.z - zT) < 0.6) f();
         } else if (hn) hn();
-        else if (m && Math.hypot(m.x - vt.x, m.z - vt.z) < 2.2) viecMon(m)?.viec();
+        else if (m && Math.hypot(m.x - vt.x, m.z - vt.z) < 2.4) viecMon(m)?.viec();
       } else {
         w.set(dx / (d || 1), dz / (d || 1));
         ml = 1;
@@ -3039,6 +3086,8 @@ async function batDau() {
         thay.cap(dt);
       }
       doSong.cap(dt, hatNhac);
+      bienNha.nhom.visible = !o && !noc;
+      bienNha.cap(tt.nha3.bien);
       cacRem.cap(dt, ph0(), (1 - uTroi.sao.value) * (buoi() === 'mua' ? 0.45 : 1));
       meo.cap(dt, { x: vt.x, z: vt.z, tang, trongNha: !!o && !leo, hien: !!o, nem: nemMeo(meo.tang) });
       for (const u of nha.tuong)

@@ -33,7 +33,7 @@ const DEN: Record<string, { p: [number, number, number]; mau: string; luc: numbe
   'den-cay': { p: [0.29, 1.33, 0.21], mau: '#ffc880', luc: 5, xa: 6 },
   'den-nam': { p: [0, 0.2, 0.1], mau: '#ffc27a', luc: 2.4, xa: 4 },
   'lo-suoi': { p: [0, 0.45, 0.5], mau: '#ff9d55', luc: 2.7, xa: 4.6 },
-  'banh-kem': { p: [0, 0.72, 0.12], mau: '#ffbe6b', luc: 1.5, xa: 2.8 },
+  'banh-kem': { p: [0, 0.72, 0.12], mau: '#ffc98a', luc: 0.8, xa: 2.6 },
   'day-den': { p: [0, -0.2, 0.5], mau: '#ffd79a', luc: 1.6, xa: 3.6 },
 };
 /** Đèn theo dáng: đèn mây và đèn tua rua có bóng ở giữa. */

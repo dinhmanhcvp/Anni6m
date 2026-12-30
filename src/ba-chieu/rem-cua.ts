@@ -94,6 +94,7 @@ export class RemCua {
   /** 0 là vén, 1 là khép. */ k = 0;
   dich = 0;
   /** Chỗ đứng trước cửa sổ. */ readonly cho = new T.Vector3();
+  /** Hướng từ cửa sổ vào phòng. */ readonly ra = new T.Vector3(0, 0, 1);
   private vai!: T.Mesh;
   private hoa!: T.Mesh;
   private neo: Neo[] = [];
@@ -110,6 +111,7 @@ export class RemCua {
     this.nhom.name = 'rem-cua';
     tuong.updateWorldMatrix(true, false);
     tuong.localToWorld(this.cho.set(l.x, 0, 0.55));
+    this.ra.transformDirection(tuong.matrixWorld);
   }
   /** Điểm trên tấm vải bên s, u từ mép tường vào giữa cửa, v từ gấu lên thanh. */
   private f(s: number, u: number, v: number, k: number): V3 {
@@ -132,7 +134,7 @@ export class RemCua {
     return [
       l.x + s * (W + 0.02 - u * w) + dua * s,
       Y0 + v * H,
-      0.115 + song * bien + 0.012 * Math.sin(u * 9 + v * 5) * (1 - q * 0.4) + (s > 0 ? 0.012 * q * u : 0) + 0.042 * q + Math.abs(dua) * 0.4,
+      0.115 + song * bien + 0.012 * Math.sin(u * 9 + v * 5) * (1 - q * 0.4) + (s > 0 ? 0.012 * q * u : 0) + (0.042 + 0.046 * em(kep((l.y + 0.3 - Y0 - v * H) / 0.28))) * q + Math.abs(dua) * 0.4,
     ];
   }
   /** Dựng vải và treo lên tường; gọi sau khi tường đã gom xong lưới. */
@@ -157,7 +159,7 @@ export class RemCua {
             dx = Math.abs(c[0] - l.x),
             y = c[1] - l.y,
             cao = l.vom ? l.h - l.w / 2 + Math.sqrt(Math.max(0, (l.w / 2) ** 2 - Math.min(dx, l.w / 2) ** 2)) : l.h,
-            mem = (e: number) => em(kep(e / 0.14 + 0.5));
+            mem = (e: number) => em(kep(e / 0.3 + 0.5));
           soi[p] = mem(l.w / 2 - dx) * mem(y) * mem(cao - y) * (0.7 + 0.3 * q);
           if (i < NV && j < NU) {
             const d = p + NU + 1;
