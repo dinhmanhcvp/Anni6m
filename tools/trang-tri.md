@@ -96,7 +96,7 @@ Số thứ tự dáng được ghi vào bản lưu, nên chỉ thêm vào cuối
 m('dao', 'Đào nhạt', '#f3cdb0'),
 ```
 
-Rào kiểu khác bằng hình: một nan (hoặc một cụm nan) rộng 0,235 m, cao 0,88 m, gốc ở giữa chân, bề dài theo trục X, dưới 120 tam giác vì cả vườn có chừng 260 nan. Vật liệu tên chứa `mau` là chỗ nhuộm.
+Rào kiểu khác bằng hình: một nan (hoặc một cụm nan) rộng 0,235 m, cao 0,88 m, gốc ở giữa chân, bề dài theo trục X, dưới 120 tam giác vì cả vườn có chừng 260 nan. Để màu ở đỉnh gần trắng: cả nan được nhuộm theo `mau`, cột và cổng cũng theo màu đó.
 
 ```ts
 { id: 'rao-tron', ten: 'Nan tròn', mau: '#fffaf2', glb: 'vuon/rao-tron' },

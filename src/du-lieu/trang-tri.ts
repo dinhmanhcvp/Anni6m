@@ -145,7 +145,7 @@ export const phanPhong: Phan[] = [
         ten: 'Màu ánh đèn',
         loai: 'den',
         macDinh: 'am',
-        chon: [m('am', 'Vàng ấm', '#ffc880'), m('trang', 'Trắng dịu', '#fff1dc'), m('hong', 'Hồng ấm', '#ffb4a6')],
+        chon: [m('am', 'Vàng ấm', '#ffc880'), m('trang', 'Trắng dịu', '#fff1dc'), m('hong', 'Hồng ấm', '#ffc2b0')],
       },
       {
         id: 'do-sang',
