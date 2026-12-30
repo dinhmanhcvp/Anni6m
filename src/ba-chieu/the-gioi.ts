@@ -43,6 +43,7 @@ import { coGlb, gopGlb, napGlb, saoGlb } from './kho-glb';
 import { NguoiMoi } from './nguoi-glb';
 import { CacRem, type RemCua } from './rem-cua';
 import { DoSong } from './do-song';
+import { khiCoAnh, moKhungTranh, quenThieu } from './khung-tranh';
 import { QuangDen } from './quang';
 import { dan, gocGon, LoXo } from './chuyen-dong';
 import { manNen, nangNguoi } from './sac-nguoi';
@@ -1783,6 +1784,7 @@ async function batDau() {
     tt = t;
     ghi();
     nguoi.thay(tt.mac3);
+    quenThieu();
     xepLai();
     veVo();
     veKieu();
@@ -1929,6 +1931,7 @@ async function batDau() {
           nutDang = '';
         },
       };
+    if (m.id === 'khung-anh') return { hinh: 'anh', ten: 'Đổi tranh', viec: () => moTranh(m) };
     if (m.id === 'banh-kem')
       return {
         hinh: m.tat ? 'dem' : 'gio',
@@ -1977,6 +1980,36 @@ async function batDau() {
         },
       };
     return null;
+  };
+  const moTranh = (m: Mon3) => {
+    dich = null;
+    loTrinh = [];
+    xoayToi = Math.atan2(m.x - vt.x, m.z - vt.z);
+    amThanh.phat('nhac-len');
+    lopPhu.replaceChildren(
+      moTam(
+        moKhungTranh({
+          mon: m,
+          hinh: (i) =>
+            mayChup.chup(
+              `tranh${i}${m.mau}`,
+              () => {
+                const g = dungMon('khung-anh', m.mau, -1 - i);
+                return { vat: g, hop: new T.Box3().setFromObject(g), xong: () => {} };
+              },
+              -0.2,
+            ),
+          doi: () => {
+            doNha.capNhat();
+            ghi();
+          },
+          bao,
+          dong: dongPhu,
+        }),
+        false,
+        dongPhu,
+      ),
+    );
   };
   const gocMon = (o: T.Object3D | null) => {
     while (o && o.userData.i === undefined) o = o.parent;
@@ -2046,7 +2079,7 @@ async function batDau() {
     for (const m of tt.nha3.mon) {
       const l = doNha.loai(m);
       if (!l || (m.tang ?? 0) !== tang || doNha.nhom.get(m.i)?.userData.phong !== p || m.id === 'day-den') continue;
-      const d = Math.hypot(m.x - vt.x, m.z - vt.z) - Math.max(l.w, l.d) * 0.4 - (m.id === 'cuon-so' ? 0.35 : m.id === 'banh-kem' ? 0.4 : m.id === 'lo-hoa' && tt.gio.length ? 0.45 : 0);
+      const d = Math.hypot(m.x - vt.x, m.z - vt.z) - Math.max(l.w, l.d) * 0.4 - (m.id === 'cuon-so' ? 0.35 : m.id === 'banh-kem' ? 0.4 : m.id === 'khung-anh' ? -0.25 : m.id === 'lo-hoa' && tt.gio.length ? 0.45 : 0);
       if (d < 0.62 && d < g && viecMon(m)) {
         g = d;
         r = m;
@@ -2480,6 +2513,8 @@ async function batDau() {
     });
   };
   let ranh = 0;
+  khiCoAnh.rai = raiAnh;
+  khiCoAnh.dung = () => doNha.capNhat();
   raiThay = () => {
     raiAnh(thay.nhom);
     raiAnh(nguoi.goc);

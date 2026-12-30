@@ -61,3 +61,4 @@
 .rem-cuoi { background: radial-gradient(120% 80% at 50% 40%, #6d3f4b, #33202a); pointer-events: auto; display: grid; place-items: center; transition-duration: .6s; }
 .rem-cuoi span { color: #fbe6df; font: 500 1.35rem/1.4 var(--tay, inherit); letter-spacing: .02em; }
 .o-san-khau .chip-kn { display: none; }
+.hang-tranh { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; } .hang-tranh .o-hinh svg { width: 34px; height: 34px; fill: none; stroke: #c97b78; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .hang-tranh .o-hinh canvas:not(.day-kin) { width: 100%; height: 100%; object-fit: contain; }

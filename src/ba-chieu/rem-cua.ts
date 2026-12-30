@@ -228,7 +228,7 @@ export class RemCua {
     h.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
     h.setAttribute('color', new T.Float32BufferAttribute(C, 3));
     h.setIndex(I);
-    this.hoa = new T.Mesh(h, chatLieu('mo'));
+    this.hoa = new T.Mesh(h, chatLieu('la'));
     this.hoa.receiveShadow = true;
     const W = rong(l),
       y1 = dinhRem(l),

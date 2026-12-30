@@ -12,6 +12,7 @@ import { dongHo, vienMem } from './chat-lieu';
 import type { Quang } from './quang';
 import { nan3 } from './do-kieu';
 import { ganPhan } from './do-song';
+import { danAnh, hatKhung, khoaKhung } from './khung-tranh';
 import { DANG_GLB, nhuomDang, TEP_KIEU, TEP_THAY, thayChat } from './kieu-do';
 
 export interface Vat {
@@ -251,13 +252,14 @@ export class DoNha {
       const l = this.loai(m);
       if (!l) continue;
       con.add(m.i);
-      const kh = `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${m.hoa && !m.kieu ? JSON.stringify(m.hoa) : ''}${canDang(m) && coDang() ? 'x' : ''}`;
+      const kh = `${m.id}${m.mau}#${m.kieu ?? 0}#${m.chat ?? 0}${m.hoa && !m.kieu ? JSON.stringify(m.hoa) : ''}${canDang(m) && coDang() ? 'x' : ''}${khoaKhung(m)}`;
       let g = this.nhom.get(m.i);
       if (!g || this.hinh.get(m.i) !== kh) {
         if (g) this.bo(g);
-        g = m.id === 'lo-hoa' && m.hoa?.length && !m.kieu ? loCam(m.mau, m.hoa) : dungMon(m.id, m.mau, m.i, m.kieu, m.chat);
+        g = m.id === 'lo-hoa' && m.hoa?.length && !m.kieu ? loCam(m.mau, m.hoa) : dungMon(m.id, m.mau, hatKhung(m), m.kieu, m.chat);
         if (!g.userData.chung) gonMon(g);
         gomBong(g, 0.022);
+        danAnh(g, m);
         g.userData.i = m.i;
         if (m.id === 'lo-suoi') g.add(lua());
         if (l.be === 'san' || l.be === 'nho') {
