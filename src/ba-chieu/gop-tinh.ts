@@ -159,6 +159,7 @@ export class GopTinh {
   private ds: Lo[] = [];
   private i = 0;
   private dangLam = false;
+  private tatTruoc = false;
   constructor(
     private nen: ViecNen,
     private ham: (g: T.Object3D) => void,
@@ -398,7 +399,10 @@ export class GopTinh {
   }
   /** Gọi mỗi khung sau khi đã định món nào hiện. `tat`: đang bày đồ hay ngắm gần, vẽ lưới gốc. */
   cap(dem: number, x: number, y: number, z: number, tat: boolean) {
-    if (dem % 12 === 0) {
+    // vừa bày xong: soát lại mọi lô ngay, đừng để cách bày cũ hiện lại một thoáng
+    const vuaXong = this.tatTruoc && !tat;
+    this.tatTruoc = tat;
+    if (dem % 12 === 0 || vuaXong) {
       for (const l of this.ds) l.con = false;
       this.ke(this.them);
       for (const l of this.ds) if (!l.con && l.goc.length) {
@@ -406,8 +410,8 @@ export class GopTinh {
           this.bo(l);
         }
     }
-    // mỗi khung soát hai lô
-    for (let k = 0; k < 2 && this.ds.length; k++) {
+    // mỗi khung soát ba lô
+    for (let k = 0, n = vuaXong ? this.ds.length : Math.min(3, this.ds.length); k < n; k++) {
       const l = this.ds[(this.i = (this.i + 1) % this.ds.length)];
       if (!l.goc.length) continue;
       const b = this.bam(l);
