@@ -34,6 +34,8 @@ export class PhongTam {
   /** Hai cột đỡ dưới đất. */
   readonly vatDuoi: Vat[];
   private vatTren: Vat[];
+  /** Ánh đèn sau gương, tạm. */
+  readonly den: { p: T.Vector3; mau: string; luc: number; xa: number; deu?: boolean }[] = [{ p: new T.Vector3(-2.2, SAN2 + 1.9, -3.9), mau: '#ffd9a4', luc: 3.6, xa: 5 }];
   private p = moiPhong.find((q) => q.id === 'tam')!;
   constructor(nha: NhaMoi) {
     const { x0, x1, z0, z1 } = this.p,

@@ -40,13 +40,13 @@ export class ThuAnhAm {
       const k = new Khoi(),
         L = u.nua * 2;
       k.hop(L, 0.024, 0.22, { at: [0, 2.665, 0.11], mau: '#fffaf0', bo: 0.008 });
-      k.hop(L, 0.085, 0.024, { at: [0, 2.69, 0.215], mau: '#fffaf0', bo: 0.009 });
-      for (const [z, w, m] of [
-        [0.095, 0.02, '#ffe9c4'],
-        [0.125, 0.045, '#fcd7a2'],
-        [0.172, 0.055, '#f3c08a'],
+      k.hop(L, 0.052, 0.024, { at: [0, 2.676, 0.215], mau: '#fffaf0', bo: 0.009 });
+      for (const [z, w, m, cao] of [
+        [0.09, 0.03, '#ffe9c4', 0.055],
+        [0.125, 0.045, '#fcd7a2', 0.028],
+        [0.172, 0.055, '#f3c08a', 0.008],
       ] as const)
-        k.hop(L, 0.05, w, { at: [0, 2.7, z], mau: m, vl: 'den', bo: 0.004 });
+        k.hop(L, 0.05, w, { at: [0, 2.665 + cao, z], mau: m, vl: 'den', bo: 0.004 });
       const g = k.ra();
       g.traverse((o) => {
         if (o instanceof T.Mesh && o.material instanceof T.MeshStandardMaterial) o.material = ban(o.material, { tren: 0.9 });

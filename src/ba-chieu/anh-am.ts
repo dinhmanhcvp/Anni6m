@@ -186,6 +186,9 @@ export class ChanDo {
   private b: T.InstancedBufferAttribute;
   private c: T.InstancedBufferAttribute;
   private n = 0;
+  /** Cộng dồn để biết có gì đổi không; không đổi thì khỏi gửi lại lên máy vẽ. */
+  private tong = 0;
+  private tongCu = -1;
   constructor(private toiDa = 220) {
     const q = new T.PlaneGeometry(1, 1);
     this.g.index = q.index;
@@ -227,10 +230,12 @@ void main(){ float m = min(h.x, h.y), r = mix(min(.09, m), m, e.y); vec2 q = abs
   }
   dau() {
     this.n = 0;
+    this.tong = 0;
   }
   private ghi(x: number, y: number, z: number, xoay: number, w: number, d: number, le: number, tron: number, r: number, g: number, b: number, k: number) {
     if (this.n >= this.toiDa) return;
     const i = this.n++;
+    this.tong = this.tong * 1.0000019 + (x * 3.1 + y * 7.3 + z * 11.7 + xoay * 5.9 + w * 17.3 + d * 13.1 + r + k * 2.3) * (1 + i * 0.37);
     this.a.setXYZW(i, x, y, z, xoay);
     this.b.setXYZW(i, w, d, le, tron);
     this.c.setXYZW(i, r, g, b, k);
@@ -243,6 +248,8 @@ void main(){ float m = min(h.x, h.y), r = mix(min(.09, m), m, e.y); vec2 q = abs
     this.ghi(x, y, z, xoay, w, d, dung ? -le : le, 0, 1, 0.61, 0.34, k * 0.86);
   }
   xong() {
+    if (this.tong === this.tongCu && this.n === this.g.instanceCount) return;
+    this.tongCu = this.tong;
     this.g.instanceCount = this.n;
     for (const t of [this.a, this.b, this.c]) {
       t.clearUpdateRanges();

@@ -3471,7 +3471,7 @@ async function batDau() {
               { p: new T.Vector3(-5.05, 7.6, 1.5), mau: '#ffc070', luc: 3 * Math.max(0, troi.den - 0.3), xa: 4 },
             ]
           : tang
-            ? [...(ph?.id === 'thay' ? thay.den() : []), ...doNha.den(1)].sort((a, b) => a.p.distanceToSquared(vt) - b.p.distanceToSquared(vt))
+            ? [...(ph?.id === 'thay' ? thay.den() : []), ...(tam7 && ph?.id === 'tam' ? tam7.den : []), ...doNha.den(1)].sort((a, b) => a.p.distanceToSquared(vt) - b.p.distanceToSquared(vt))
             : [
                 ...(o || Math.hypot(vt.x, vt.z) < 9 ? doNha.den() : []),
                 ...(ph?.id === 'bep' ? [{ p: new T.Vector3(-4.86, 1.95, 0.52), mau: '#ffd9a4', luc: 3.4, xa: 5 }] : []),
