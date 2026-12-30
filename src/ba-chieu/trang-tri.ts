@@ -492,6 +492,34 @@ export class TrangTri {
     return null;
   }
 
+  /** Vẽ sẵn vân tường, vân sàn và cách tô mới, mỗi mẩu một tấm tí hon giấu dưới đất, để lúc chọn không khựng. */
+  chuanBi(): (() => T.Object3D)[] {
+    const tam = (n: number, m: () => T.Material) => () => {
+      const g = new T.PlaneGeometry(0.01, 0.01);
+      g.setAttribute('color', new T.Float32BufferAttribute(new Array(4 * n).fill(1), n));
+      const o = new T.Mesh(g, m());
+      o.position.y = -40;
+      o.visible = false;
+      o.receiveShadow = true;
+      o.raycast = () => {};
+      return o;
+    };
+    return [
+      tam(3, () => chatLieu('giay:son#faf1e2')),
+      tam(3, () => chatLieu('giay:voi#faf1e2')),
+      tam(3, () => chatLieu('san:xuong-ca')),
+      tam(3, () => chatLieu('san:da')),
+      tam(3, () => chatLieu('den')),
+      tam(3, () => chatLieu('may')),
+      tam(4, () => this.chatHat('#ffc880')),
+      () => {
+        const o = tam(3, () => vaiMau('#ffffff', 'voan'))() as T.Mesh;
+        o.geometry.setAttribute('aSoi', new T.Float32BufferAttribute([0, 0, 0, 0], 1));
+        return o;
+      },
+    ];
+  }
+
   // ---------- Đèn, gọi mỗi khung: chỉ đọc số đã có ----------
   private pDen = '';
   private kSang = 1;

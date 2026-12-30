@@ -1876,6 +1876,17 @@ async function batDau() {
     else if (gan(1.98, -0.72) < 1.25) r.unshift({ hinh: 'son', ten: 'Trang điểm', viec: () => mo('guong') });
     return r.slice(0, 2);
   };
+  let daHamTrang = false;
+  const hamTrang = () => {
+    if (daHamTrang) return;
+    daHamTrang = true;
+    for (const f of trangTri.chuanBi())
+      void nen.viec(() => {
+        const o = f();
+        canh.add(o);
+        ham.xep(o);
+      });
+  };
   const noiBay = (id: string) => ({
     tt: () => tt,
     doNha,
@@ -1942,6 +1953,7 @@ async function batDau() {
     void napGocAnh().catch(() => {});
     goc.classList.add('mo-khay');
     xaBay = 9.2;
+    hamTrang();
     bay = new BayDo(noiBay(p.id));
     canh.add(bay.vien);
     lopMan.replaceChildren(bay.goc);
