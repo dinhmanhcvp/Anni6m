@@ -55,8 +55,8 @@ export const BO_NGU_KEM: BoPhong = {
     { id: 'cay-la', kieu: 4, mau: '#ffffff', x: -2.84, z: -2.22, a: 0, y: 0 },
     { id: 'den-nam', kieu: 3, x: -1.33, z: -2.26, a: 0, y: 0.54 },
     { id: 'den-tuong', x: -3.19, z: -1.62, a: N, y: 1.11 },
-    { id: 'rem-voan', mau: REM, x: -2.24, z: 2.4, a: Math.PI, y: 0 },
-    { id: 'rem-voan', mau: REM, x: -1.4, z: 2.36, a: Math.PI, y: 0 },
+    { id: 'rem-voan', mau: REM, x: -2.24, z: 2.4, a: Math.PI, y: 0, nhuong: [-2.52, 2.4] },
+    { id: 'rem-voan', mau: REM, x: -1.4, z: 2.36, a: Math.PI, y: 0, nhuong: [-2.5, 2.36] },
     { id: 'rem-voan', mau: REM, x: 1.4, z: 2.36, a: Math.PI, y: 0 },
     { id: 'rem-voan', mau: REM, x: 2.24, z: 2.4, a: Math.PI, y: 0 },
     // góc chụp ảnh: chỗ cũ nay là bàn trang điểm nên dời sang tường tây, gương vòm nhích lên cạnh cửa

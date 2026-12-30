@@ -421,7 +421,7 @@ export class DoNha {
           /* bóng chân đã có sẵn trong hình */
         } else if (l.be === 'san' || l.be === 'nho') {
           const san = l.be === 'san',
-            o = san ? tamBong(l.w * 0.94, l.d * 0.94, !!l.tron, 0.2, 0.62) : tamBong(l.w * 0.8, l.d * 0.8, l.w === l.d, 0.045, 0.5);
+            o = san ? tamBong(l.w * 0.94, l.d * 0.94, !!l.tron, 0.2, m.id === 'giuong' && m.kieu === 3 ? 0.12 : 0.62) : tamBong(l.w * 0.8, l.d * 0.8, l.w === l.d, 0.045, 0.5);
           o.rotation.x = -Math.PI / 2;
           o.position.y = san ? 0.026 : 0.004;
           g.add(o);

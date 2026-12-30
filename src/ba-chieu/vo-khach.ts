@@ -17,6 +17,7 @@ export interface CauVo {
   tep: string;
   phan: { nut: string; vao: Huong | 'san'; chon?: (v: T.Vector3) => boolean; dich?: T.Matrix4; ten?: string }[];
   bit: (l: Tuong['lo'][number]) => boolean;
+  /** Quầng dưới chân món tự sáng, không tối đi theo đèn phòng: độ đậm. */ vet?: number;
 }
 export const CAU_KHACH: CauVo = {
   phong: 'khach',
@@ -33,6 +34,8 @@ export const CAU_KHACH: CauVo = {
   ],
   bit: () => true,
 };
+/** Quầng dưới giường nhích lên khỏi mặt thảm và lớp bóng chân. */
+const LEN_THAM = new T.Matrix4().makeTranslation(0, 0.009, 0);
 export const CAU_NGU: CauVo = {
   phong: 'ngu',
   tep: 'nha/ngu_vo',
@@ -45,10 +48,11 @@ export const CAU_NGU: CauVo = {
     { nut: 'ngu_vom_cua', vao: 'tay', chon: (v) => v.x < -3 },
     { nut: 'ngu_vom_cua', vao: 'dong', chon: (v) => v.x > 3 },
     { nut: 'ngu_vom_cua', vao: 'bac', chon: (v) => Math.abs(v.x) < 3 },
-    { nut: 'vet_sang_ngu', vao: 'san', chon: (v) => v.x < 1.6, ten: 'giuong' },
+    { nut: 'vet_sang_ngu', vao: 'san', chon: (v) => v.x < 1.6, ten: 'giuong', dich: LEN_THAM },
     { nut: 'vet_sang_ngu', vao: 'san', chon: (v) => v.x > 1.6, ten: 'ban-trang-diem' },
   ],
   bit: (l) => l.x < 0 && l.y > 0.1,
+  vet: 0.9,
 };
 export class VoKhach {
   /** Đang bật và đã dựng xong. */ bat = false;
@@ -93,7 +97,8 @@ export class VoKhach {
     try {
       const tep = await napGlb(this.cau.tep);
       tep.updateMatrixWorld(true);
-      const ra: NonNullable<VoKhach['phan']> = [],
+      const vet = this.cau.vet ? new T.MeshBasicMaterial({ name: 'vet_sang', vertexColors: true, transparent: true, opacity: this.cau.vet, depthWrite: false }) : null,
+        ra: NonNullable<VoKhach['phan']> = [],
         gan = ({ nut, vao, chon, dich, ten: maPhan }: CauVo['phan'][number]) => {
           const cha = vao === 'san' ? this.nha.san[this.cau.phong] : this.tuong(vao).nhom;
           const o = new T.Group();
@@ -111,6 +116,7 @@ export class VoKhach {
             m.receiveShadow = !/den_hat|sang/.test(ten);
             if (/^vet_sang/.test(ten)) {
               m.renderOrder = 1;
+              if (vet) m.material = vet;
               m.raycast = () => {};
             }
             o.add(m);
