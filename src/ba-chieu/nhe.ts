@@ -280,6 +280,7 @@ export class GanXa {
       if (tamGiac(thap) > tamGiac(cao) * 0.75) continue;
       if (!cao.boundingSphere) cao.computeBoundingSphere();
       const s = cao.boundingSphere!.clone().applyMatrix4(m.matrixWorld);
+      m.userData.cao = cao;
       this.luoi.push({ m, cao, thap, x: s.center.x, z: s.center.z, r: Math.min(s.radius, 5) * 0.7, xa: false });
     }
   }

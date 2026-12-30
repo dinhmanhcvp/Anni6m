@@ -2850,6 +2850,8 @@ async function batDau() {
       (them) => {
         for (const g of doNha.nhom.values()) them(g, `do${g.userData.tang}${g.userData.phong}${g.userData.tuong ? g.userData.tuong.nhom.id : ''}`);
         for (const g of phongBo.nhom.children) them(g, 'phong-hoa');
+        for (const u of nha.tuong) them(u.nhom, 'tuong', true);
+        for (const u of nha.tuongTren) them(u.nhom, 'tuong-tren', true);
         for (const g of thay.nhom.children) them(g, g === thay.gia ? 'gia-vay' : 'phong-thay');
       },
       loc,

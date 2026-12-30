@@ -10,15 +10,15 @@ export const LOP_NGHI = 6;
 const BIT_BONG = 1 << LOP_BONG,
   BIT_VE = 1 | (1 << LOP_GUONG),
   BIT_NGHI = 1 << LOP_NGHI;
-/** Phần cử động trong một món: đĩa hát, kim, nốt nhạc, nến, lửa, cánh tủ. */
-const DONG = new Set(['dia-hat', 'can-kim', 'not-nhac', 'ngon-nen', 'lua', 'canh_trai', 'tu_ao_may_cua_trai', 'tu_ao_man_cua_trai', 'don', 'dai-anh']);
+/** Phần cử động trong một món: đĩa hát, kim, nốt nhạc, nến, lửa, cánh tủ, rèm. */
+const DONG = new Set(['dia-hat', 'can-kim', 'not-nhac', 'ngon-nen', 'lua', 'canh_trai', 'tu_ao_may_cua_trai', 'tu_ao_man_cua_trai', 'don', 'dai-anh', 'rem-cua']);
 const vlBong = new T.MeshBasicMaterial({ color: '#000000' }),
   vlBongXuong = new T.MeshBasicMaterial({ color: '#000000' }),
   sauXuong = new T.MeshDepthMaterial(),
   v = new T.Vector3(),
   n3 = new T.Matrix3();
 
-type Khoi = { p: Float32Array; n: Float32Array; u: Float32Array | null; c: Float32Array | null; i: Uint32Array };
+type Khoi = { p: Float32Array; n: Float32Array; u: Float32Array | null; c: Float32Array | null; i: Uint32Array; g?: T.Object3D };
 const mang = (a: T.BufferAttribute | T.InterleavedBufferAttribute, k: number) => {
   const r = new Float32Array(a.count * k);
   for (let i = 0; i < a.count; i++) for (let j = 0; j < k; j++) r[i * k + j] = a.getComponent(i, j);
@@ -67,7 +67,7 @@ function noi(ds: Khoi[], cc: number): T.BufferGeometry {
     if (c && k.c) c.set(k.c, a * cc);
     for (let i = 0; i < k.i.length; i++) ix[b + i] = k.i[i] + a;
     // mỗi món một khúc, để lọc món ngoài khung hình
-    kh.push(khucTu(p, ix, b, k.i.length));
+    kh.push({ ...khucTu(p, ix, b, k.i.length), g: k.g });
     a += k.p.length / 3;
     b += k.i.length;
   }
@@ -150,6 +150,8 @@ interface Lo {
   xa: boolean;
   bat: boolean;
   con: boolean;
+  /** Từng gốc tắt bật riêng (mảng tường). */
+  rieng: boolean;
 }
 export class GopTinh {
   readonly nhom = new T.Group();
@@ -161,16 +163,16 @@ export class GopTinh {
     private nen: ViecNen,
     private ham: (g: T.Object3D) => void,
     /** Kê mọi món đứng yên: gọi `them` cho từng gốc với tên lô của nó. */
-    private ke: (them: (g: T.Object3D, khoa: string) => void) => void,
+    private ke: (them: (g: T.Object3D, khoa: string, rieng?: boolean) => void) => void,
     private loc: LocNhin,
   ) {
     this.nhom.name = 'gop';
     this.nhom.matrixAutoUpdate = false;
   }
-  private them = (g: T.Object3D, k: string) => {
+  private them = (g: T.Object3D, k: string, rieng = false) => {
     let l = this.lo.get(k);
     if (!l) {
-      l = { goc: [], bam: 0, yen: 0, tt: 0, dot: 0, nghi: [], ve: [], bong: null, hop: new T.Box3(), xa: false, bat: false, con: true };
+      l = { goc: [], bam: 0, yen: 0, tt: 0, dot: 0, nghi: [], ve: [], bong: null, hop: new T.Box3(), xa: false, bat: false, con: true, rieng };
       this.lo.set(k, l);
       this.ds.push(l);
     }
@@ -189,7 +191,9 @@ export class GopTinh {
     const m = o as T.Mesh;
     if (m.isMesh) {
       const e = o.matrixWorld.elements;
-      h = Math.imul(h ^ m.geometry.id, 16777619);
+      // lưới gần xa của tường thay nhau theo chỗ đứng, không phải tường đổi; sơn lại thì bản màu đổi
+      h = Math.imul(h ^ (m.userData.cao ? 7 : m.geometry.id), 16777619);
+      h = Math.imul(h ^ (((m.userData.cao ?? m.geometry) as T.BufferGeometry).getAttribute('color') as T.BufferAttribute | undefined)?.version! | 0, 16777619);
       h = Math.imul(h ^ (Array.isArray(m.material) ? m.material[0].id : m.material.id), 16777619);
       for (let k = 0; k < 15; k++) h = Math.imul(h ^ Math.round(e[k] * 4096), 16777619);
     }
@@ -217,6 +221,7 @@ export class GopTinh {
     }
     if (l.bong) {
       this.nhom.remove(l.bong);
+      this.loc.boLuoi(l.bong);
       l.bong.geometry.dispose();
     }
     l.ve = [];
@@ -250,8 +255,9 @@ export class GopTinh {
       if (DONG.has(o.name)) return;
       const m = o as T.Mesh;
       if (m.isMesh && !(m as unknown as T.InstancedMesh).isInstancedMesh && !Array.isArray(m.material) && !(m as unknown as { isReflector?: boolean }).isReflector) {
-        const g = m.geometry as T.BufferGeometry,
+        const g = (m.userData.cao ?? m.geometry) as T.BufferGeometry,
           mk = m.layers.mask;
+        nha.set(m, goc);
         if (mk & BIT_BONG && (m.castShadow || m.userData.cs) && !m.material.alphaTest && !m.customDistanceMaterial) bong.push(m);
         if (mk & BIT_VE && !(m as T.SkinnedMesh).isSkinnedMesh && g.getAttribute('normal') && !Object.keys(g.morphAttributes).length) {
           const c = g.getAttribute('color'),
@@ -266,7 +272,9 @@ export class GopTinh {
       }
       for (const c of o.children) if (c.visible) di(c);
     };
-    for (const g of l.goc) di(g);
+    let goc: T.Object3D = l.goc[0];
+    const nha = new Map<T.Mesh, T.Object3D>();
+    for (const g of l.goc) di((goc = g));
     const con = () => l.dot === dot,
       ra: Lo['ve'] = [],
       nghi = new Map<T.Mesh, number>();
@@ -279,12 +287,14 @@ export class GopTinh {
         let cc = 3;
         for (const m of ds) {
           await nen.viec(() => {
-            const g = m.geometry as T.BufferGeometry;
+            const g = (m.userData.cao ?? m.geometry) as T.BufferGeometry,
+              rg = l.rieng ? nha.get(m) : undefined;
             cc = g.getAttribute('color')?.itemSize ?? 3;
             const k = chep(g, m.matrixWorld);
+            k.g = rg;
             a.push(k);
             const s = m.matrixWorld.getMaxScaleOnAxis();
-            if (soTG(g) > 300) {
+            if (!l.rieng && soTG(g) > 300) {
               const t = rut(g, 0.02 / s, true);
               if (soTG(t) < soTG(g) * 0.8) {
                 b.push(chep(t, m.matrixWorld));
@@ -310,9 +320,14 @@ export class GopTinh {
       }
       if (bong.length > 1) {
         const p: number[] = [],
-          ix: number[] = [];
+          ix: number[] = [],
+          kh: Khuc[] = [];
         for (const m of bong) {
-          await nen.viec(() => themBong(m, 0.045, p, ix));
+          await nen.viec(() => {
+            const a = ix.length;
+            themBong(m, l.rieng ? 0.01 : 0.045, p, ix);
+            kh.push({ a, n: ix.length - a, x: 0, y: 0, z: 0, r: 99, g: nha.get(m) });
+          });
           if (!con()) return;
           nghi.set(m, (nghi.get(m) ?? 0) | BIT_BONG);
         }
@@ -322,6 +337,7 @@ export class GopTinh {
             g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
             g.setIndex(p.length / 3 > 65535 ? new T.Uint32BufferAttribute(ix, 1) : new T.Uint16BufferAttribute(ix, 1));
             g.computeBoundingSphere();
+            if (l.rieng) chuanKhuc(g, kh);
             sBong = new T.Mesh(g, vlBong);
             sBong.name = 'bong-tho';
             sBong.castShadow = true;
@@ -349,10 +365,13 @@ export class GopTinh {
       for (const q of ra) {
         this.nhom.add(q.m);
         // đồ soi được trong gương thì giữ đủ, vì gương nhìn về hướng khác
-        if (!(q.m.layers.mask & (1 << LOP_GUONG))) this.loc.themLuoi(q.m);
+        if (!(q.m.layers.mask & (1 << LOP_GUONG))) this.loc.themLuoi(q.m, l.rieng);
         l.hop.union(q.cao.boundingBox!);
       }
-      if (sBong) this.nhom.add(sBong);
+      if (sBong) {
+        this.nhom.add(sBong);
+        if (l.rieng) this.loc.themLuoi(sBong, true);
+      }
       this.nhom.updateMatrixWorld(true);
       l.tt = 2;
     } finally {
@@ -379,7 +398,7 @@ export class GopTinh {
         l.bam = b;
         if (l.tt) this.bo(l);
         l.yen = 0;
-      } else if (l.tt === 0 && ++l.yen > 3 && !tat && !this.dangLam && !this.nen.con && dem > 60) {
+      } else if (l.tt === 0 && ++l.yen > 3 && !tat && !this.dangLam && this.nen.con < 6 && dem > 60 && (dem > 1500 || l.goc[0].visible)) {
         l.goc = [...l.goc];
         void this.gop(l).catch(() => {});
       }
@@ -392,7 +411,7 @@ export class GopTinh {
       }
       let hien = false,
         bong = false;
-      for (const g of l.goc) if (g.visible && g.parent?.visible) hien = true;
+      for (const g of l.goc) if (g.visible && g.parent?.visible && g.parent.parent?.visible !== false) hien = true;
       for (const q of l.nghi)
         if (q.bit & BIT_BONG) {
           bong = q.m.castShadow;
@@ -424,7 +443,7 @@ export class BongNguoi {
   constructor(
     private goc: T.Object3D,
     private nen: ViecNen,
-    private o = 0.02,
+    private o = 0.024,
   ) {}
   private ds: T.SkinnedMesh[] = [];
   private tim(o: T.Object3D) {
@@ -453,7 +472,7 @@ export class BongNguoi {
         this.bam = h;
         this.yen = 0;
         this.tra();
-      } else if (!this.luoi && !gan && !this.lam && ++this.yen > 5 && this.ds.length > 1 && !this.nen.con) void this.gom([...this.ds], h);
+      } else if (!this.luoi && !gan && !this.lam && ++this.yen > 5 && this.ds.length > 1 && this.nen.con < 6) void this.gom([...this.ds], h);
     }
   }
   private async gom(tat: T.SkinnedMesh[], h: number) {

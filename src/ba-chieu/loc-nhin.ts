@@ -28,6 +28,8 @@ export interface Khuc {
   y: number;
   z: number;
   r: number;
+  /** Khúc chỉ vẽ khi nhóm này đang hiện (mảng tường tắt bật theo hướng nhìn). */
+  g?: T.Object3D;
 }
 const RONG = 0.13; // nới khung hình mỗi bên (radian), để xoay nhanh không hở mép
 const cau = new T.Sphere(),
@@ -53,7 +55,7 @@ export function khucTu(p: ArrayLike<number>, ix: ArrayLike<number>, a: number, n
 
 export class LocNhin {
   private cay: Cay[] = [];
-  private luoi: { m: T.Mesh; dau: Dau }[] = [];
+  private luoi: { m: T.Mesh; dau: Dau; rieng: boolean }[] = [];
   private may = new T.PerspectiveCamera();
   private kh = new T.Frustum();
   private h = new T.Vector3();
@@ -80,9 +82,10 @@ export class LocNhin {
     m.frustumCulled = false;
     this.cay.push({ m, mt, mau: m.instanceColor ? (m.instanceColor.array as Float32Array).slice(0, n * 3) : null, cho, it, bam: 0, dau: dauMoi() });
   }
-  themLuoi(m: T.Mesh) {
+  /** `rieng`: từng khúc tắt bật riêng nên khung nào cũng phải soát. */
+  themLuoi(m: T.Mesh, rieng = false) {
     m.frustumCulled = false;
-    this.luoi.push({ m, dau: dauMoi() });
+    this.luoi.push({ m, dau: dauMoi(), rieng });
   }
   /** Vẽ bằng một máy khác (chụp ảnh, soi): lọc lại hết theo máy đó, khung sau tự lọc lại theo máy chính. */
   theoMay(may: T.PerspectiveCamera, x: number, z: number, trong: boolean) {
@@ -141,7 +144,7 @@ export class LocNhin {
     for (const q of this.luoi) {
       if (!q.m.visible) continue;
       const g = q.m.geometry as T.BufferGeometry;
-      if (this.doi(q.dau, khoa + g.id * 1e5)) this.locLuoi(g);
+      if (q.rieng || this.doi(q.dau, khoa + g.id * 1e5)) this.locLuoi(g, q.m.name === 'bong-tho');
       // lô ngoài khung hình thì khỏi vẽ; ai giữ lưới đó sẽ bật lại ở khung sau
       if (!g.drawRange.count && q.m.name !== 'dat') q.m.visible = false;
     }
@@ -195,14 +198,17 @@ export class LocNhin {
       m.instanceColor.needsUpdate = true;
     }
   }
-  private locLuoi(g: T.BufferGeometry) {
+  private hien(q: Khuc, bong: boolean) {
+    return (!q.g || q.g.visible) && (bong || this.thay(q.x, q.y, q.z, q.r));
+  }
+  private locLuoi(g: T.BufferGeometry, bong: boolean) {
     const ds = g.userData.khuc as Khuc[] | undefined;
     if (!ds) return;
     let b = 17,
       so = 0;
     for (let i = 0; i < ds.length; i++) {
       const q = ds[i];
-      if (!this.thay(q.x, q.y, q.z, q.r)) continue;
+      if (!this.hien(q, bong)) continue;
       b = Math.imul(b ^ i, 16777619);
       so += q.n;
     }
@@ -212,7 +218,7 @@ export class LocNhin {
       ra = g.index!.array as Uint16Array | Uint32Array;
     let k = 0;
     for (const q of ds) {
-      if (!this.thay(q.x, q.y, q.z, q.r)) continue;
+      if (!this.hien(q, bong)) continue;
       ra.set(day.subarray(q.a, q.a + q.n), k);
       k += q.n;
     }
