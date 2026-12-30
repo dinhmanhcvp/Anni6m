@@ -3,6 +3,7 @@
 import * as T from 'three';
 import type { Nha3 } from '../luu';
 import { dangChon, luaDang, phongTT, timKhe, type LuaChon } from '../du-lieu/trang-tri';
+import { phongTren } from '../du-lieu/nha-3d';
 import { chatLieu, nhuomChat, type Vl } from './chat-lieu';
 import { coGlb, gopGlb, napGlb, saoGlb } from './kho-glb';
 import { Khoi, tron } from './khoi';
@@ -404,7 +405,7 @@ export class TrangTri {
     }
   }
   private sanCua(p: string) {
-    return p === 'ngu' || p === 'thay' || p === 'doc' ? SAN2 : SAN;
+    return phongTren.some((q) => q.id === p) ? SAN2 : SAN;
   }
   private chatHat(mau: string) {
     let m = this.vlHat.get(mau);

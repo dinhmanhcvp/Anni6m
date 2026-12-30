@@ -103,7 +103,7 @@
 .tt-hang { display: flex; gap: 18px; padding: 0 16px 4px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .tt-hang::-webkit-scrollbar { display: none; }
 .tt-nhom { flex: none; display: grid; gap: 4px; align-content: start; }
-.tt-nhom + .tt-nhom { padding-left: 18px; border-left: 1.5px solid color-mix(in srgb, var(--vien) 100%, transparent); }
+.tt-nhom + .tt-nhom { padding-left: 18px; border-left: 1.5px solid var(--vien); }
 .tt-nhan { position: sticky; left: 0; justify-self: start; font-size: 12.5px; font-weight: 600; line-height: 16px; color: var(--muc-nhat); white-space: nowrap; }
 .tt-nhan b { margin-left: 6px; font-weight: 700; color: var(--hong-dam); }
 .tt-o { display: flex; gap: 8px; min-height: 92px; align-items: start; padding-top: 3px; }
@@ -114,7 +114,8 @@
 .tt-mau { display: grid; grid-auto-flow: column; grid-template-rows: 44px 44px; gap: 0 2px; }
 .mau.tron::before { background: var(--m); }
 .khay3.bay .tt-o .tt-bo { width: 104px; }
-.khay3.bay .tt-bo .o-hinh { width: 100px; display: grid; grid-template-columns: 1.5fr 1fr 1fr .8fr; place-items: stretch; }
+.khay3.bay .tt-bo .o-hinh { width: 100px; display: grid; grid-template-columns: 1.5fr 1fr 1fr .8fr; place-items: stretch; padding: 5px; }
+.tt-bo .o-hinh i:first-child { border-radius: 13px 0 0 13px; } .tt-bo .o-hinh i:last-child { border-radius: 0 13px 13px 0; }
 .tt-bo .o-hinh i { display: block; height: 100%; box-shadow: inset 0 10px 14px -10px rgba(255, 255, 255, .7); }
 .o.cho .o-hinh { animation: tt-cho 1.1s ease-in-out infinite alternate; }
 @keyframes tt-cho { from { opacity: .55; } to { opacity: 1; } }
@@ -135,3 +136,4 @@
   .khay3.bay .chinh-mon .o-hinh { height: 58px; }
   .tt-mau { grid-template-rows: 40px 40px; } .tt-mau .mau { height: 40px; }
 }
+@media (orientation: landscape) and (max-height: 500px) { .khay3.bay { max-height: none; overflow-y: auto; } }
