@@ -34,7 +34,7 @@ export function vaiMau(mau: string, chat: string): T.Material {
   const nhung = chat === 'nhung',
     voan = chat === 'voan';
   m = vienMem(
-    new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: nhung ? 0.72 : 0.95, color: mau, ...(voan ? { transparent: true, opacity: 0.62, depthWrite: false, forceSinglePass: true, emissive: mau, emissiveIntensity: 0.3 } : {}) }),
+    new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: nhung ? 0.72 : 0.95, color: mau, ...(voan ? { transparent: true, opacity: 0.74, depthWrite: false, forceSinglePass: true, emissive: mau, emissiveIntensity: 0.14 } : {}) }),
     nhung ? 1.05 : 0.35,
     nhung ? '#ffe6da' : '#fff0dc',
   ) as T.MeshStandardMaterial;

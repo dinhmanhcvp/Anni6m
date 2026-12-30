@@ -48,6 +48,7 @@ export interface NoiBay {
   /** Các ô chọn kiểu nhà. */ kieuNha?(xong: () => void): HTMLElement[];
   /** Nhà đang dùng có đổi được phần này không. */ coPhan?(id: string): boolean;
   dangTai?(tep: string): boolean;
+  /** Món ở phòng khác đổi theo bộ phối thì dựng lại dần, mỗi lượt một món. */ doiNot?(): void;
 }
 type The = 'phong' | 'noi-that' | 'do-nho' | 'ngoai' | 'bo';
 const tenThe: [The, string][] = [
@@ -59,9 +60,9 @@ const tenThe: [The, string][] = [
 ];
 /** Máy quay nhìn vào đâu: góc ngẩng, xa gần, độ cao và độ lùi của điểm nhìn. */
 const NHIN: Record<Nhin, [number, number, number, number]> = {
-  mon: [0.92, 1.1, 0, 1.2],
+  mon: [0.92, 1.14, 0, 1.5],
   tuong: [0.4, 0.98, -0.35, 0.4],
-  san: [1.08, 1.1, 0, 1.25],
+  san: [1.08, 1.12, 0, 1.5],
   tran: [0.3, 1, 0.35, 0.3],
   nha: [0.2, 1.95, -1.1, 0],
   'san-vuon': [0.5, 1.1, -0.4, 1],
@@ -115,7 +116,8 @@ export class BayDo {
     this.xong();
   }
   private xong() {
-    this.noi.doNha.capNhat();
+    this.noi.doNha.capNhat(this.noi.phong());
+    this.noi.doiNot?.();
     this.noi.veVo();
     this.noi.daDoi();
     this.veVien();

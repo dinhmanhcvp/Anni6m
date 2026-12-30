@@ -316,8 +316,9 @@ export class DoNha {
   tim(i: number) {
     return this.tt().nha3.mon.find((m) => m.i === i);
   }
-  /** Dựng lại những gì đã đổi so với lần trước. */
-  capNhat() {
+  /** Món ở phòng khác đã đổi màu mà chưa dựng lại, làm dần sau. */ readonly sau = new Set<number>();
+  /** Dựng lại những gì đã đổi so với lần trước. `chi`: chỉ dựng lại ngay món trong phòng đó (và món `mon`), món phòng khác ghi vào `sau`. */
+  capNhat(chi?: string, mon?: number) {
     const con = new Set<number>();
     this.vat = [];
     this.vatTren = [];
@@ -328,6 +329,7 @@ export class DoNha {
       const kh = this.khoa(m);
       let g = this.nhom.get(m.i);
       if (!g && this.tu && this.duoc !== m.i) this.hang.add(m.i);
+      else if (g && chi !== undefined && m.i !== mon && g.userData.phong !== chi && this.hinh.get(m.i) !== kh) this.sau.add(m.i);
       else if (!g || this.hinh.get(m.i) !== kh) {
         if (g) this.bo(g);
         const co = this.sanCo.get(m.i);
