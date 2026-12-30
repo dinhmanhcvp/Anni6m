@@ -274,10 +274,14 @@ export class DoNha {
             b.min.y = -0.05;
             b.max.y = 0.06;
           }
+          if (m.id === 'cay-treo') {
+            b.min.set(-0.15, -0.2, 0);
+            b.max.set(0.15, 0.12, 0);
+          }
           const o = tamBong(
             b.max.x - b.min.x,
             b.max.y - b.min.y,
-            (m.id === 'guong-tron' && m.kieu !== 1) || (m.id === 'khung-anh' && m.kieu === 1) || (m.id === 'ke-treo' && m.kieu === 1),
+            (m.id === 'guong-tron' && m.kieu !== 1) || (m.id === 'khung-anh' && m.kieu === 1) || (m.id === 'ke-treo' && m.kieu === 1) || m.id === 'cay-treo',
             0.075,
             0.42,
           );

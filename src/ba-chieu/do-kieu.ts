@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { matCong, ngau, phien, tron, type Khoi, type V3 } from './khoi';
 import { canhLa, chauHoa, hoaHong, hoaNho, KHUNG_TRONG, mauTranh, NEN_TRANH, sach, sachMau, type Nan, veTranh } from './do';
+import { nanNho } from './do-nho';
 
 const VANG = '#e6b45c',
   nua = Math.PI / 2,
@@ -37,6 +38,7 @@ const goiHoa = (k: Khoi, at: V3, xoay: V3, mau: string, hoa: string, w = 0.4) =>
   });
 
 export const nan3: Record<string, Nan> = {
+  ...nanNho,
   // sofa lưng vỏ sò, chân đồng
   'sofa-nhung#1': (k, m) => {
     const s = tron(m, '#fff', 0.12);

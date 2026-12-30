@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { nan2 } from './do-ngu';
 import { nan3 } from './do-kieu';
+import { kinhMat } from './do-nho';
 import { no } from './nha';
 import { bong, goi, Khoi, matCong, ngau, phien, tron, type V2, type V3 } from './khoi';
 
@@ -955,6 +956,7 @@ export const nan: Record<string, Nan> = {
       });
       y += 0.043;
     }
+    kinhMat(k, [0.01, 0.1705, 0.012], -0.35);
   },
   'cuon-so': (k, m) => {
     k.nhom({ xoay: [0, 0.3, 0] }, () => {
