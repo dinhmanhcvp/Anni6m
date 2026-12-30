@@ -145,7 +145,10 @@ async function batDau() {
     napVoNha = laNhaMoi(tt.nha3.kieu) ? ['nha/nha_moi', 'nha/san_moi'].map((k) => napGlb(k)) : [];
   for (const p of napVoNha) p.catch(() => {});
   const canTruoc = Promise.allSettled([napNguoi, ...napVoNha]),
-    napDo = (vuonTruoc ? canTruoc : Promise.resolve()).then(() => Promise.all([napDoGlb(), napDang().catch(() => null)]));
+    napDo = (vuonTruoc ? canTruoc : Promise.resolve()).then(async () => {
+      await napDoGlb();
+      await napDang().catch(() => null);
+    });
   void napNguoi.then(() => toiCho(0.45)).catch(() => {});
   let loiLuu = false;
   const ghi = () => {
@@ -387,6 +390,7 @@ async function batDau() {
     if (laNhaMoi(tt.nha3.kieu) !== MOI) {
       luu(tt);
       man.style.pointerEvents = 'auto';
+      man.style.visibility = 'visible';
       man.style.opacity = '1';
       setTimeout(() => location.reload(), 350);
       return;
@@ -1023,7 +1027,14 @@ async function batDau() {
   };
   const nen = new ViecNen(),
     mocLen = new MocLen();
-  const tiem = vuonTruoc ? new TiemHoa(napDo, (f) => nen.viec(f)) : new TiemHoa();
+  let xongTangDuoi = () => {};
+  const tiem = vuonTruoc
+    ? new TiemHoa(
+        napDo,
+        (f) => nen.viec(f),
+        new Promise<void>((r) => (xongTangDuoi = r)),
+      )
+    : new TiemHoa();
   tiem.khiXong = (g) => ganXa.them(g, 0.03);
   canh.add(tiem.nhom);
   const XICH = { x: 6.4, z: 9.9, vat: { x: 6.4, z: 9.9, w: 2, d: 0.9, a: 0 } as Vat, ghe: null as T.Object3D | null };
@@ -2515,6 +2526,7 @@ async function batDau() {
     );
     while (doNha.hang.size) {
       const i = doNha.keTiep(vt.x, vt.z, tang, het);
+      if (het && ![...doNha.hang].some((q) => !doNha.tim(q)?.tang)) xongTangDuoi();
       if (i < 0) {
         await Promise.race([xong, new Promise((r) => setTimeout(r, 60))]);
         continue;
@@ -2548,6 +2560,7 @@ async function batDau() {
       ham.xep(kn.nhom);
     });
     await thu2(dungDoDan);
+    xongTangDuoi();
     kn.timLai();
     await thu2(async () => {
       await tiem.xong;
@@ -2717,7 +2730,11 @@ async function batDau() {
       canCo = false;
       coCanh();
     }
-    nen.lam(ng.size > 0 || !!dich);
+    // có màn che thì làm nhanh; lúc mở đầu máy đứng yên ngắm mặt, hay sắp bước vào nhà mà đồ chưa xong, thì làm đều mỗi khung
+    nen.lam(
+      ng.size > 0 || !!dich,
+      dangNoc || lopPhu.childElementCount ? 24 : (ngam && !ng.size && !dich) || (doNha.hang.size && (boTruoc === 1 || Math.hypot(vt.x - CUA.x, vt.z - RZ) < 6.5)) ? 8 : 0,
+    );
     mocLen.cap(dt);
     dongHo.value += dt;
     const t = dongHo.value;
@@ -3482,8 +3499,9 @@ async function batDau() {
     }
     if (!dong2 || dem < 4) requestAnimationFrame(khung);
     if (dem === 3) {
-      man.style.transition = 'opacity .9s';
+      man.style.transition = 'opacity .9s, visibility 0s .9s';
       man.style.opacity = '0';
+      man.style.visibility = 'hidden';
       man.style.pointerEvents = 'none';
       Object.assign(goc.dataset, { luotVe: ve.info.render.calls, tamGiac: ve.info.render.triangles });
       if (!tt.cai.goiY.includes('di3d') && !xem && !choBi) {

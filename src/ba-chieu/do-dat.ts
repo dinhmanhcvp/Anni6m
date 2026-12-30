@@ -230,7 +230,8 @@ export class DoNha {
       const m = this.tim(i),
         f = m && MON_GLB[m.id];
       if (m && !het && (canDang(m) ? !coDang() : f && !coGlb(f.f))) continue;
-      const d = m ? Math.hypot(m.x - x, m.z - z) + ((m.tang ?? 0) === tang ? 0 : 20) : 0;
+      // đồ nhỏ đứng trên bàn, trên kệ thì tới sau món đỡ nó
+      const d = m ? Math.hypot(m.x - x, m.z - z) + ((m.tang ?? 0) === tang ? 0 : 20) + (this.loai(m)?.be === 'nho' ? 5 : 0) : 0;
       if (d < g) {
         g = d;
         r = i;

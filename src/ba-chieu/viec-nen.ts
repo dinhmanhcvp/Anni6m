@@ -28,16 +28,16 @@ export class ViecNen {
   get con() {
     return this.hang.length;
   }
-  /** Gọi mỗi khung, trước khi vẽ. `ban`: đang đi hay đang xoay thì làm thưa hơn. */
-  lam(ban: boolean) {
-    if (this.nghi > 0) {
+  /** Gọi mỗi khung, trước khi vẽ. `ban`: đang đi hay đang xoay thì làm thưa hơn. `muc`: số ms được dùng liền trong khung này, cho lúc có màn che hoặc máy đang đứng yên; 0 là làm nhẹ tay. */
+  lam(ban: boolean, muc = 0) {
+    if (this.nghi > 0 && !muc) {
       this.nghi--;
       return;
     }
     const a = performance.now();
     let ms = 0;
     // việc nhỏ thì làm liền vài mẩu, tới 3 ms là dừng
-    for (let v = this.hang.shift(); v; v = ms < 3 && !v.le ? this.hang.shift() : undefined) {
+    for (let v = this.hang.shift(); v; v = muc ? (ms < muc ? this.hang.shift() : undefined) : ms < 3 && !v.le ? this.hang.shift() : undefined) {
       v.f();
       ms = performance.now() - a;
     }

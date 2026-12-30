@@ -347,10 +347,11 @@ export class TiemHoa {
   private quanh = new T.Group();
   private cua: T.Object3D | null = null;
   private mo = 0;
-  /** `doi`: đợi xong mới tải; `lam`: cách làm từng mẩu việc, lúc đang chơi thì rải ra nhiều khung. */
+  /** `doi`: đợi xong mới tải; `doiDung`: tải rồi nhưng đợi mới dựng; `lam`: cách làm từng mẩu việc, lúc đang chơi thì rải ra nhiều khung. */
   constructor(
     private doi: Promise<unknown> | null = null,
     private lam: <R>(f: () => R) => Promise<R> = async (f) => f(),
+    private doiDung: Promise<unknown> | null = null,
   ) {
     this.nhom.name = 'tiem-hoa';
     const r = ngau(501);
@@ -413,6 +414,7 @@ export class TiemHoa {
   private async nap() {
     if (this.doi) await this.doi;
     await Promise.all([...new Set(['tiem_hoa', ...MON.map((m) => m[0])])].map((f) => napGlb('pho/' + f)));
+    if (this.doiDung) await this.doiDung;
     const g = await this.lam(() => saoGlb('pho/tiem_hoa'));
     g.position.set(SX, 0, ZT);
     this.nhom.add(g);
