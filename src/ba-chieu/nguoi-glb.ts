@@ -533,6 +533,7 @@ export class NguoiMoi {
     for (const p of n.phuKien) lay(p.id, p.mau);
     if (cuoi) for (const l of phanCuoi(cuoi)) hien.add(l);
     this.giauDui(cuoi?.chan === 'cuoi_chan_suong');
+    this.giauTay(n.khoac && !cuoi ? (boDo3.find((b) => b.id === n.vay.id)?.luoi ?? []) : []);
     this.toCuoi(n.cuoi?.mau ?? '#ffffff');
     this.luoi.forEach((o, k) => {
       o.visible = hien.has(k);
@@ -582,6 +583,41 @@ export class NguoiMoi {
               v.map = a;
             }
           });
+  }
+  private dangGon: string[] = [];
+  /** Mặc áo khoác: bỏ tay áo của bộ bên trong, không thì tay phồng, bèo tay đâm xuyên áo khoác. Bộ có lưới `__tay` riêng thì đã ẩn sẵn. */
+  private giauTay(ds: string[]) {
+    ds = ds.filter((l) => !this.luoi.has(l + '__tay'));
+    for (const [l, gon] of [...this.dangGon.map((l) => [l, false] as const), ...ds.map((l) => [l, true] as const)])
+      this.luoi.get(l)?.traverse((o) => {
+        if (!(o instanceof T.SkinnedMesh) || (o.material as T.Material).name === 'da' || !o.geometry.index) return;
+        const g = o.geometry,
+          kho = g.userData as { du?: T.BufferAttribute; gon?: T.BufferAttribute };
+        if (!kho.du || !kho.gon) {
+          const w = g.getAttribute('skinWeight'),
+            j = g.getAttribute('skinIndex'),
+            // bèo ở vai trần may theo cả xương vai, nên hai bộ này bỏ thêm phần vai
+            khop = /^ao_(be_vai|ren_trang)$/.test(l) ? /^(vai|arm|nua_vai|nua_khuyu|forearm|hand)_/ : /^(arm|nua_vai|nua_khuyu|forearm|hand)_/,
+            tay = new Set(o.skeleton.bones.map((b, i) => (khop.test(b.name) ? i : -1))),
+            la = (v: number) => {
+              let t = 0;
+              for (let k = 0; k < 4; k++) if (tay.has(j.getComponent(v, k))) t += w.getComponent(v, k);
+              return t > 0.4;
+            },
+            x = g.index!,
+            ra: number[] = [];
+          for (let i = 0; i < x.count; i += 3) {
+            const a = x.getX(i),
+              b = x.getX(i + 1),
+              c = x.getX(i + 2);
+            if (!(la(a) || la(b) || la(c))) ra.push(a, b, c);
+          }
+          kho.du = x;
+          kho.gon = new T.Uint16BufferAttribute(ra, 1);
+        }
+        g.setIndex(gon ? kho.gon : kho.du);
+      });
+    this.dangGon = ds;
   }
   private ixDu: T.BufferAttribute | null = null;
   private ixGon: T.BufferAttribute | null = null;

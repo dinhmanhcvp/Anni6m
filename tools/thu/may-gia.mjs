@@ -3,6 +3,7 @@
 // Đồng hồ là đồng hồ giả: setTimeout trong game chỉ chạy khi gọi chay(), nên 6 giây chờ trong game mất vài mili giây.
 import { JSDOM } from 'jsdom';
 import fs from 'fs';
+import path from 'path';
 import { createCanvas, loadImage, Path2D, DOMMatrix } from '@napi-rs/canvas';
 
 /** Máy vẽ rỗng: đủ câu trả lời cho three.js chạy, không vẽ gì, nên một khung chỉ mất vài mili giây. */
@@ -36,7 +37,7 @@ function glGia(cv) {
 }
 
 export async function moGame({ dist, query = 'thu&cam', kho: khoDau = {}, w = 390, h = 844, dpr = 1, ve = false, kdb = null, chan = '', doiFile = {} } = {}) {
-  const D = dist.endsWith('/') ? dist : dist + '/', G = globalThis;
+  const D = path.resolve(dist) + '/', G = globalThis;
   const js = fs.readFileSync(D + 'the-gioi.html', 'utf8').match(/src="\.\/(assets\/[^"]+)"/)[1];
   const win = new JSDOM('<main id="khung"><canvas id="canh"></canvas></main>', { url: 'https://nha.test/the-gioi.html?' + query, pretendToBeVisual: false }).window;
   for (const k of ['document', 'location', 'HTMLElement', 'HTMLCanvasElement', 'HTMLTextAreaElement', 'Element', 'Node', 'getComputedStyle', 'MutationObserver', 'HTMLImageElement', 'Event', 'MouseEvent', 'CustomEvent', 'FileReader']) G[k] = win[k];

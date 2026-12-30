@@ -1011,6 +1011,37 @@ async function batDau() {
       ...(noc ? vatNoc : tang ? [...vatTren, ...thay.vat, ...doNha.vatTren] : [...vatNen, ...doNha.vat, ...phongBo.vat, ...tiem.vat, XICH.vat, ...vatKN]),
     );
     tinhLuoi();
+    thoatDo();
+  };
+  /** Đồ vừa bày đè lên chỗ đang đứng: dời sang ô trống gần nhất trong cùng phòng, không để đồ đẩy người qua tường. */
+  const thoatDo = () => {
+    const ph = noc || leo || sk ? null : phongTai(vt.x, vt.z, tang);
+    if (!ph) return;
+    const p = vt.clone();
+    day(p);
+    const q = p.clone();
+    day(q);
+    if (p.distanceTo(vt) < 0.35 && q.distanceTo(p) < 0.02 && phongTai(p.x, p.z, tang) === ph) return;
+    let gan = 1e9;
+    for (let j = 0; j < NZ; j++)
+      for (let i = 0; i < NX; i++) {
+        const x = X0 + (i + 0.5) * O,
+          z = Z0 + (j + 0.5) * O;
+        if (chan[j * NX + i] || x < ph.x0 + 0.15 || x > ph.x1 - 0.15 || z < ph.z0 + 0.15 || z > ph.z1 - 0.15) continue;
+        const d = (x - vt.x) ** 2 + (z - vt.z) ** 2;
+        if (d < gan) {
+          gan = d;
+          p.x = x;
+          p.z = z;
+        }
+      }
+    if (gan < 1e9) {
+      vt.x = p.x;
+      vt.z = p.z;
+      v.set(0, 0, 0);
+      dich = null;
+      loTrinh = [];
+    }
   };
   xepLai();
   await Promise.race([Promise.allSettled([tiem.xong]), new Promise((r) => setTimeout(r, 6000))]);
@@ -1742,7 +1773,7 @@ async function batDau() {
       );
       return;
     }
-    if (leo) {
+    if (leo || (dangNoc && !henNoc)) {
       bao('Đi hết cầu thang rồi mình bày đồ nhé');
       return;
     }

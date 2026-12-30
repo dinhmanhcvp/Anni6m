@@ -256,11 +256,11 @@ export class BayDo {
           ...(this.noi.tang ? { tang: 1 as const } : {}),
         };
       if (l.be === 'tuong') {
-        const t = this.noi.tuong.find((q) => q.phong === p.id && q.nhom.visible && q.ra[2] < -0.5) ?? this.noi.tuong.find((q) => q.phong === p.id)!;
-        m.x = t.nhom.position.x - t.ra[0] * 0.01 + (t.ra[2] ? 0.6 : 0);
-        m.z = t.nhom.position.z - t.ra[2] * 0.01;
-        m.y = 1.65;
+        const [t, u] = this.choTuong(p.id, l);
         m.a = Math.atan2(-t.ra[0], -t.ra[2]);
+        m.x = t.nhom.position.x - t.ra[0] * 0.01 + u * Math.cos(m.a);
+        m.z = t.nhom.position.z - t.ra[2] * 0.01 - u * Math.sin(m.a);
+        m.y = l.id === 'day-den' ? 2.45 : 1.65;
       } else
         for (let k = 0; k < 40; k++) {
           const a = k * 2.4,
@@ -283,6 +283,29 @@ export class BayDo {
       this.chon = m.i;
       amThanh.phat('dat');
     });
+  }
+
+  /** Khoảng tường trống cho một món treo: tránh cửa, rèm và các món đã treo. Hết chỗ thì về giữa tường như cũ. */
+  private choTuong(phong: string, l: LoaiDo3): [Tuong, number] {
+    const ds = this.noi.tuong.filter((q) => q.phong === phong).sort((a, b) => Number(b.nhom.visible) - Number(a.nhom.visible) || a.ra[2] - b.ra[2]),
+      treo = this.noi.tt().nha3.mon.filter((q) => (q.tang ?? 0) === this.noi.tang && this.noi.doNha.loai(q)?.be === 'tuong');
+    for (const t of ds) {
+      const c = t.nhom.position,
+        a = Math.atan2(-t.ra[0], -t.ra[2]),
+        ban = t.lo.map((o) => [o.x, o.w / 2 + 0.22]);
+      if (l.id !== 'day-den')
+        for (const q of treo) {
+          const dx = q.x - c.x,
+            dz = q.z - c.z;
+          if (q.id !== 'day-den' && Math.abs(dx * t.ra[0] + dz * t.ra[2]) < 0.2) ban.push([dx * Math.cos(a) - dz * Math.sin(a), (this.noi.doNha.loai(q)!.w * q.co) / 2 + 0.08]);
+        }
+      else ban.length = 0;
+      for (let k = 0; k < 60; k++) {
+        const u = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.12;
+        if (Math.abs(u) + l.w / 2 < t.nua - 0.1 && ban.every(([x, r]) => Math.abs(u - x) > r + l.w / 2)) return [t, u];
+      }
+    }
+    return [ds[0], 0];
   }
 
   /** Đổi dáng: giữ chỗ, hướng, màu gần nhất; đồ đang đặt bên trên theo mặt bàn mới. */
