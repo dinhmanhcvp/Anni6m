@@ -446,7 +446,14 @@ export class TiemHoa {
     const k = [...this.phan.map((p) => p.o), this.quanh, ...(this.cua ? [this.cua] : [])];
     for (const g of k) g.userData.bongRieng = true;
     for (const g of [...k, this.nhom]) await this.lam(() => gomBong(g, 0.05));
-    for (const g of [...this.nhom.children.filter((c) => c !== this.quanh), ...this.quanh.children]) await this.lam(() => this.khiXong(g));
+    for (const g of [...this.nhom.children.filter((c) => c !== this.quanh), ...this.quanh.children]) {
+      // từng lưới một: cả căn tiệm một lượt thì khựng thấy rõ
+      const ds: T.Mesh[] = [];
+      g.traverse((o) => {
+        if (o instanceof T.Mesh && o.name !== 'bong-tho') ds.push(o);
+      });
+      for (const m of ds) await this.lam(() => this.khiXong(m));
+    }
   }
   khiXong: (g: T.Object3D) => void = () => {};
   /** Chia lưới căn tiệm theo chỗ đứng của từng tam giác: phía trên, mặt tiền, ba vách, còn lại. */
@@ -494,7 +501,7 @@ export class TiemHoa {
         ix = ge.index!,
         ra: Record<string, number[]> = { tren: [], truoc: [], trai: [], phai: [], sau: [], con: [] };
       for (let i = 0; i < ix.count; i += 3) {
-        if (i && i % 9000 === 0) yield;
+        if (i && i % 3600 === 0) yield;
         const id = [0, 1, 2].map((k) => ix.getX(i + k));
         id.forEach((q, k) => {
           v[k].fromBufferAttribute(p, q).applyMatrix4(m.matrixWorld);

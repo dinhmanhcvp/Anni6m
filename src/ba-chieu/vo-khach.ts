@@ -176,12 +176,14 @@ export class VoKhach {
   private tam: T.Mesh | null = null;
   /** Phần cũ đang ẩn vì vỏ mới thay chỗ. */ private an: { o: T.Object3D; mat: number }[] = [];
   private dangTai = false;
+  /** Mỗi lúc chỉ dựng một phòng. */ private static ban = false;
   private lan = 0;
   constructor(
     private nha: { goc: T.Group; tuong: Tuong[]; tuongTren: Tuong[]; san: Record<string, T.Mesh>; cacRem: RemCua[]; bep: T.Group; thang: T.Group },
     private ham: (g: T.Object3D) => void,
     /** Báo cảnh đã đổi: bóng, lưới gần xa, va chạm. */ private doi: () => void,
     private cau = CAU_KHACH,
+    /** Chia việc dựng ra nhiều khung, để lúc mới vào không khựng. */ private viec: <R>(f: () => R) => Promise<R> = async (f) => f(),
   ) {}
   private tuong = (h: Huong) => {
     const ds = [...this.nha.tuong, ...this.nha.tuongTren].filter((t) => t.phong === this.cau.phong && t.nhom.name === 'tuong-' + h);
@@ -217,7 +219,7 @@ export class VoKhach {
   /** Gọi đều mỗi vài khung: `muon` là lựa chọn trong bản lưu. */
   cap(muon: boolean) {
     if (muon && !this.phan) {
-      if (!this.dangTai && this.lan < 4) void this.nap();
+      if (!this.dangTai && !VoKhach.ban && this.lan < 4) void this.nap();
       return;
     }
     if (muon !== this.bat) this.dat(muon);
@@ -228,7 +230,7 @@ export class VoKhach {
     if (this.bat && this.cau.thay) this.anCu();
   }
   private async nap() {
-    this.dangTai = true;
+    this.dangTai = VoKhach.ban = true;
     this.lan++;
     try {
       const tep = await napGlb(this.cau.tep);
@@ -266,12 +268,13 @@ export class VoKhach {
           });
           ra.push({ cha, o, ten: maPhan });
         };
-      this.cau.phan.forEach(gan);
+      for (const q of this.cau.phan) await this.viec(() => gan(q));
       for (const q of ra) this.ham(q.o);
       this.phan = ra;
     } catch {
       /* mạng rớt: giữ phòng cũ, lát nữa thử lại */
     } finally {
+      VoKhach.ban = false;
       this.dangTai = false;
     }
   }

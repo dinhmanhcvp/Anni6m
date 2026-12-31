@@ -2980,6 +2980,7 @@ async function batDau() {
           (g) => ham.xep(g),
           () => (canCo = true),
           c,
+          (f) => nen.viec(f),
         ),
     );
   const lanCanCu = nha.tren.getObjectByName('lan-can-thang')!;
