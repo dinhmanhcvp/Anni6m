@@ -8,7 +8,7 @@ Bản 2, 26/12/2026. File này là nguồn chung để biết phải làm gì v�
 | --- | --- | --- | --- | --- |
 | Nhân vật (NV) | 16 | 0 | 16 | 0 |
 | Nhà và phòng (NH) | 18 | 0 | 18 | 0 |
-| Đồ trong nhà (DO) | 35 | 0 | 30 | 5 |
+| Đồ trong nhà (DO) | 35 | 0 | 32 | 3 |
 | Phòng hoa (PHH) | 4 | 0 | 4 | 0 |
 | Vườn (VU) | 20 | 0 | 20 | 0 |
 | Phố và tiệm hoa (PH) | 18 | 0 | 9 | 9 |
@@ -134,7 +134,7 @@ Nhân vật là hình minh hoạ gốc, không mô phỏng khuôn mặt người
 | NH-10 | Phòng thay đồ váy cưới | Bục tròn ở giữa, váy trên giá, vòng đèn, ba gương viền bóng; xem HANDOFF-3d | P1 | vào game 28/12: bục, vòng đèn, ba gương soi được, giá treo, bàn trang điểm; chưa thử trên máy thật | 28/12 |
 | NH-11 | Tầng hai và cầu thang | Cùng khung với tầng dưới; chạm thang thì tự bước lên | P1 | vào game 28/12: 14 bậc, tự bước lên xuống, tủ nhỏ dưới gầm thang | sau NH-10 |
 | NH-12 | Phòng ngủ to | 6,4 × 5,2 m, trên phòng khách | P1 | vào game 28/12: giường giữa hai cửa sổ, sofa, bàn trang điểm; giường màn rủ chưa | sau NH-11 |
-| NH-13 | Bếp và bàn ăn | Chỗ phòng ngủ cũ, tầng dưới | P2 | vào game 28/12: một bộ cố định, chưa dời được | |
+| NH-13 | Bếp và bàn ăn | Chỗ phòng ngủ cũ, tầng dưới | P2 | vào game 31/12: bếp kem gỗ sồi có góc ăn, bàn ghế đèn dời và đổi màu được; bếp cũ đổi lại được | |
 | NH-14 | Góc đọc sách, dán scrapbook | Tầng trên, cạnh cầu thang | P2 | vào game 28/12 | |
 | NH-15 | Ban công | Trên hiên, trước phòng ngủ | P3 | vào game 28/12: bước ra được từ phòng ngủ | |
 | NH-16 | Ba kiểu nhà trên cùng khung | Ngói đỏ, gỗ trắng mái xanh, gạch hồng mái dốc | P1 | vào game 28/12: bốn kiểu màu mái, tường, cửa, đổi ngoài vườn; thêm kiểu nhà hiện đại 29/12 | sau NH-12 |
@@ -142,9 +142,9 @@ Nhân vật là hình minh hoạ gốc, không mô phỏng khuôn mặt người
 | NH-18 | Nhà hiện đại ấm cúng | Tường kem, gỗ ấm, kính lớn, sân thượng có giàn hoa, sân nhiều cây hoa và xích đu; giữ mặt bằng 6 phòng | P1 | vào game 29/12: vỏ nhà, ban công, sân nhiều cây hoa, đèn cọc, đủ 6 phòng, là kiểu mặc định; 29/12 lên được sân thượng từ góc đọc sách, ngồi ghế dài ngắm trời | sau NH-12 |
 | NH-19 | Mặt trước kem và gỗ sồi sáng | Tường kem bo góc, nan gỗ, đèn giấu, hàng rào và cổng cùng kiểu; nhà cũ giữ làm một kiểu | P1 | vào game 30/12, là kiểu mặc định; cả sân, rào, cổng, lối đá; đổi màu được; chờ thử trên iPhone | từ 30/12 |
 | NH-20 | Phòng khách kem và gỗ sồi sáng | Trần giật cấp, đèn giấu, bục gỗ, sofa kem lớn, 15 món dời và đổi màu được | P1 | vào game 30/12: bày cả phòng một chạm ở tab Bộ phối, 15 món dời và đổi màu được; trần chưa dùng | từ 30/12 |
-| NH-21 | Bếp và phòng ngủ cùng kiểu | Xem hình mẫu trong HANDOFF-3d | P1 | phòng ngủ vào game 30/12; bếp đã duyệt hình, có mô hình, ghép 31/12 | từ 30/12 |
-| NH-22 | Phòng tắm sau phòng ngủ | Bồn hình trứng, góc sen kính, gương viền sáng | P2 | đã duyệt hình 30/12, có mô hình, ghép 31/12 | từ 30/12 |
-| NH-23 | Góc đọc sách, phòng thay đồ, sảnh cùng kiểu | Giữ bục, vòng đèn, gương của phòng thay đồ | P2 | chưa có hình mẫu | từ 31/12 |
+| NH-21 | Bếp và phòng ngủ cùng kiểu | Xem hình mẫu trong HANDOFF-3d | P1 | phòng ngủ vào game 30/12, bếp vào game 31/12 | từ 30/12 |
+| NH-22 | Phòng tắm sau phòng ngủ | Bồn hình trứng, góc sen kính, gương viền sáng | P2 | vào game 31/12, có cửa vòm từ phòng ngủ | từ 30/12 |
+| NH-23 | Góc đọc sách, phòng thay đồ, sảnh cùng kiểu | Giữ bục, vòng đèn, gương của phòng thay đồ | P2 | vào game 31/12 cả góc đọc, phòng thay đồ và phòng hoa: 14 bó trong hốc vòm và kệ treo, phối váy cưới như cũ | từ 31/12 |
 | NH-24 | Bảng trang trí chia tab | Phòng, Nội thất, Đồ nhỏ, Mặt ngoài, Bộ phối; chạm vào đâu mở đúng tab đó, hoàn tác | P1 | vào game 30/12: tường, ốp, sàn, đèn, rèm, khung cửa, mặt ngoài, sáu bộ phối; thêm lựa chọn bằng dữ liệu | |
 
 ## 8. Đồ trong nhà (DO)
@@ -169,7 +169,7 @@ Thứ tự dựng từ trên xuống, món người chơi thấy trước và g�
 | DO-14 | Tủ đầu giường, đèn nấm | Đèn sáng tắt | P1 | vào game (nặn bằng mã, `src/ba-chieu`); bản .glb chưa dùng vì liền đèn | B3 |
 | DO-15 | Gấu bông | | P2 | vào game (nặn bằng mã, `src/ba-chieu`) | B10 |
 | DO-16 | Chậu cây lá to | | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B3 |
-| DO-17 | Chậu dây leo treo | | P2 | vào game 30/12, hai dáng; ba kiểu mới chưa | B10 |
+| DO-17 | Chậu dây leo treo | | P2 | vào game 30/12, hai dáng; thêm ba kiểu treo trần 31/12 | B10 |
 | DO-18 | Khung tranh, khung ảnh | Thay ảnh được | P1 | vào game 30/12: bốn tranh vẽ sẵn hoặc ảnh từ máy | B3 |
 | DO-19 | Kệ treo tường | | P2 | vào game (nặn bằng mã, `src/ba-chieu`) | B10 |
 | DO-20 | Dây đèn | Sáng tắt | P1 | vào game (nặn bằng mã, `src/ba-chieu`), bật tắt được | B3 |
@@ -177,12 +177,12 @@ Thứ tự dựng từ trên xuống, món người chơi thấy trước và g�
 | DO-22 | Chồng sách, kính | | P2 | vào game 30/12 | B10 |
 | DO-23 | Lọ hoa | Cắm được hoa hái từ vườn | P1 | vào game (nặn bằng mã, `src/ba-chieu`); cắm hoa vườn chưa | B3 |
 | DO-24 | Quả cầu kính có thuyền (đề xuất) | Lắc thì tuyết bay, dùng cho cảnh K6 | P1 | dựng xong | B3 |
-| DO-25 | Bếp nhỏ: ấm nước, tủ, cốc treo | | P2 | chưa | B10 |
-| DO-26 | Bàn ăn, hai ghế | | P2 | chưa | B10 |
+| DO-25 | Bếp nhỏ: ấm nước, tủ, cốc treo | | P2 | vào game 31/12, liền tủ bếp kem | B10 |
+| DO-26 | Bàn ăn, hai ghế | | P2 | vào game 31/12: bàn tròn, ba ghế, đèn thả | B10 |
 | DO-27 | Lò sưởi | Lửa bập bùng | P2 | vào game (nặn bằng mã, `src/ba-chieu`), có lửa, bật tắt được | B10 |
 | DO-28 | Rèm vải | Kéo được | P1 | vào game 30/12: kéo được, đổi vải và màu; kính lớn mặt nam chưa có rèm | B3 |
 | DO-29 | Bánh kem hoa lan | Nến thổi tắt được, dùng cho cảnh mở đầu | P1 | vào game 30/12: thổi nến được | B3 |
-| DO-30 | Ghế băng hiên, chuông gió | | P2 | xong mô hình 30/12, chưa vào game | B10 |
+| DO-30 | Ghế băng hiên, chuông gió | | P2 | vào game 31/12, bày trong nhà; ngoài hiên chưa | B10 |
 | DO-31 | Ly nước dưa hấu, gương tay có nơ | Pha được, lau gương được, dùng cho cảnh K2 | P1 | dựng xong | B9 |
 | DO-32 | Góc chụp ảnh: rèm đổi 5 phông, máy in dải ảnh | Dùng cho cảnh K4 | P1 | vào game 30/12: phòng ngủ góc đông bắc, năm phông, dải bốn ảnh | B9 |
 | DO-33 | Ba kiểu mỗi món cho phòng ngủ, phòng thay đồ | Giường, tủ quần áo, bàn trang điểm, tủ đầu giường, ghế đôn, đèn, gương đứng, bục; đổi kiểu, màu, chất liệu | P1 | vào game 28/12: đủ tám loại, mỗi loại ba dáng, đổi màu và chất liệu | |
@@ -286,7 +286,7 @@ Trong game từ 29/12, theo thứ tự này: bó hoa ở hiên, ly dưa hấu tr
 | TN-11 | Scrapbook | Dán ảnh, viết, sticker, băng giấy, về trang ban đầu | P1 | vào game: chưa thử với ảnh thật | B7 |
 | TN-12 | Phòng hoa | Chạm bó hiện ảnh, ngày, một câu; đổi chỗ được | P1 | vào game: xem từng bó, xoay được; ngày và lời là chữ tạm | B4 |
 | TN-13 | Tiệm hoa: mua hoa, tự bó (đề xuất) | | P2 | đang: vào được tiệm, ngửi hoa; mua và tự bó chưa duyệt | B8 |
-| TN-14 | Các cảnh kỷ niệm và đoạn kết | Theo mục 12 | P1 | vào game 29/12: sáu cảnh mở lần lượt, hộp kỷ niệm, lá thư ở hòm thư, chữ và ảnh tạm; hạt hoa hiếm và nhân vật thứ hai ở đoạn kết chưa | B9 |
+| TN-14 | Các cảnh kỷ niệm và đoạn kết | Theo mục 12 | P1 | vào game 29/12: sáu cảnh mở lần lượt, hộp kỷ niệm, lá thư ở hòm thư, chữ và ảnh tạm; hạt hoa hiếm chưa; đoạn kết có hình mẫu 31/12, chờ duyệt | B9 |
 | TN-15 | Tự lưu, mã lưu, file sao lưu | Tải lại trang vẫn nguyên | P1 | vào game: mã lưu có ở cả hai bản | B1 |
 | TN-16 | Phong bì mật khẩu, mã hoá ảnh và thư | Không có mật khẩu thì không đọc được gì trong repo | P1 | vào game 29/12: phong bì mở đầu, câu mật khẩu, công cụ mã hoá `tools/rieng/`; đã thử với nội dung bịa, chờ nội dung thật | B9 |
 | TN-17 | Buổi sáng, chiều, tối | Đèn và trời đổi mềm | P1 | vào game: chuyển mềm | B6 |

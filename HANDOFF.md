@@ -1,6 +1,6 @@
 # Bàn giao
 
-Cập nhật: 30/12/2026. Đọc file này trước, rồi `README.md` (cách chạy bản 2D) và `SPEC.md` (nội dung game, khi có).
+Cập nhật: 31/12/2026. Đọc file này trước, rồi `README.md` (cách chạy bản 2D) và `SPEC.md` (nội dung game, khi có).
 
 ## Đang ở đâu
 
@@ -45,17 +45,17 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `do-song.ts`, `rem-cua.ts`, `khung-tranh.ts`, `do-nho.ts`, `bien-nha.ts` | Phần cử động của đồ (đĩa hát, nến bánh), rèm kéo được, khung tranh vẽ sẵn hoặc ảnh (IndexedDB `anh`), đồ nhỏ, biển số nhà | rèm cho kính lớn mặt nam; chưa dọn ảnh đã thay |
 | `goc-anh.ts`, `do-vuon.ts` | Góc chụp ảnh (tệp tải riêng, năm phông, dải bốn ảnh); túi hạt và kéo ngoài vườn | bảng chia sẻ trên iPhone |
 | `anh-am.ts` | Ánh ấm không thêm đèn thật: đuôi tên chất liệu `_nuong`, `_hattren`, `_hatduoi`, `_hatNNN`, `_vantuong`, `_vango`, `_vanvai`, `_led`; nút `vet_sang`; `ChanDo`. Chất liệu sao chép phải gọi lại `lenAm` (`saoGlb` đã làm) | `ChanDo` và `vet_sang` mới chạy ở bản thử `?thu-anh-am` (`thu-anh-am.ts`) |
-| `phong-tam.ts` | Phòng tắm sau phòng ngủ, đang tắt; bật bằng `?phong-tam` hoặc `PHONG_TAM` trong `du-lieu/nha-3d.ts` | chờ mẫu |
-| `vo-khach.ts` | `VoKhach`: vỏ phòng kem gỗ sồi (ốp, nan, bục, cửa vòm) cho phòng khách và phòng ngủ. Mỗi phòng một `CauVo` (tệp, nút nào vào tường nào, cửa sổ phải bít); gắn vào mảng tường nên ẩn hiện cùng tường | bếp, phòng tắm; trần chưa dùng |
-| `du-lieu/bo-khach-kem.ts`, `du-lieu/bo-ngu-kem.ts` | Đồ và chỗ đặt của bộ phòng, bục 14 cm, bày hay đổi cả phòng trong một bước (`apKhachKem`, `doiDoCat`, `datVoKhach`). Phòng đã cất: `nha3.cat` (khách), `nha3.catPhong[mã phòng]`. Đồ `do/khach_do.glb`, `do/ngu_do.glb` chỉ tải khi cần: `napKhach(...món)`, `coKhach(...món)` | |
+| `phong-tam.ts` | Phòng tắm sau phòng ngủ: cột đỡ và va chạm; khối phòng nặn bằng mã chỉ còn dùng cho nhà `moi`, nhà `kem` lấy `phong_tam_ngoai.glb` (`napPhongTam` trong `nha-moi.ts`) | |
+| `vo-khach.ts` | `VoKhach`: vỏ phòng kem gỗ sồi cho cả bảy phòng. Mỗi phòng một `CauVo` (`CAU_KHACH`, `CAU_NGU`, `CAU_BEP`, `CAU_TAM`, `CAU_DOC`, `CAU_THAY`, `CAU_HOA`): tệp, nút nào vào tường nào, cửa sổ phải bít (`tuongBit`), phần cũ bị thay (`thay`), phần đi theo một món (`ten`, gọi `hien`). Gọi `cap()` trong `the-gioi.ts`, mỗi phòng một nhịp trong 6 khung | nút trần (`*_tran`) chưa dùng |
+| `du-lieu/bo-khach-kem.ts`, `bo-ngu-kem.ts`, `bo-bep-tam-kem.ts` | Đồ và chỗ đặt của bộ từng phòng, vật cản của vỏ, sổ `BO_KEM`. Bày hay đổi cả phòng trong một bước (`apKhachKem`, `doiDoCat`, `datVoKhach`); ô Cả nhà kem gỗ sồi ở `bay.ts`. Phòng đã cất: `nha3.cat` (khách), `nha3.catPhong[mã phòng]`. Bản lưu mới mở ra đã bày sẵn (`bayKem`); bản lưu cũ chỉ được thêm đồ phòng tắm một lần (`themDoTam`). Tệp đồ trong `TEP_SAU` (`kieu-do.ts`) chỉ tải khi cần: `napKhach(...món)`, `coKhach(...món)` | |
 | `quang.ts` | Quầng sáng quanh bóng đèn, một lượt vẽ cho mọi đèn; độ sáng theo giờ | |
 | `chuyen-dong.ts` | Chuyển động: hoà động tác (tổng trọng số bằng 1), nhịp bước theo tốc độ đo từ động tác, ghim bàn chân xuống đất bằng hai khớp, lò xo tóc và váy (tự tìm chuỗi xương theo tên), thở, chớp mắt, ngoái nhìn, đổi chân trụ, ngồi xuống và đứng lên. Mọi phép mượt tính theo thời gian | mắt chưa đưa theo hướng nhìn vì vẽ liền trên ảnh mặt |
 | `sac-nguoi.ts` | Cách nhân vật bắt sáng: da ấm ở ranh giới sáng tối, quầng sáng mềm trên tóc, tính lại pháp tuyến (file `.glb` chỉ có 8 bit nên bị gãy bậc), màn sáng sau lưng lúc thay đồ | mô hình mới vẫn dùng được nếu giữ tên vật liệu `da`, `mat_mat`, `toc` |
 | `gieo.ts` | Luống hoa: `LuongHoa` vẽ và cho lớn, `ChamVuon` là màn chăm vườn; dùng chung `tt.vuon` với bản 2D. Hái khóm đã nở vào `tt.gio`, cắm vào lọ thành `mon.hoa` (`hoaCat`, `loCam` trong `do-dat.ts`) | hoa hiếm |
-| `phong-bo-hoa.ts` | Phòng hoa: hai kệ, bệ giữa, lọ trống, màn ngắm từng bó. Danh sách ở `boHoa3` | ngày và lời là chữ tạm |
+| `phong-bo-hoa.ts` | Phòng hoa: 14 bó, lọ chờ, màn ngắm từng bó. Kiểu cũ hai kệ và bệ; kiểu kem (`datKem`) đặt bó vào hốc vòm và kệ treo theo `du-lieu/cho-hoa-kem.ts` (chỗ, góc xoay, máy ngắm, hộp bấm), bó ẩn cùng tường ở `userData.treo`. Danh sách ở `boHoa3` | ngày và lời là chữ tạm |
 | `tiem-hoa.ts` | Tiệm hoa từ `mo-hinh/pho/`; lưng tiệm nặn bằng mã (`lungTiem`), kính sáng đèn buổi tối; tự tách mặt tiền, trần, vách để ẩn khi vào trong | mua hoa, tự bó, người bán |
-| `phong-thay-do.ts`, `phan-cuoi.ts` | Phòng thay đồ: bục, đèn, gương (`Reflector`, chỉ soi khi đứng trong phòng, máy chậm thì tắt), giá treo, màn phối váy cưới (`moPhoiVay`). Phần váy ở `public/mo-hinh/vay-cuoi.glb`, danh sách ở `du-lieu/vay-cuoi.ts`, bộ đang phối ở `mac3.cuoi` | mép khăn voan |
-| `bep.ts` | Cầu thang, lan can, ban công, bếp cố định | bếp chưa dời được |
+| `phong-thay-do.ts`, `phan-cuoi.ts` | Phòng thay đồ (`datKem` đổi bục, vòng đèn, khung gương sang kiểu kem; gỡ hẳn khỏi nhóm chứ không ẩn, vì `GopTinh` nhận lô theo gốc): bục, đèn, gương (`Reflector`, chỉ soi khi đứng trong phòng, máy chậm thì tắt), giá treo, màn phối váy cưới (`moPhoiVay`). Phần váy ở `public/mo-hinh/vay-cuoi.glb`, danh sách ở `du-lieu/vay-cuoi.ts`, bộ đang phối ở `mac3.cuoi` | mép khăn voan |
+| `bep.ts` | Cầu thang, lan can, ban công, bếp cố định của kiểu cũ; `vatBep(kem)` | |
 | `kieu-nha.ts` | Đổi màu mặt ngoài căn nhà (`sonNha`), lưu ở `nha3.kieu` | dáng mái khác |
 | `nha.ts` | Vỏ nhà hai tầng (`SAN`, `SAN2`; `goc` là tầng dưới, `tren` là tầng trên), mái, hiên, cửa, rèm; `du-lieu/nha-3d.ts` là cỡ phòng, danh mục đồ, cách xếp ban đầu | |
 | `dat.ts` | Mặt đất, lối đá, rào, cây, cỏ, hoa; `caoDat(x,z)`, `LUONG`, `TIEM` | |
@@ -68,13 +68,14 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 
 ## Việc tiếp theo, theo thứ tự
 
-Từ 30/12, làm trước các việc cũ bên dưới:
+Xong tối 31/12: bếp, phòng tắm, góc đọc, phòng thay đồ, phòng hoa kem gỗ sồi; một chạm bày cả nhà; lá hoa quanh nhà vẽ lại; trong nhà buổi tối ấm; 16 kiểu đồ hồng và đồ treo. Từ 1/1, làm trước các việc cũ bên dưới:
 
-1. Bếp và phòng tắm kem gỗ sồi (đã duyệt hình): `bep_vo/bep_do`, `tam_vo/tam_do`, `phong_tam_ngoai`, `tuong_bac_moi`, cách ghép ở cuối HANDOFF-3d.md; làm theo `CauVo` và `BoPhong`, thêm mã phòng vào `catPhong` ở `docNha3`.
-2. Bản lưu mới nên mở ra với phòng khách và phòng ngủ kem (nay phải bấm ở tab Bộ phối); quầng ấm trên cỏ (`vet_sang_nha.glb`).
-3. Đồ kem ban đêm còn hơi xám; góc đọc sách, phòng thay đồ, sảnh cùng kiểu: chờ hình mẫu.
-4. Đồ hồng, hoa nhí và đồ treo (`do-them/`) vào danh mục.
-5. Đo trên iPhone: còn khựng thì nhìn "Hiện số đo khung hình". `pha.mjs vuon 7` còn lỗi đứng lún 0,17 m ở (4,49; 8,41) sau khi ngồi nghỉ.
+1. Đo trên iPhone: còn khựng thì nhìn "Hiện số đo khung hình". Góc đọc nặng nhất trong nhà (khoảng 230 lượt vẽ khi đã gộp).
+2. Đoạn kết: hình mẫu có trong HANDOFF-3d.md, chờ duyệt.
+3. Cửa sổ lớn mặt nam chưa có rèm; trần giật cấp (`*_tran`) chưa dùng vì máy quay ở trên.
+4. Nhà vải cho mèo (`nem_meo_nha` trong `do/treo_nho.glb`) chưa vào danh mục: cần chỗ nằm bên trong cho mèo.
+
+Các việc cũ:
 
 1. Nhận xét của người đặt game, nhất là còn khựng trên iPhone không (Cài đặt, Hiện số đo khung hình). Sửa trước.
 2. Nội dung thật cho kỷ niệm và lá thư, đóng gói như mục dưới.
