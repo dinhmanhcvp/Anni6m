@@ -791,7 +791,7 @@ async function batDau() {
       henNgoi = null;
       dich = null;
       loTrinh = [];
-      ngoiO = { i, x, y, z, a, px, pz, py: cao(px, pz), k: 0, huong: 1, pha: 'toi', cho: 0 };
+      ngoiO = { i, x, y, z, a, px: t0.x, pz: t0.z, py: cao(t0.x, t0.z), k: 0, huong: 1, pha: 'toi', cho: 0 };
       nguoi.cuoi(vui);
     };
     if (Math.hypot(t0.x - vt.x, t0.z - vt.z) > 0.3) {
@@ -1307,8 +1307,8 @@ async function batDau() {
       ti = oi(x, X0),
       tj = oi(z, Z0);
     if (!trongO(si, sj) || !trongO(ti, tj)) return ra;
-    const s = gan(si, sj),
-      t = gan(ti, tj);
+    const s = gan(si, sj);
+    let t = gan(ti, tj);
     if (s < 0 || t < 0) return ra;
     const xaS = new Float32Array(NX * NZ).fill(1e9),
       cha = new Int32Array(NX * NZ).fill(-1);
@@ -1344,6 +1344,18 @@ async function batDau() {
         }
       }
       if (!xo.slice(k + 1).length) break;
+    }
+    if (cha[t] < 0 && t !== s) {
+      // chỗ định tới bị đồ vây kín: tới ô đi được gần đó nhất, trong vòng hai mét
+      let g = 2;
+      for (let n = 0; n < cha.length; n++) {
+        if (cha[n] < 0) continue;
+        const d = Math.hypot(X0 + ((n % NX) + 0.5) * O - x, Z0 + (((n / NX) | 0) + 0.5) * O - z);
+        if (d < g) {
+          g = d;
+          t = n;
+        }
+      }
     }
     if (cha[t] < 0) return ra;
     const p: T.Vector2[] = [];

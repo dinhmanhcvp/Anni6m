@@ -492,7 +492,7 @@ export class NhaMoi {
       o.visible = v;
     }
     if (this.vet) {
-      this.vet.opacity = tt.toi * 0.42;
+      this.vet.opacity = tt.toi * 0.85;
       this.vetLuoi!.visible = tt.ngoai && tt.toi > 0.12;
     }
     if (this.cua) this.cua.rotation.y = tt.mo * 1.75;
