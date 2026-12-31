@@ -113,6 +113,8 @@ const PHAN = {
     tab(m, 'Bộ phối'); await m.chay(2); o(m, 'Phòng đã cất'); await m.chay(30); kiem('trả lại phòng hoa mới', N3().trang?.hoa?.vo === 'kem' && N3().mon.some((q) => q.id === 'ghe-dai'), N3().trang?.hoa);
     // bếp kem gỗ sồi: mở tab Bộ phối, đổi về phòng đã cất rồi đổi lại
     m.bam('Xong'); await m.chay(10); await di(m, -6.0, 0.2); await m.chay(8); m.bam('Bày đồ'); await m.chay(30); const coBan = () => N3().mon.some((q) => q.id === 'ban-an'); kiem('bếp mới có bàn ăn', coBan()); tab(m, 'Bộ phối'); await m.chay(2); o(m, 'Phòng đã cất'); await m.chay(30); kiem('đổi về bếp cũ', !coBan() && N3().trang?.bep?.vo !== 'kem'); m.bam('Hoàn tác'); await m.chay(30); kiem('trả lại bếp mới', coBan() && N3().trang.bep.vo === 'kem');
+    // một chạm bày cả nhà: về hết phòng cũ rồi bày lại cả bảy phòng, hoàn tác một bước
+    m.bam('Bỏ chọn'); tab(m, 'Bộ phối'); tab(m, 'Cả nhà'); await m.chay(2); o(m, 'Như ban đầu'); await m.chay(6); const phongKem = () => ['khach', 'bep', 'hoa', 'ngu', 'doc', 'thay', 'tam'].filter((k) => N3().trang?.[k]?.vo === 'kem').length; kiem('cả nhà về như ban đầu', phongKem() === 0, phongKem()); o(m, 'Cả nhà kem gỗ sồi'); await m.chay(40); kiem('một chạm bày cả bảy phòng', phongKem() === 7, phongKem()); const ma7 = N3().mon.map((q) => q.i); kiem('không có món trùng mã', new Set(ma7).size === ma7.length);
     m.bam('Xong'); await m.chay(20); await moKN(m, 4);
   } },
   'phong-kem': { q: 'thu&cam&buoi=ngay', async f(m) {

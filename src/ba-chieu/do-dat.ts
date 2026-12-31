@@ -552,7 +552,7 @@ export class DoNha {
           r.push({ x: m.x + (x * c + z * s) * m.co, y: sanMon(m) + m.y + y * m.co, z: m.z + (-x * s + z * c) * m.co, r: b, mau, k });
       if (m.id === 'day-den')
         for (let i = 1; i < 12; i++) them(-1.1 + (i / 12) * 2.2, -0.24 * Math.sin((i / 12) * Math.PI) - 0.045, 0.06, 0.15, '#ffcf85', 0.5);
-      else if (m.id === 'den-tha' && m.kieu) for (const [x, y] of [[-0.06, -0.62], [0.06, -0.86]]) them(x, y, 0, 0.34, '#ffc489', 0.36);
+      else if (m.id === 'den-tha' && m.kieu) for (const [x, y] of [[-0.06, -0.62], [0.06, -0.86]]) them(x, y, 0, 0.26, '#ffc489', 0.22);
       else if (m.id === 'ban-so') them(-0.52, 1.08, 0.06, 0.34, '#ffc489', 0.4);
       else if (m.id === 'den-ban' && m.kieu) for (const [x, y] of [[-0.36, -0.7], [0, -0.96], [0.36, -0.8]]) them(x, y, 0, 0.32, '#ffc489', 0.36);
       else if (m.id === 'den-ban') them(0, -1.12, 0, 0.7, '#ffc489', 0.36);

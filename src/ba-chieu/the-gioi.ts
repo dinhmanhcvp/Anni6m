@@ -310,8 +310,8 @@ async function batDau() {
     dinh: uTroi.dinh.value,
     chan: uTroi.chan.value,
     nang: uTroi.nang.value,
-    tren: tren.color,
-    duoi: tren.groundColor,
+    tren: new T.Color(),
+    duoi: new T.Color(),
     suong: (canh.fog as T.Fog).color,
   };
   void mTam;
@@ -364,6 +364,13 @@ async function batDau() {
     nang.intensity = b.nangLuc * (1 - 0.22 * trong) * (ph0() === 'thay' ? 0.72 : 1);
     tren.intensity = b.moi * (1 + 0.35 * trong) + (ph0() === 'thay' ? 0.75 * uTroi.sao.value : 0);
     canh.environmentIntensity = T.MathUtils.lerp(0.32, 0.14 + 0.1 * trong, uTroi.sao.value);
+    {
+      // tối đứng trong nhà: ánh đèn ấm lấp vào mặt khuất, đồ kem khỏi ngả xám; ngoài vườn vẫn là đêm xanh
+      const q = trong * uTroi.sao.value;
+      tren.color.copy(mauTroi.tren).lerp(mTam.set('#ffd3a6'), 0.8 * q);
+      tren.groundColor.copy(mauTroi.duoi).lerp(mTam.set('#c98a5c'), 0.75 * q);
+      tren.intensity += 0.28 * q;
+    }
     hat.intensity = 0.28 + 0.4 * trong;
     {
       // khép rèm ban ngày: phòng dịu và ấm hơn một chút
@@ -1949,7 +1956,7 @@ async function batDau() {
   const viecThay = (): { hinh: string; ten: string; viec: () => void }[] => {
     const r: { hinh: string; ten: string; viec: () => void }[] = [],
       gan = (x: number, z: number) => Math.hypot(vt.x - TAM.x - x, vt.z - TAM.z - z);
-    if (gan(0, 0) < 1.75)
+    if (gan(0, 0) < 1.95)
       r.push({ hinh: 'tim', ten: 'Phối váy cưới', viec: () => void moPhoi() }, { hinh: 'hoa', ten: 'Ra sân khấu', viec: () => void sangSK(true) });
     if (thay.laKem) {
       const b = tt.nha3.mon.find((m) => m.tang && m.id === 'ban-trang-diem' && phongTai(m.x, m.z, 1)?.id === 'thay');

@@ -791,19 +791,26 @@ export class BayDo {
     if (!o.childElementCount) o.append(h('p', { class: 'loi-nho' }, 'Phòng này chưa có món nào ở thẻ này.'));
     return [chip, h('div', { class: 'tt-hang' }, h('div', { class: 'tt-nhom' }, h('span', { class: 'tt-nhan' }, g ? 'Chạm để thêm vào phòng' : 'Chạm một món để đổi kiểu, màu, chất liệu'), o))];
   }
-  /** Phòng khách, phòng ngủ có thêm bộ bày cả đồ, và ô đổi về căn phòng đã cất. */
+  /** Phòng nào cũng có bộ kem gỗ sồi bày cả đồ, và ô đổi về căn phòng đã cất; ở Cả nhà thì một chạm bày cả bảy phòng. */
   private boKhach(ca: boolean): HTMLElement[] {
     const n = this.noi.tt().nha3,
-      b = boKem(this.noi.phong());
-    if (ca || !b || (this.noi.coPhan && !this.noi.coPhan('khach-vo'))) return [];
-    const o = this.oBo(b.ten, b.dai, dangKhachKem(n, b), () => {
+      b = boKem(this.noi.phong()),
+      ds = ca ? BO_KEM : b ? [b] : [],
+      mon = ds.flatMap((q) => q.mon);
+    if (!ds.length || (this.noi.coPhan && !this.noi.coPhan('khach-vo'))) return [];
+    const o = this.oBo(ca ? 'Cả nhà kem gỗ sồi' : ds[0].ten, ds[0].dai, ds.every((q) => dangKhachKem(n, q)), () => {
         if (this.choKhach) return;
-        const lam = () => this.sua(() => apKhachKem(this.noi.tt().nha3, this.noi.maMoi, b));
-        if (coKhach(...b.mon)) return lam();
+        const lam = () =>
+          this.sua(() => {
+            const v = this.noi.tt().nha3,
+              chua = ds.filter((q) => !dangKhachKem(v, q));
+            for (const q of chua.length ? chua : ds) apKhachKem(v, this.noi.maMoi, q);
+          });
+        if (coKhach(...mon)) return lam();
         // chờ tệp về rồi mới dọn phòng, để không có lúc nào phòng trống trơn
         this.choKhach = true;
         o.classList.add('cho');
-        napKhach(...b.mon).then(
+        napKhach(...mon).then(
           () => {
             this.choKhach = false;
             if (this.goc.isConnected) lam();
@@ -815,7 +822,7 @@ export class BayDo {
           },
         );
       });
-    return [o, ...(layCat(n, b.phong) ? [this.oBo('Phòng đã cất', ['#f7cfae', '#d99e6c', '#d98a86', '#8fb2a4'], false, () => this.sua(() => doiDoCat(this.noi.tt().nha3, b.phong)))] : [])];
+    return [o, ...(!ca && b && layCat(n, b.phong) ? [this.oBo('Phòng đã cất', ['#f7cfae', '#d99e6c', '#d98a86', '#8fb2a4'], false, () => this.sua(() => doiDoCat(this.noi.tt().nha3, b.phong)))] : [])];
   }
   private voGoc(p: string) {
     const a = nha3MacDinh().vo[p],

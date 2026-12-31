@@ -177,6 +177,8 @@ export class LocNhin {
           t = Math.max(it, Math.min(1, 1 - (d - 2) / 13) * (trong ? 0.6 : 1)) * this.heSo;
         if (i >= n * t) continue;
       }
+      // đứng trong nhà, máy quay ở phía sân: bụi hoa sát tường nam không che căn phòng
+      if (trong && this.vi.z > cho[o + 2] && cho[o + 2] > 1.9 && cho[o + 2] < 3.7 && cho[o + 1] < 2.6 && Math.abs(cho[o]) < 9) continue;
       if (!this.thay(cho[o], cho[o + 1], cho[o + 2], cho[o + 3])) continue;
       const g = i * 16,
         q = k * 16;
