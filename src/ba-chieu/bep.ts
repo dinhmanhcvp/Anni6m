@@ -175,12 +175,17 @@ export function dungBanCong(k: Khoi, y: number, x0: number, x1: number, z0: numb
     );
 }
 
+/** Bếp kem gỗ sồi: dãy tủ chữ L; bàn ăn là món dời được nên tự tính. */
+const VAT_BEP_KEM: typeof VAT_BEP = [
+  [-7.62, 0.1, 0.64, 3.4],
+  [-6.6, 1.48, 1.44, 0.66],
+];
 const VAT_BEP: [number, number, number, number, number?][] = [
   [-7.63, 0.1, 0.62, 2.6],
   [-4.86, 0.52, 0, 0, 0.5],
   [-7.55, 1.52, 0.6, 0.4],
 ];
-export const vatBep = (): Vat[] => VAT_BEP.map(([x, z, w, d, r]) => ({ x, z, w, d, a: 0, ...(r ? { r } : {}) }));
+export const vatBep = (kem: boolean): Vat[] => (kem ? VAT_BEP_KEM : VAT_BEP).map(([x, z, w, d, r]) => ({ x, z, w, d, a: 0, ...(r ? { r } : {}) }));
 /** Bếp: dãy tủ sát tường tây có bồn rửa, bếp nấu, kệ treo; tủ lạnh cổ; bàn ăn tròn ba đôn; đèn thả. */
 export function dungBep(k: Khoi, y: number) {
   const X = -7.94;

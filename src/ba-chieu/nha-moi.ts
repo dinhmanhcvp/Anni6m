@@ -5,6 +5,7 @@ import { gomBong, LOP_BONG } from './nhe';
 import { Khoi } from './khoi';
 import { hoaHong } from './do';
 import { SAN2 } from './nha';
+import { CUA_TAM } from '../du-lieu/nha-3d';
 
 /** Thang gỗ nhỏ dốc lên sân thượng, nép giữa lan can và tường phòng đọc sách. */
 export function dungThangNoc(): T.Group {
@@ -99,15 +100,20 @@ const LO_KEM: Record<string, LoCua[]> = {
   tang1_tuong_dong_hoa: [{ x: 0, y: 0.86, w: 1.45, h: 1.4, vom: true }],
   tang2_tuong_tay_doc: [{ x: -0.45, y: 0.9, w: 1.1, h: 1.2 }],
   tang2_tuong_dong_thay: [],
-  tang1_tuong_bac_khach: [{ x: 0, y: 0.86, w: 1.75, h: 1.55, vom: true }],
+  // mảng tường bắc có cửa sang phòng tắm, theo tuong_bac_moi_lo.json
+  tang1_tuong_bac_khach: [],
   tang1_tuong_bac_bep: [],
   tang1_tuong_bac_hoa: [],
-  tang2_tuong_bac_ngu: [{ x: -1.9, y: 0.9, w: 0.95, h: 1.3, vom: true }, { x: 1.9, y: 0.9, w: 0.95, h: 1.3, vom: true }],
+  tang2_tuong_bac_ngu: [{ x: CUA_TAM.x, y: 0, w: CUA_TAM.w, h: CUA_TAM.h, vom: true }, { x: 1.9, y: 0.9, w: 0.95, h: 1.3, vom: true }],
+  tang2_tuong_bac_tam: [{ x: 0.3, y: 1.12, w: 1.5, h: 1.05 }],
+  tang2_tuong_tay_tam: [],
+  tang2_tuong_dong_tam: [],
   tang2_tuong_bac_doc: [],
   tang2_tuong_bac_thay: [],
 };
 export const chonLo = (kem: boolean) => {
-  if (!kem) return;
+  // nhà bản 29/12 không có mảng bắc chừa cửa phòng tắm: phong-tam.ts nặn mảng đó bằng mã
+  if (!kem) return void delete LO_MOI.tang2_tuong_bac_ngu;
   Object.assign(LO_MOI, LO_KEM);
   Object.assign(HIEN, { x: 3.6, z1: 4.2, y: 0.2 });
   Object.assign(BAC, { x0: -0.8, x1: 3, z0: 4.2, z1: 5.22, y: 0.085, zGiua: 4.72, yTren: 0.145 });
@@ -160,6 +166,7 @@ export class NhaMoi {
       k.hop(6.4, 0.05, 0.62, { at: [0, 0.166, 2.88], mau: '#dcb68a', vl: 'go', bo: 0.006 });
       this.nha.add(k.ra());
     }
+    if (this.kem) await this.napPhongTam(nha);
     this.nha.name = 'nha-moi';
     this.san.name = 'san-moi';
     this.nha.add(nha);
@@ -179,7 +186,7 @@ export class NhaMoi {
       vat(m);
       o.castShadow = false;
       o.receiveShadow = m.name.startsWith('vo_nha');
-      if (o.name === 'nha_bong') {
+      if (o.name.startsWith('nha_bong')) {
         o.castShadow = true;
         o.layers.set(LOP_BONG);
         o.material = new T.MeshBasicMaterial();
@@ -249,7 +256,59 @@ export class NhaMoi {
         this.san.add(im);
       }
     }
-    if (this.kem) await this.napSanKem(cao);
+    if (this.kem) {
+      await this.napSanKem(cao);
+      void this.napVetSang(cao).catch(() => {});
+    }
+  }
+  private vet: T.MeshBasicMaterial | null = null;
+  /** Ánh đèn trong nhà hắt ra mặt cỏ trước hiên: chỉ thấy từ lúc chiều muộn, đậm dần theo trời tối. */
+  private async napVetSang(cao: (x: number, z: number) => number) {
+    const g = await napGlb('nha/vet_sang_nha');
+    g.updateMatrixWorld(true);
+    g.traverse((o) => {
+      if (!(o instanceof T.Mesh) || this.vet) return;
+      const c = o.geometry as T.BufferGeometry,
+        p = c.getAttribute('position'),
+        q = new Float32Array(p.count * 3),
+        d = new T.BufferGeometry();
+      for (let i = 0; i < p.count; i++) {
+        TAM.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+        q.set([TAM.x, TAM.y + cao(TAM.x, TAM.z) + 0.012, TAM.z], i * 3);
+      }
+      d.setAttribute('position', new T.BufferAttribute(q, 3));
+      d.setAttribute('color', c.getAttribute('color'));
+      d.setIndex(c.index);
+      this.vet = new T.MeshBasicMaterial({ name: 'vet_sang', vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
+      const m = new T.Mesh(d, this.vet);
+      m.name = 'vet_sang_nha';
+      m.renderOrder = 1;
+      m.visible = false;
+      m.raycast = () => {};
+      this.nha.add(m);
+      this.vetLuoi = m;
+    });
+  }
+  private vetLuoi: T.Mesh | null = null;
+  /** Khối phòng tắm nhô ra phía bắc và hai mảng tường bắc mới, dùng chung chất liệu với vỏ nhà. Đổi tên nút theo cách gọi của vỏ nhà để ẩn hiện cùng một luật. */
+  private async napPhongTam(nha: T.Group) {
+    const [khoi, bac] = await Promise.all([napGlb('nha/phong_tam_ngoai'), napGlb('nha/tuong_bac_moi')]);
+    let vo: T.Material | null = null;
+    nha.traverse((o) => {
+      if (o instanceof T.Mesh && (o.material as T.Material).name === 'vo_nha_nuong') vo ??= o.material as T.Material;
+    });
+    const TEN: Record<string, string> = { tam_tuong_bac: 'tang2_tuong_bac_tam', tam_tuong_tay: 'tang2_tuong_tay_tam', tam_tuong_dong: 'tang2_tuong_dong_tam', tam_khoi: 'mai_tam', tam_bong: 'nha_bong_tam' };
+    for (const g of [khoi, bac])
+      for (const o of [...g.children]) {
+        o.name = TEN[o.name] ?? o.name;
+        if (o.name !== 'nha_bong_tam') nha.getObjectByName(o.name)?.removeFromParent();
+        o.traverse((l) => {
+          if (!(l instanceof T.Mesh)) return;
+          if (vo && (l.material as T.Material).name === 'vo_nha_nuong') l.material = vo;
+          if (o.name === 'nha_bong_tam') l.name = 'nha_bong_tam';
+        });
+        nha.add(o);
+      }
   }
   /** Tách các tam giác có tâm thoả `chon` ra một lưới riêng, dùng chung đỉnh. */
   private tach(nha: T.Group, ten: string, moi: string, chon: (v: T.Vector3) => boolean) {
@@ -401,7 +460,7 @@ export class NhaMoi {
     this.ds ??= [...this.nut].map(([ten, o]) => ({
       o,
       loai:
-        ten === 'nha_bong' || ten === 'hien_do' || ten === 'khung_ban_cong' || ten === 'nen_la'
+        ten.startsWith('nha_bong') || ten === 'hien_do' || ten === 'khung_ban_cong' || ten === 'nen_la'
           ? 1
           : ten === 'kinh'
             ? 2
@@ -431,6 +490,10 @@ export class NhaMoi {
         else if (loai === 7) v = tt.truoc;
       }
       o.visible = v;
+    }
+    if (this.vet) {
+      this.vet.opacity = tt.toi * 0.42;
+      this.vetLuoi!.visible = tt.ngoai && tt.toi > 0.12;
     }
     if (this.cua) this.cua.rotation.y = tt.mo * 1.75;
     if (this.kinh) (this.kinh.material as T.MeshStandardMaterial).emissiveIntensity = T.MathUtils.lerp(this.kem ? 0.5 : 0.35, 0.82, tt.toi);

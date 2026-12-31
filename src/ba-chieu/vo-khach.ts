@@ -1,22 +1,24 @@
-// Vỏ phòng kem gỗ sồi (phòng khách, phòng ngủ): ốp gỗ, hốc vòm, nan, bục, đèn hắt từ `nha/khach_vo.glb` hay `nha/ngu_vo.glb`, gắn vào đúng mảng tường để ẩn hiện cùng tường. Chỉ tải khi phòng dùng kiểu này.
+// Vỏ phòng kem gỗ sồi (phòng khách, phòng ngủ, bếp, phòng tắm): ốp gỗ, hốc vòm, nan, bục, tủ bếp, đèn hắt từ các tệp `nha/*_vo.glb`, gắn vào đúng mảng tường để ẩn hiện cùng tường. Chỉ tải khi phòng dùng kiểu này.
 import * as T from 'three';
 import { napGlb } from './kho-glb';
 import type { Tuong } from './nha';
-import { PHONG_TAM } from '../du-lieu/nha-3d';
 import type { RemCua } from './rem-cua';
+import { trungMau } from './anh-am';
 
 const TAM = new T.Vector3();
-/** Cánh cửa phòng tắm: chưa có phòng tắm thì đóng, áp ngay trước tường; có rồi thì mở vào trong. */
-const CANH_TAM = PHONG_TAM
-  ? new T.Matrix4().makeTranslation(-2.51, 0, -2.672).multiply(new T.Matrix4().makeRotationY(1.75)).multiply(new T.Matrix4().makeTranslation(2.51, 0, 2.672))
-  : new T.Matrix4().makeTranslation(0, 0, 0.086);
+/** Cánh cửa phòng tắm mở sẵn vào trong. */
+const CANH_TAM = new T.Matrix4().makeTranslation(-2.51, 0, -2.672).multiply(new T.Matrix4().makeRotationY(1.75)).multiply(new T.Matrix4().makeTranslation(2.51, 0, 2.672));
 type Huong = 'bac' | 'nam' | 'tay' | 'dong';
+type Vao = Huong | 'san' | 'bep' | 'thang';
 /** Một căn phòng có vỏ riêng: tệp nào, nút nào gắn vào tường nào (hay vào sàn), ô cửa sổ nào phải bít. */
 export interface CauVo {
-  phong: 'khach' | 'ngu';
+  phong: string;
   tep: string;
-  phan: { nut: string; vao: Huong | 'san'; chon?: (v: T.Vector3) => boolean; dich?: T.Matrix4; ten?: string }[];
+  phan: { nut: string; vao: Vao; chon?: (v: T.Vector3) => boolean; dich?: T.Matrix4; ten?: string }[];
   bit: (l: Tuong['lo'][number]) => boolean;
+  /** Tường có ô cửa sổ phải bít, mặc định tường bắc. */ tuongBit?: Huong;
+  /** Vỏ mới thay hẳn phần cũ: ẩn mọi thứ đang có trong bốn tường và sàn (phòng tắm), hay trong bếp và cầu thang. */ thay?: Vao[];
+  /** Màu nhân vào chất liệu của vỏ, theo tên. */ mau?: Record<string, string>;
   /** Quầng dưới chân món tự sáng, không tối đi theo đèn phòng: độ đậm. */ vet?: number;
 }
 export const CAU_KHACH: CauVo = {
@@ -54,20 +56,85 @@ export const CAU_NGU: CauVo = {
   bit: (l) => l.x < 0 && l.y > 0.1,
   vet: 0.9,
 };
+/** Phần tủ, kệ, gạch sát tường tây: ẩn cùng tường khi máy quay ở phía đó, không thì tủ cao che hết bếp. */
+const TAY_BEP = (v: T.Vector3) => v.x < -7.3 && v.z > -1.62;
+export const CAU_BEP: CauVo = {
+  phong: 'bep',
+  tep: 'nha/bep_vo',
+  phan: [
+    { nut: 'bep_cau_thang', vao: 'thang' },
+    { nut: 'bep_lan_can', vao: 'thang' },
+    { nut: 'bep_den', vao: 'thang', chon: (v) => !TAY_BEP(v) },
+    { nut: 'bep_den', vao: 'tay', chon: TAY_BEP },
+    { nut: 'bep_tu_duoi', vao: 'bep' },
+    { nut: 'bep_mat_da', vao: 'bep' },
+    { nut: 'bep_do_nho', vao: 'bep', chon: (v) => v.y < 1.6 || !TAY_BEP(v) },
+    { nut: 'bep_do_nho', vao: 'tay', chon: (v) => v.y >= 1.6 && TAY_BEP(v) },
+    { nut: 'bep_op_gach', vao: 'tay' },
+    { nut: 'bep_tu_tren', vao: 'tay' },
+    { nut: 'bep_ke_mo', vao: 'tay' },
+    { nut: 'bep_tu_cao', vao: 'tay' },
+    { nut: 'bep_vom_cua', vao: 'dong' },
+    { nut: 'vet_sang_bep', vao: 'san' },
+  ],
+  bit: () => true,
+  tuongBit: 'tay',
+  thay: ['bep', 'thang'],
+  vet: 0.8,
+};
+export const CAU_TAM: CauVo = {
+  phong: 'tam',
+  tep: 'nha/tam_vo',
+  phan: [
+    { nut: 'tam_tuong_bac', vao: 'bac' },
+    { nut: 'tam_man_go', vao: 'bac' },
+    { nut: 'tam_den', vao: 'bac', chon: (v) => v.x < 0.4 },
+    { nut: 'tam_den', vao: 'dong', chon: (v) => v.x >= 0.4 },
+    { nut: 'tam_tuong_dong', vao: 'dong' },
+    { nut: 'tam_goc_sen', vao: 'dong' },
+    { nut: 'tam_tuong_tay', vao: 'tay' },
+    { nut: 'tam_tuong_nam', vao: 'nam' },
+    { nut: 'tam_san', vao: 'san' },
+    { nut: 'vet_sang_tam', vao: 'san', chon: (v) => v.y < 3.5, ten: 'tu-rua' },
+    { nut: 'vet_sang_tam', vao: 'tay', chon: (v) => v.y >= 3.5, ten: 'guong-tron' },
+  ],
+  bit: () => false,
+  thay: ['bac', 'nam', 'tay', 'dong', 'san'],
+  mau: { tuong_kem_mau_nuong: '#f3e9da', san_da_mau_nuong: '#f0e4d1' },
+  vet: 0.8,
+};
 export class VoKhach {
   /** Đang bật và đã dựng xong. */ bat = false;
   private phan: { cha: T.Object3D; o: T.Object3D; ten?: string }[] | null = null;
   private tam: T.Mesh | null = null;
+  /** Phần cũ đang ẩn vì vỏ mới thay chỗ. */ private an: { o: T.Object3D; mat: number }[] = [];
   private dangTai = false;
   private lan = 0;
   constructor(
-    private nha: { goc: T.Group; tuong: Tuong[]; tuongTren: Tuong[]; san: Record<string, T.Mesh>; cacRem: RemCua[] },
+    private nha: { goc: T.Group; tuong: Tuong[]; tuongTren: Tuong[]; san: Record<string, T.Mesh>; cacRem: RemCua[]; bep: T.Group; thang: T.Group },
     private ham: (g: T.Object3D) => void,
     /** Báo cảnh đã đổi: bóng, lưới gần xa, va chạm. */ private doi: () => void,
     private cau = CAU_KHACH,
   ) {}
-  private tuong = (h: Huong) => [...this.nha.tuong, ...this.nha.tuongTren].find((t) => t.phong === this.cau.phong && !t.trong && t.nhom.name === 'tuong-' + h)!;
-  private bac = () => this.tuong('bac');
+  private tuong = (h: Huong) => {
+    const ds = [...this.nha.tuong, ...this.nha.tuongTren].filter((t) => t.phong === this.cau.phong && t.nhom.name === 'tuong-' + h);
+    return ds.find((t) => !t.trong) ?? ds[0];
+  };
+  private bac = () => this.tuong(this.cau.tuongBit ?? 'bac');
+  private cha = (v: Vao): T.Object3D => (v === 'san' ? this.nha.san[this.cau.phong] : v === 'bep' ? this.nha.bep : v === 'thang' ? this.nha.thang : this.tuong(v).nhom);
+  /** Đổi màu các chất liệu tô được của vỏ phòng (tường gạch, sàn đá của phòng tắm). */
+  nhuom(mau: Record<string, string>) {
+    if (!this.bat) return;
+    for (const { o } of this.phan!)
+      o.traverse((l) => {
+        const m = l instanceof T.Mesh && (l.material as T.MeshStandardMaterial),
+          c = m && mau[m.name];
+        if (m && c && m.userData.mauDang !== c) {
+          m.color.set(c);
+          m.userData.mauDang = c;
+        }
+      });
+  }
   /** Phần đi theo một món đồ (quầng sáng dưới giường): món dời chỗ thì cất. */
   hien(ten: string, co: boolean) {
     if (!this.bat) return;
@@ -90,6 +157,8 @@ export class VoKhach {
     // đổi giấy tường thì miếng bít cửa sổ đổi theo
     const g = this.bac().giay;
     if (this.bat && this.tam && g && this.tam.material !== g.material) this.tam.material = g.material;
+    // phần cũ được dựng thêm về sau (đổi kiểu ốp, đèn hắt trần) cũng phải ẩn theo
+    if (this.bat && this.cau.thay) this.anCu();
   }
   private async nap() {
     this.dangTai = true;
@@ -97,10 +166,17 @@ export class VoKhach {
     try {
       const tep = await napGlb(this.cau.tep);
       tep.updateMatrixWorld(true);
+      tep.traverse((l) => {
+        if (!(l instanceof T.Mesh)) return;
+        const m = l.material as T.MeshStandardMaterial,
+          c = this.cau.mau?.[m.name];
+        if (c) m.color.set(c);
+        if (this.cau.phong === 'tam' && /^tuong_kem_mau/.test(m.name) && !m.userData.trung) trungMau(m);
+      });
       const vet = this.cau.vet ? new T.MeshBasicMaterial({ name: 'vet_sang', vertexColors: true, transparent: true, opacity: this.cau.vet, depthWrite: false }) : null,
         ra: NonNullable<VoKhach['phan']> = [],
         gan = ({ nut, vao, chon, dich, ten: maPhan }: CauVo['phan'][number]) => {
-          const cha = vao === 'san' ? this.nha.san[this.cau.phong] : this.tuong(vao).nhom;
+          const cha = this.cha(vao);
           const o = new T.Group();
           o.name = 'vo-khach';
           tep.getObjectByName(nut)?.traverse((l) => {
@@ -112,7 +188,7 @@ export class VoKhach {
             if (dich) TM.multiply(dich);
             m.applyMatrix4(TM.multiply(l.matrixWorld));
             const ten = (l.material as T.Material).name;
-            m.castShadow = /op_go|hoc_vom|cua_tam/.test(nut) && !/den_hat|sang/.test(ten);
+            m.castShadow = /op_go|hoc_vom|cua_tam|cau_thang|tu_duoi|tu_cao|tu_tren|tuong_|goc_sen/.test(nut) && !/den_hat|sang/.test(ten);
             m.receiveShadow = !/den_hat|sang/.test(ten);
             if (/^vet_sang/.test(ten)) {
               m.renderOrder = 1;
@@ -131,6 +207,28 @@ export class VoKhach {
     } finally {
       this.dangTai = false;
     }
+  }
+  /** Ẩn phần cũ của những chỗ vỏ mới thay hẳn. Mặt sàn là cha của phần mới nên chỉ tắt lớp vẽ, không ẩn cả cây. */
+  private anCu() {
+    let co = false;
+    for (const v of this.cau.thay!) {
+      const c = this.cha(v);
+      if (v === 'san') {
+        if (c.layers.mask) {
+          this.an.push({ o: c, mat: c.layers.mask });
+          c.layers.mask = 0;
+          co = true;
+        }
+        continue;
+      }
+      for (const o of c.children)
+        if (o.visible && o.name !== 'vo-khach' && o.name !== 'bit-cua-so') {
+          o.visible = false;
+          this.an.push({ o, mat: -1 });
+          co = true;
+        }
+    }
+    if (co && this.bat) this.doi();
   }
   private dat(b: boolean) {
     this.bat = b;
@@ -155,7 +253,16 @@ export class VoKhach {
       this.tam.name = 'bit-cua-so';
     }
     if (cs) cs.visible = !b;
-    for (const r of this.nha.cacRem) if (r.ma.startsWith(this.cau.phong + '-bac')) r.nhom.visible = !b;
+    const kc = w.nhom.getObjectByName('khung-cua-tam');
+    if (kc) kc.visible = !b;
+    if (this.cau.thay) {
+      if (b) this.anCu();
+      else {
+        for (const { o, mat } of this.an) mat < 0 ? (o.visible = true) : (o.layers.mask = mat);
+        this.an = [];
+      }
+    }
+    for (const r of this.nha.cacRem) if (r.ma.startsWith(this.cau.phong + '-' + (this.cau.tuongBit ?? 'bac'))) r.nhom.visible = !b;
     if (this.tam) b ? w.nhom.add(this.tam) : this.tam.removeFromParent();
     for (const { cha, o } of this.phan!) b ? cha.add(o) : o.removeFromParent();
     // căn nhà đứng yên nên không tự cập nhật chỗ đứng: tính cho riêng phần vừa gắn

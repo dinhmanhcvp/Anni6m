@@ -17,11 +17,6 @@ export const dayOpNgu = (n: Nha3, x: number, z: number) => {
   if (z < -2.4 && Math.abs(x) < 3) return x > -1.55 && x < 1.35 ? 0.16 : 0;
   return x > 3 && z < -0.8 ? 0.034 : 0;
 };
-/** Món còn đứng ở chỗ trong hình: quầng sáng dưới chân chỉ hiện khi đó. */
-export const conCho = (n: Nha3, id: string) => {
-  const b = BO_NGU_KEM.mon.find((q) => q.id === id)!;
-  return n.mon.some((m) => m.tang && m.id === id && m.kieu === b.kieu && Math.hypot(m.x - b.x, m.z - b.z) < 0.06);
-};
 export const BO_NGU_KEM: BoPhong = {
   ten: 'Phòng ngủ kem gỗ sồi',
   phong: 'ngu',

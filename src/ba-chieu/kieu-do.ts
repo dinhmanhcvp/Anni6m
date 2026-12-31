@@ -2,7 +2,7 @@
 import * as T from 'three';
 import type { BoChat } from '../du-lieu/nha-3d';
 import { vienMem } from './chat-lieu';
-import { lenAm, type TuyAm } from './anh-am';
+import { lapLai } from './anh-am';
 
 export interface DangGlb {
   /** Tệp chứa nút, mặc định là TEP_KIEU. */ f?: string;
@@ -17,11 +17,16 @@ export interface DangGlb {
 export const TEP_KIEU = 'do/phong_ngu_them',
   TEP_THAY = 'do/phong_thay_do',
   /** Đồ phòng khách kem gỗ sồi: chỉ tải khi có món trong tệp được bày hoặc hiện trong khay. */ TEP_KHACH = 'do/khach_do',
-  /** Đồ phòng ngủ kem gỗ sồi, cũng tải sau. */ TEP_NGU = 'do/ngu_do';
+  /** Đồ phòng ngủ kem gỗ sồi, cũng tải sau. */ TEP_NGU = 'do/ngu_do',
+  TEP_BEP = 'do/bep_do',
+  TEP_TAM = 'do/tam_do',
+  /** Các tệp chỉ tải khi có món trong tệp được bày. */ TEP_SAU = [TEP_KHACH, TEP_NGU, TEP_BEP, TEP_TAM];
 const VAI_MAY = /^(vai_xanh_la|chan_kem)$/,
   VAI_VANG = /^(vai_tim|chan_trang_hong|voan_man)$/;
 const K = (nut: string): DangGlb => ({ f: TEP_KHACH, nut: [nut], co: 1, nhuom: /_mau/ });
 const G = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ f: TEP_NGU, nut: [nut], co: 1, nhuom: /_mau/, ...them }),
+  B = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ ...G(nut, them), f: TEP_BEP }),
+  P = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ ...G(nut, them), f: TEP_TAM }),
   VAI_GO: Partial<DangGlb> = { nhuom: /^vai_.*_mau/, phu: [/^go_mau/, '#efd8b6'] };
 /** Khoá là mã món và số dáng. */
 export const DANG_GLB: Record<string, DangGlb> = {
@@ -72,6 +77,26 @@ export const DANG_GLB: Record<string, DangGlb> = {
   'gio-len#1': G('gio_may'),
   'dep-bong#1': G('dep_bong'),
   'chong-sach#2': G('sach_bat_dau_giuong'),
+  'ban-an#0': B('ban_an_tron'),
+  'ghe-ban#1': B('ghe_an_kem', VAI_GO),
+  'den-ban#0': B('den_tha_gom'),
+  'tham-det#6': B('tham_tron_kem'),
+  'tham-det#7': B('tham_dai_kem'),
+  'khung-anh#4': B('tranh_vom'),
+  'rem-xep#0': B('rem_roman'),
+  'bon-tam#0': P('bon_tam_trung', { nhuom: /^tuong_bon_mau/, phu: [/^go_mau/, '#edd0a6'] }),
+  'voi-bon#0': P('voi_bon_dung'),
+  'tu-rua#0': P('tu_rua_treo', { y: 0.46, z: -0.275 }),
+  'guong-tron#5': P('guong_bo_tron_sang'),
+  'gia-khan#0': P('gia_khan_go', VAI_GO),
+  'don-khan#0': P('don_khan', VAI_GO),
+  'tham-det#8': P('tham_tam'),
+  'cay-la#6': P('cay_la_lon'),
+  'cay-treo#2': P('ke_goc_cay_ru'),
+  'gio-len#2': P('gio_khan', { nhuom: /^vai_gio/, phu: [/^vai_khan/, '#f6eee1'] }),
+  'den-tha#1': P('den_tha_doi'),
+  'chau-nho#3': P('binh_la_xanh'),
+  'nen-doi#0': P('doi_nen'),
 };
 
 const khoMau = new Map<string, T.Material>();
@@ -88,7 +113,7 @@ export function nhuomDang<G extends T.Object3D>(g: G, re: RegExp | undefined, ma
       let r = khoMau.get(k) as T.MeshStandardMaterial | undefined;
       if (!r) {
         r = m.clone();
-        if (m.userData.am) lenAm(r, m.userData.am as TuyAm); // bản sao không mang theo cách tô
+        lapLai(r, m);
         r.color.set(mau);
         const t = m.name === 'chan_kem' ? 0.62 : m.name === 'chan_trang_hong' ? 0.5 : m.name === 'voan_man' ? 0.72 : m.name === 'dan_may' ? 0.3 : m.name === 'chup_den' ? 0.45 : 0;
         if (t) r.color.lerp(new T.Color('#fff6ec'), t);

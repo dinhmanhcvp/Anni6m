@@ -226,7 +226,7 @@ export function dungNha(moi = false) {
   const cacRem: RemCua[] = [];
   const dung = (at: V3, xoay: number, dai: number, los: Lo[], ten: string, phong: keyof typeof VO = 'khach', kieu: 'ngoai' | 'trong' | 'thong' = 'ngoai') => {
     const ma = `tang${cha === goc ? 1 : 2}_tuong_${ten}_${phong}`,
-      doi = moi && kieu === 'ngoai' && !!LO_MOI[ma] && !(PHONG_TAM && ma === 'tang2_tuong_bac_ngu');
+      doi = moi && kieu === 'ngoai' && !!LO_MOI[ma];
     if (doi) los = LO_MOI[ma] ?? los; // trong: tấm mỏng áp mặt sau tường chung; thong: tường chung có cửa sang phòng bên
     const k = new Khoi(),
       L = dai / 2,
@@ -289,8 +289,8 @@ export function dungNha(moi = false) {
     for (const s of [-1, 1]) k.them(new T.PlaneGeometry(0.001, 0.001), { at: [s * L, 1, 0.004] });
     // khung cửa, cửa sổ
     const coRem: Lo[] = [];
-    // cửa sổ bắc của phòng khách, phòng ngủ để riêng: kiểu phòng kem gỗ sồi có mảng ốp che kín chỗ này (vo-khach.ts)
-    const coSo = (phong === 'khach' || phong === 'ngu') && ten === 'bac' && kieu === 'ngoai',
+    // cửa sổ bắc của phòng khách, phòng ngủ và cửa sổ tây của bếp để riêng: kiểu phòng kem gỗ sồi có mảng ốp hay tủ che kín chỗ này (vo-khach.ts)
+    const coSo = (((phong === 'khach' || phong === 'ngu') && ten === 'bac') || (phong === 'bep' && ten === 'tay')) && kieu === 'ngoai',
       kr = coSo ? new Khoi() : k;
     for (const l of los) {
       const cua = l.y < 0.1,

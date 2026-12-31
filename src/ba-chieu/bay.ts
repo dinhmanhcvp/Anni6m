@@ -27,8 +27,9 @@ import { amThanh } from '../am-thanh';
 import { cacTab, h, hangMau, nut } from '../giao-dien/chung';
 import { CAO, type Tuong } from './nha';
 import { coKhach, napKhach, type DoNha } from './do-dat';
-import { BO_NGU_KEM, dayOpNgu } from '../du-lieu/bo-ngu-kem';
-import { apKhachKem, BO_KHACH_KEM, BUC_CAO, caoBucKhach, dangKhachKem, datVoKhach, dayOpKhach, doiDoCat, layCat } from '../du-lieu/bo-khach-kem';
+import { BO_KEM, boKem } from '../du-lieu/bo-bep-tam-kem';
+import { dayOpNgu } from '../du-lieu/bo-ngu-kem';
+import { apKhachKem, BUC_CAO, caoBucKhach, dangKhachKem, datVoKhach, dayOpKhach, doiDoCat, laKem, layCat } from '../du-lieu/bo-khach-kem';
 
 export interface NoiBay {
   tt: () => TienTrinh;
@@ -173,6 +174,8 @@ export class BayDo {
     const le = l.be === 'tham' ? -0.1 : 0.01;
     m.x = T.MathUtils.clamp(m.x, p.x0 + Math.min(w, 2) + le, p.x1 - Math.min(w, 2) - le);
     const day = l.be !== 'tham' && this.noi.tang ? dayOpNgu(this.noi.tt().nha3, m.x, p.z0) : 0;
+    // tủ bếp kem chạy dọc tường tây
+    if (p.id === 'bep' && l.be !== 'tham' && laKem(this.noi.tt().nha3, 'bep')) m.x = Math.max(m.x, -7.3 + w);
     m.z = T.MathUtils.clamp(m.z, p.z0 + day + Math.min(d, 2) + le, p.z1 - Math.min(d, 2) - le);
   }
   /** Gốc của món treo cách mặt tường bao xa: phòng khách kem có lớp ốp gỗ dày thêm. */
@@ -226,6 +229,7 @@ export class BayDo {
           lz = dx * s + dz * c;
         if (Math.abs(lx) < (k.mat!.w / 2) * b.co && Math.abs(lz) < (k.mat!.d / 2) * b.co) return { x: v.x, y, z: v.z };
       }
+    if (l.be === 'tran') return tia.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -this.noi.san - l.yTreo! + 1), v) ? { x: v.x, y: l.yTreo!, z: v.z } : null;
     return tia.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -this.noi.san), v) ? { x: v.x, y: 0, z: v.z } : null;
   }
   xuong(tia: T.Raycaster): boolean {
@@ -398,7 +402,8 @@ export class BayDo {
           o = this.cachTuong(l, X, Z, m.y);
         m.x = X - t.ra[0] * o;
         m.z = Z - t.ra[2] * o;
-      } else
+      } else if (l.be === 'tran') Object.assign(m, { y: l.yTreo, z: cz });
+      else
         for (let k = 0; k < 40; k++) {
           const a = k * 2.4,
             r = 0.16 * Math.sqrt(k) * 1.6,
@@ -673,7 +678,7 @@ export class BayDo {
       t = this.the;
     if (t === 'phong' || t === 'ngoai') {
       const noi = t === 'phong' ? this.noi.phong() : 'ngoai',
-        ds = (t === 'phong' ? phanPhong.filter((p) => p.id !== 'rem' || this.noi.remCua?.(noi).length) : phanNgoai).filter((p) => (p.id !== 'khach-vo' || noi === 'khach' || noi === 'ngu') && (!this.noi.coPhan || this.noi.coPhan(p.id))),
+        ds = (t === 'phong' ? phanPhong.filter((p) => p.id !== 'rem' || this.noi.remCua?.(noi).length) : phanNgoai).filter((p) => (p.id !== 'khach-vo' || boKem(noi)) && (!this.noi.coPhan || this.noi.coPhan(p.id))),
         co: [string, string][] = ds.map((p) => [p.id, p.ten]);
       if (t === 'ngoai' && this.noi.kieuNha) co.unshift(['kieu-nha', 'Kiểu nhà']);
       if (!co.some(([k]) => k === this.phan[t])) this.phan[t] = co[0]?.[0] ?? '';
@@ -717,7 +722,7 @@ export class BayDo {
               this.oBo('Như ban đầu', ['#f7cfae', '#fbeeda', '#d99e6c', '#fff8ec'], dich.every((p) => !n.trang?.[p]) && dich.every((p) => this.voGoc(p)), () =>
                 this.sua(() => {
                   const g = nha3MacDinh().vo;
-                  for (const p of ['khach', 'ngu']) if (dich.includes(p)) datVoKhach(n, 'goc', p);
+                  for (const { phong: p } of BO_KEM) if (dich.includes(p)) datVoKhach(n, 'goc', p);
                   for (const p of dich) {
                     if (g[p]) n.vo[p] = { ...g[p] };
                     if (n.trang) delete n.trang[p];
@@ -778,7 +783,7 @@ export class BayDo {
   /** Phòng khách, phòng ngủ có thêm bộ bày cả đồ, và ô đổi về căn phòng đã cất. */
   private boKhach(ca: boolean): HTMLElement[] {
     const n = this.noi.tt().nha3,
-      b = [BO_KHACH_KEM, BO_NGU_KEM].find((q) => q.phong === this.noi.phong());
+      b = boKem(this.noi.phong());
     if (ca || !b || (this.noi.coPhan && !this.noi.coPhan('khach-vo'))) return [];
     const o = this.oBo(b.ten, b.dai, dangKhachKem(n, b), () => {
         if (this.choKhach) return;
@@ -831,7 +836,8 @@ export class BayDo {
   /** Các khe của một phần xếp thành từng cụm trong một hàng cuộn ngang. */
   private hangKhe(p: Phan, noi: string) {
     const n = this.noi.tt().nha3,
-      co = p.khe.filter((k) => !k.khi || k.khi.la.includes(dangChon(n, noi, k.khi.khe)));
+      // tường gạch của phòng tắm kem chỉ đổi màu, không dán giấy
+      co = p.khe.filter((k) => !(k.id === 'tuong' && noi === 'tam' && laKem(n, 'tam'))).filter((k) => !k.khi || k.khi.la.includes(dangChon(n, noi, k.khi.khe)));
     return h('div', { class: 'tt-hang' }, ...co.map((k) => h('div', { class: 'tt-nhom' }, h('span', { class: 'tt-nhan' }, k.ten, this.tenDang(k, noi)), k.loai === 'mau' ? this.oMauKhe(k, noi) : this.oKhe(k, noi))));
   }
   private dang(k: Khe, noi: string) {

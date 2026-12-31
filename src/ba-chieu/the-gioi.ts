@@ -27,9 +27,10 @@ import { moTrangDiem3, moTuDo3 } from './guong';
 import { napBoTrangDiem } from './trang-suc';
 import { doLun, oGanNhat, sanTrong } from './cho-trong';
 import { cuaTren, cuaTrong, moiPhong, PHONG_TAM, phong3, phongTai, phongTren, THANG } from '../du-lieu/nha-3d';
-import { caoBucKhach, laKhachKem } from '../du-lieu/bo-khach-kem';
-import { CAU_KHACH, CAU_NGU, VoKhach } from './vo-khach';
-import { conCho, laNguKem, VACH_NGU } from '../du-lieu/bo-ngu-kem';
+import { caoBucKhach, laKem, laKhachKem } from '../du-lieu/bo-khach-kem';
+import { CAU_BEP, CAU_KHACH, CAU_NGU, CAU_TAM, VoKhach } from './vo-khach';
+import { laNguKem, VACH_NGU } from '../du-lieu/bo-ngu-kem';
+import { conCho, mauTam, VAT_TAM } from '../du-lieu/bo-bep-tam-kem';
 import { PhongTam } from './phong-tam';
 import { capAm } from './anh-am';
 import { ThuAnhAm } from './thu-anh-am';
@@ -405,7 +406,7 @@ async function batDau() {
       });
     canh.add(nhaMoi.nha, nhaMoi.san);
   }
-  const tam7 = MOI && PHONG_TAM ? new PhongTam(nhaMoi!) : null;
+  const tam7 = MOI && PHONG_TAM ? new PhongTam(nhaMoi!, KEM) : null;
   if (tam7) canh.add(tam7.nhom);
   const denVuon3 = nhaMoi ? nhaMoi.den() : DEN_VUON.slice(1),
     denSan = nhaMoi ? [[1.35, 3.5, 2.5] as [number, number, number], ...nhaMoi.den()] : DEN_VUON;
@@ -608,7 +609,6 @@ async function batDau() {
     vatNen.push({ x: CAY_HOA[0] - 1.9, z: CAY_HOA[1] + 0.9, w: 1.4, d: 0.55, a: -0.55 });
   }
   hop(THANG.x1 - 0.15, THANG.z0, THANG.x0 - 0.36, THANG.z1 + 0.04);
-  vatNen.push(...vatBep());
   if (tam7) vatNen.push(...tam7.vatDuoi);
   {
     dsVat = vatTren;
@@ -1165,12 +1165,17 @@ async function batDau() {
   };
   const vatKN: Vat[] = [];
   doNha.tu = vuonTruoc;
+  /** Vật cản của vỏ phòng, đổi theo kiểu phòng đang chọn. */
+  const vatPhong = (g: number): Vat[] => {
+    const k = (p: string) => MOI && laKem(tt.nha3, p);
+    return g ? [...(k('ngu') ? [VACH_NGU] : []), ...(k('tam') ? VAT_TAM : [])] : vatBep(k('bep'));
+  };
   const xepLai = () => {
     doNha.capNhat();
     vat.splice(
       0,
       vat.length,
-      ...(noc ? vatNoc : tang ? [...vatTren, ...(laNguKem(tt.nha3) && MOI ? [VACH_NGU] : []), ...thay.vat, ...doNha.vatTren] : [...vatNen, ...doNha.vat, ...phongBo.vat, ...tiem.vat, XICH.vat, ...vatKN]),
+      ...(noc ? vatNoc : tang ? [...vatTren, ...vatPhong(1), ...thay.vat, ...doNha.vatTren] : [...vatNen, ...vatPhong(0), ...doNha.vat, ...phongBo.vat, ...tiem.vat, XICH.vat, ...vatKN]),
     );
     tinhLuoi();
     thoatDo();
@@ -1962,7 +1967,7 @@ async function batDau() {
     chup: chupDo,
     remCua: (p: string) => nha.cacRem.filter((r) => r.nhom.visible && r.ma.startsWith(p + '-')).map((r) => r.ma),
     chamRem: (t: T.Ray) => cacRem.cham(t, tang, id)?.d ?? -1,
-    coPhan: (p: string) => MOI || !/^(tuong-ngoai|go-ngoai|bui|khach-vo)$/.test(p),
+    coPhan: (p: string) => (ph0() === 'tam' && laKem(tt.nha3, 'tam') ? !/^(op|khung|rem)$/.test(p) : true) && (MOI || !/^(tuong-ngoai|go-ngoai|bui|khach-vo)$/.test(p)),
     chamNgoai: (t: T.Raycaster) => (noc ? null : trangTri.chamNgoai(t)),
     dangTai: (f: string) => trangTri.cho.has(f),
     doiNot: () => {
@@ -2207,6 +2212,7 @@ async function batDau() {
     'pouf-len#4': { y: 0.385, z: 0.12 },
     'pouf-len#5': { y: 0.44, z: -0.06, ds: [-0.36, 0.05] },
     'ghe-ban': { y: 0.48, z: 0.0 },
+    'ghe-ban#1': { y: 0.46, z: 0.0 },
     'giuong#3': { y: 0.55, z: 0, x: 0.8 },
   };
   /** Ghế dài có nhiều chỗ: lấy chỗ gần người nhất mà phía trước không bị đôn hay bàn chắn. */
@@ -2530,7 +2536,7 @@ async function batDau() {
   // ---------- Kỷ niệm, phong bì, lá thư ----------
   const sanTrongKN = (x: number, z: number, g: 0 | 1) => {
     const ph = phongTai(x, z, g);
-    return sanTrong(g ? [...vatTren, ...thay.vat, ...doNha.vatTren] : [...vatNen, ...doNha.vat, ...phongBo.vat], x, z, 0.24, (a, b) => !!ph && phongTai(a, b, g) === ph);
+    return sanTrong(g ? [...vatTren, ...vatPhong(1), ...thay.vat, ...doNha.vatTren] : [...vatNen, ...vatPhong(0), ...doNha.vat, ...phongBo.vat], x, z, 0.24, (a, b) => !!ph && phongTai(a, b, g) === ph);
   };
   const kn = new KyNiem({ tt: () => tt, canh, nhomMon: (i) => doNha.nhom.get(i), moi: MOI, cao: caoDat, hien: MOI ? 0.19 : cao(2.2, 3.2), sanNoc: SAN3, trong: sanTrongKN });
   const domDom = new DomDom();
@@ -2917,7 +2923,7 @@ async function batDau() {
       loc,
     ),
     bongNguoi = new BongNguoi(nguoi.goc, nen),
-    [voKhach, voNgu] = [CAU_KHACH, CAU_NGU].map(
+    [voKhach, voNgu, voBep, voTam] = [CAU_KHACH, CAU_NGU, CAU_BEP, CAU_TAM].map(
       (c) =>
         new VoKhach(
           nha,
@@ -3588,7 +3594,7 @@ async function batDau() {
       doNha.chan[1].visible = !!tang;
       thay.nhom.visible = !!tang && !che.thay;
       if (thangNoc) thangNoc.visible = !!tang && !che.doc;
-      tam7?.hien(!o, tang, !!che.tam);
+      tam7?.hien(!o);
       if (tang) {
         thay.soi(ph?.id === 'thay' && (phoi || muc < 3));
         thay.cap(dt);
@@ -3626,6 +3632,12 @@ async function batDau() {
         voNgu.cap(laNguKem(tt.nha3));
         voNgu.hien('giuong', conCho(tt.nha3, 'giuong'));
         voNgu.hien('ban-trang-diem', conCho(tt.nha3, 'ban-trang-diem'));
+      }
+      if (MOI && dem % 6 === 1) voBep.cap(laKem(tt.nha3, 'bep'));
+      if (MOI && dem % 6 === 4) {
+        voTam.cap(laKem(tt.nha3, 'tam'));
+        voTam.nhuom(mauTam(tt.nha3));
+        for (const q of ['tu-rua', 'guong-tron']) voTam.hien(q, conCho(tt.nha3, q, 'tam'));
       }
       const gc = !noc && Math.hypot(vt.x - CUA.x, vt.z - RZ) < 1.9 ? 1 : 0;
       moCua += (gc - moCua) * Math.min(1, dt * 5);

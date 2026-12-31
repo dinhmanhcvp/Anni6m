@@ -34,12 +34,13 @@ export interface MonBo {
   /** Góc quanh trục đứng, radian. */ a: number;
   /** Cao hơn mặt sàn bao nhiêu, đã kể cả bục. */ y: number;
   /** Món đang có trong phòng thì giữ lại đúng món đó (tranh, hoa, màu), chỉ dời chỗ. */ giu?: 1;
+  /** Cỡ, mặc định là 1. */ co?: number;
   /** Chỗ đứng khác khi phòng còn góc chụp ảnh. */ nhuong?: [number, number];
 }
 /** Một bộ bày cả phòng: vỏ, tường sàn, đồ. */
 export interface BoPhong {
   ten: string;
-  phong: 'khach' | 'ngu';
+  phong: string;
   tang?: 1;
   vo: 'kem';
   dai: string[];
@@ -130,7 +131,7 @@ export function apKhachKem(n: Nha3, maMoi: () => number, B = BO_KHACH_KEM) {
     if (!l) continue;
     const cu = [...R, ...C].find((m) => !dung.has(m.i) && m.id === b.id && (b.giu || (m.kieu ?? 0) === (b.kieu ?? 0))),
       [x, z] = (coGoc && b.nhuong) || [b.x, b.z],
-      cho = { x, y: b.y, z, a: b.a, co: 1 };
+      cho = { x, y: b.y, z, a: b.a, co: b.co ?? 1 };
     if (cu) {
       dung.add(cu.i);
       moi.push({ ...cu, ...cho });

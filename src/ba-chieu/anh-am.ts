@@ -148,6 +148,29 @@ varying vec3 vAmP, vAmN; ${dinh ? 'varying vec2 vNuong;' : ''}`,
   m.needsUpdate = true;
   return m;
 }
+/** Vải và tường màu kem: bớt sắc xanh của ánh trời trong bóng râm và sắc cam của đèn, để kem vẫn ra kem; tối thì thêm chút ánh đèn vào mặt khuất. Gọi sau `lenAm`. */
+export function trungMau<M extends T.Material>(m: M): M {
+  const cu = m.onBeforeCompile,
+    ck = m.customProgramCacheKey();
+  m.userData.trung = 1;
+  m.onBeforeCompile = (s, r) => {
+    cu.call(m, s, r);
+    s.uniforms.uAmDem = amLuc;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uAmDem;').replace(
+      '#include <opaque_fragment>',
+      `{ vec3 w = vec3(.3, .59, .11); outgoingLight = mix(outgoingLight, diffuseColor.rgb * vec3(1.05, 1., .92) * dot(outgoingLight, w) / max(dot(diffuseColor.rgb, w), .02), .62); outgoingLight += diffuseColor.rgb * vec3(1., .8, .58) * .17 * uAmDem; }
+ #include <opaque_fragment>`,
+    );
+  };
+  m.customProgramCacheKey = () => ck + 'tr';
+  m.needsUpdate = true;
+  return m;
+}
+/** Bản sao chất liệu không mang theo cách tô: lắp lại như bản gốc. */
+export function lapLai(m: T.Material, goc: T.Material) {
+  if (goc.userData.am) lenAm(m, goc.userData.am as TuyAm);
+  if (goc.userData.trung) trungMau(m);
+}
 /** Đọc tên chất liệu trong cả nhóm và lắp ánh ấm cho những chất có đuôi. Gọi một lần lúc nạp tệp. */
 export function lenAmNhom(g: T.Object3D) {
   g.traverse((o) => {

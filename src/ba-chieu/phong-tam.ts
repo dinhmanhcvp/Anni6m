@@ -1,5 +1,5 @@
-// Phòng tắm sau phòng ngủ (tầng trên, chỉ ở nhà hiện đại): khối nhà nhô ra phía bắc trên hai cột, đồ tạm, va chạm.
-// Tường, sàn, trần của phòng do `nha.ts` dựng như mọi phòng khác; ở đây chỉ có phần riêng.
+// Phòng tắm sau phòng ngủ (tầng trên, chỉ ở hai kiểu nhà mới): khối nhà nhô ra phía bắc trên hai cột, va chạm.
+// Tường, sàn của phòng do `nha.ts` dựng như mọi phòng khác, vỏ kem gỗ sồi ở `vo-khach.ts` (CAU_TAM), đồ ở `du-lieu/bo-bep-tam-kem.ts`; ở đây chỉ có phần riêng.
 import * as T from 'three';
 import { Khoi } from './khoi';
 import { gomBong } from './nhe';
@@ -29,22 +29,22 @@ export class PhongTam {
   readonly nhom = new T.Group();
   /** Vỏ nhìn từ ngoài vườn và sân thượng: tường, mái bằng, cột đỡ. */
   private vo = new T.Group();
-  /** Đồ tạm trong phòng. */
-  private do = new T.Group();
   /** Hai cột đỡ dưới đất. */
   readonly vatDuoi: Vat[];
-  private vatTren: Vat[];
   /** Ánh đèn sau gương, tạm. */
   readonly den: { p: T.Vector3; mau: string; luc: number; xa: number; deu?: boolean }[] = [{ p: new T.Vector3(-2.2, SAN2 + 1.9, -3.9), mau: '#ffd9a4', luc: 3.6, xa: 5 }];
   private p = moiPhong.find((q) => q.id === 'tam')!;
-  constructor(nha: NhaMoi) {
-    const { x0, x1, z0, z1 } = this.p,
+  constructor(
+    nha: NhaMoi,
+    /** Nhà kem gỗ sồi có sẵn khối phòng tắm trong tệp hình, khỏi nặn. */ kem: boolean,
+  ) {
+    const { x0, x1, z0 } = this.p,
       cx = (x0 + x1) / 2;
     this.nhom.name = 'phong-tam';
-    this.nhom.add(this.vo, this.do);
-    nha.bo('tang2_tuong_bac_ngu');
-    this.vatDuoi = [x0 + 0.1, x1 - 0.1].map((x) => ({ x, z: z0 + 0.1, w: 0, d: 0, a: 0, r: 0.12 }));
-    {
+    this.nhom.add(this.vo);
+    this.vatDuoi = [x0 + 0.1, x1 - 0.1].map((x) => ({ x, z: z0 + 0.1, w: 0, d: 0, a: 0, r: 0.17 }));
+    if (!kem) {
+      nha.bo('tang2_tuong_bac_ngu');
       const k = new Khoi(),
         X0 = x0 - DAY,
         X1 = x1 + DAY,
@@ -80,30 +80,6 @@ export class PhongTam {
       gomBong(g, 0.05);
       this.vo.add(g);
     }
-    {
-      // đồ tạm: bồn nằm dưới cửa sổ, kệ chậu rửa và gương tròn ở tường tây, bồn cầu ở tường đông
-      const k = new Khoi(),
-        s = SAN2;
-      k.nhom({ at: [cx + 0.3, s, z0 + 0.52] }, () => {
-        k.hop(1.7, 0.56, 0.8, { at: [0, 0.3, 0], mau: '#fffdf8', vl: 'bong', bo: 0.2, seg: 6 });
-        k.hop(1.46, 0.03, 0.56, { at: [0, 0.575, 0], mau: '#d9ecec', vl: 'bong', bo: 0.014 });
-      });
-      k.nhom({ at: [x0 + 0.27, s, z0 + 1.35] }, () => {
-        k.hop(0.52, 0.34, 1.3, { at: [0, 0.62, 0], mau: GO, vl: 'go', bo: 0.03 });
-        k.hop(0.54, 0.04, 1.34, { at: [0, 0.81, 0], mau: '#fffaf2', vl: 'bong', bo: 0.014 });
-        k.hop(0.36, 0.12, 0.52, { at: [0.02, 0.88, 0], mau: '#ffffff', vl: 'bong', bo: 0.05, seg: 4 });
-        k.tru(0.36, 0.03, { at: [-0.262, 1.55, 0], xoay: [0, 0, -Math.PI / 2], mau: GO, vl: 'go', seg: 40 });
-        k.tru(0.33, 0.034, { at: [-0.262, 1.55, 0], xoay: [0, 0, -Math.PI / 2], mau: '#e4f0ee', vl: 'bong', seg: 40 });
-      });
-      const g = k.ra();
-      gomBong(g, 0.04);
-      this.do.add(g);
-    }
-    this.vatTren = [
-      { x: cx + 0.3, z: z0 + 0.52, w: 1.7, d: 0.8, a: 0 },
-      { x: x0 + 0.27, z: z0 + 1.35, w: 0.54, d: 1.34, a: 0 },
-    ];
-    void z1;
   }
   /** Tường bắc tầng trên nay chừa một cửa, thêm ba tường của phòng tắm. `hop` ghi vào danh sách va chạm tầng trên. */
   vaCham(hop: (x0: number, z0: number, x1: number, z1: number) => void, tay: number, dong: number) {
@@ -114,15 +90,13 @@ export class PhongTam {
     hop(x0 - DAY, z0 - DAY, x1 + DAY, z0);
     hop(x0 - DAY, z0, x0, z1);
     hop(x1, z0, x1 + DAY, z1);
-    for (const v of this.vatTren) hop(v.x - v.w / 2, v.z - v.d / 2, v.x + v.w / 2, v.z + v.d / 2);
   }
   /** Máy quay ngoài vườn không chui vào khối phòng tắm. */
   che(x: number, y: number, z: number) {
     const { x0, x1, z0 } = this.p;
     return x > x0 - 0.35 && x < x1 + 0.35 && z > z0 - 0.35 && z < -2.6 && y > 2.75 && y < 6.2;
   }
-  hien(ngoai: boolean, tang: number, che: boolean) {
+  hien(ngoai: boolean) {
     this.vo.visible = ngoai;
-    this.do.visible = !ngoai && !!tang && !che;
   }
 }
