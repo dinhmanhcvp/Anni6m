@@ -124,7 +124,7 @@ const PHAN = {
     await di(m, -4.6, 0.3); await m.chay(12); kiem('bàn sổ kỷ niệm mở scrapbook', m.bam('Mở scrapbook'), nutViec(m)); await m.chay(20); t.xepLai(); m.bam('Đóng') || m.bam('Xong') || m.bam('Gấp sổ'); await m.chay(20);
     await di(m, 4.4, -0.2); await di(m, 7.3, 0.9); await m.chay(20); kiem('tới tủ áo dài có nút Mở tủ đồ', nutViec(m).includes('Mở tủ đồ'), { nut: nutViec(m), vt: t.vt });
     await di(m, 4.3, -1.1); await m.chay(20); kiem('bàn trang điểm treo có nút Trang điểm', nutViec(m).includes('Trang điểm'), { nut: nutViec(m), vt: t.vt });
-    await di(m, 4.8, 0.3); await m.chay(20); if (kiem('phối váy cưới trong phòng mới', m.bam('Phối váy cưới'), nutViec(m))) { await m.chay(30); const g = [...m.doc.querySelectorAll('.khay3 .day button.o')]; kiem('bảng phối váy có đủ dáng', g.length >= 3, g.length); m.bam('Mặc thử'); await m.chay(30); kiem('mặc được váy cưới', t.tt().mac3.vay.id === 'vay-cuoi'); m.bam('Xong'); await m.chay(20); }
+    await di(m, 4.8, 0.3); await m.chay(20); if (kiem('phối váy cưới trong phòng mới', m.bam('Phối váy cưới'), nutViec(m))) { await m.chay(30); const g = [...m.doc.querySelectorAll('.khay3 .day button.o')]; kiem('bảng phối váy có đủ dáng', g.length >= 3, g.length); m.bam('Mặc thử'); await m.chay(30); kiem('mặc được váy cưới', t.tt().mac3.vay.id === 'vay-cuoi'); m.bam('Đặt lên giá'); await m.chay(20); m.bam('Xong'); await m.chay(20); }
   } },
   noc: { q: 'thu&cam&buoi=ngay', async f(m) {
     const t = m.thu(); await moKN(m, 5); await di(m, 0.3, 0.9); await m.chay(10); if (tang(m) === 2 && kiem('có nút Ngồi ngắm trời', m.bam('Ngồi ngắm trời'), nutViec(m))) { await m.toi(() => nutViec(m).includes('Đứng dậy'), 300); m.bam('Đứng dậy'); await m.chay(60); }
