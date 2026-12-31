@@ -68,19 +68,20 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 
 ## Việc tiếp theo, theo thứ tự
 
-Xong tối 31/12: bếp, phòng tắm, góc đọc, phòng thay đồ, phòng hoa kem gỗ sồi; một chạm bày cả nhà; lá hoa quanh nhà vẽ lại; trong nhà buổi tối ấm; 16 kiểu đồ hồng và đồ treo. Từ 1/1, làm trước các việc cũ bên dưới:
+Xong tối 31/12: bếp, phòng tắm, góc đọc, phòng thay đồ, phòng hoa kem gỗ sồi; một chạm bày cả nhà; lá hoa quanh nhà vẽ lại; trong nhà buổi tối ấm; 16 kiểu đồ hồng và đồ treo. Khuya 31/12: đi thử lại ba phòng cuối (`canhBuc` tìm chỗ đứng trống cạnh bục váy cưới, ghế đôn ẩn tạm khi phối váy), vỏ phòng dựng lần lượt từng phòng qua `nen.viec`, tiệm hoa chia nhỏ việc dựng, túi xám liền dây. Từ 1/1, làm trước các việc cũ bên dưới:
 
 1. Đo trên iPhone: còn khựng thì nhìn "Hiện số đo khung hình". Góc đọc nặng nhất trong nhà (khoảng 230 lượt vẽ khi đã gộp).
 2. Đoạn kết: hình mẫu có trong HANDOFF-3d.md, chờ duyệt.
 3. Cửa sổ lớn mặt nam chưa có rèm; trần giật cấp (`*_tran`) chưa dùng vì máy quay ở trên.
-4. Nhà vải cho mèo (`nem_meo_nha` trong `do/treo_nho.glb`) chưa vào danh mục: cần chỗ nằm bên trong cho mèo.
+4. Lúc mới vào, việc nền nặng nhất còn lại là nặn lưng tiệm hoa (`lungTiem`, khoảng 25 ms một mẩu trên máy tính).
+5. Nhà vải cho mèo (`nem_meo_nha` trong `do/treo_nho.glb`) chưa vào danh mục: cần chỗ nằm bên trong cho mèo.
 
 Các việc cũ:
 
 1. Nhận xét của người đặt game, nhất là còn khựng trên iPhone không (Cài đặt, Hiện số đo khung hình). Sửa trước.
 2. Nội dung thật cho kỷ niệm và lá thư, đóng gói như mục dưới.
 3. Sân khấu cưới và nhân vật thứ hai: bên thiết kế làm hình, người đặt game duyệt rồi mới dựng vào game.
-4. Tóc buộc, tóc tết; tạp dề, túi xám; bậc thềm và dáng mái cho các kiểu nhà.
+4. Tóc buộc, tóc tết (chờ duyệt); khe nhỏ dưới nách váy đen cổ V; bậc thềm và dáng mái cho các kiểu nhà.
 5. Vườn: sáu hoa hiếm (mỗi kỷ niệm tặng một hạt): hình mẫu đang chờ duyệt, mã mẫu nằm ngoài repo; vườn bí mật.
 6. Vercel. Góc nhỏ Ninh Bình để cuối.
 
