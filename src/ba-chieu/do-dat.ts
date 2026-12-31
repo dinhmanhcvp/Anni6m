@@ -223,7 +223,7 @@ export function dungMon(id: string, mau: string, hat = 0, kieu = 0, chat = 0): T
     g.userData.chung = true;
   }
   thayChat(g, theoKieu(timDo3.get(id)!, kieu)?.chat, chat);
-  ganPhan(id, g);
+  ganPhan(id, g, kieu);
   return g;
 }
 
@@ -424,7 +424,11 @@ export class DoNha {
         }
         danAnh(g, m);
         g.userData.i = m.i;
-        if (m.id === 'lo-suoi') g.add(lua());
+        if (m.id === 'lo-suoi') {
+          const f = lua();
+          if (m.kieu) f.position.set(m.kieu === 1 ? -0.18 : 0, m.kieu === 1 ? 0.08 : 0.04, m.kieu === 1 ? 0 : -0.02);
+          g.add(f);
+        }
         if (m.id === 'goc-anh' || l.khoa) {
           /* bóng chân đã có sẵn trong hình */
         } else if (l.be === 'san' || l.be === 'nho') {
@@ -435,7 +439,7 @@ export class DoNha {
           g.add(o);
         } else if ((/^(rem-voan|rem-xep|den-tha|cay-treo|gia-khan|bang-ghim)$/.test(m.id) && canKhach(m)) || (m.id === 'khung-anh' && m.kieu === 5)) {
           /* rèm rủ trước kính, đèn thả: không in bóng lên tường */
-        } else if (l.be === 'tuong' && canKhach(m) && m.id !== 'khung-anh') {
+        } else if (l.be === 'tuong' && canKhach(m) && m.id !== 'khung-anh' && m.id !== 'day-den' && !(m.id === 'ke-treo' && m.kieu === 5)) {
           const o = tamSang(l.w, l.cao ?? l.w);
           o.position.set(0, (l.cao ?? l.w) / 2, 0.004);
           g.add(o);
@@ -550,7 +554,8 @@ export class DoNha {
         s = Math.sin(m.a),
         them = (x: number, y: number, z: number, b: number, mau: string, k: number) =>
           r.push({ x: m.x + (x * c + z * s) * m.co, y: sanMon(m) + m.y + y * m.co, z: m.z + (-x * s + z * c) * m.co, r: b, mau, k });
-      if (m.id === 'day-den')
+      if (m.id === 'day-den' && m.kieu) for (let i = 1; i < 12; i++) them(-1.1 + (i / 12) * 2.2, m.kieu === 1 ? -0.22 : -0.12, 0.06, 0.15, m.kieu === 1 ? '#ffd98f' : '#ffb7a0', 0.42);
+      else if (m.id === 'day-den')
         for (let i = 1; i < 12; i++) them(-1.1 + (i / 12) * 2.2, -0.24 * Math.sin((i / 12) * Math.PI) - 0.045, 0.06, 0.15, '#ffcf85', 0.5);
       else if (m.id === 'den-tha' && m.kieu) for (const [x, y] of [[-0.06, -0.62], [0.06, -0.86]]) them(x, y, 0, 0.26, '#ffc489', 0.22);
       else if (m.id === 'ban-so') them(-0.52, 1.08, 0.06, 0.34, '#ffc489', 0.4);

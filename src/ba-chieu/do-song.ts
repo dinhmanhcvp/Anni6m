@@ -266,8 +266,16 @@ function chanLua(g: T.Object3D): V3[] {
 }
 
 /** Gắn phần cử động vào món vừa dựng. */
-export function ganPhan(id: string, g: T.Group) {
-  if (id === 'may-hat') {
+export function ganPhan(id: string, g: T.Group, kieu = 0) {
+  const dia = id === 'may-hat' && kieu ? g.getObjectByName(kieu === 1 ? 'may_hat_vali_dia' : 'may_hat_loa_hoa_dia') : null;
+  if (dia) {
+    // dáng nặn sẵn có đĩa riêng, cần kim liền thân máy
+    dia.name = 'dia-hat';
+    const can = new T.Group();
+    can.name = 'can-kim';
+    g.add(can, notNhac());
+    g.userData.song = 'hat';
+  } else if (id === 'may-hat') {
     g.add(diaHat(), canKim(), notNhac());
     g.userData.song = 'hat';
   } else if (id === 'banh-kem') {

@@ -131,8 +131,7 @@ export const do3: LoaiDo3[] = [
     tron: 1,
     kieu: [
       { ten: 'Nhung múi', mau: vai, w: 0.92, d: 0.92, chat: 'vai' },
-      { ten: 'Ôm bông', mau: ['#f0e4d2', '#ebcfb6', '#e9c8bf', '#cfd8c2', '#c9d6dc', '#d8c3a5'], w: 0.99, d: 0.88, chat: 'vai' },
-    ],
+      { ten: 'Ôm bông', mau: ['#f0e4d2', '#ebcfb6', '#e9c8bf', '#cfd8c2', '#c9d6dc', '#d8c3a5'], w: 0.99, d: 0.88, chat: 'vai' }, { ten: 'Bành có tai', mau: [], w: 0.86, d: 0.84, tron: 0 }],
   },
   {
     id: 'pouf-len',
@@ -156,7 +155,7 @@ export const do3: LoaiDo3[] = [
     ],
   },
   { id: 'ghe-ban', ten: 'Ghế bàn', nhom: 'ngoi', be: 'san', mau: gheKem, w: 0.47, d: 0.47, tron: 1, chat: 'vai', tenKieu: 'Lưng tròn', kieu: [{ ten: 'Ghế ăn bông', mau: gheKem, w: 0.58, d: 0.57, chat: 'vai' }, { ten: 'Lưng vòm', mau: gheKem, w: 0.59, d: 0.57, chat: 'vai' }] },
-  { id: 'ghe-dai', ten: 'Ghế dài cong', nhom: 'ngoi', be: 'san', mau: ['#f3eadc', '#ebcfb6', '#e9c8bf', '#cfd8c2', '#c9d6dc', '#d8c3a5'], w: 1.87, d: 0.65, chat: 'vai' },
+  { id: 'ghe-dai', ten: 'Ghế dài cong', nhom: 'ngoi', be: 'san', mau: ['#f3eadc', '#ebcfb6', '#e9c8bf', '#cfd8c2', '#c9d6dc', '#d8c3a5'], w: 1.87, d: 0.65, chat: 'vai', tenKieu: 'Cong bọc vải', kieu: [{ ten: 'Băng gỗ trái tim', mau: [], w: 1.2, d: 0.54, chat: 'go' }] },
   { id: 'dem-ngoi', ten: 'Đệm ngồi', nhom: 'ngoi', be: 'san', mau: gheKem, w: 0.56, d: 0.55, tron: 1, chat: 'vai' },
   { id: 'goi-hoc', ten: 'Gối và chăn', nhom: 'ngoi', be: 'san', mau: ['#e4bfa6', '#c2c8a6', '#f3eadb', '#e9c8bf', '#c9d6dc', '#d8c3a5'], w: 2.05, d: 0.97, chat: 'vai', khoa: 1 },
   { id: 'bon-tam', ten: 'Bồn tắm', nhom: 'ngoi', be: 'san', mau: ['#fbf6ec', '#f3dcd2', '#dfe6d6', '#d6e2e8', '#e6d8c2'], w: 1.67, d: 0.82 },
@@ -258,7 +257,7 @@ export const do3: LoaiDo3[] = [
     w: 0.95,
     d: 0.34,
     chat: 'go',
-    kieu: [{ ten: 'Vòm khung vàng', mau: ['#fbead6', '#f3c3bd', '#b9d2c2', '#b9cde2', '#c08a5e'], w: 0.95, d: 0.32, chat: 'kim' }],
+    kieu: [{ ten: 'Vòm khung vàng', mau: ['#fbead6', '#f3c3bd', '#b9d2c2', '#b9cde2', '#c08a5e'], w: 0.95, d: 0.32, chat: 'kim' }, { ten: 'Ngôi nhà nhỏ', mau: [], w: 1.0, d: 0.34 }],
   },
   {
     id: 'tu-thap',
@@ -273,8 +272,7 @@ export const do3: LoaiDo3[] = [
     kieu: [
       { ten: 'Sơn chân vàng', mau: ['#f3c3bd', '#b9d2c2', '#b9cde2', '#fbead6', '#d8c6ea'], chat: 'kim' },
       { ten: 'Kệ tivi sồi', mau: goKem, w: 1.8, d: 0.43, mat: { y: 0.5, w: 1.72, d: 0.36 }, chat: 'go' },
-      { ten: 'Kệ treo thấp', mau: goKem, w: 2.28, d: 0.34, mat: { y: 0.5, w: 2.2, d: 0.28 }, chat: 'go' },
-    ],
+      { ten: 'Kệ treo thấp', mau: goKem, w: 2.28, d: 0.34, mat: { y: 0.5, w: 2.2, d: 0.28 }, chat: 'go' }, { ten: 'Cửa vòm hồng', mau: [], w: 1.0, d: 0.41, mat: { y: 0.64, w: 0.92, d: 0.32 } }],
   },
   {
     id: 'tu-quan-ao',
@@ -355,7 +353,7 @@ export const do3: LoaiDo3[] = [
       { ten: 'Caro xanh', mau: [] },
     ],
   },
-  { id: 'lo-suoi', ten: 'Lò sưởi', nhom: 'ban', be: 'san', mau: ['#fbead6', '#e9b9b3', '#a5bb9f', '#a9bfd3'], w: 1.5, d: 0.5 },
+  { id: 'lo-suoi', ten: 'Lò sưởi', nhom: 'ban', be: 'san', mau: ['#fbead6', '#e9b9b3', '#a5bb9f', '#a9bfd3'], w: 1.5, d: 0.5, tenKieu: 'Gỗ sơn', kieu: [{ ten: 'Vòm trắng', mau: [], w: 1.52, d: 0.5 }, { ten: 'Gạch hoa', mau: [], w: 1.5, d: 0.5 }] },
   {
     id: 'den-cay',
     ten: 'Đèn cây',
@@ -392,7 +390,7 @@ export const do3: LoaiDo3[] = [
   { id: 'den-tuong', ten: 'Đèn tường', nhom: 'den', be: 'tuong', mau: [], w: 0.38, d: 0.05, yTreo: 1.12, cao: 0.88 },
   { id: 'den-tha', ten: 'Đèn thả', nhom: 'den', be: 'tuong', mau: [], w: 0.2, d: 0.2, yTreo: 2.42, cach: 0.17, tenKieu: 'Đèn đơn', kieu: [{ ten: 'Đèn đôi', mau: [], w: 0.25, d: 0.21, cach: 0.25 }] },
   { id: 'den-ban', ten: 'Đèn thả giữa phòng', nhom: 'den', be: 'tran', mau: ['#f7f0e4', '#ebcfb6', '#e9c8bf', '#cfd8c2', '#c9d6dc'], w: 0.55, d: 0.55, tron: 1, yTreo: 2.71, tenKieu: 'Chao gốm', kieu: [{ ten: 'Ba quả', mau: [], w: 0.93, d: 0.25, tron: 0, yTreo: 2.42 }] },
-  { id: 'day-den', ten: 'Dây đèn', nhom: 'den', be: 'tuong', mau: [], w: 2.2, d: 0.1 },
+  { id: 'day-den', ten: 'Dây đèn', nhom: 'den', be: 'tuong', mau: [], w: 2.2, d: 0.1, tenKieu: 'Bóng tròn', kieu: [{ ten: 'Sao và trăng', mau: [] }, { ten: 'Hoa tulip', mau: [] }] },
   {
     id: 'khung-anh',
     ten: 'Tranh',
@@ -424,8 +422,7 @@ export const do3: LoaiDo3[] = [
       { ten: 'Vòng đồng', mau: ['#fbead6', '#b0764e', '#f3c3bd'], w: 0.72, chat: 'kim' },
       { ten: 'Kệ có đèn', mau: goKem, w: 1.64, d: 0.24, chat: 'go', yTreo: 1.2, cao: 0.72 },
       { ten: 'Kệ nhỏ có đèn', mau: goKem, w: 0.78, d: 0.22, chat: 'go', yTreo: 1.26, cao: 0.64 },
-      { ten: 'Hai tầng có đèn', mau: goKem, w: 1.57, d: 0.23, chat: 'go', yTreo: 1.52, cao: 0.68 },
-    ],
+      { ten: 'Hai tầng có đèn', mau: goKem, w: 1.57, d: 0.23, chat: 'go', yTreo: 1.52, cao: 0.68 }, { ten: 'Mây vòm hai tầng', mau: [], w: 0.82, d: 0.21, yTreo: 1.75 }],
   },
   {
     id: 'guong-tron',
@@ -448,7 +445,7 @@ export const do3: LoaiDo3[] = [
   },
   { id: 'bang-ghim', ten: 'Bảng ghim', nhom: 'tuong', be: 'tuong', mau: ['#d6be9b', '#ebcfb6', '#e9c8bf', '#cfd8c2', '#c9d6dc'], w: 1.04, d: 0.03, yTreo: 0.93, cao: 0.51, chat: 'vai' },
   { id: 'gia-khan', ten: 'Giá khăn', nhom: 'tuong', be: 'tuong', mau: vaiKem, w: 0.54, d: 0.11, yTreo: 0.8, cao: 0.98 },
-  { id: 'may-hat', ten: 'Máy hát', nhom: 'nho', be: 'nho', mau: ['#d98a86', '#8fb2a4', '#8fb0c4', '#eebc6e'], w: 0.44, d: 0.38 },
+  { id: 'may-hat', ten: 'Máy hát', nhom: 'nho', be: 'nho', mau: ['#d98a86', '#8fb2a4', '#8fb0c4', '#eebc6e'], w: 0.44, d: 0.38, tenKieu: 'Hộp gỗ', kieu: [{ ten: 'Vali hoa', mau: [], w: 0.44, d: 0.38 }, { ten: 'Loa hoa', mau: [], w: 0.4, d: 0.4 }] },
   {
     id: 'lo-hoa',
     ten: 'Lọ hoa',
@@ -535,7 +532,10 @@ export const do3: LoaiDo3[] = [
     d: 0.3,
     kieu: [{ ten: 'Giỏ mây hoa trắng', mau: ['#e9a9a4', '#f0cd92', '#a9bfd3', '#a9c9b6'], w: 0.4, d: 0.2 }, { ten: 'Kệ góc cây rủ', mau: goKem, w: 0.42, d: 0.43, yTreo: 1.78, cao: 0.21 }],
   },
-  { id: 'meo', ten: 'Nệm mèo', nhom: 'nho', be: 'nho', mau: ['#f3c3bd', '#b9d2c2', '#b9cde2', '#f3dba6', '#d8c6ea'], w: 0.45, d: 0.42 },
+  { id: 'meo', ten: 'Nệm mèo', nhom: 'nho', be: 'nho', mau: ['#f3c3bd', '#b9d2c2', '#b9cde2', '#f3dba6', '#d8c6ea'], w: 0.45, d: 0.42, tenKieu: 'Nệm tròn', kieu: [{ ten: 'Giỏ mây', mau: [], w: 0.46, d: 0.42 }] },
+  { id: 'cay-tha', ten: 'Cây treo trần', nhom: 'cay', be: 'tran', mau: [], w: 0.3, d: 0.3, tron: 1, yTreo: 2.66, tenKieu: 'Dây tết', kieu: [{ ten: 'Giỏ mây', mau: [], w: 0.5, d: 0.5 }, { ten: 'Chậu gốm', mau: [], w: 0.44, d: 0.26 }] },
+  { id: 'chuong-gio', ten: 'Chuông gió hoa', nhom: 'nho', be: 'tran', mau: [], w: 0.18, d: 0.18, tron: 1, yTreo: 2.6 },
+  { id: 'kinh-doc', ten: 'Kính đọc sách', nhom: 'nho', be: 'nho', mau: [], w: 0.15, d: 0.07 },
   { id: 'rem-voan', ten: 'Rèm voan', nhom: 'tuong', be: 'tuong', mau: ['#fbf4e8', '#ffffff', '#f3d9cf', '#d9e0cd', '#d3dfe5', '#e6d2b4'], w: 1.32, d: 0.1, yTreo: 0, cao: 2.44, cach: 0.21, tenKieu: 'Voan rộng', kieu: [
       { ten: 'Hai lớp', mau: ['#ddbe9e', '#f3eadb', '#e9c8bf', '#cfd8c2', '#c9d6dc'], w: 0.68, d: 0.14, cao: 2.41, cach: 0.03 },
       { ten: 'Voan hẹp', mau: ['#fbf4e8', '#ffffff', '#f3d9cf', '#d9e0cd', '#d3dfe5', '#e6d2b4'], w: 0.24, d: 0.12, cao: 2.41, cach: 0.03 },

@@ -23,7 +23,9 @@ export const TEP_KIEU = 'do/phong_ngu_them',
   TEP_DOC = 'do/doc_do',
   TEP_THAY_KEM = 'do/thay_do',
   TEP_HOA_KEM = 'do/hoa_do',
-  /** Các tệp chỉ tải khi có món trong tệp được bày. */ TEP_SAU = [TEP_KHACH, TEP_NGU, TEP_BEP, TEP_TAM, TEP_DOC, TEP_THAY_KEM, TEP_HOA_KEM];
+  /** Kiểu hồng, hoa nhí và đồ treo để phối thêm. */ TEP_THEM = 'do/khach_them',
+  TEP_TREO = 'do/treo_nho',
+  /** Các tệp chỉ tải khi có món trong tệp được bày. */ TEP_SAU = [TEP_KHACH, TEP_NGU, TEP_BEP, TEP_TAM, TEP_DOC, TEP_THAY_KEM, TEP_HOA_KEM, TEP_THEM, TEP_TREO];
 const VAI_MAY = /^(vai_xanh_la|chan_kem)$/,
   VAI_VANG = /^(vai_tim|chan_trang_hong|voan_man)$/;
 const K = (nut: string): DangGlb => ({ f: TEP_KHACH, nut: [nut], co: 1, nhuom: /_mau/ });
@@ -33,6 +35,8 @@ const G = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ f: TEP_NGU, 
   S = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ ...G(nut, them), f: TEP_DOC }),
   C = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ ...G(nut, them), f: TEP_THAY_KEM }),
   H = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ ...G(nut, them), f: TEP_HOA_KEM }),
+  X = (...nut: string[]): DangGlb => ({ f: TEP_THEM, nut, co: 1 }),
+  Y = (...nut: string[]): DangGlb => ({ f: TEP_TREO, nut, co: 1 }),
   VAI_GO: Partial<DangGlb> = { nhuom: /^vai_.*_mau/, phu: [/^go_mau/, '#efd8b6'] };
 /** Khoá là mã món và số dáng. */
 export const DANG_GLB: Record<string, DangGlb> = {
@@ -112,6 +116,23 @@ export const DANG_GLB: Record<string, DangGlb> = {
   'cay-la#8': C('lo_canh_bong'),
   'rem-voan#1': C('rem_lop_doi', { nhuom: /^vai_rem_mau/, phu: [/^vai_voan_mau/, '#fbf4e8'] }),
   'rem-voan#2': C('rem_voan_hep'),
+  'ghe-may-trung#3': X('ghe_banh_canh'),
+  'ke-sach#2': X('ke_sach_bac_thang'),
+  'tu-thap#4': X('tu_thap_vom'),
+  'lo-suoi#1': X('lo_suoi_vom'),
+  'lo-suoi#2': X('lo_suoi_gach'),
+  'may-hat#1': X('may_hat_vali', 'may_hat_vali_dia'),
+  'may-hat#2': X('may_hat_loa_hoa', 'may_hat_loa_hoa_dia'),
+  'ke-treo#5': Y('ke_treo_may'),
+  'day-den#1': Y('day_den_sao'),
+  'day-den#2': Y('day_den_hoa'),
+  'meo#1': Y('nem_meo_gio'),
+  'cay-tha#0': Y('cay_treo_macrame'),
+  'cay-tha#1': Y('cay_treo_may'),
+  'cay-tha#2': Y('cay_treo_gom'),
+  'chuong-gio#0': Y('chuong_gio'),
+  'kinh-doc#0': Y('kinh_doc_sach'),
+  'ghe-dai#1': Y('ghe_bang_hien'),
   'ghe-dai#0': H('ghe_cong_ngam', VAI_GO),
   'tham-det#11': H('tham_ngam'),
   'ban-ben#2': H('ban_nho_tron'),

@@ -2246,6 +2246,8 @@ async function batDau() {
     'pouf-len#7': { y: 0.43, z: -0.04, ds: [-0.4, 0.4] },
     'pouf-len#8': { y: 0.37, z: 0 },
     'ghe-dai': { y: 0.43, z: 0.02, ds: [-0.45, 0.45] },
+    'ghe-may-trung#3': { y: 0.45, z: 0.04 },
+    'ghe-dai#1': { y: 0.44, z: 0.0, ds: [-0.02, 0.1] },
     'goi-hoc': { y: 0, z: 0.56, ds: [-0.3, 0.35] },
     'giuong#3': { y: 0.55, z: 0, x: 0.8 },
   };
@@ -2519,7 +2521,7 @@ async function batDau() {
   canh.add(meo.goc);
   const nemMeo = (g: number): Nem | null => {
     const m = tt.nha3.mon.find((q) => q.id === 'meo' && (q.tang ?? 0) === g);
-    return m ? { x: m.x, y: m.y + 0.045 * m.co, z: m.z, tang: g, a: m.a } : null;
+    return m ? { x: m.x, y: m.y + (m.kieu ? 0.1 : 0.045) * m.co, z: m.z, tang: g, a: m.a } : null;
   };
   const meoNap = new Promise<void>((r) => {
     setTimeout(
