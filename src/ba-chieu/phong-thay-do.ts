@@ -9,12 +9,12 @@ import { amThanh } from '../am-thanh';
 import { cacTab, h, hangMau, nut } from '../giao-dien/chung';
 import { Khoi, matCong, tron, type V3 } from './khoi';
 import { hoaHong, hoaNho } from './do';
-import { dungMon, type Vat } from './do-dat';
+import { coKhach, dungMon, napKhach, type Vat } from './do-dat';
 import { SAN2 } from './nha';
 import { phanCuoi } from './phan-cuoi';
 import { coGlb, saoGlb } from './kho-glb';
 import type { Quang } from './quang';
-import { TEP_THAY } from './kieu-do';
+import { nhuomDang, TEP_THAY, TEP_THAY_KEM } from './kieu-do';
 import type { NguoiMoi } from './nguoi-glb';
 
 /** Tâm bục trong toạ độ nhà, và độ cao mặt bục so với sàn. */
@@ -50,7 +50,11 @@ const GUONG: [number, number, number][] = [
 
 export class PhongThayDo {
   readonly nhom = new T.Group();
-  readonly vat: Vat[];
+  private vatCu: Vat[];
+  private vatKem: Vat[];
+  get vat() {
+    return this.kem ? this.vatKem : this.vatCu;
+  }
   readonly tam = new T.Vector3(TAM.x, SAN2 + BUC + 0.62, TAM.z);
   /** Giá treo váy: hình nhân và các phần váy đứng yên. */
   readonly gia = new T.Group();
@@ -372,7 +376,7 @@ export class PhongThayDo {
       hoaHong(k, 0.042, '#f3c0b4', { at: [-0.09, -0.05, 0.02], xoay: [nua, 0, 0] });
       hoaNho(k, 0.04, '#fffaf0', { at: [0.09, -0.04, 0.02], xoay: [nua, 0, 0] });
     });
-    const than = k.ra();
+    const than = (this.than = k.ra());
     g.add(than);
     for (const [id, m, x, z, a] of [
       ['tu-quan-ao', '#ffffff', 2.06, 1.32, -nua],
@@ -444,7 +448,8 @@ export class PhongThayDo {
     this.gia.position.y = BUC;
     g.add(this.gia);
     const w = (x: number, z: number, W: number, D: number, r?: number): Vat => ({ x: TAM.x + x, z: TAM.z + z, w: W, d: D, a: 0, ...(r ? { r } : {}) });
-    this.vat = [
+    this.vatKem = [w(0, 0, 0, 0, 0.98), w(0, -2.12, 3.3, 0.16), w(2.1, 0, 0.62, 4.4), w(-2.23, 1.5, 0.34, 0.96)];
+    this.vatCu = [
       w(0, 0, 0, 0, 0.98),
       w(0, -2.12, 4.6, 0.16),
       w(-2.02, -1.22, 0.5, 1.36),
@@ -467,7 +472,48 @@ export class PhongThayDo {
         if (q instanceof T.Mesh) q.castShadow = q.receiveShadow = true;
       });
     this.doRoi.set(id, o);
-    this.nhom.add(o);
+    if (!this.kem) this.nhom.add(o);
+  }
+  // ---- Kiểu kem gỗ sồi: bục, vòng đèn và khung gương khác; tủ áo ở vỏ phòng, đồ còn lại là món dời được ----
+  private than!: T.Object3D;
+  private kem = false;
+  private bucKem: T.Group | null = null;
+  private doKem: T.Group[] = [];
+  get laKem() {
+    return this.kem;
+  }
+  /** Đổi giữa phòng cũ và phòng kem; trả về có vừa đổi không. */
+  datKem(b: boolean): boolean {
+    if (b === this.kem) return false;
+    const can = { id: 'tham-det', kieu: 10 };
+    if (b && !coKhach(can)) {
+      void napKhach(can).catch(() => {});
+      return false;
+    }
+    if (b && !this.bucKem) {
+      const lay = (nut: string, x: number, y: number, z: number) => {
+        const o = nhuomDang(nhuomDang(saoGlb(TEP_THAY_KEM, '#ffffff', null, [nut]), /^vai_buc_mau/, '#f6ede0'), /^go_mau/, '#efd8b6');
+        for (const ten of ['kinh_giua', 'kinh_ben']) o.getObjectByName(ten)?.removeFromParent(); // mặt gương đã có tấm soi thật
+        o.position.set(x, y, z);
+        return o;
+      };
+      this.bucKem = lay('buc_tron_kem', 0, 0, 0);
+      this.bucKem.scale.set(1.02, BUC / 0.25, 1.02);
+      this.doKem = [lay('vong_den_kem', 0, 2.26, 0), ...GUONG.map(([x], i) => lay(i === 1 ? 'guong_vom_kem_giua' : 'guong_vom_kem_ben', x, 0.1, -2.125))];
+    }
+    this.kem = b;
+    // gỡ hẳn khỏi nhóm chứ không chỉ ẩn: lưới gộp của phòng nhận ra món theo gốc
+    for (const o of [this.than, ...this.doRoi.values()]) b ? o.removeFromParent() : this.nhom.add(o);
+    for (const o of this.doKem) b ? this.nhom.add(o) : o.removeFromParent();
+    this.xepBuc();
+    return true;
+  }
+  private xepBuc() {
+    for (const [o, co] of [
+      [this.bucTron, !this.bucDang && !this.kem],
+      [this.bucKem, !this.bucDang && this.kem],
+    ] as const)
+      if (o) co ? this.nhom.add(o) : o.removeFromParent();
   }
   /** Tệp các dáng thêm đã nạp: tủ, bàn trang điểm và đôn đổi sang dáng viền vàng cho hợp phòng. */
   doiDo() {
@@ -483,7 +529,7 @@ export class PhongThayDo {
     this.bucDang = ten;
     if (this.bucKhac) this.nhom.remove(this.bucKhac);
     this.bucKhac = null;
-    this.bucTron.visible = !ten;
+    this.xepBuc();
     if (ten) {
       this.bucKhac = saoGlb(TEP_THAY, '#ffffff', null, [ten]);
       this.bucKhac.scale.set(1.02, BUC / 0.25, 1.02);
@@ -491,7 +537,7 @@ export class PhongThayDo {
     }
   }
   hinhBuc(ten: string) {
-    return ten ? (coGlb(TEP_THAY) ? saoGlb(TEP_THAY, '#ffffff', null, [ten]) : null) : this.bucTron.clone(true);
+    return ten ? (coGlb(TEP_THAY) ? saoGlb(TEP_THAY, '#ffffff', null, [ten]) : null) : (this.kem ? this.bucKem! : this.bucTron).clone(true);
   }
   /** Khung ảnh của gương, để hâm sẵn cách tô khi soi. */
   anhSoi(): T.WebGLRenderTarget | null {
@@ -510,7 +556,7 @@ export class PhongThayDo {
   }
   quang(): Quang[] {
     return this.bongDen
-      .filter((q) => !this.bucDang || q[1] > 0.4 || q[2] < -1.5)
+      .filter((q) => (!this.bucDang && !this.kem) || q[1] > 0.4 || q[2] < -1.5)
       .map(([x, y, z, r]) => ({ x: TAM.x + x, y: SAN2 + y, z: TAM.z + z, r, mau: '#ffcf86', k: 0.5 }));
   }
   /** Đèn điểm ở vòng treo và ở gương. */

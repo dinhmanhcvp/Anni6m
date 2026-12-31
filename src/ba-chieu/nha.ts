@@ -290,12 +290,12 @@ export function dungNha(moi = false) {
     // khung cửa, cửa sổ
     const coRem: Lo[] = [];
     // cửa sổ bắc của phòng khách, phòng ngủ và cửa sổ tây của bếp để riêng: kiểu phòng kem gỗ sồi có mảng ốp hay tủ che kín chỗ này (vo-khach.ts)
-    const coSo = (((phong === 'khach' || phong === 'ngu') && ten === 'bac') || (phong === 'bep' && ten === 'tay')) && kieu === 'ngoai',
+    const coSo = (((phong === 'khach' || phong === 'ngu') && ten === 'bac') || ((phong === 'bep' || phong === 'doc') && ten === 'tay') || (phong === 'hoa' && ten === 'dong')) && kieu === 'ngoai',
       kr = coSo ? new Khoi() : k;
     for (const l of los) {
       const cua = l.y < 0.1,
         // ô kính phía đông của phòng ngủ vẫn còn sau mành sáo: chỉ nẹp, bậu và rèm nằm trong phần để riêng
-        kinh = phong === 'ngu' && l.x > 0,
+        kinh = (phong === 'ngu' && l.x > 0) || phong === 'doc',
         kw = kr,
         kk = kinh ? k : kr;
       for (const z of kieu === 'ngoai' && !moi ? [0, -DAY - 0.028] : [0]) kw.tam(hinhCo(l, 0.09, -0.004), 0.032, { at: [0, 0, z], mau: '#fffaf0', vat: 0.009 });
@@ -500,7 +500,11 @@ export function dungNha(moi = false) {
       go2(-A, D2.z1 + DAY, -A, B);
       go2(A, D2.z1 + DAY, A, B);
     }
-    lanCanThang(k, SAN2);
+    const kl = new Khoi(); // riêng một lưới: góc đọc kem gỗ sồi có lan can khác
+    lanCanThang(kl, SAN2);
+    const lanCan = kl.ra();
+    lanCan.name = 'lan-can-thang';
+    tren.add(lanCan);
     const bc = phongTren[3];
     if (!moi) dungBanCong(k, SAN2, bc.x0, bc.x1, bc.z0, bc.z1);
     tren.add(k.ra());

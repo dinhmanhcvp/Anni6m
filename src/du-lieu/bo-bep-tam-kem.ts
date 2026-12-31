@@ -54,8 +54,78 @@ export const BO_TAM_KEM: BoPhong = {
     { id: 'nen-doi', x: -0.08, z: -5.225, a: 0, y: 1.075 },
   ],
 };
+export const BO_DOC_KEM: BoPhong = {
+  ten: 'Góc đọc kem gỗ sồi',
+  phong: 'doc',
+  tang: 1,
+  vo: 'kem',
+  dai: ['#f7efe2', '#e6c39b', '#e4bfa6', '#d6be9b'],
+  khe: KHE,
+  mon: [
+    { id: 'tham-det', kieu: 9, mau: THAM, x: -5.58, z: 0.22, a: 0, y: 0 },
+    { id: 'goi-hoc', mau: '#e4bfa6', x: -7.419, z: 0.489, a: N, y: 0.606 },
+    { id: 'ban-so', mau: GO, x: -3.864, z: 0.9, a: -N, y: 0 },
+    { id: 'ghe-ban', kieu: 2, mau: GHE, x: -4.48, z: 0.96, a: 106 * D, y: 0 },
+    { id: 'ke-treo', kieu: 4, mau: GO, x: -3.574, z: 0.915, a: -N, y: 1.52 },
+    { id: 'bang-ghim', mau: '#d6be9b', x: -3.574, z: 0.98, a: -N, y: 0.93 },
+    { id: 'ban-ben', kieu: 1, mau: GO, x: -6.1, z: -0.07, a: 0, y: 0.017 },
+    { id: 'dem-ngoi', mau: GHE, x: -5.22, z: -0.18, a: 0, y: 0.017 },
+    { id: 'den-ban', kieu: 1, x: -4.96, z: -2.2, a: 0, y: 2.42 },
+    { id: 'khung-anh', kieu: 5, mau: GO, x: -6.22, z: -2.6, a: 0, y: 1.27 },
+    { id: 'cay-la', kieu: 7, mau: '#ffffff', x: -6.54, z: -0.672, a: 0, y: 0 },
+    { id: 'chau-nho', kieu: 4, mau: '#ffffff', x: -3.694, z: 0.2, a: -N, y: 1.968 },
+    { id: 'den-nam', kieu: 4, mau: '#f6ebd8', x: -7.16, z: 1.65, a: 0, y: 0.62 },
+    { id: 'den-tuong', x: -7.94, z: -1.72, a: N, y: 1.16 },
+  ],
+};
+export const BO_THAY_KEM: BoPhong = {
+  ten: 'Phòng thay đồ kem gỗ sồi',
+  phong: 'thay',
+  tang: 1,
+  vo: 'kem',
+  dai: ['#f7efe2', '#e6c39b', '#f6ede0', '#cdb08c'],
+  khe: KHE,
+  mon: [
+    { id: 'tham-det', kieu: 10, mau: THAM, x: 5.94, z: -0.4, a: 0, y: 0 },
+    { id: 'ban-trang-diem', kieu: 4, mau: GO, x: 3.77, z: -1.62, a: N, y: 0 },
+    { id: 'guong-tron', kieu: 6, x: 3.545, z: -1.62, a: N, y: 0.92 },
+    { id: 'pouf-len', kieu: 6, mau: GHE, x: 4.24, z: -1.6, a: 0, y: 0 },
+    { id: 'pouf-len', kieu: 7, mau: GHE, x: 6.06, z: 0.94, a: 186 * D, y: 0.013 },
+    { id: 'pouf-len', kieu: 8, mau: '#cdb08c', x: 4.77, z: 1.4, a: 0, y: 0 },
+    { id: 'rem-voan', kieu: 1, mau: '#ddbe9e', x: 3.96, z: -2.57, a: 0, y: 0 },
+    { id: 'rem-voan', kieu: 2, mau: '#fbf4e8', x: 7.635, z: -2.57, a: 0, y: 0 },
+    { id: 'cay-la', kieu: 8, mau: '#ffffff', x: 7.54, z: -2.28, a: 0, y: 0 },
+  ],
+};
+export const BO_HOA_KEM: BoPhong = {
+  ten: 'Phòng hoa kem gỗ sồi',
+  phong: 'hoa',
+  vo: 'kem',
+  dai: ['#f7efe2', '#e6c39b', '#f3eadc', '#e58f95'],
+  khe: KHE,
+  mon: [
+    { id: 'tham-det', kieu: 11, mau: THAM, x: 6.06, z: -0.35, a: 0, y: 0 },
+    { id: 'ghe-dai', mau: '#f3eadc', x: 6.1, z: 1.23, a: Math.PI, y: 0 },
+    { id: 'tu-thap', kieu: 3, mau: GO, x: 8.125, z: -0.52, a: -N, y: 0 },
+    { id: 'lo-day', x: 8.165, z: -0.52, a: -N, y: 0.5 },
+    { id: 'cay-la', kieu: 9, mau: '#f8f0e2', x: 3.99, z: -1.965, a: 0, y: 0 },
+    { id: 'ban-ben', kieu: 2, mau: GO, x: 7.17, z: 0.75, a: 0, y: 0 },
+    { id: 'guong-tron', kieu: 7, mau: GO, x: 3.545, z: -0.02, a: N, y: 1.17 },
+    { id: 'rem-voan', kieu: 3, mau: '#fbf4e8', x: 4.62, z: 1.69, a: Math.PI, y: 0 },
+    { id: 'rem-voan', kieu: 3, mau: '#fbf4e8', x: 7.26, z: 1.69, a: Math.PI, y: 0 },
+    { id: 'den-nam', kieu: 3, x: 4.22, z: -1.6, a: 0, y: 0.24 },
+    { id: 'cay-la', kieu: 4, mau: '#ffffff', x: 3.86, z: -0.66, a: 0, y: 0 },
+  ],
+};
+/** Vật cản của vỏ góc đọc: giường hốc cùng bậc và tủ thấp, tháp kệ sáng. */
+export const VAT_DOC = [
+  { x: -7.26, z: 0.645, w: 1.36, d: 2.31, a: 0 },
+  { x: -7.405, z: -0.68, w: 1.08, d: 0.3, a: 0 },
+];
+/** Lớp ốp gỗ sau bàn sổ và quanh cửa sổ tây. */
+export const dayOpDoc = (n: Nha3, x: number, z: number) => (laKem(n, 'doc') && x < -3.4 && ((x > -3.8 && z > 0.06) || (x < -7.7 && z > -0.55)) ? 0.034 : 0);
 /** Mọi bộ bày cả phòng kiểu kem gỗ sồi. */
-export const BO_KEM: BoPhong[] = [BO_KHACH_KEM, BO_NGU_KEM, BO_BEP_KEM, BO_TAM_KEM];
+export const BO_KEM: BoPhong[] = [BO_KHACH_KEM, BO_NGU_KEM, BO_BEP_KEM, BO_TAM_KEM, BO_DOC_KEM, BO_THAY_KEM, BO_HOA_KEM];
 export const boKem = (phong: string) => BO_KEM.find((b) => b.phong === phong);
 /** Vật cản của vỏ phòng tắm: bệ dưới cửa sổ, viền kính buồng tắm đứng, ghế con. */
 export const VAT_TAM = [

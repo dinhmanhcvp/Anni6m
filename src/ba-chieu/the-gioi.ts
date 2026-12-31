@@ -28,9 +28,9 @@ import { napBoTrangDiem } from './trang-suc';
 import { doLun, oGanNhat, sanTrong } from './cho-trong';
 import { cuaTren, cuaTrong, moiPhong, PHONG_TAM, phong3, phongTai, phongTren, THANG } from '../du-lieu/nha-3d';
 import { caoBucKhach, laKem, laKhachKem } from '../du-lieu/bo-khach-kem';
-import { CAU_BEP, CAU_KHACH, CAU_NGU, CAU_TAM, VoKhach } from './vo-khach';
+import { CAU_BEP, CAU_DOC, CAU_HOA, CAU_THAY, CAU_KHACH, CAU_NGU, CAU_TAM, VoKhach } from './vo-khach';
 import { laNguKem, VACH_NGU } from '../du-lieu/bo-ngu-kem';
-import { conCho, mauTam, VAT_TAM } from '../du-lieu/bo-bep-tam-kem';
+import { conCho, mauTam, VAT_DOC, VAT_TAM } from '../du-lieu/bo-bep-tam-kem';
 import { PhongTam } from './phong-tam';
 import { capAm } from './anh-am';
 import { ThuAnhAm } from './thu-anh-am';
@@ -814,7 +814,10 @@ async function batDau() {
   const denNguoi = new T.DirectionalLight('#fff0df', 0);
   canh.add(denNguoi, denNguoi.target);
   let ngamK = 0;
-  const ngamTam = new T.Vector3();
+  const ngamTam = new T.Vector3(),
+    mayNgam = new T.Vector3(),
+    nhinNgam = new T.Vector3();
+  let coMayNgam = false;
   let canhTu: T.Object3D[] = [],
     moTu = 0,
     moTuDich = 0;
@@ -1151,7 +1154,9 @@ async function batDau() {
       canh.add(binh);
     })
     .catch(() => {});
-  const phongBo = new PhongBoHoa();
+  const phongBo = new PhongBoHoa(),
+    vachHoa = (h: string): T.Object3D => nha.tuong.find((u) => u.phong === 'hoa' && u.nhom.name === 'tuong-' + h)!.nhom,
+    tuongHoa = { bac: vachHoa('bac'), dong: vachHoa('dong') };
   canh.add(phongBo.nhom);
   const cayTo = vuon.getObjectByName('cay-hoa')!;
   /** Bóng thô cho từng món trong phòng thay đồ; gọi lại sau khi đổi món thì chỉ làm món mới. */
@@ -1168,7 +1173,7 @@ async function batDau() {
   /** Vật cản của vỏ phòng, đổi theo kiểu phòng đang chọn. */
   const vatPhong = (g: number): Vat[] => {
     const k = (p: string) => MOI && laKem(tt.nha3, p);
-    return g ? [...(k('ngu') ? [VACH_NGU] : []), ...(k('tam') ? VAT_TAM : [])] : vatBep(k('bep'));
+    return g ? [...(k('ngu') ? [VACH_NGU] : []), ...(k('tam') ? VAT_TAM : []), ...(k('doc') ? VAT_DOC : [])] : vatBep(k('bep'));
   };
   const xepLai = () => {
     doNha.capNhat();
@@ -1946,7 +1951,11 @@ async function batDau() {
       gan = (x: number, z: number) => Math.hypot(vt.x - TAM.x - x, vt.z - TAM.z - z);
     if (gan(0, 0) < 1.75)
       r.push({ hinh: 'tim', ten: 'Phối váy cưới', viec: () => void moPhoi() }, { hinh: 'hoa', ten: 'Ra sân khấu', viec: () => void sangSK(true) });
-    if (gan(2.06, 1.32) < 1.15) r.unshift({ hinh: 'ao', ten: 'Mở tủ đồ', viec: () => mo('tu') });
+    if (thay.laKem) {
+      const b = tt.nha3.mon.find((m) => m.tang && m.id === 'ban-trang-diem' && phongTai(m.x, m.z, 1)?.id === 'thay');
+      if (vt.x > 6.9) r.unshift({ hinh: 'ao', ten: 'Mở tủ đồ', viec: () => mo('tu') });
+      else if (b && Math.hypot(vt.x - b.x, vt.z - b.z) < 1.25) r.unshift({ hinh: 'son', ten: 'Trang điểm', viec: () => mo('guong') });
+    } else if (gan(2.06, 1.32) < 1.15) r.unshift({ hinh: 'ao', ten: 'Mở tủ đồ', viec: () => mo('tu') });
     else if (gan(1.98, -0.72) < 1.25) r.unshift({ hinh: 'son', ten: 'Trang điểm', viec: () => mo('guong') });
     return r.slice(0, 2);
   };
@@ -2225,6 +2234,12 @@ async function batDau() {
     'pouf-len#5': { y: 0.44, z: -0.06, ds: [-0.36, 0.05] },
     'ghe-ban': { y: 0.48, z: 0.0 },
     'ghe-ban#1': { y: 0.46, z: 0.0 },
+    'ghe-ban#2': { y: 0.47, z: 0.0 },
+    'pouf-len#6': { y: 0.46, z: 0 },
+    'pouf-len#7': { y: 0.43, z: -0.04, ds: [-0.4, 0.4] },
+    'pouf-len#8': { y: 0.37, z: 0 },
+    'ghe-dai': { y: 0.43, z: 0.02, ds: [-0.45, 0.45] },
+    'goi-hoc': { y: 0, z: 0.56, ds: [-0.3, 0.35] },
     'giuong#3': { y: 0.55, z: 0, x: 0.8 },
   };
   /** Ghế dài có nhiều chỗ: lấy chỗ gần người nhất mà phía trước không bị đôn hay bàn chắn. */
@@ -2255,7 +2270,7 @@ async function batDau() {
       if (m.id === 'may-hat') amThanh.mayHat(!m.tat && hatNhac);
       ghi();
     };
-    if (m.id === 'cuon-so') return { hinh: 'so', ten: 'Mở scrapbook', viec: () => mo('so') };
+    if (m.id === 'cuon-so' || m.id === 'ban-so') return { hinh: 'so', ten: 'Mở scrapbook', viec: () => mo('so') };
     if (m.id === 'meo') return null;
     if (m.id === 'lo-hoa' && (tt.gio.length || (m.hoa && !m.kieu)))
       return tt.gio.length
@@ -2484,7 +2499,7 @@ async function batDau() {
     for (const m of tt.nha3.mon) {
       const l = doNha.loai(m);
       if (!l || (m.tang ?? 0) !== tang || doNha.nhom.get(m.i)?.userData.phong !== p || m.id === 'day-den') continue;
-      const d = Math.hypot(m.x - vt.x, m.z - vt.z) - Math.max(l.w, l.d) * 0.4 - (m.id === 'cuon-so' ? 0.35 : m.id === 'goc-anh' ? 0.3 : m.id === 'banh-kem' ? 0.4 : m.id === 'khung-anh' ? -0.25 : m.id === 'ghe-ban' ? -0.2 : m.id === 'lo-hoa' && tt.gio.length ? 0.45 : 0);
+      const d = Math.hypot(m.x - vt.x, m.z - vt.z) - Math.max(l.w, l.d) * 0.4 - (m.id === 'cuon-so' ? 0.35 : m.id === 'goi-hoc' ? 0.25 : m.id === 'goc-anh' ? 0.3 : m.id === 'banh-kem' ? 0.4 : m.id === 'khung-anh' ? -0.25 : m.id === 'ghe-ban' ? -0.2 : m.id === 'lo-hoa' && tt.gio.length ? 0.45 : 0);
       if (d < 0.62 && d < g && viecMon(m)) {
         g = d;
         r = m;
@@ -2927,7 +2942,7 @@ async function batDau() {
       (g) => ham.xep(g),
       (them) => {
         for (const g of doNha.nhom.values()) them(g, `do${g.userData.tang}${g.userData.phong}${g.userData.tuong ? g.userData.tuong.nhom.id : ''}`);
-        for (const g of phongBo.nhom.children) them(g, 'phong-hoa');
+        for (const g of phongBo.nhom.children) them(g, 'phong-hoa' + (g.userData.treo ?? ''));
         for (const u of nha.tuong) them(u.nhom, 'tuong', true);
         for (const u of nha.tuongTren) them(u.nhom, 'tuong-tren', true);
         for (const g of thay.nhom.children) them(g, g === thay.gia ? 'gia-vay' : 'phong-thay');
@@ -2935,7 +2950,7 @@ async function batDau() {
       loc,
     ),
     bongNguoi = new BongNguoi(nguoi.goc, nen),
-    [voKhach, voNgu, voBep, voTam] = [CAU_KHACH, CAU_NGU, CAU_BEP, CAU_TAM].map(
+    [voKhach, voNgu, voBep, voTam, voDoc, voThay, voHoa] = [CAU_KHACH, CAU_NGU, CAU_BEP, CAU_TAM, CAU_DOC, CAU_THAY, CAU_HOA].map(
       (c) =>
         new VoKhach(
           nha,
@@ -2944,6 +2959,7 @@ async function batDau() {
           c,
         ),
     );
+  const lanCanCu = nha.tren.getObjectByName('lan-can-thang')!;
   canh.add(gop.nhom);
   tia.layers.enable(LOP_NGHI);
   khiCoAnh.dung = () => doNha.capNhat();
@@ -3624,6 +3640,8 @@ async function batDau() {
       uMua.k.value += ((buoi() === 'mua' && !o ? 1 : 0) - uMua.k.value) * Math.min(1, dt * 2);
       mua.visible = uMua.k.value > 0.02;
       uMua.tam.value.copy(may.position).setY(Math.max(1, may.position.y));
+      // bó hoa trong hốc và trên kệ ẩn cùng mảng tường của nó
+      for (const g of phongBo.nhom.children) if (g.userData.treo && g.userData.treo !== 'san') g.visible = tuongHoa[g.userData.treo as 'bac' | 'dong'].visible;
       if (ph?.id === 'hoa' && dem % 30 === 0) void napPhongHoa(true).catch(() => {});
       if (canhTu.length && Math.abs(moTuDich - moTu) > 0.002) {
         moTu += (moTuDich - moTu) * Math.min(1, dt * 4);
@@ -3646,10 +3664,50 @@ async function batDau() {
         voNgu.hien('ban-trang-diem', conCho(tt.nha3, 'ban-trang-diem'));
       }
       if (MOI && dem % 6 === 1) voBep.cap(laKem(tt.nha3, 'bep'));
+      if (MOI && dem % 6 === 3) {
+        voDoc.cap(laKem(tt.nha3, 'doc'));
+        voDoc.hien('ban-so', conCho(tt.nha3, 'ban-so', 'doc'));
+        // lan can của cầu thang bếp nhô lên tầng trên đúng chỗ lan can góc đọc: mỗi tầng chỉ hiện một
+        voBep.hien('lan-can', !voDoc.bat || !tang || !!leo);
+        if (lanCanCu.visible === voDoc.bat) {
+          lanCanCu.visible = !voDoc.bat;
+          canCo = true;
+        }
+      }
       if (MOI && dem % 6 === 4) {
         voTam.cap(laKem(tt.nha3, 'tam'));
         voTam.nhuom(mauTam(tt.nha3));
         for (const q of ['tu-rua', 'guong-tron']) voTam.hien(q, conCho(tt.nha3, q, 'tam'));
+      }
+      if (MOI && dem % 6 === 2) {
+        const kem = laKem(tt.nha3, 'hoa');
+        voHoa.cap(kem && phongBo.xong);
+        voHoa.hien('cay-la', conCho(tt.nha3, 'cay-la', 'hoa'));
+        if (phongBo.datKem(kem && voHoa.bat)) {
+          ham.xep(phongBo.nhom);
+          xepLai();
+          canCo = true;
+        }
+      }
+      if (MOI && dem % 6 === 0) {
+        const kem = laKem(tt.nha3, 'thay');
+        voThay.cap(kem);
+        voThay.hien('ban-trang-diem', conCho(tt.nha3, 'ban-trang-diem', 'thay'));
+        if (thay.datKem(kem && voThay.bat)) {
+          bongThay();
+          raiThay();
+          xepLai();
+          canCo = true;
+        }
+        // gương soi được cả đồ và vỏ phòng: đánh dấu những gì vừa thêm
+        if (ph?.id === 'thay' && dem % 30 === 0) {
+          const dau = (g: T.Object3D) => {
+            if (!g.layers.isEnabled(LOP_GUONG)) vaoGuong(g);
+          };
+          thay.nhom.children.forEach(dau);
+          doNha.nhom.forEach((g) => g.userData.phong === 'thay' && dau(g));
+          for (const u of [...nha.tuongTren.filter((q) => q.phong === 'thay').map((q) => q.nhom), nha.san.thay]) for (const c of u.children) if (c.name === 'vo-khach') dau(c);
+        }
       }
       const gc = !noc && Math.hypot(vt.x - CUA.x, vt.z - RZ) < 1.9 ? 1 : 0;
       moCua += (gc - moCua) * Math.min(1, dt * 5);
@@ -3829,9 +3887,21 @@ async function batDau() {
         nhin.lerp(p3.set(thay.tam.x, thay.tam.y - 0.56, thay.tam.z), e);
       }
       datBoTay();
-      if (ngamK > 0.002) {
-        may.position.lerp(p3.set(ngamTam.x + hx * 0.1, ngamTam.y + 0.26, ngamTam.z + 1.62), ngamK);
-        nhin.lerp(p3.set(ngamTam.x, ngamTam.y - 0.12, ngamTam.z), ngamK);
+      if (ngamK <= 0.002) coMayNgam = false;
+      else {
+        const q = phongBo.mayNgam();
+        if (q) {
+          mayNgam.lerp(p3.set(...q.may), coMayNgam ? Math.min(1, dt * 5) : 1);
+          nhinNgam.lerp(p3.set(...q.nhin), coMayNgam ? Math.min(1, dt * 5) : 1);
+          coMayNgam = true;
+        }
+        if (coMayNgam) {
+          may.position.lerp(mayNgam, ngamK);
+          nhin.lerp(nhinNgam, ngamK);
+        } else {
+          may.position.lerp(p3.set(ngamTam.x + hx * 0.1, ngamTam.y + 0.26, ngamTam.z + 1.62), ngamK);
+          nhin.lerp(p3.set(ngamTam.x, ngamTam.y - 0.12, ngamTam.z), ngamK);
+        }
       }
       if (soiK > 0.002) {
         const g = SOI[soi ?? 'than'],

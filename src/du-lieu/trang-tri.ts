@@ -368,7 +368,7 @@ export const nhomDoNho: NhomMon[] = [
   { id: 'nho', ten: 'Lọ, đồ bày', nhom: ['nho'], them: DO_NHO.slice(1) },
   { id: 'cay', ten: 'Cây', nhom: ['cay'], tru: DO_NHO },
 ];
-export const monCua = (n: NhomMon) => do3.filter((d) => n.them?.includes(d.id) || (n.nhom?.includes(d.nhom) && !n.tru?.includes(d.id)));
+export const monCua = (n: NhomMon) => do3.filter((d) => !d.khoa && (n.them?.includes(d.id) || (n.nhom?.includes(d.nhom) && !n.tru?.includes(d.id))));
 /** Món nào thì mở thẻ nào. */
 export const theCua = (id: string): 'noi-that' | 'do-nho' => (nhomNoiThat.some((n) => monCua(n).some((d) => d.id === id)) ? 'noi-that' : 'do-nho');
 /** Gối rời xếp thêm trên sofa và giường. */

@@ -63,7 +63,7 @@ export const CAU_BEP: CauVo = {
   tep: 'nha/bep_vo',
   phan: [
     { nut: 'bep_cau_thang', vao: 'thang' },
-    { nut: 'bep_lan_can', vao: 'thang' },
+    { nut: 'bep_lan_can', vao: 'thang', ten: 'lan-can' },
     { nut: 'bep_den', vao: 'thang', chon: (v) => !TAY_BEP(v) },
     { nut: 'bep_den', vao: 'tay', chon: TAY_BEP },
     { nut: 'bep_tu_duoi', vao: 'bep' },
@@ -102,6 +102,73 @@ export const CAU_TAM: CauVo = {
   thay: ['bac', 'nam', 'tay', 'dong', 'san'],
   mau: { tuong_kem_mau_nuong: '#f3e9da', san_da_mau_nuong: '#f0e4d1' },
   vet: 0.8,
+};
+/** Góc đọc: ô kính tường tây giữ nguyên, chỉ thay nẹp, bậu và rèm cuốn. */
+const TAY_DOC = (v: T.Vector3) => v.x < -5.74;
+export const CAU_DOC: CauVo = {
+  phong: 'doc',
+  tep: 'nha/doc_vo',
+  phan: [
+    { nut: 'doc_op_go', vao: 'tay', chon: TAY_DOC },
+    { nut: 'doc_op_go', vao: 'dong', chon: (v) => !TAY_DOC(v) },
+    { nut: 'doc_ke_o_sang', vao: 'tay' },
+    { nut: 'doc_ke_tay', vao: 'tay' },
+    { nut: 'doc_den', vao: 'tay', chon: (v) => v.y > 3.5 },
+    { nut: 'doc_den', vao: 'san', chon: (v) => v.y <= 3.5 },
+    { nut: 'doc_vom_cua', vao: 'dong' },
+    { nut: 'doc_giuong_hoc', vao: 'san' },
+    { nut: 'doc_lan_can', vao: 'san', ten: 'lan-can' },
+    { nut: 'vet_sang_doc', vao: 'san', chon: TAY_DOC },
+    { nut: 'vet_sang_doc', vao: 'san', chon: (v) => !TAY_DOC(v), ten: 'ban-so' },
+  ],
+  bit: () => false,
+  tuongBit: 'tay',
+  vet: 0.8,
+};
+/** Quầng dưới bệ cây ở góc tây bắc phòng hoa. */
+const BE_HOA = (v: T.Vector3) => v.x < 4.7 && v.z < -0.8;
+/** Phòng thay đồ: tủ áo dài sát tường đông, tủ hốc vòm bên cửa. Bục, vòng đèn, gương ở `phong-thay-do.ts`. */
+export const CAU_THAY: CauVo = {
+  phong: 'thay',
+  tep: 'nha/thay_vo',
+  phan: [
+    { nut: 'thay_op_go', vao: 'bac' },
+    { nut: 'thay_tu_ao', vao: 'dong' },
+    { nut: 'thay_quan_ao', vao: 'dong' },
+    { nut: 'thay_tu_kinh', vao: 'dong' },
+    { nut: 'thay_den', vao: 'dong', chon: (v) => v.x > 6 },
+    { nut: 'thay_den', vao: 'tay', chon: (v) => v.x <= 6 },
+    { nut: 'thay_tu_hoc_vom', vao: 'tay' },
+    { nut: 'thay_vom_cua', vao: 'tay' },
+    { nut: 'vet_sang_thay', vao: 'san', chon: (v) => v.x > 6.5 },
+    { nut: 'vet_sang_thay', vao: 'san', chon: (v) => v.x < 5 && v.z > 0 },
+    { nut: 'vet_sang_thay', vao: 'san', chon: (v) => v.x < 5 && v.z <= 0, ten: 'ban-trang-diem' },
+  ],
+  bit: () => false,
+  vet: 0.8,
+};
+/** Phòng hoa: vách hốc vòm và kệ treo; các bó hoa đứng vào hốc ở `phong-bo-hoa.ts`. */
+export const CAU_HOA: CauVo = {
+  phong: 'hoa',
+  tep: 'nha/hoa_vo',
+  phan: [
+    { nut: 'hoa_vach_hoc', vao: 'bac' },
+    { nut: 'hoa_nan_goc', vao: 'bac' },
+    { nut: 'hoa_den', vao: 'bac', chon: (v) => v.z < -2 },
+    { nut: 'the_trang', vao: 'bac', chon: (v) => v.z < -2.05 },
+    { nut: 'hoa_nan_dong', vao: 'dong' },
+    { nut: 'hoa_ke_treo', vao: 'dong' },
+    { nut: 'hoa_hop_tron', vao: 'dong' },
+    { nut: 'hoa_den', vao: 'dong', chon: (v) => v.z >= -2 },
+    { nut: 'the_trang', vao: 'dong', chon: (v) => v.z >= -2.05 && v.x >= 7 },
+    { nut: 'the_trang', vao: 'san', chon: (v) => v.z >= -2.05 && v.x < 7 },
+    { nut: 'hoa_vom_cua', vao: 'tay' },
+    { nut: 'vet_sang_hoa', vao: 'san', chon: (v) => !BE_HOA(v) },
+    { nut: 'vet_sang_hoa', vao: 'san', chon: BE_HOA, ten: 'cay-la' },
+  ],
+  bit: (l) => l.y > 0.1,
+  tuongBit: 'dong',
+  vet: 0.6,
 };
 export class VoKhach {
   /** Đang bật và đã dựng xong. */ bat = false;
@@ -188,7 +255,7 @@ export class VoKhach {
             if (dich) TM.multiply(dich);
             m.applyMatrix4(TM.multiply(l.matrixWorld));
             const ten = (l.material as T.Material).name;
-            m.castShadow = /op_go|hoc_vom|cua_tam|cau_thang|tu_duoi|tu_cao|tu_tren|tuong_|goc_sen/.test(nut) && !/den_hat|sang/.test(ten);
+            m.castShadow = /op_go|hoc_vom|cua_tam|cau_thang|tu_duoi|tu_cao|tu_tren|tuong_|goc_sen|giuong_hoc|tu_ao|tu_hoc|vach_hoc|ke_treo|ke_o_sang|lan_can/.test(nut) && !/den_hat|sang/.test(ten);
             m.receiveShadow = !/den_hat|sang/.test(ten);
             if (/^vet_sang/.test(ten)) {
               m.renderOrder = 1;

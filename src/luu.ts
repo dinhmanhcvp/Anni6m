@@ -315,7 +315,7 @@ function docMon3(v: unknown, toiDa = 260): Mon3[] {
       co: so(m.co, 0.5, 1.6, 1),
       ...(m.tat ? { tat: 1 as const } : {}),
       ...(m.tang ? { tang: 1 as const } : {}),
-      ...(m.kieu ? { kieu: Math.round(so(m.kieu, 0, 9, 0)) } : {}),
+      ...(m.kieu ? { kieu: Math.round(so(m.kieu, 0, 40, 0)) } : {}),
       ...(m.chat ? { chat: Math.round(so(m.chat, 0, 9, 0)) } : {}),
       ...(m.goi ? { goi: Math.round(so(m.goi, 0, 3, 0)) } : {}),
       ...(typeof m.mauGoi === 'string' ? { mauGoi: hex(m.mauGoi, '#fdf1e0') } : {}),

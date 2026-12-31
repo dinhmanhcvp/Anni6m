@@ -39,6 +39,7 @@ const DEN: Record<string, { p: [number, number, number]; mau: string; luc: numbe
   'day-den': { p: [0, -0.2, 0.5], mau: '#ffd79a', luc: 1.6, xa: 3.6 },
   'goc-anh': { p: [0, 1.55, 0.35], mau: '#ffd39a', luc: 2.4, xa: 4 },
   'den-tha': { p: [0, -1.2, 0.2], mau: '#ffcf96', luc: 1.2, xa: 2.8 },
+  'ban-so': { p: [-0.5, 1.1, 0.12], mau: '#ffcf96', luc: 1.2, xa: 2.6 },
   'den-ban': { p: [0, -1.05, 0], mau: '#ffcf96', luc: 3, xa: 4.6 },
   'den-tuong': { p: [0, 0.44, 0.45], mau: '#ffcf96', luc: 1.8, xa: 3.6 },
 };
@@ -134,6 +135,11 @@ const napTep = (tep: string): Promise<void> => {
         if (!(o instanceof T.Mesh)) return;
         const m = o.material as T.MeshStandardMaterial;
         if (/^(vai|tuong)_/.test(m.name) && !m.userData.trung) trungMau(m);
+        // chao đèn vải tự sáng dịu, để ban đêm đèn bật trông ra đèn
+        if (/^vai_chao/.test(m.name)) {
+          m.emissive.set('#ffbf80');
+          m.emissiveIntensity = 0.3;
+        }
         if (m.name === 'guong') o.material = guong; // mặt gương của tệp này đã vẽ sẵn ánh phòng kem ở màu đỉnh
         if (m.name === 'den_hat') {
           m.color.set('#ffe3c2');
@@ -419,7 +425,7 @@ export class DoNha {
         danAnh(g, m);
         g.userData.i = m.i;
         if (m.id === 'lo-suoi') g.add(lua());
-        if (m.id === 'goc-anh') {
+        if (m.id === 'goc-anh' || l.khoa) {
           /* bóng chân đã có sẵn trong hình */
         } else if (l.be === 'san' || l.be === 'nho') {
           const san = l.be === 'san',
@@ -427,7 +433,7 @@ export class DoNha {
           o.rotation.x = -Math.PI / 2;
           o.position.y = san ? 0.026 : 0.004;
           g.add(o);
-        } else if (/^(rem-voan|rem-xep|den-tha|cay-treo|gia-khan)$/.test(m.id) && canKhach(m)) {
+        } else if ((/^(rem-voan|rem-xep|den-tha|cay-treo|gia-khan|bang-ghim)$/.test(m.id) && canKhach(m)) || (m.id === 'khung-anh' && m.kieu === 5)) {
           /* rèm rủ trước kính, đèn thả: không in bóng lên tường */
         } else if (l.be === 'tuong' && canKhach(m) && m.id !== 'khung-anh') {
           const o = tamSang(l.w, l.cao ?? l.w);
@@ -459,7 +465,7 @@ export class DoNha {
       }
       this.xep(m, g);
       if (m.id === 'goc-anh') (m.tang ? this.vatTren : this.vat).push(...vatGocAnh(m));
-      else if (l.be === 'san')
+      else if (l.be === 'san' && !l.khoa)
         (m.tang ? this.vatTren : this.vat).push(
           l.tron ? { x: m.x, z: m.z, w: 0, d: 0, a: 0, r: (l.w / 2) * m.co * 0.94 } : { x: m.x, z: m.z, w: l.w * m.co, d: l.d * m.co, a: m.a },
         );
@@ -547,6 +553,8 @@ export class DoNha {
       if (m.id === 'day-den')
         for (let i = 1; i < 12; i++) them(-1.1 + (i / 12) * 2.2, -0.24 * Math.sin((i / 12) * Math.PI) - 0.045, 0.06, 0.15, '#ffcf85', 0.5);
       else if (m.id === 'den-tha' && m.kieu) for (const [x, y] of [[-0.06, -0.62], [0.06, -0.86]]) them(x, y, 0, 0.34, '#ffc489', 0.36);
+      else if (m.id === 'ban-so') them(-0.52, 1.08, 0.06, 0.34, '#ffc489', 0.4);
+      else if (m.id === 'den-ban' && m.kieu) for (const [x, y] of [[-0.36, -0.7], [0, -0.96], [0.36, -0.8]]) them(x, y, 0, 0.32, '#ffc489', 0.36);
       else if (m.id === 'den-ban') them(0, -1.12, 0, 0.7, '#ffc489', 0.36);
       else if (m.id === 'den-tha') them(0, -1.16, 0, 0.42, '#ffc489', 0.4);
       else if (m.id === 'den-cay' && m.kieu) them(0, 1.36, m.kieu === 3 ? 0.28 : 0, 0.66, '#ffc27a', 0.5);

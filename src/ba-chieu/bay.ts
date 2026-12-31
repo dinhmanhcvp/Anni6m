@@ -27,7 +27,7 @@ import { amThanh } from '../am-thanh';
 import { cacTab, h, hangMau, nut } from '../giao-dien/chung';
 import { CAO, type Tuong } from './nha';
 import { coKhach, napKhach, type DoNha } from './do-dat';
-import { BO_KEM, boKem } from '../du-lieu/bo-bep-tam-kem';
+import { BO_KEM, boKem, dayOpDoc } from '../du-lieu/bo-bep-tam-kem';
 import { dayOpNgu } from '../du-lieu/bo-ngu-kem';
 import { apKhachKem, BUC_CAO, caoBucKhach, dangKhachKem, datVoKhach, dayOpKhach, doiDoCat, laKem, layCat } from '../du-lieu/bo-khach-kem';
 
@@ -166,6 +166,7 @@ export class BayDo {
   }
 
   private trongPhong(m: Mon3, l: LoaiDo3) {
+    if (l.khoa) return;
     const p = moiPhong.find((q) => q.id === this.noi.phong()) ?? moiPhong[0],
       c = Math.abs(Math.cos(m.a)),
       s = Math.abs(Math.sin(m.a)),
@@ -176,11 +177,17 @@ export class BayDo {
     const day = l.be !== 'tham' && this.noi.tang ? dayOpNgu(this.noi.tt().nha3, m.x, p.z0) : 0;
     // tủ bếp kem chạy dọc tường tây
     if (p.id === 'bep' && l.be !== 'tham' && laKem(this.noi.tt().nha3, 'bep')) m.x = Math.max(m.x, -7.3 + w);
-    m.z = T.MathUtils.clamp(m.z, p.z0 + day + Math.min(d, 2) + le, p.z1 - Math.min(d, 2) - le);
+    // phòng hoa: tủ hốc tường bắc
+    const hocHoa = p.id === 'hoa' && l.be === 'san' && m.x > 4.45 + w && laKem(this.noi.tt().nha3, 'hoa') ? 0.6 : 0;
+    // phòng thay đồ: tủ áo dài sát tường đông
+    if (p.id === 'thay' && l.be === 'san' && laKem(this.noi.tt().nha3, 'thay')) m.x = Math.min(m.x, 7.72 - w);
+    // giường hốc, tháp kệ của góc đọc nằm dọc tường tây
+    if (p.id === 'doc' && l.be === 'san' && m.z > -0.83 - d && laKem(this.noi.tt().nha3, 'doc')) m.x = Math.max(m.x, -6.58 + w);
+    m.z = T.MathUtils.clamp(m.z, p.z0 + day + hocHoa + Math.min(d, 2) + le, p.z1 - Math.min(d, 2) - le);
   }
   /** Gốc của món treo cách mặt tường bao xa: phòng khách kem có lớp ốp gỗ dày thêm. */
   private cachTuong(l: LoaiDo3, x: number, z: number, y: number) {
-    if (this.noi.tang) return (l.cach ?? 0.01) + dayOpNgu(this.noi.tt().nha3, x, z);
+    if (this.noi.tang) return (l.cach ?? 0.01) + dayOpNgu(this.noi.tt().nha3, x, z) + dayOpDoc(this.noi.tt().nha3, x, z);
     return l.cach ?? 0.01 + dayOpKhach(this.noi.tt().nha3, x, z, y, this.noi.tang);
   }
   /** Mặt sàn dưới một món: trên bục phòng khách thì cao hơn. */
@@ -291,7 +298,7 @@ export class BayDo {
     const m = this.noi.doNha.tim(k.i)!,
       l = this.noi.doNha.loai(m)!,
       p = this.cho(tia.ray, m, l);
-    if (!p) return;
+    if (!p || l.khoa) return;
     if (!k.da) {
       k.da = true;
       amThanh.phat('nhac-len');
@@ -610,7 +617,7 @@ export class BayDo {
           'div',
           { class: 'hang-nut' },
           nut('truocTrang', 'Bỏ chọn', () => this.chonMon(null)),
-          ...(l.be === 'tuong'
+          ...(l.be === 'tuong' || l.khoa
             ? []
             : [
                 nut('xoay', 'Xoay', () =>
@@ -621,6 +628,9 @@ export class BayDo {
                   }),
                 ),
               ]),
+          ...(l.khoa
+            ? []
+            : [
           nut('bot', 'Nhỏ', () =>
             this.sua(() => {
               m.co = Math.max(0.6, +(m.co - 0.1).toFixed(2));
@@ -632,6 +642,7 @@ export class BayDo {
             }),
           ),
           nut('doi', 'Thêm nữa', () => this.them(l, m.mau, m.kieu, m.chat)),
+              ]),
           nut('cat', 'Cất', () => {
             amThanh.phat('cat');
             this.sua(() => {

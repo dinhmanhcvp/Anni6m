@@ -20,13 +20,19 @@ export const TEP_KIEU = 'do/phong_ngu_them',
   /** Đồ phòng ngủ kem gỗ sồi, cũng tải sau. */ TEP_NGU = 'do/ngu_do',
   TEP_BEP = 'do/bep_do',
   TEP_TAM = 'do/tam_do',
-  /** Các tệp chỉ tải khi có món trong tệp được bày. */ TEP_SAU = [TEP_KHACH, TEP_NGU, TEP_BEP, TEP_TAM];
+  TEP_DOC = 'do/doc_do',
+  TEP_THAY_KEM = 'do/thay_do',
+  TEP_HOA_KEM = 'do/hoa_do',
+  /** Các tệp chỉ tải khi có món trong tệp được bày. */ TEP_SAU = [TEP_KHACH, TEP_NGU, TEP_BEP, TEP_TAM, TEP_DOC, TEP_THAY_KEM, TEP_HOA_KEM];
 const VAI_MAY = /^(vai_xanh_la|chan_kem)$/,
   VAI_VANG = /^(vai_tim|chan_trang_hong|voan_man)$/;
 const K = (nut: string): DangGlb => ({ f: TEP_KHACH, nut: [nut], co: 1, nhuom: /_mau/ });
 const G = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ f: TEP_NGU, nut: [nut], co: 1, nhuom: /_mau/, ...them }),
   B = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ ...G(nut, them), f: TEP_BEP }),
   P = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ ...G(nut, them), f: TEP_TAM }),
+  S = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ ...G(nut, them), f: TEP_DOC }),
+  C = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ ...G(nut, them), f: TEP_THAY_KEM }),
+  H = (nut: string, them: Partial<DangGlb> = {}): DangGlb => ({ ...G(nut, them), f: TEP_HOA_KEM }),
   VAI_GO: Partial<DangGlb> = { nhuom: /^vai_.*_mau/, phu: [/^go_mau/, '#efd8b6'] };
 /** Khoá là mã món và số dáng. */
 export const DANG_GLB: Record<string, DangGlb> = {
@@ -97,6 +103,36 @@ export const DANG_GLB: Record<string, DangGlb> = {
   'den-tha#1': P('den_tha_doi'),
   'chau-nho#3': P('binh_la_xanh'),
   'nen-doi#0': P('doi_nen'),
+  'pouf-len#6': C('ghe_don_tron', VAI_GO),
+  'pouf-len#7': C('ghe_cong_kem', VAI_GO),
+  'pouf-len#8': C('don_tron_nau'),
+  'tham-det#10': C('tham_tron_lon'),
+  'ban-trang-diem#4': C('ban_trang_diem_treo', { y: 0.575, z: -0.23 }),
+  'guong-tron#6': C('guong_vien_sang'),
+  'cay-la#8': C('lo_canh_bong'),
+  'rem-voan#1': C('rem_lop_doi', { nhuom: /^vai_rem_mau/, phu: [/^vai_voan_mau/, '#fbf4e8'] }),
+  'rem-voan#2': C('rem_voan_hep'),
+  'ghe-dai#0': H('ghe_cong_ngam', VAI_GO),
+  'tham-det#11': H('tham_ngam'),
+  'ban-ben#2': H('ban_nho_tron'),
+  'tu-thap#3': H('ke_thap_go', { z: -0.17 }),
+  'lo-day#0': H('lo_trong_bo', { z: -0.13 }),
+  'guong-tron#7': H('guong_tron_vien'),
+  'cay-la#9': H('be_cay_sang'),
+  'rem-voan#3': H('rem_mong_hoa'),
+  'ban-so#0': S('ban_so_ky_niem'),
+  'ghe-ban#2': S('ghe_doc_vom', VAI_GO),
+  'ke-treo#4': S('ke_ban_doi'),
+  'bang-ghim#0': S('bang_ghim', VAI_GO),
+  'goi-hoc#0': S('goi_va_chan_hoc'),
+  'tham-det#9': S('tham_doc_kem'),
+  'ban-ben#1': S('ban_tra'),
+  'dem-ngoi#0': S('dem_ngoi'),
+  'den-ban#1': S('den_tha_ba'),
+  'khung-anh#5': S('tranh_nho_doi'),
+  'cay-la#7': S('cay_doc'),
+  'chau-nho#4': S('cay_ru_ke'),
+  'den-nam#4': S('den_nam_kem'),
 };
 
 const khoMau = new Map<string, T.Material>();
