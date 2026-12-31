@@ -1429,7 +1429,10 @@ async function batDau() {
       phoi = false;
       quayYaw = null;
       if (dangCuoi()) {
-        vt.set(TAM.x, SAN2, TAM.z + 1.22);
+        {
+          const [x, z] = canhBuc(0, 1.22);
+          vt.set(x, SAN2, z);
+        }
         gocNguoi = yaw;
       }
       void cam();
@@ -1627,6 +1630,11 @@ async function batDau() {
     boTayMa = '';
   const boCuoi = () => (tt.mac3.cuoi ??= cuoiMacDinh()),
     dangCuoi = () => tt.mac3.vay.id === 'vay-cuoi';
+  /** Chỗ trống cạnh bục váy cưới: chỗ quen trước, có ghế hay đôn kê ở đó thì lấy chỗ trống kế bên. */
+  const canhBuc = (x: number, z: number): [number, number] => {
+    for (const [a, b] of [[x, z], [-1.25, 0.8], [1.25, 0.8], [-1.45, 0.1], [1.45, 0.1], [-1.15, -0.95]]) if (doLun(vat, TAM.x + a, TAM.z + b, RN) <= 0.01) return [TAM.x + a, TAM.z + b];
+    return [TAM.x + x, TAM.z + z];
+  };
   const capGia = () => {
     thay.doiBuc(boCuoi().buc);
     thay.nhanVay(nguoi);
@@ -1769,7 +1777,7 @@ async function batDau() {
     goc.classList.add('mo-khay');
     amThanh.phat('nhac-len');
     if (!dangCuoi()) {
-      dich = timDuong(TAM.x + 1.0, TAM.z + 1.02);
+      dich = timDuong(...canhBuc(1, 1.02));
       ket = 0;
     } else {
       xoayToi = quayYaw;
@@ -1792,7 +1800,10 @@ async function batDau() {
             tt.truocCuoi = structuredClone(tt.mac3);
             tt.mac3.vay = { id: 'vay-cuoi', mau: '#ffffff' };
             delete tt.mac3.khoac;
-            vt.set(TAM.x, SAN2, TAM.z + 1.22);
+            {
+          const [x, z] = canhBuc(0, 1.22);
+          vt.set(x, SAN2, z);
+        }
             v.set(0, 0, 0);
             gocNguoi = yaw;
             xoayToi = yaw;
@@ -1801,7 +1812,10 @@ async function batDau() {
             const c = tt.truocCuoi;
             tt.mac3.vay = c?.vay && c.vay.id !== 'vay-cuoi' ? c.vay : { id: 'vay-hoa-nhi', mau: '#d8606c' };
             if (c?.khoac) tt.mac3.khoac = c.khoac;
-            vt.set(TAM.x + 1.0, SAN2, TAM.z + 1.02);
+            {
+              const [x, z] = canhBuc(1, 1.02);
+              vt.set(x, SAN2, z);
+            }
             gocNguoi = yaw + 0.2;
             xoayToi = null;
           }
@@ -1924,7 +1938,7 @@ async function batDau() {
         if (boTay) canh.add(boTay);
         s.huy();
         goc.classList.remove('o-san-khau');
-        dat(TAM.x, SAN2, TAM.z + 1.22, 0);
+        dat(canhBuc(0, 1.22)[0], SAN2, canhBuc(0, 1.22)[1], 0);
         pitch = 0.36;
         xaThat = 4.4;
         vongSK = 0;
@@ -1940,7 +1954,7 @@ async function batDau() {
           canh.add(nguoi.goc);
           sk = null;
           goc.classList.remove('o-san-khau');
-          dat(TAM.x, SAN2, TAM.z + 1.22, 0);
+          dat(canhBuc(0, 1.22)[0], SAN2, canhBuc(0, 1.22)[1], 0);
           coCanh();
           veTren();
         }
@@ -3660,6 +3674,8 @@ async function batDau() {
         g.visible =
           (o ? g.userData.tang === tang : !g.userData.tang) &&
           !(o && che[g.userData.phong]) &&
+          // đang phối váy: ghế, đôn đứng giữa máy quay và bục thì cất tạm
+          !(phoi && g.userData.phong === 'thay' && (g.position.x - TAM.x) * hx + (g.position.z - TAM.z) * hz > 0.75) &&
           (!g.userData.tuong || g.userData.tuong.nhom.visible) &&
           !(!o && Math.hypot(g.position.x - vt.x, g.position.z - vt.z) > (g.userData.nho ? 4.5 : 8.5));
       });
@@ -3901,7 +3917,7 @@ async function batDau() {
         const q = phongBo.mayNgam();
         if (q) {
           mayNgam.lerp(p3.set(...q.may), coMayNgam ? Math.min(1, dt * 5) : 1);
-          nhinNgam.lerp(p3.set(...q.nhin), coMayNgam ? Math.min(1, dt * 5) : 1);
+          nhinNgam.lerp(p3.set(q.nhin[0], q.nhin[1] - 0.07, q.nhin[2]), coMayNgam ? Math.min(1, dt * 5) : 1);
           coMayNgam = true;
         }
         if (coMayNgam) {
