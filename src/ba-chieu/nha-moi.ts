@@ -221,6 +221,9 @@ export class NhaMoi {
       // chậu cây, ghế ngoài hiên và khung vòm trên ban công tách riêng: đứng trong nhà thì ẩn để không che phòng
       this.tach(nha, 'nen', 'hien_do', (v) => v.y > 0.215 && v.z > 2.85 && Math.abs(v.x) < 3.3);
       this.tach(nha, 'ban_cong', 'khung_ban_cong', (v) => v.y > 4.35);
+      // lan can và bồn hoa mép nam sân thượng: máy quay lùi ra ngoài mép thì ẩn để không che người
+      this.tach(nha, 'san_thuong', 'san_thuong_nam', (v) => v.z > 3 && v.y > 6.12 && v.y < 7.5);
+      this.tach(nha, 'san_thuong_la', 'san_thuong_la_nam', (v) => v.z > 2.95 && v.y < 7.45);
     }
     for (const o of nha.children) this.nut.set(o.name, o);
     const c0 = nha.getObjectByName('cua_chinh');
@@ -455,6 +458,13 @@ export class NhaMoi {
   den(): [number, number, number][] {
     return [...(this.cho.den_coc ?? []).map(([x, z]): [number, number, number] => [x, z, 0.56]), ...((this.kem ? [[3, 2.11, 2.98]] : [[-2.97, 2.95, 4.64], [2.97, 2.95, 4.64]]) as [number, number, number][])];
   }
+  /** Mép nam sân thượng: hiện hay ẩn theo chỗ đứng của máy quay. */
+  mepNam(hien: boolean) {
+    for (const t of ['san_thuong_nam', 'san_thuong_la_nam']) {
+      const o = this.nut.get(t);
+      if (o) o.visible = o.visible && hien;
+    }
+  }
   /** Ngoài sân: vỏ nhà kèm kính vẽ sẵn. Trong nhà: chỉ mảng tường nào phòng đang hiện thì vỏ ngoài mới hiện theo. */
   cap(tt: { ngoai: boolean; kinh: boolean; tang: number; tuong: (ma: string) => boolean; truoc: boolean; mo: number; toi: number; dem: number }) {
     this.ds ??= [...this.nut].map(([ten, o]) => ({
@@ -485,7 +495,8 @@ export class NhaMoi {
       else if (loai === 3) v = tt.ngoai ? tt.kinh : tt.tang === 1;
       else if (!tt.ngoai) {
         if (loai === 4) v = false;
-        else if (loai === 5) v = (tt.tang === 1 || duoi) && tt.tuong(ma);
+        // tường không có ô cửa thì vách trong đã che kín: ẩn cho nhẹ, và khỏi lọt vệt tối của khe ốp qua vách
+        else if (loai === 5) v = (tt.tang === 1 || duoi) && LO_MOI[ma]?.length !== 0 && tt.tuong(ma);
         else if (loai === 6) v = tt.tang === 1;
         else if (loai === 7) v = tt.truoc;
       }

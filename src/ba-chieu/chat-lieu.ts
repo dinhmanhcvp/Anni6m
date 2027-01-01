@@ -165,21 +165,24 @@ const vanVua = () =>
   });
 const vanSan = () =>
   anh(1024, 1024, (g, w) => {
-    const r = ngau(21),
+    const r0 = ngau(21),
       hang = 8,
       H = w / hang;
     for (let y = 0; y < hang; y++) {
-      let x = -r() * 300;
+      let x = -r0() * 300;
       const bat = x;
       const doan: number[] = [];
       while (x < w + bat) {
-        const d = 330 + r() * 260;
+        const d = 330 + r0() * 260;
         doan.push(x);
         x += d;
       }
+      if (w + bat - doan[doan.length - 1] < 170) doan.pop(); // khỏi có mẩu ván ngắn ngủn
       doan.push(w + bat);
       for (let i = 0; i < doan.length - 1; i++)
         for (const qua of i ? [0] : [0, w]) {
+          // tấm nằm vắt qua mép ảnh vẽ hai lần phải y hệt nhau, khác thì lộ đường cắt giữa tấm ván
+          const r = ngau(1000 + y * 40 + i);
           const a = doan[i] + qua,
             b = doan[i + 1] - doan[i],
             v = 224 + r() * 29,

@@ -254,7 +254,7 @@ export class KyNiem {
         const [X, Z] = n.trong?.(x, z, tang) ?? [x, z];
         return { x: X, y: tang ? SAN2 : SAN, z: Z, a: 0, tang, duoiSan: true };
       };
-    if (id === 'hoa') return { x: n.moi ? 0.42 : 2.2, y: n.hien, z: n.moi ? 3.02 : 3.2, a: 0.5, tang: 0 };
+    if (id === 'hoa') return { x: n.moi ? 0.72 : 2.2, y: n.hien, z: n.moi ? 3.84 : 3.2, a: 0.35, tang: 0 };
     if (id === 'ly') {
       const m = mon('ban-tra', 0);
       return m ? this.mat(m, 0.16, -0.2) : san(0, 1.2, 0);

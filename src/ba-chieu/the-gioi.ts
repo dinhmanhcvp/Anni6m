@@ -438,7 +438,8 @@ async function batDau() {
   canh.add(thay.nhom);
   const ganXa = new GanXa();
   const loc = new LocNhin();
-  let laNoc: { m: T.Mesh; gan: T.BufferGeometry; xa: T.BufferGeometry } | null = null;
+  const laNoc: { m: T.Mesh; gan: T.BufferGeometry; xa: T.BufferGeometry }[] = [];
+  let mepNoc = true;
   const doNha = new DoNha(() => tt, [...nha.tuong, ...nha.tuongTren]);
   canh.add(doNha.goc);
   const doSong = new DoSong(doNha.nhom, (i) => doNha.tim(i));
@@ -1289,8 +1290,10 @@ async function batDau() {
     const dat = vuon.getObjectByName('dat') as T.Mesh;
     chiaKhuc(dat, 11);
     // giàn lá trên sân thượng: dưới đất nhìn lên thì dùng tán thưa
-    const l = nhaMoi?.nha.getObjectByName('san_thuong_la') as T.Mesh | undefined;
-    if (l?.geometry?.index) laNoc = { m: l, gan: l.geometry, xa: thuaLa(l.geometry) };
+    for (const t of ['san_thuong_la', 'san_thuong_la_nam']) {
+      const l = nhaMoi?.nha.getObjectByName(t) as T.Mesh | undefined;
+      if (l?.geometry?.index?.count) laNoc.push({ m: l, gan: l.geometry, xa: thuaLa(l.geometry) });
+    }
     loc.themLuoi(dat);
     cacRem.treo();
     trangTri.sanSang();
@@ -2602,11 +2605,59 @@ async function batDau() {
     coGoi = g;
   });
   let dangKN = false;
+  /** Lúc mở một kỷ niệm, máy quay lượn sang bên cạnh và lại gần để thấy cả gương mặt lẫn món đồ. */
+  const canKN = { mo: false, k: 0, cao: 0.55, vat: new T.Vector3(), yawCu: 0 };
+  const lienKN = (c: { x: number; y: number; z: number }, g: 0 | 1) => {
+    const f = Math.atan2(c.x - vt.x, c.z - vt.z),
+      ph = phongTai(vt.x, vt.z, g);
+    const che = [...doNha.nhom.values(), ...['hien_do', 'nen_la'].map((t) => nhaMoi?.nha.getObjectByName(t))].filter((q): q is T.Object3D => !!q),
+      tia2 = new T.Raycaster(),
+      goc2 = new T.Vector3(),
+      toi2 = new T.Vector3();
+    /** Có đồ đạc nào chắn giữa máy quay và điểm này không. */
+    const khuat = (x: number, y: number, z: number, mx: number, my: number, mz: number) => {
+      toi2.set(x - mx, y - my, z - mz);
+      tia2.far = toi2.length() - 0.35;
+      tia2.set(goc2.set(mx, my, mz), toi2.normalize());
+      return tia2.intersectObjects(che, true).length > 0;
+    };
+    let tot = Infinity,
+      chon = yaw;
+    for (const [q, len] of [1.15, 1.5, 1.9, 2.4].flatMap((n) => [[n, 0.55], [n, 1.5]]))
+      for (const s of [-1, 1]) {
+        const a = f + s * q,
+          x = (vt.x + c.x) / 2 + Math.sin(a) * 3.1,
+          y = Math.max(vt.y + 0.72, (vt.y + 1 + c.y) / 2) + len,
+          z = (vt.z + c.z) / 2 + Math.cos(a) * 3.1;
+        const diem =
+          Math.abs(gocGon(a - yaw)) * 0.35 +
+          (q - 1.15) * 0.5 +
+          (len > 1 ? 0.45 : 0) +
+          (noc || phongTai(x, z, g) === ph ? 0 : ph ? 0.6 : 3) +
+          (khuat(vt.x, vt.y + 1.2, vt.z, x, y, z) ? 2 : 0) +
+          (khuat(c.x, c.y + 0.1, c.z, x, y, z) ? 1.5 : 0) +
+          [0.35, 0.65].reduce((t, k) => t + (khuat(vt.x + (c.x - vt.x) * k, vt.y + 0.8, vt.z + (c.z - vt.z) * k, x, y, z) ? 1 : 0), 0);
+        if (diem < tot) {
+          tot = diem;
+          chon = a;
+          canKN.cao = len;
+        }
+      }
+    canKN.vat.set(c.x, c.y, c.z);
+    canKN.yawCu = yaw;
+    canKN.mo = true;
+    quayYaw = yaw + gocGon(chon - yaw);
+    yawCho = troiYaw = 0;
+  };
   const hienThe = (i: number, moi: boolean) => {
     const xong = () => {
       dongPhu();
       dangKN = false;
       nutDang = '-';
+      if (canKN.mo) {
+        canKN.mo = false;
+        quayYaw = yaw + gocGon(canKN.yawCu - yaw);
+      }
       if (!moi) {
         moHop();
         return;
@@ -2626,6 +2677,7 @@ async function batDau() {
     const c = kn.cho3(i)!,
       id = canhKyNiem[i].id;
     xoayToi = Math.atan2(c.x - vt.x, c.z - vt.z);
+    if (id !== 'thong') lienKN(c, c.tang === 1 ? 1 : 0);
     kn.bungSang();
     amThanh.phat(id === 'ly' ? 'nuoc' : id === 'thong' ? 'den' : id === 'anh' ? 'giay' : 'nhac-len');
     if (id === 'dia') {
@@ -2647,7 +2699,7 @@ async function batDau() {
         amThanh.phat('no');
         hienThe(i, true);
       },
-      id === 'thong' ? 2600 : 1400,
+      id === 'thong' ? 2600 : 2300,
     );
   };
   // ---------- Đoạn kết ở cổng vườn: một cảnh sau lá thư, xong cảnh vẫn chơi tiếp như thường ----------
@@ -2981,6 +3033,9 @@ async function batDau() {
     for (const q of tan) if ((x - q[0]) ** 2 + (y - q[1]) ** 2 + (z - q[2]) ** 2 < q[3] ** 2) return true;
     return false;
   };
+  /** Vòm hoa ở cổng: máy quay chui qua lòng vòm, không lơ lửng giữa giàn lá. */
+  const trongVom = (x: number, y: number, z: number) =>
+    KEM && z > 12.35 && z < 13.65 && y < 3.2 && x > -1.1 && x < 1.75 && !(Math.abs(x - CONG.x) < 0.62 && y < 2.15);
   const chanMay = (x: number, y: number, z: number) =>
     noc
       ? y < SAN3 + 0.3 ||
@@ -2991,6 +3046,7 @@ async function batDau() {
           (y < 6.2 && z > -3.1 && ((x > -8.5 && x < 8.9 && z < 2.1) || (Math.abs(x) < 3.6 && z < 2.95))) ||
           (Math.abs(x) < 3.6 && z > 2.8 && z < 4.15 && y > 2.7 && y < 3.9) ||
           trongTan(x, y, z) ||
+          trongVom(x, y, z) ||
           !!tam7?.che(x, y, z)
         : (!trongTiem(vt.x, vt.z) && Math.abs(x - 12.5) < 3.3 && z > 18 && z < 23.9 && y < 4.8) ||
           (Math.abs(x) < RX + 0.55 && Math.abs(z) < RZ + 0.6 && y < 6.3 + Math.max(0, 2 - Math.abs(z) * 0.62)) ||
@@ -3927,6 +3983,8 @@ async function batDau() {
           toi: T.MathUtils.clamp((troi.den - 0.1) / 0.9, 0, 1),
           dem,
         });
+        mepNoc = !noc || may.position.z < (mepNoc ? 3.1 : 2.8);
+        nhaMoi.mepNam(mepNoc);
       }
       kinhTiem.emissiveIntensity = T.MathUtils.clamp((troi.den - 0.3) * 0.9, 0, 0.8);
       if (dem % 15 === 0 || dem < 4)
@@ -4052,6 +4110,17 @@ async function batDau() {
       const dat2 = caoDat(may.position.x, may.position.z) + 0.25;
       if (may.position.y < dat2) may.position.y = dat2;
       nhin.set(tam.x, cy, tam.z);
+      canKN.k += ((canKN.mo ? 1 : 0) - canKN.k) * dan(2.6, dt);
+      if (canKN.k > 0.002) {
+        const e = T.MathUtils.smootherstep(canKN.k, 0, 1),
+          q2 = canKN,
+          q = canKN.vat,
+          r = 3.1,
+          y = Math.max(vt.y + 0.72, (vt.y + 1 + q.y) / 2);
+        p3.set((vt.x + q.x) / 2 + hx * r, y + q2.cao, (vt.z + q.z) / 2 + hz * r);
+        may.position.lerp(p3, e);
+        nhin.lerp(p3.set((vt.x + q.x) / 2, y, (vt.z + q.z) / 2), e);
+      }
       if (bayK > 0.002) {
         const [q, eK, dY, lui] = nhinBay,
           e = xaBay * xa * eK;
@@ -4309,7 +4378,7 @@ async function batDau() {
       gocAnh?.chup((m) => loc.theoMay(m, vt.x, vt.z, !!o));
       ket2?.chup(dt, (m) => loc.theoMay(m, vt.x, vt.z, !!o));
       loc.cap(may, vt.x, vt.z, !!o);
-      if (laNoc) laNoc.m.geometry = noc ? laNoc.gan : laNoc.xa;
+      for (const l of laNoc) l.m.geometry = noc ? l.gan : l.xa;
       nang.shadow.needsUpdate = true;
       ve.render(canh, may);
     }
