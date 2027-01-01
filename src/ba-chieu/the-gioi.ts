@@ -3216,14 +3216,15 @@ async function batDau() {
       loc,
     ),
     bongNguoi = new BongNguoi(nguoi.goc, nen),
-    [voKhach, voNgu, voBep, voTam, voDoc, voThay, voHoa] = [CAU_KHACH, CAU_NGU, CAU_BEP, CAU_TAM, CAU_DOC, CAU_THAY, CAU_HOA].map(
+    [voKhach, voBep, voHoa, voNgu, voTam, voDoc, voThay] = [CAU_KHACH, CAU_BEP, CAU_HOA, CAU_NGU, CAU_TAM, CAU_DOC, CAU_THAY].map(
       (c) =>
         new VoKhach(
           nha,
           (g) => ham.xep(g),
           () => (canCo = true),
           c,
-          (f) => nen.viec(f),
+          // vỏ phòng là thứ thấy ngay khi bước vào nhà nên chen lên đầu hàng
+          (f) => nen.viec(f, true),
         ),
     );
   const lanCanCu = nha.tren.getObjectByName('lan-can-thang')!;
@@ -4084,6 +4085,7 @@ async function batDau() {
       nha.canhCua.visible = nha.tuong[1].nhom.visible;
       capAm(troi.den);
       thuAm?.cap();
+      VoKhach.dangO = phongTai(vt.x, vt.z, tang)?.id ?? '';
       if (MOI && dem % 6 === 2) voKhach.cap(laKhachKem(tt.nha3));
       if (MOI && dem % 6 === 5) {
         voNgu.cap(laNguKem(tt.nha3));

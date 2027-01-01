@@ -177,6 +177,13 @@ export class VoKhach {
   /** Phần cũ đang ẩn vì vỏ mới thay chỗ. */ private an: { o: T.Object3D; mat: number }[] = [];
   private dangTai = false;
   /** Mỗi lúc chỉ dựng một phòng. */ private static ban = false;
+  private static ds: VoKhach[] = [];
+  /** Phòng đang đứng: được dựng trước, rồi mới tới các phòng khác theo thứ tự tạo ra. */ static dangO = '';
+  private static keTiep() {
+    const c = VoKhach.ds.filter((v) => v.muon && !v.phan && v.lan < 4);
+    return c.find((v) => v.cau.phong === VoKhach.dangO) ?? c[0];
+  }
+  private muon = false;
   private lan = 0;
   constructor(
     private nha: { goc: T.Group; tuong: Tuong[]; tuongTren: Tuong[]; san: Record<string, T.Mesh>; cacRem: RemCua[]; bep: T.Group; thang: T.Group },
@@ -184,7 +191,9 @@ export class VoKhach {
     /** Báo cảnh đã đổi: bóng, lưới gần xa, va chạm. */ private doi: () => void,
     private cau = CAU_KHACH,
     /** Chia việc dựng ra nhiều khung, để lúc mới vào không khựng. */ private viec: <R>(f: () => R) => Promise<R> = async (f) => f(),
-  ) {}
+  ) {
+    VoKhach.ds.push(this);
+  }
   private tuong = (h: Huong) => {
     const ds = [...this.nha.tuong, ...this.nha.tuongTren].filter((t) => t.phong === this.cau.phong && t.nhom.name === 'tuong-' + h);
     return ds.find((t) => !t.trong) ?? ds[0];
@@ -218,8 +227,9 @@ export class VoKhach {
   }
   /** Gọi đều mỗi vài khung: `muon` là lựa chọn trong bản lưu. */
   cap(muon: boolean) {
+    this.muon = muon;
     if (muon && !this.phan) {
-      if (!this.dangTai && !VoKhach.ban && this.lan < 4) void this.nap();
+      if (!this.dangTai && !VoKhach.ban && VoKhach.keTiep() === this) void this.nap();
       return;
     }
     if (muon !== this.bat) this.dat(muon);
@@ -234,6 +244,9 @@ export class VoKhach {
     this.lan++;
     try {
       const tep = await napGlb(this.cau.tep);
+      // phòng kế tiếp tải sẵn tệp trong lúc dựng phòng này
+      const sau = VoKhach.ds.find((v) => v !== this && v.muon && !v.phan && v.lan < 4);
+      if (sau) void napGlb(sau.cau.tep).catch(() => {});
       tep.updateMatrixWorld(true);
       tep.traverse((l) => {
         if (!(l instanceof T.Mesh)) return;
