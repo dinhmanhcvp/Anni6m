@@ -3089,6 +3089,12 @@ async function batDau() {
       moThu: () => moThuCuoi(),
       mo: (k: 'tu' | 'guong' | 'so') => mo(k),
       tt: () => tt,
+      datNhin: (x: number, z: number, y: number) => {
+        vt.set(x, cao(x, z), z);
+        v.set(0, 0, 0);
+        dich = null;
+        yaw = y;
+      },
       di: (x: number, z: number) => {
         dich = timDuong(x, z);
         ket = 0;
@@ -3835,7 +3841,11 @@ async function batDau() {
           }
         });
       }
-      tiem.nhom.visible = noc || (!o && vt.z > 5) || ph0() === 'bancong';
+      // đi sát vách tiệm mà máy quay lọt vào trong thì tạm ẩn tiệm để vẫn thấy người
+      tiem.nhom.visible =
+        noc ||
+        (!o && vt.z > 5 && !(Math.abs(may.position.x - TIEM.x) < 3.1 && may.position.z > 18.1 && may.position.z < 23.7 && may.position.y < 4.6 && !trongTiem(vt.x, vt.z))) ||
+        ph0() === 'bancong';
       tiem.cap(t2, Math.sin(yaw), Math.cos(yaw), vt, dt);
       sangTheoCho();
       trangTri.khung(o || leo ? ph0() : '', tang, uTroi.sao.value);

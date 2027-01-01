@@ -180,6 +180,9 @@ export class LocNhin {
       // đứng trong nhà, máy quay ở phía sân: bụi hoa sát tường nam không che căn phòng
       if (trong && this.vi.z > cho[o + 2] && cho[o + 2] > 1.9 && cho[o + 2] < 3.7 && cho[o + 1] < 2.6 && Math.abs(cho[o]) < 9) continue;
       if (!this.thay(cho[o], cho[o + 1], cho[o + 2], cho[o + 3])) continue;
+      // máy quay lọt vào trong tán cây: bỏ cây đó đi, khỏi bị lá che kín màn hình
+      const r = cho[o + 3];
+      if (!trong && r > 0.95 && r < 5 && (this.vi.x - cho[o]) ** 2 + (this.vi.y - cho[o + 1]) ** 2 + (this.vi.z - cho[o + 2]) ** 2 < (r * 0.86) ** 2) continue;
       const g = i * 16,
         q = k * 16;
       for (let j = 0; j < 16; j++) ra[q + j] = mt[g + j];
