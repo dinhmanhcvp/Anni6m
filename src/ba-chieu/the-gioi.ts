@@ -15,7 +15,7 @@ import { GanXa, LOP_BONG, LOP_GUONG, Nhip, batBong, chiaCum, chiaO, dungYen, gom
 import { ganPhongCach, tenBuoi, type Buoi } from '../phong-cach';
 import { dungThangNoc } from './nha-moi';
 import { cuoiMacDinh, luu, moBanLuu, moi, type Mon3, type TienTrinh } from '../luu';
-import { amThanh } from '../am-thanh';
+import { amThanh, type NoiNghe } from '../am-thanh';
 import { h, hinhNho, nut } from '../giao-dien/chung';
 import { denTrang, moSo } from '../giao-dien/so';
 import { caiDat, moTam, phongBi } from '../giao-dien/tam';
@@ -67,6 +67,8 @@ import { dan, gocGon, LoXo } from './chuyen-dong';
 import { manNen, nangNguoi } from './sac-nguoi';
 import { canhLuong, ChamVuon, LuongHoa } from './gieo';
 import type { SanKhau } from './san-khau';
+import { BIEN_BEN, dungBienBen } from './bien-ben';
+import type { ChuyenThuyen } from './chuyen-thuyen';
 import type { DoanKet } from './doan-ket';
 import { HamDan, MocLen, ViecNen } from './viec-nen';
 import { BacNet } from './bac-net';
@@ -646,12 +648,17 @@ async function batDau() {
     dsVat = vatNen;
   }
   /** Sân khấu cưới đang mở (null là đang ở nhà hay ngoài vườn) và mã của nơi đó, chỉ tải khi cần. */
+  let nb: ChuyenThuyen | null = null;
+  const nbHuong = new T.Vector2();
+  let nbNoi: NoiNghe = 'nha',
+    nbYaw = 0;
   let sk: SanKhau | null = null,
     maSK: typeof import('./san-khau') | null = null,
     vongSK = 0,
     canhDoi = false;
   const RN = 0.2;
   const day = (p: T.Vector3) => {
+    if (nb) return;
     if (sk) {
       maSK!.daySK(p);
       return;
@@ -733,6 +740,7 @@ async function batDau() {
   /** Lên bục phòng khách: dốc nhẹ ở mép để bước chân không giật. */
   const buocBuc = (x: number, z: number) => (caoBucKhach(tt.nha3, x - 0.07, z) + caoBucKhach(tt.nha3, x + 0.07, z) + caoBucKhach(tt.nha3, x, z - 0.07) + caoBucKhach(tt.nha3, x, z + 0.07)) / 4;
   const cao = (x: number, z: number) => {
+    if (nb) return vt.y;
     if (sk) return maSK!.caoSK(x, z - maSK!.SK_Z);
     if (noc) return SAN3;
     if (leo ? z < THANG.z1 + 0.2 && x < -3.5 : !tang && z < THANG.z1 && x < THANG.x0 && x > THANG.x1) return caoThang(x);
@@ -1198,7 +1206,7 @@ async function batDau() {
   };
   /** Đồ vừa bày đè lên chỗ đang đứng: dời sang ô trống gần nhất trong cùng phòng, không để đồ đẩy người qua tường. */
   const thoatDo = () => {
-    if (noc || leo || sk || doLun(vat, vt.x, vt.z, RN) <= 0.01) return;
+    if (noc || leo || sk || nb || doLun(vat, vt.x, vt.z, RN) <= 0.01) return;
     const ph = phongTai(vt.x, vt.z, tang),
       p = vt.clone();
     day(p);
@@ -1885,7 +1893,7 @@ async function batDau() {
   };
   /** Ra sân khấu cưới: kéo rèm che, tải và dựng xong mới mở; về thì bỏ hết những gì vừa dựng. */
   const sangSK = async (len: boolean) => {
-    if (dangNoc || leo || !!sk === len) return;
+    if (dangNoc || leo || nb || !!sk === len) return;
     dungDay();
     raNgam();
     dangNoc = true;
@@ -2176,7 +2184,7 @@ async function batDau() {
       maGocAnh = null;
       return null;
     });
-    if (!q || bay || phoi || soi || sk || lopMan.childElementCount || gocAnh?.mo) return;
+    if (!q || bay || phoi || soi || sk || nb || lopMan.childElementCount || gocAnh?.mo) return;
     amThanh.phat('nhac-len');
     goc.classList.add('mo-khay');
     quayYaw = yaw + gocGon(m.a - yaw);
@@ -2764,7 +2772,7 @@ async function batDau() {
   /** Cho người đợi ra cổng. Trả về false nếu chưa tải được. */
   const raKet = async (coMan: boolean): Promise<boolean> => {
     // đọc lại lá thư lúc người đợi còn ở ngoài vườn: cảnh diễn lại từ đầu, trời cũng về đêm
-    if (dangKet || sk || (ket2 && !coMan)) return true;
+    if (dangKet || sk || nb || (ket2 && !coMan)) return true;
     dangKet = true;
     let duoc = true;
     const xep = async () => {
@@ -2986,7 +2994,7 @@ async function batDau() {
       h(
         'div',
         { class: 'cum kinh' },
-        ...(sk
+        ...(sk || nb
           ? [nutNgam(), nut('cai', 'Cài đặt', moCai)]
           : [
               nut(tt.cai.buoi, tt.cai.buoi === 'that' ? 'Giờ thật' : tenBuoi[tt.cai.buoi], () => {
@@ -3084,6 +3092,12 @@ async function batDau() {
       sangNoc,
       sangSK,
       sk: () => sk,
+      nb: () => nb,
+      dat: (q: { yaw: number; pitch: number; xa: number }) => {
+        ({ yaw, pitch, xa } = q);
+        nbYaw = yaw;
+      },
+      sangNB: (l: boolean) => sangNB(l),
       ket: () => ket2,
       raKet,
       moThu: () => moThuCuoi(),
@@ -3478,6 +3492,154 @@ async function batDau() {
     s.nang.shadow.needsUpdate = true;
     ve.render(s.canh, may);
   };
+  // ---------- Góc sông núi: ra từ biển Bến thuyền ngoài cổng vườn, tải riêng khi bấm ----------
+  canh.add(dungBienBen(caoDat(BIEN_BEN.x, BIEN_BEN.z)));
+  vatNen.push({ x: BIEN_BEN.x, z: BIEN_BEN.z, w: 0, d: 0, a: 0, r: 0.3 });
+  const khungNB = (s: ChuyenThuyen, dt: number, t: number, ban: boolean, tay: T.Vector3) => {
+    const k = ban || dangNoc ? 0 : 1;
+    // đưa tay xoay máy quay thì thôi cảnh gần, trả lại góc nhìn cho người chơi
+    if (Math.abs(yaw - nbYaw) > 0.012) s.boQua();
+    yaw += s.di(dt, t, nbHuong.y * k, nbHuong.x * k, vt, may.position);
+    nbYaw = yaw;
+    gocNguoi = s.noi.thuyen.rotation.y;
+    nguoi.goc.visible = true;
+    if (s.vuaCheo) amThanh.phat('cheo');
+    if (dem % 15 === 0) {
+      const q = s.s > 127 && s.s < 153 ? 'hang' : s.s >= 153 ? 'sen' : 'song';
+      if (q !== nbNoi) amThanh.noiChoi((nbNoi = q));
+    }
+    if (Math.abs(s.s - 168) < 0.1 && s.toc > 0.05) nguoi.cuoi(5);
+    s.ngoi(dt, t);
+    const d = s.noi.nang;
+    nangNguoi.huong.value.copy(d.position).sub(d.target.position).normalize();
+    nangNguoi.mau.value.copy(d.color);
+    nangNguoi.sang.value = kep(d.intensity / 2, 0.35, 1);
+    const hx = Math.sin(yaw),
+      hz = Math.cos(yaw),
+      doc = goc.clientWidth < goc.clientHeight;
+    ngamKK += ((ngam ? 1 : 0) - ngamKK) * dan(ngam ? 4 : 2.6, dt);
+    const e = T.MathUtils.smootherstep(ngamKK, 0, 1),
+      D = T.MathUtils.lerp(doc ? 5 : 4.4, 2.5, e) * xa,
+      P = kep(pitch - 0.1, 0.02, 0.8);
+    tam.set(vt.x, vt.y + 0.95, vt.z);
+    may.position.set(tam.x + hx * Math.cos(P) * D, tam.y + Math.sin(P) * D, tam.z + hz * Math.cos(P) * D);
+    s.giuMay(may.position);
+    nhin.set(tam.x - hx * 0.5, tam.y + 0.22 - 0.2 * e, tam.z - hz * 0.5);
+    // bốn khoảnh khắc dọc đường: máy quay khẽ lại gần rồi trả về chỗ cũ
+    const w = T.MathUtils.smootherstep(s.kGan, 0, 1),
+      mw = ngamKK > 0.05 ? 0 : w;
+    if (mw > 0.001) {
+      const q = s.gocGan,
+        g = gocNguoi + q.goc,
+        R = q.xa * (doc ? 1.12 : 1);
+      tay.set(vt.x + Math.sin(g) * Math.cos(q.doc) * R, vt.y + 0.92 + Math.sin(q.doc) * R, vt.z + Math.cos(g) * Math.cos(q.doc) * R);
+      s.giuMay(tay);
+      may.position.lerp(tay, mw);
+      nhin.lerp(tay.set(vt.x, vt.y + 0.86, vt.z), mw);
+    }
+    may.lookAt(nhin);
+    const fov = T.MathUtils.lerp(T.MathUtils.lerp(doc ? 62 : 46, doc ? 46 : 36, e), doc ? 48 : 36, mw);
+    if (Math.abs(may.fov - (xem?.[6] ?? fov)) > 0.01) {
+      may.fov = xem?.[6] ?? fov;
+      may.updateProjectionMatrix();
+    }
+    if (dem % 6 === 0)
+      hienNut(
+        ban || dangNoc
+          ? []
+          : [
+              s.cuoiSong
+                ? { hinh: 'thuyen', ten: 'Chèo lại từ bến', viec: () => s.veBen() }
+                : { hinh: 'thuyen', ten: s.tuDi ? 'Nghỉ tay' : 'Chèo đi', viec: () => (s.tuDi = !s.tuDi) },
+              ...(s.lucNay ? [{ hinh: 'tim', ten: 'Bỏ qua', viec: () => s.boQua() }] : []),
+              ...(s.s > 162
+                ? [
+                    {
+                      hinh: 'hoa',
+                      ten: 'Thả hoa đăng',
+                      viec: () => {
+                        s.noi.thaDang();
+                        amThanh.phat('nuoc');
+                        nguoi.cuoi(3);
+                      },
+                    },
+                  ]
+                : []),
+              { hinh: 'nha', ten: 'Về nhà', viec: () => void sangNB(false) },
+            ],
+      );
+    ve.render(s.canh, may);
+  };
+  /** Ra góc sông núi và trở về chỗ cũ; quần áo đang mặc được giữ lại để trả khi về. */
+  let nbCu: { mac: typeof tt.mac3; x: number; y: number; z: number; g: number; yaw: number; pitch: number } | null = null;
+  const sangNB = async (len: boolean) => {
+    if (dangNoc || leo || sk || !!nb === len) return;
+    dungDay();
+    raNgam();
+    dangNoc = true;
+    muonDi.set(0, 0);
+    can.style.opacity = '0';
+    const m = h('div', { class: 'man-noc rem-cuoi' }, h('span', {}, len ? 'Đang ra bến thuyền' : ''));
+    goc.append(m);
+    await new Promise((r) => requestAnimationFrame(r));
+    m.style.opacity = '1';
+    await cho(430);
+    const tra = () => {
+      if (!nbCu) return;
+      tt.mac3 = nbCu.mac;
+      nguoi.thay(tt.mac3, false);
+      vt.set(nbCu.x, nbCu.y, nbCu.z);
+      gocNguoi = nbCu.g;
+      yaw = nbCu.yaw;
+      pitch = nbCu.pitch;
+      [vt.x, vt.y, vt.z].forEach((q, i) => camLx[i].dat(q));
+      nguoi.thoi();
+      canh.add(nguoi.goc);
+      goc.classList.remove('o-song');
+      nbCu = null;
+      veTren();
+    };
+    try {
+      if (len) {
+        nbCu = { mac: structuredClone(tt.mac3), x: vt.x, y: vt.y, z: vt.z, g: gocNguoi, yaw, pitch };
+        const [ma, coDo] = await Promise.all([import('./chuyen-thuyen'), nguoi.themTep('tu-do-them')]);
+        if (!coDo) throw new Error('do');
+        nguoi.thay({ ...tt.mac3, vay: { id: 'dam-den-dai', mau: '#ffffff' }, khoac: { id: 'khoac-voan', mau: '#ffffff' } } as typeof tt.mac3, false);
+        nguoi.dien('ngoi', 0);
+        const s = await ma.ChuyenThuyen.mo(canh.environment, MUC[muc][2], nguoi, Math.max(0.45, 1 - muc * 0.12));
+        nb = s;
+        v.set(0, 0, 0);
+        nbYaw = yaw = s.noi.thuyen.rotation.y + Math.PI + 0.5;
+        pitch = 0.3;
+        yawCho = troiYaw = 0;
+        xoayToi = quayYaw = null;
+        dich = null;
+        loTrinh = [];
+        goc.classList.add('o-song');
+        veTren();
+        await Promise.race([ve.compileAsync(s.canh, may).catch(() => {}), cho(2500)]);
+        await cho(200);
+        if (!thamSo.has('thu')) setTimeout(() => nb === s && bao('Bấm Chèo đi, hoặc đẩy cần để tự tay chèo nhé', 5200), 900);
+      } else {
+        const s = nb!;
+        nb = null;
+        amThanh.noiChoi((nbNoi = 'nha'));
+        tra();
+        s.huy();
+        await cho(120);
+      }
+    } catch {
+      if (len) {
+        nb = null;
+        tra();
+        bao('Chưa ra được bến thuyền, bạn thử lại sau nhé');
+      }
+    }
+    m.style.opacity = '0';
+    dangNoc = false;
+    setTimeout(() => m.remove(), 700);
+  };
+  if (thamSo.has('ninh-binh')) void sangNB(true);
   if (thamSo.has('san-khau')) void sangSK(true);
   // vật dùng lại mỗi khung, để khỏi sinh rác bộ nhớ: rác nhiều thì lâu lâu máy dừng lại dọn, thành một cú khựng
   interface DenGan {
@@ -3521,7 +3683,7 @@ async function batDau() {
         }
       }
     }
-    if (doVuon && !sk) doVuon.cap(dt, nguoi.tay('hand_R'), gocNguoi);
+    if (doVuon && !sk && !nb) doVuon.cap(dt, nguoi.tay('hand_R'), gocNguoi);
     const ban = !!(soi || bay || phoi || lopMan.childElementCount);
     // bỏ ngang đường đi (mở khay, ngắm gần) thì bỏ luôn việc hẹn ở cuối đường, không thì nút thang bị treo
     if (!dich && (henLeo || henNoc || henNgoi || henMon)) {
@@ -3564,6 +3726,11 @@ async function batDau() {
       mx /= ml;
       my /= ml;
       ml = 1;
+    }
+    if (nb) {
+      nbHuong.set(mx, -my);
+      ml = mx = my = 0;
+      dich = null;
     }
     if (ban || leo) ml = mx = my = 0;
     if (ml) {
@@ -3803,7 +3970,8 @@ async function batDau() {
       ngoi: dungCho,
       ngoiHuong: ngoiO?.huong,
     });
-    if (sk) khungSK(sk, dt, t, ban, ml, by);
+    if (nb) khungNB(nb, dt, t, ban, by);
+    else if (sk) khungSK(sk, dt, t, ban, ml, by);
     else {
       // đang ở trong nhà mà chỉnh mặt ngoài: cả khung này vẽ như thể đứng ngoài sân, cuối khung trả lại chỗ đứng
       const ngoNgoai = bay instanceof BayDo && bay.ngoNgoai,
@@ -4365,6 +4533,9 @@ async function batDau() {
                         },
                       }
                     : null) ??
+                  (!o && !noc && !tang && Math.hypot(vt.x - BIEN_BEN.x, vt.z - BIEN_BEN.z) < 1.8
+                    ? { hinh: 'thuyen', ten: 'Ra bến thuyền', viec: () => void sangNB(true) }
+                    : null) ??
                   (!o && !noc && tiem.ganXo(vt.x, vt.z)
                     ? {
                         hinh: 'hoa',
@@ -4400,7 +4571,7 @@ async function batDau() {
     // máy vẽ không kịp thì hạ nét từng nấc; hạ hai nấc mà nhịp vẫn đứng yên thì máy đang tự giữ nhịp thấp, trả lại nét
     if (dem % 45 === 0 && dem > 120 && !dong2 && !xem && CAM && !document.hidden && !thamSo.has('muc')) {
       if (nen.con) bacNet.cho(1.6);
-      const m = bacNet.xet(nhipDo.so(), muc, 0.75, ranh > 0.8 && !sk);
+      const m = bacNet.xet(nhipDo.so(), muc, 0.75, ranh > 0.8 && !sk && !nb);
       if (m !== null) datMuc(m);
     }
     if (oSo && dem % 30 === 0) {
@@ -4409,7 +4580,7 @@ async function batDau() {
     }
     if (!dong2 || dem < 4) requestAnimationFrame(khung);
     // đã đọc thư mà chưa gặp nhau ở cổng (đóng game giữa chừng): người ấy vẫn đợi
-    if (dem === 40 && kn.docThu && !tt.kyNiem.includes(201) && !xem && !sk) void raKet(false);
+    if (dem === 40 && kn.docThu && !tt.kyNiem.includes(201) && !xem && !sk && !nb) void raKet(false);
     if (dem === 3) {
       man.style.transition = 'opacity .9s, visibility 0s .9s';
       man.style.opacity = '0';

@@ -757,6 +757,10 @@ export class NguoiMoi {
   thoi() {
     this.dong.thoi();
   }
+  /** Đoạn động tác gốc, để người khác cùng bộ xương mượn. */
+  doanPhim(ten: string) {
+    return this.dong.doan(ten);
+  }
 
   cap(dt: number, n: NhipDi) {
     this.dong.cap(dt, n);

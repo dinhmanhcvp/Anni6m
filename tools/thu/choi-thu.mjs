@@ -163,6 +163,28 @@ const PHAN = {
     kiem('nhà, vườn, quần áo không đổi', du() === truoc);
     m.bam('6/6'); await m.chay(4); m.bam('Đọc lại lá thư'); await m.tai(600); m.bam('Gấp thư lại'); kiem('đọc lại thư thì cảnh diễn lại', await doi());
   } },
+  'ninh-binh': { q: 'thu&cam&buoi=ngay', async f(m) {
+    const t = m.thu(), du = () => JSON.stringify([t.tt().nha3, t.tt().vuon, t.tt().mac3]), truoc = du(); let cho;
+    kiem('ở nhà thì không thấy nút ra bến', !m.nut('Ra bến thuyền'));
+    await di(m, 0.9, 15.9); await m.chay(12); cho = [t.vt.x, t.vt.z]; kiem('lại gần biển chỉ đường thì ra được bến', m.bam('Ra bến thuyền'), nutViec(m)); await m.toi(() => t.nb(), 3000); await m.chay(20);
+    if (!kiem('ra được bến thuyền', !!t.nb(), m.lois.slice(0, 2))) return;
+    const n = t.nb(); kiem('hai người ngồi trên thuyền', !!n.doi && Math.abs(t.nguoi.goc.position.y - n.noi.thuyen.position.y) < 0.6);
+    kiem('chưa bấm thì thuyền đứng ở bến', n.s < 8 && n.toc === 0, n.s);
+    m.bam('Chèo đi'); await m.chay(120); kiem('bấm Chèo đi thì thuyền trôi', n.s > 9 && n.toc > 0.8, [n.s, n.toc]);
+    m.bam('Nghỉ tay'); await m.chay(300); kiem('Nghỉ tay thì chậm dần', n.toc < 0.2, n.toc);
+    n.tuDi = true; let k = 0, hong = 0; const may = t.may.position, canh = n.daXem; let gan = 9;
+    while (!n.cuoiSong && k++ < 400) { await m.chay(20); if (n.lucNay) { if (n.lucNay === 'song' && n.kGan > 0.6 && m.nut('Bỏ qua')) m.bam('Bỏ qua'); gan = Math.min(gan, may.distanceTo(t.vt)); } if (![may.x, may.y, may.z].every(Number.isFinite) || may.y < 0.3) hong++; }
+    kiem('đủ bốn khoảnh khắc, máy quay có lại gần, bỏ qua được', canh.size === 4 && gan < 2.6 && !n.lucNay && n.kGan < 0.1, [[...canh], gan, n.kGan]); kiem('chèo một mạch tới đầm sen', n.cuoiSong, [n.s, k]); kiem('máy quay luôn ở trên mặt nước', !hong, hong);
+    await m.chay(12); const c = n.noi.nhapNho.d.length; for (let i = 0; i < 20; i++) { m.bam('Thả hoa đăng'); await m.chay(4); }
+    kiem('thả hoa đăng, nhiều quá thì bông cũ lùi lại', n.noi.nhapNho.d.length === c + 14, [c, n.noi.nhapNho.d.length]);
+    m.bam('Chèo lại từ bến'); await m.chay(5); kiem('quay lại bến', n.s < 8.5, n.s);
+    await m.chay(12); m.bam('Về nhà'); await m.toi(() => !t.nb(), 2000); await m.chay(30);
+    kiem('về đúng chỗ cũ, không đổi đồ hay nhà', du() === truoc && Math.hypot(t.vt.x - cho[0], t.vt.z - cho[1]) < 0.3, [t.vt, cho]);
+    let p = 0; t.nguoi.goc.traverse((o) => (p += o.name === 'ao_phao')); kiem('cởi áo phao', p === 0);
+    const cu = t.nguoi.themTep; t.nguoi.themTep = async () => false; await m.chay(12); m.bam('Ra bến thuyền'); await m.tai(200); await m.chay(40); t.nguoi.themTep = cu;
+    kiem('tải hỏng thì đứng yên ở nhà, đồ vẫn nguyên', !t.nb() && du() === truoc && !m.doc.querySelector('.o-song'), nutViec(m));
+    await m.toi(() => !m.doc.querySelector('.man-noc'), 300); await m.chay(12); m.bam('Ra bến thuyền'); await m.toi(() => t.nb(), 3000); await m.chay(20); kiem('ra lại lần hai được', !!t.nb()); t.sangNB(false); await m.toi(() => !t.nb(), 2000); await m.chay(20);
+  } },
   cuoi: { q: 'thu&cam', async f(m) {
     const t = m.thu(); kiem('mở lại: đủ sáu kỷ niệm và đã đọc thư', t.kn.xong === 6 && t.kn.docThu && m.chu('.chip-kn') === '6/6'); const truoc = structuredClone(t.tt().mac3);
     await toiTang(m, 1); await di(m, 5.9, 1.0); await m.chay(12); if (!kiem('có nút Phối váy cưới', nutViec(m).includes('Phối váy cưới'), { nut: nutViec(m), vt: t.vt })) return;

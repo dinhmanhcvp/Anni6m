@@ -333,6 +333,9 @@ export class ChuyenDong {
   thoi() {
     this.lam = null;
   }
+  doan(ten: string) {
+    return this.dt.get(ten)?.getClip() ?? null;
+  }
   dangDien() {
     return this.lam?.ten ?? null;
   }

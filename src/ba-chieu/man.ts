@@ -218,8 +218,81 @@ export class NguoiDoi {
     const a = this.anh[this.chop < 0 ? 'nham' : this.vui > 0 ? 'cuoi' : 'mo'];
     if (this.mat.map !== a) this.mat.map = a;
   }
+  private ngoiYen: T.AnimationAction | null = null;
+  /** Ngồi thuyền: áo trắng, quần sẫm; dáng ngồi mượn động tác của nhân vật chính vì hai bộ xương cùng tên. */
+  ngoiThuyen(doan: T.AnimationClip | null) {
+    this.goc.traverse((x) => {
+      if (!(x instanceof T.SkinnedMesh)) return;
+      const ten = (x.material as T.Material).name;
+      if (ten === 'vest_vai' || ten === 'vest_bong') aoTrang(x, ten === 'vest_bong');
+    });
+    if (doan) {
+      const d = doan.clone();
+      d.tracks = d.tracks.filter((k) => this.goc.getObjectByName(k.name.split('.')[0]));
+      this.ngoiYen = this.may.clipAction(d);
+      this.ngoiYen.play();
+      this.yen.weight = this.vay.weight = 0;
+    }
+  }
+  /** Khung hình khi ngồi thuyền: thở, chớp mắt, thỉnh thoảng nhìn sang; `gan` 0..1 là lúc tựa vào nhau. */
+  capNgoi(dt: number, gan: number, nhin = 0) {
+    this.may.update(Math.min(dt, 0.1));
+    this.nhinQua -= dt;
+    if (this.nhinQua < -3.5) this.nhinQua = 4 + Math.random() * 5;
+    const q = Math.max(nhin * 0.72, this.nhinQua < 0 ? 0.62 : gan * 0.25);
+    this.ngang += (q - this.ngang) * dan(2.4, dt);
+    if (this.co) nghieng(this.co, this.ngang * NHIN.co, 0);
+    if (this.dau) nghieng(this.dau, this.ngang * NHIN.dau, -0.12 * gan);
+    if (this.nhinQua < 0 || gan > 0.5 || nhin > 0.3) this.vui = Math.max(this.vui, 0.5);
+    this.vui = Math.max(0, this.vui - dt);
+    this.chop -= dt;
+    if (this.chop < -0.12) this.chop = 2.8 + Math.random() * 2.4;
+    const a = this.anh[this.chop < 0 ? 'nham' : this.vui > 0 ? 'cuoi' : 'mo'];
+    if (this.mat.map !== a) this.mat.map = a;
+  }
+  private nhinQua = 5;
   huy() {
     this.may.stopAllAction();
     for (const b of this.bo) b.dispose();
   }
+}
+/** Đổi bộ vest thành áo thun trắng tay ngắn và quần sẫm, chỉ bằng màu ở đỉnh. */
+function aoTrang(x: T.SkinnedMesh, bong: boolean) {
+  const g = x.geometry as T.BufferGeometry,
+    c = g.getAttribute('color'),
+    xs = g.getAttribute('skinIndex'),
+    tl = g.getAttribute('skinWeight'),
+    ten = x.skeleton.bones.map((b) => b.name),
+    m = new Float32Array(c.count * 3),
+    T1 = new T.Color('#f7f5f1'),
+    Q = new T.Color('#3a3f4c'),
+    D = new T.Color('#f2c6ab'),
+    G = new T.Color('#f3f0ea'),
+    k = new T.Color();
+  for (let i = 0; i < c.count; i++) {
+    let tay = 0,
+      chan = 0,
+      ban = 0;
+    for (let j = 0; j < 4; j++) {
+      const w = tl.getComponent(i, j),
+        n = ten[xs.getComponent(i, j)] ?? '';
+      if (/forearm|hand|khuyu/.test(n)) tay += w;
+      if (/leg|shin|hips|nua_hong|nua_goi/.test(n)) chan += w;
+      if (/foot|toe/.test(n)) ban += w;
+    }
+    k.copy(ban > 0.4 ? G : chan > 0.22 ? Q : tay > 0.45 ? D : T1);
+    if (bong && ban < 0.4 && chan <= 0.22) k.copy(T1);
+    k.toArray(m, i * 3);
+  }
+  g.setAttribute('color', new T.BufferAttribute(m, 3));
+}
+/** Quay thêm một xương sau khi động tác đã đặt. Động tác đứng yên thì máy không đặt lại xương, nên phải gỡ phần quay của khung trước ra kẻo cộng dồn. */
+export function nghieng(x: T.Object3D, y: number, z: number, n = 0) {
+  const k = x.userData as { truocQ?: T.Quaternion; sauQ?: T.Quaternion };
+  if (k.sauQ && x.quaternion.equals(k.sauQ)) x.quaternion.copy(k.truocQ!);
+  (k.truocQ ??= new T.Quaternion()).copy(x.quaternion);
+  x.rotation.x += n;
+  x.rotation.y += y;
+  x.rotation.z += z;
+  (k.sauQ ??= new T.Quaternion()).copy(x.quaternion);
 }
