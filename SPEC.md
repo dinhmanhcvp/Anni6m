@@ -13,7 +13,7 @@ Bản 2, 26/12/2026. File này là nguồn chung để biết phải làm gì v�
 | Vườn (VU) | 20 | 0 | 20 | 0 |
 | Phố và tiệm hoa (PH) | 18 | 0 | 9 | 9 |
 | Tính năng (TN) | 25 | 0 | 23 | 2 |
-| Nơi tham quan (TG) | 1 | 0 | 0 | 1 |
+| Nơi tham quan (TG) | 1 | 0 | 1 | 0 |
 
 **Trạng thái của một mục:** `chưa` → `đang` → `dựng xong` (có file mô hình, đã xem ở cỡ điện thoại) → `vào game` → `xong` (qua hết phần kiểm tra của mục đó). Chỉ tính là Xong khi tới bước cuối.
 
@@ -265,7 +265,7 @@ Mỗi cảnh: một món đồ, một động tác tay, ảnh thật hiện ra, 
 | K6 | Chuyến thuyền, trong quả cầu kính (đề xuất) | Kệ phòng khách | DO-24 |
 | KT | Đoạn kết: vườn đêm, nhân vật thứ hai chờ ở cổng, lá thư | Vườn, cổng | NV-13, VU-14 |
 
-Trong game từ 29/12, theo thứ tự này: bó hoa ở hiên, ly dưa hấu trên bàn trà, cây thông treo đèn trong vườn, dải ảnh ở tủ đầu giường, chiếc đĩa cạnh máy hát, quả cầu kính trên sân thượng, rồi lá thư ở hòm thư. Thứ tự là đề xuất. K0 và nhân vật thứ hai chưa có.
+Trong game từ 29/12, theo thứ tự này: bó hoa ở hiên, ly dưa hấu trên bàn trà, cây thông treo đèn trong vườn, dải ảnh ở tủ đầu giường, chiếc đĩa cạnh máy hát, quả cầu kính trên sân thượng, rồi lá thư ở hòm thư. Thứ tự là đề xuất. K0 chưa có. Từ 1/1 có đoạn kết ở cổng vườn với nhân vật thứ hai, xong vẫn chơi tiếp được; mở kỷ niệm thì máy quay lượn sang bên để thấy mặt nhân vật.
 
 **Xong khi:** chơi được từ đầu tới cuối không kẹt, bỏ dở giữa chừng mở lại vẫn đúng chỗ, và chưa có ảnh thật thì hiện khung giữ chỗ.
 
@@ -298,7 +298,7 @@ Trong game từ 29/12, theo thứ tự này: bó hoa ở hiên, ly dưa hấu tr
 | TN-23 | Phối váy cưới tại bục | Chọn từng phần, mặc thử hoặc trưng trên giá | P1 | vào game 28/12 |  |
 | TN-24 | Đổi kiểu dáng từng món đồ | Hàng Kiểu trong khay bày đồ, giữ chỗ và góc quay | P1 | vào game 28/12: ba thẻ Kiểu, Màu, Chất liệu; giữ chỗ, hướng, màu gần nhất, đồ đặt bên trên |  |
 | TN-25 | Đi hai tầng | Chạm thang tự lên xuống, máy quay theo tầng | P1 | vào game 28/12: chạm thang hoặc nút Lên tầng trên |  |
-| TG-01 | Góc Ninh Bình | Bến thuyền, sông, núi đá vôi; đi dạo và ngồi thuyền | P2 | chưa; làm sau cùng, chưa chắc kịp bản tặng |  |
+| TG-01 | Góc Ninh Bình | Bến thuyền, sông, núi đá vôi; đi dạo và ngồi thuyền | P2 | vào game 1/1: ra từ biển Bến thuyền ngoài cổng vườn; bến đá, cầu vòm, sông giữa hai vách núi, hang đèn vàng, đầm sen; hai người ngồi thuyền, bốn khoảnh khắc tự diễn, thả hoa đăng; chưa thử trên iPhone |  |
 
 ## 14. Lịch
 

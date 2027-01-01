@@ -340,7 +340,16 @@ function mayAnh(k: Khoi) {
 let mauGoc: T.Group | null = null;
 /** Hình gốc nặn một lần, các bản sau dùng chung lưới. */
 function hinhGoc(): T.Group {
-  if (mauGoc) return mauGoc;
+  if (!mauGoc) for (const _ of nanGoc());
+  return mauGoc!;
+}
+/** Nặn sẵn hình gốc từng chặng qua việc nền, để lúc góc chụp ảnh hiện ra không khựng. */
+export async function nanSanGoc(viec: <R>(f: () => R) => Promise<R>) {
+  const nan = nanGoc();
+  while (!mauGoc && !(await viec(() => nan.next().done)));
+}
+/** Các chỗ `yield` chia việc nặn thành mẩu nhỏ. */
+function* nanGoc(): Generator<undefined, void> {
   const goc = new T.Group(),
     k = new Khoi();
   // khung treo rèm
@@ -394,6 +403,7 @@ function hinhGoc(): T.Group {
     0.011,
     { mau: VANG, vl: 'kim', seg: 10, doan: 2 },
   );
+  yield;
   // diềm lượn sóng và dây bóng nhỏ ở các đỉnh
   const SONG = 7,
     MEP = 0.68;
@@ -431,15 +441,18 @@ function hinhGoc(): T.Group {
   }
   no(k, [0, 1.845, NEN + 0.075], 0.085, '#e2858c');
   for (const s of [-1, 1]) no(k, [s * 0.655, 1.85, NEN + 0.07], 0.05, '#e2858c');
+  yield;
   const khung = k.ra();
   khung.name = 'khung';
   goc.add(khung);
+  yield;
   // rèm nền
   const rem = new T.Mesh(hinhReme());
   rem.name = 'phong';
   rem.position.z = NEN;
   rem.castShadow = rem.receiveShadow = true;
   goc.add(rem);
+  yield;
   // tủ máy
   const t = new Khoi();
   for (const x of [-1, 1])
@@ -473,10 +486,12 @@ function hinhGoc(): T.Group {
     t.hop(0.14, 0.022, 0.075, { at: [0, 0.011, 0], mau: '#a8714e', bo: 0.007, vl: 'go' });
     t.nhom({ at: [0, 0.02, 0], co: 1.12 }, () => mayAnh(t));
   });
+  yield;
   const tu = t.ra();
   tu.name = 'tu-may';
   tu.position.set(TU[0], 0, TU[1]);
   goc.add(tu);
+  yield;
   // ghế đôn nhung, chân đồng
   const d = new Khoi();
   d.tien(
@@ -518,13 +533,17 @@ function hinhGoc(): T.Group {
     );
   }
   d.cau(0.012, { at: [0, 0.397, 0], co: [1, 0.5, 1], mau: '#fff0e4', vl: 'bong', seg: 10 });
+  yield;
   const don = d.ra();
   don.name = 'don';
   don.position.set(DON[0], 0, DON[1]);
   don.userData.bongRieng = true;
   batBong(don);
   goc.add(don);
-  for (const g of [khung, tu, don]) gonMon(g, 0.0045);
+  for (const g of [khung, tu, don]) {
+    yield;
+    gonMon(g, 0.0045);
+  }
   for (const [w, s, x, z, tr, cha] of [
     [0.33, 0.25, 0, 0, false, tu],
     [0.32, 0.32, 0, 0, true, don],
@@ -535,7 +554,7 @@ function hinhGoc(): T.Group {
     o.position.set(x, 0.026, z);
     cha.add(o);
   }
-  return (mauGoc = goc);
+  mauGoc = goc;
 }
 /** Dựng một góc chụp ảnh với phông `kieu`. */
 export function dungGocAnh(kieu = 0): T.Group {

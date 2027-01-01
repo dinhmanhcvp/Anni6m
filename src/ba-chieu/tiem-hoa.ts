@@ -1,7 +1,7 @@
 // Tiệm hoa ở cuối lối đá: mô hình pho/*.glb, tự tách mặt tiền, trần và từng vách để khi vào trong thì nhìn thấy được.
 import * as T from 'three';
 import { Khoi, matCong, ngau, tron, type V3 } from './khoi';
-import { bonHoa, leoHong } from './nha';
+import { nanBonHoa, leoHong } from './nha';
 import { chauHoa, hoaHong, hoaNho } from './do';
 import { TIEM } from './dat';
 import { napGlb, saoGlb } from './kho-glb';
@@ -150,7 +150,7 @@ function* lungTiem(): Generator<undefined, { o: T.Group; ra: [number, number] | 
       }
     });
   }
-  const cuaSo = (k: Khoi, at: V3, w: number, c: number, xoay: V3, hat: number) =>
+  const cuaSo = function* (k: Khoi, at: V3, w: number, c: number, xoay: V3, hat: number): Generator<undefined, void> {
     k.nhom({ at, xoay }, () => {
       k.hop(w + 0.16, c + 0.16, 0.05, { at: [0, 0, 0.01], mau: KEM, bo: 0.015 });
       k.hop(w, c, 0.03, { at: [0, 0, 0.03], mau: '#ffe6b0', mauTren: '#f8cf98', vl: 'san', bo: 0.005 });
@@ -163,9 +163,14 @@ function* lungTiem(): Generator<undefined, { o: T.Group; ra: [number, number] | 
             k.hop(0.26, 0.035, 0.02, { at: [0, -c / 2 + 0.1 + (i * (c - 0.16)) / 8, 0.028], xoay: [0.5, 0, 0], mau: tron(XANH, '#a5c0ad', 0.35), bo: 0.006 });
         });
       }
-      k.nhom({ at: [0, -c / 2 - 0.12, 0.16] }, () => bonHoa(k, w + 0.1, hat));
       k.hop(w + 0.3, 0.05, 0.16, { at: [0, c / 2 + 0.12, 0.06], mau: KEM, bo: 0.015 });
     });
+    const bon = nanBonHoa(k, w + 0.1, hat);
+    for (let het = false; !het; ) {
+      yield;
+      k.nhom({ at, xoay }, () => k.nhom({ at: [0, -c / 2 - 0.12, 0.16] }, () => (het = !!bon.next().done)));
+    }
+  };
   const chanTuong = (k: Khoi, w: number, at: V3, xoay: V3) =>
     k.nhom({ at, xoay }, () => {
       k.hop(w, 0.5, 0.05, { at: [0, 0.27, 0.015], mau: '#e4c3a6', vl: 'vua', bo: 0.01 });
@@ -214,7 +219,7 @@ function* lungTiem(): Generator<undefined, { o: T.Group; ra: [number, number] | 
     chanTuong(sau, 6.02, [0, 0, Z], q);
     for (const s of [-1, 1]) {
       yield;
-      cuaSo(sau, [s * 1.75, 1.55, Z], 0.95, 1.1, q, 61 + s);
+      yield* cuaSo(sau, [s * 1.75, 1.55, Z], 0.95, 1.1, q, 61 + s);
       sau.hop(0.12, 2.8, 0.12, { at: [s * 2.98, 1.4, Z + 0.02], mau: KEM, bo: 0.02 });
     }
     yield;
@@ -275,7 +280,7 @@ function* lungTiem(): Generator<undefined, { o: T.Group; ra: [number, number] | 
     chanTuong(k, 4.95, [s * 3, 0, -2.48], q);
     for (const z of [-1.35, -3.6]) {
       yield;
-      cuaSo(k, [s * 3, 1.55, z], 0.9, 1.1, q, 71 + z * 3);
+      yield* cuaSo(k, [s * 3, 1.55, z], 0.9, 1.1, q, 71 + z * 3);
     }
     yield;
     leoHong(

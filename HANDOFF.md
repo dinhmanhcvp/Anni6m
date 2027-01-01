@@ -1,6 +1,6 @@
 # Bàn giao
 
-Cập nhật: 31/12/2026. Đọc file này trước, rồi `README.md` (cách chạy bản 2D) và `SPEC.md` (nội dung game, khi có).
+Cập nhật: 1/1/2027. Đọc file này trước, rồi `README.md` (cách chạy bản 2D) và `SPEC.md` (nội dung game, khi có).
 
 ## Đang ở đâu
 
@@ -22,7 +22,8 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `do-dat.ts` | Đồ trong nhà theo bản lưu (`tt.nha3`), món dùng `.glb` ở `MON_GLB`, đèn, lửa, bóng chân tường, chụp hình nhỏ cho khay | |
 | `kieu-do.ts`, `do-kieu.ts` | Các dáng thêm: `DANG_GLB` trỏ tới nút trong `do/phong_ngu_them.glb`, `do/phong_thay_do.glb`; `nan3` là dáng nặn bằng mã, khoá `mã món#số dáng`. `nhuomDang` nhuộm vải, `thayChat` đổi chất liệu theo bộ (`chat3`) | |
 | `meo-con.ts` | Mèo con: tự chọn đi, ngồi, về nệm ngủ (món `meo` nay là nệm), tìm đường trên lưới `chan`, theo người chơi lên xuống tầng sau 7 giây, `vuot()`. Ba tệp ở `mo-hinh/meo/`, mỗi tệp có động tác riêng (`di`, `dung`, `ngoi`, `vuot`, `ngu`) và một bộ chạy; đầu quay theo nhân vật | tên trên bảng cổ |
-| `canh-xa.ts` | Sông, thuyền nan, sen nhìn từ ban công | chưa đi tới được |
+| `canh-xa.ts` | Sông, thuyền nan, sen nhìn từ ban công | |
+| `ninh-binh.ts`, `song-nuoc.ts`, `thuyen.ts`, `chuyen-thuyen.ts`, `bien-ben.ts` | Chuyến thuyền sông núi, một nơi riêng tải khi bấm "Ra bến thuyền" ở biển gỗ ngoài cổng (-0.3, 16.7). Trong `the-gioi.ts`: `nb`, `sangNB`, `khungNB`. Bốn khoảnh khắc hai người tự diễn khai báo ở `KHOANH`. Không dùng phim thật. Vào thẳng: `?ninh-binh` | chưa thử trên iPhone, chưa ai nghe nhạc |
 | `nui-xa.ts` | Núi xa (ảnh `mo-hinh/nha/nui_xa.webp`, hai dải cong bán kính 130 m, 1 lượt vẽ) và chín đám mây trôi (`may_troi.webp`, 1 lượt vẽ); màu theo `uTroi`; ảnh lỗi thì bỏ qua, game vẫn mở | |
 | `nhe.ts` | Làm nhẹ cảnh: `rut` gộp đỉnh theo ô, `gomBong` lưới bóng thô, `chiaO` và `chiaCum` chia ô để bỏ phần ngoài khung hình, `GanXa` gần đẹp xa thưa, `Nhip` đo nhịp và làm đều bước thời gian | |
 | `nha-moi.ts` | Hai nhà cùng khung: `kem` (kem và gỗ sồi, mặc định từ 30/12, `nha_kem_go.glb` cùng sân `san_kem_go*.glb`, `napSanKem`, đổi màu bằng `mauKem`) và `moi` (hiện đại ấm cúng, bản 29/12): vỏ nhà, kính vẽ sẵn, cây sân từ `mo-hinh/nha/`; `LO_MOI` là lỗ cửa cho tường trong; `dungThangNoc` là thang nhỏ ở góc đọc sách | |
@@ -47,7 +48,7 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `goc-anh.ts`, `do-vuon.ts` | Góc chụp ảnh (tệp tải riêng, năm phông, dải bốn ảnh); túi hạt và kéo ngoài vườn | bảng chia sẻ trên iPhone |
 | `anh-am.ts` | Ánh ấm không thêm đèn thật: đuôi tên chất liệu `_nuong`, `_hattren`, `_hatduoi`, `_hatNNN`, `_vantuong`, `_vango`, `_vanvai`, `_led`; nút `vet_sang`; `ChanDo`. Chất liệu sao chép phải gọi lại `lenAm` (`saoGlb` đã làm) | `ChanDo` và `vet_sang` mới chạy ở bản thử `?thu-anh-am` (`thu-anh-am.ts`) |
 | `phong-tam.ts` | Phòng tắm sau phòng ngủ: cột đỡ và va chạm; khối phòng nặn bằng mã chỉ còn dùng cho nhà `moi`, nhà `kem` lấy `phong_tam_ngoai.glb` (`napPhongTam` trong `nha-moi.ts`) | |
-| `vo-khach.ts` | `VoKhach`: vỏ phòng kem gỗ sồi cho cả bảy phòng. Mỗi phòng một `CauVo` (`CAU_KHACH`, `CAU_NGU`, `CAU_BEP`, `CAU_TAM`, `CAU_DOC`, `CAU_THAY`, `CAU_HOA`): tệp, nút nào vào tường nào, cửa sổ phải bít (`tuongBit`), phần cũ bị thay (`thay`), phần đi theo một món (`ten`, gọi `hien`). Gọi `cap()` trong `the-gioi.ts`, mỗi phòng một nhịp trong 6 khung | nút trần (`*_tran`) chưa dùng |
+| `vo-khach.ts` | `VoKhach`: vỏ phòng kem gỗ sồi cho cả bảy phòng. Mỗi phòng một `CauVo` (`CAU_KHACH`, `CAU_NGU`, `CAU_BEP`, `CAU_TAM`, `CAU_DOC`, `CAU_THAY`, `CAU_HOA`): tệp, nút nào vào tường nào, cửa sổ phải bít (`tuongBit`), phần cũ bị thay (`thay`), phần đi theo một món (`ten`, gọi `hien`). Gọi `cap()` trong `the-gioi.ts`, mỗi phòng một nhịp trong 6 khung. Dựng lần lượt: phòng đang đứng (`VoKhach.dangO`) trước, rồi khách, bếp, hoa, tầng trên | nút trần (`*_tran`) chưa dùng |
 | `du-lieu/bo-khach-kem.ts`, `bo-ngu-kem.ts`, `bo-bep-tam-kem.ts` | Đồ và chỗ đặt của bộ từng phòng, vật cản của vỏ, sổ `BO_KEM`. Bày hay đổi cả phòng trong một bước (`apKhachKem`, `doiDoCat`, `datVoKhach`); ô Cả nhà kem gỗ sồi ở `bay.ts`. Phòng đã cất: `nha3.cat` (khách), `nha3.catPhong[mã phòng]`. Bản lưu mới mở ra đã bày sẵn (`bayKem`); bản lưu cũ chỉ được thêm đồ phòng tắm một lần (`themDoTam`). Tệp đồ trong `TEP_SAU` (`kieu-do.ts`) chỉ tải khi cần: `napKhach(...món)`, `coKhach(...món)` | |
 | `quang.ts` | Quầng sáng quanh bóng đèn, một lượt vẽ cho mọi đèn; độ sáng theo giờ | |
 | `chuyen-dong.ts` | Chuyển động: hoà động tác (tổng trọng số bằng 1), nhịp bước theo tốc độ đo từ động tác, ghim bàn chân xuống đất bằng hai khớp, lò xo tóc và váy (tự tìm chuỗi xương theo tên), thở, chớp mắt, ngoái nhìn, đổi chân trụ, ngồi xuống và đứng lên. Mọi phép mượt tính theo thời gian | mắt chưa đưa theo hướng nhìn vì vẽ liền trên ảnh mặt |
@@ -69,24 +70,33 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 
 ## Việc tiếp theo, theo thứ tự
 
+Xong tối 1/1:
+
+- Chuyến thuyền sông núi đã nối vào game (bảng file ở trên).
+- Mở kỷ niệm thì máy quay lượn sang bên để thấy mặt nhân vật (`canKN`, `lienKN` trong `the-gioi.ts`: thử vài góc bằng tia, không chọn góc bị đồ che hay xuyên tường; đóng thẻ thì trả góc cũ).
+- Máy quay không còn chui vào vòm hoa hồng ở cửa (`trongVom`); lan can và hoa mặt nam sân thượng ẩn khi máy quay ở ngoài (`mepNam`, hai nhóm `san_thuong_nam`, `san_thuong_la_nam`); cây, vách tiệm hoa nằm sát máy quay thì ẩn (`loc-nhin.ts`); tường ngoài không có cửa ẩn khi ở trong nhà.
+- Bó hoa đầu tiên đặt ở (0.72, 3.84) để thấy từ lối vườn.
+- Vỏ kem gỗ sồi của bếp hiện ngay, trước đây có khi phải đợi hơn 300 khung.
+- Góc chụp ảnh (`nanSanGoc`) và bồn hoa lưng tiệm (`nanBonHoa`) nặn từng chặng: khung nặng nhất sau khi mở game từ khoảng 98 ms xuống 46 ms trên máy tính. Việc cần thấy ngay thì gọi `nen.viec(f, true)` để chen lên đầu hàng, vì hàng việc nền lúc mới mở có hơn 500 mẩu.
+
 Xong 1/1, trước 21:00: đoạn kết ở cổng vườn (`doan-ket.ts`, tải riêng; `napKet`, `raKet`, `chupKet`, `capKet`, `boKet` trong `the-gioi.ts`), đọc lại thư lúc nào cũng diễn lại, không khoá và không xoá gì; tóc buộc cao và tóc tết lệch vai trong tủ đồ.
 
 Xong tối 31/12: bếp, phòng tắm, góc đọc, phòng thay đồ, phòng hoa kem gỗ sồi; một chạm bày cả nhà; lá hoa quanh nhà vẽ lại; trong nhà buổi tối ấm; 16 kiểu đồ hồng và đồ treo. Khuya 31/12: đi thử lại ba phòng cuối (`canhBuc` tìm chỗ đứng trống cạnh bục váy cưới, ghế đôn ẩn tạm khi phối váy), vỏ phòng dựng lần lượt từng phòng qua `nen.viec`, tiệm hoa chia nhỏ việc dựng, túi xám liền dây. Từ 1/1, làm trước các việc cũ bên dưới:
 
 1. Đo trên iPhone: còn khựng thì nhìn "Hiện số đo khung hình". Góc đọc nặng nhất trong nhà (khoảng 230 lượt vẽ khi đã gộp).
-2. Thử đoạn kết (`doan-ket.ts`) và hai kiểu tóc (`toc-them.glb`) trên iPhone.
-3. Cửa sổ lớn mặt nam chưa có rèm; trần giật cấp (`*_tran`) chưa dùng vì máy quay ở trên.
-4. Lúc mới vào, việc nền nặng nhất còn lại là nặn lưng tiệm hoa (`lungTiem`, khoảng 25 ms một mẩu trên máy tính).
-5. Nhà vải cho mèo (`nem_meo_nha` trong `do/treo_nho.glb`) chưa vào danh mục: cần chỗ nằm bên trong cho mèo.
+2. Thử đoạn kết (`doan-ket.ts`), hai kiểu tóc (`toc-them.glb`) và chuyến thuyền trên iPhone. Nếu chuyến thuyền khựng: hạ `GAN` (400) trong `nuiNon` và 1500 ở `boSong`.
+3. Phòng ngủ khoảng 330 lượt vẽ trong lúc đồ chưa gộp xong; lúc ở tầng trên vẫn vẽ vỏ tầng dưới.
+4. Cửa sổ lớn mặt nam chưa có rèm; trần giật cấp (`*_tran`) chưa dùng vì máy quay ở trên.
+5. Lúc mới vào, việc nền nặng nhất còn lại là gom bóng căn tiệm hoa (`gomBong`, `rut` trong `nhe.ts`).
+6. Nhà vải cho mèo (`nem_meo_nha` trong `do/treo_nho.glb`) chưa vào danh mục: cần chỗ nằm bên trong cho mèo.
 
 Các việc cũ:
 
 1. Nhận xét của người đặt game, nhất là còn khựng trên iPhone không (Cài đặt, Hiện số đo khung hình). Sửa trước.
 2. Nội dung thật cho kỷ niệm và lá thư, đóng gói như mục dưới.
-3. Sân khấu cưới và nhân vật thứ hai: bên thiết kế làm hình, người đặt game duyệt rồi mới dựng vào game.
-4. Gốc bím tóc tết chọc nhẹ qua khăn voan dài khi nhìn từ sau; khe nhỏ dưới nách váy đen cổ V; bậc thềm và dáng mái cho các kiểu nhà.
-5. Vườn: sáu hoa hiếm (mỗi kỷ niệm tặng một hạt): hình mẫu đang chờ duyệt, mã mẫu nằm ngoài repo; vườn bí mật.
-6. Vercel. Góc nhỏ Ninh Bình để cuối.
+3. Gốc bím tóc tết chọc nhẹ qua khăn voan dài khi nhìn từ sau; khe nhỏ dưới nách váy đen cổ V; bậc thềm và dáng mái cho các kiểu nhà.
+4. Vườn: sáu hoa hiếm (mỗi kỷ niệm tặng một hạt): hình mẫu đang chờ duyệt, mã mẫu nằm ngoài repo; vườn bí mật.
+5. Vercel.
 
 Mốc: mọi nơi xong trước 6/1, 6 đến 8/1 chỉ thử và sửa, tặng 9/1/2027.
 

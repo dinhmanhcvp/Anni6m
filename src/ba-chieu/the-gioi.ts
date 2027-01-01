@@ -2171,6 +2171,7 @@ async function batDau() {
   let maGocAnh: Promise<typeof import('./goc-anh')> | null = null;
   const taiGocAnh = async () => {
     const q = await import('./goc-anh');
+    await q.nanSanGoc((f) => nen.viec(f, true));
     xuongGocAnh.dung = q.dungGocAnh;
     xepLai();
     for (const m of tt.nha3.mon) if (m.id === 'goc-anh' && doNha.nhom.has(m.i)) khiCoAnh.rai(doNha.nhom.get(m.i)!);

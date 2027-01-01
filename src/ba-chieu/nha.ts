@@ -1057,7 +1057,8 @@ export function leoHong(k: Khoi, ds: V3[], hat: number, day = 1) {
   }
 }
 /** Bồn hoa dưới cửa sổ, mặt ngoài hướng +Z. */
-export function bonHoa(k: Khoi, w: number, hat: number) {
+/** Nặn bồn hoa từng chặng, để nơi gọi rải ra nhiều khung. */
+export function* nanBonHoa(k: Khoi, w: number, hat: number): Generator<undefined, void> {
   k.hop(w, 0.17, 0.2, { at: [0, 0, 0], mau: '#fffaf0', vl: 'go', bo: 0.018 });
   k.hop(w + 0.04, 0.025, 0.23, { at: [0, 0.085, 0], mau: '#fffaf0', vl: 'go', bo: 0.01 });
   k.hop(w - 0.05, 0.02, 0.15, { at: [0, 0.092, 0], mau: '#6b4a37' });
@@ -1068,7 +1069,9 @@ export function bonHoa(k: Khoi, w: number, hat: number) {
       z = (r() - 0.5) * 0.16;
     k.them(phien(0.1 + r() * 0.06, 0.045, 0.9), { at: [x, 0.09, z], xoay: [0.2 + r() * 0.9, r() * 7, 0], mau: tron('#5f9364', '#a9cc82', r()), vl: 'la' });
   }
+  yield;
   for (let i = 0; i < n; i++) {
+    if (i && i % 12 === 0) yield;
     const x = ((i + r()) / n) * w * 0.94 - w * 0.47,
       z = (r() - 0.3) * 0.17,
       y = 0.17 + r() * 0.09;
@@ -1076,6 +1079,7 @@ export function bonHoa(k: Khoi, w: number, hat: number) {
     if (r() < 0.5) hoaHong(k, 0.036, m, { at: [x, y, z], xoay: [0.5 * r() + 0.2, 0, r() - 0.5] });
     else hoaNho(k, 0.04, m, { at: [x, y, z], xoay: [0.7 + r() * 0.4, 0, (r() - 0.5) * 0.8] });
   }
+  yield;
   for (let i = 0; i < w * 5; i++) {
     const x = (r() - 0.5) * w * 0.9;
     canhLa(
@@ -1090,6 +1094,9 @@ export function bonHoa(k: Khoi, w: number, hat: number) {
       0.042,
     );
   }
+}
+export function bonHoa(k: Khoi, w: number, hat: number) {
+  for (const _ of nanBonHoa(k, w, hat));
 }
 function cuaSoNgoai(k: Khoi, l: Lo, ten: string) {
   const z = -DAY;
