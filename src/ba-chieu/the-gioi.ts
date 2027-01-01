@@ -1616,6 +1616,7 @@ async function batDau() {
     amThanh.phat('vai');
     if (k === 'tu') {
       void nguoi.themTep('tu-do-them');
+      void nguoi.themTep('toc-them');
       moTuDich = 1;
       canhTu = [...doNha.nhom.values()]
         .map((g) => ['canh_trai', 'tu_ao_may_cua_trai', 'tu_ao_man_cua_trai'].map((t) => g.getObjectByName(t)).find((q) => !!q))
@@ -1665,6 +1666,7 @@ async function batDau() {
         raiThay();
       });
       void nguoi.themTep('tu-do-them');
+      void nguoi.themTep('toc-them');
     }
     if (Math.hypot(vt.x - x, vt.z - zT) < 0.35) {
       di2();
@@ -3268,7 +3270,7 @@ async function batDau() {
     await thu2(async () => void (await napGocAnh()));
     await thu2(() => napPhongHoa());
     // tủ váy cưới và tủ đồ thêm: nặng, chọn lúc đang đứng yên; đi lâu quá thì cứ rải ra mà làm
-    for (const t of ['vay-cuoi', 'tu-do-them']) {
+    for (const t of ['vay-cuoi', 'tu-do-them', 'toc-them']) {
       await doiYen(1, 25);
       await thu2(async () => {
         if (!(await nguoi.themTep(t))) return;

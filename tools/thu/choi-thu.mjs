@@ -93,6 +93,13 @@ const PHAN = {
     await toiTang(m, 1); const b = t.tt().nha3.mon.find((q) => q.id === 'ban-trang-diem' && q.tang); await di(m, b.x + Math.sin(b.a) * 0.9, b.z + Math.cos(b.a) * 0.9); await m.chay(12); if (kiem('có nút Trang điểm', m.bam('Trang điểm'), nutViec(m))) { await m.tai(400); o(m, 'Đêm Mẫu Đơn'); await m.chay(4); tab(m, 'Son môi'); await m.chay(2); m.bam([...m.doc.querySelectorAll('.khay3 .mau')][2]); await m.chay(4); kiem('bộ trang điểm đã chọn', t.tt().mac3.boTD === 'dem'); m.bam('Xong'); await m.chay(40); }
     await moKN(m, 3); await di(m, -2.0, -1.9); await di(m, -1.7, -3.4); await m.chay(20); kiem('đi được vào phòng tắm', t.vt.z < -3.1 && t.vt.y > 3, t.vt); await di(m, -1.9, -1.6);
   } },
+  // Hai kiểu tóc nạp thêm: chọn trong tủ thì đúng một lưới tóc hiện ra, tắt đi mở lại vẫn còn.
+  toc: { q: 'thu&cam&buoi=ngay', async f(m) {
+    const t = m.thu(), hien = () => ['toc_dai', 'toc_buoc_cao', 'toc_tet'].filter((l) => t.nguoi.luoi.get(l)?.visible).join();
+    m.bam('Thay đồ'); kiem('nạp được hai kiểu tóc', await m.toi(() => t.nguoi.luoi.has('toc_tet'), 1500)); tab(m, 'Tóc'); await m.chay(30);
+    for (const [ten, l] of [['Buộc cao', 'toc_buoc_cao'], ['Tóc dài', 'toc_dai'], ['Tết lệch vai', 'toc_tet']]) { o(m, ten); await m.chay(6); kiem(`đổi sang ${ten}`, hien() === l, hien()); }
+  } },
+  'toc-lai': { q: 'thu&cam&buoi=ngay', async f(m) { const t = m.thu(); kiem('mở lại vẫn tết lệch vai', t.tt().mac3.toc.id === 'toc-tet' && t.nguoi.luoi.get('toc_tet')?.visible === true, t.tt().mac3.toc); m.bam('Thay đồ'); await m.chay(20); tab(m, 'Tóc'); await m.chay(20); o(m, 'Tóc dài'); await m.chay(6); } },
   'bay-do': { q: 'thu&cam&buoi=dem', async f(m) {
     const t = m.thu(); kiem('áo khoác, trang sức còn nguyên', t.tt().mac3.khoac?.id === 'khoac-len-trang' && t.nguoi.luoi.get('khoac_len_trang')?.visible);
     await di(m, 0.6, 1.5); await m.chay(8); m.bam('Bày đồ'); await m.chay(60); kiem('màn bày đồ mở', !!t.bay()); const n0 = t.tt().nha3.mon.length;

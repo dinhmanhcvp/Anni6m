@@ -15,6 +15,7 @@ export interface MonMac3 {
   mau: string[];
   doi?: DoiMau[];
   /** Nằm ở tệp quần áo thêm, nạp sau khi vào game. */ them?: boolean;
+  /** Tên tệp nếu không phải `tu-do-them`. */ tep?: string;
   /** Trưng ở thẻ trang sức. */ sang?: boolean;
   /** Chỗ đeo: hai món cùng chỗ thì món sau thay món trước. */ cho?: string;
 }
@@ -77,8 +78,8 @@ export const boDo3: MonMac3[] = [
     doi: [{ vat: 'ao_long', kieu: 'nhan' }],
   },
   { id: 'toc-dai', ten: 'Tóc dài', nhom: 'toc', luoi: ['toc_dai'], mau: [], doi: [{ vat: 'toc', kieu: 'thay' }] },
-  // chờ làm lại theo dáng đầu mới: { id: 'toc-buoc-cao', ten: 'Buộc cao', nhom: 'toc', luoi: ['toc_buoc_cao'], mau: [], doi: [{ vat: 'toc', kieu: 'thay' }] },
-  // chờ làm lại theo dáng đầu mới: { id: 'toc-tet', ten: 'Tết hai bên', nhom: 'toc', luoi: ['toc_tet'], mau: [], doi: [{ vat: 'toc', kieu: 'thay' }] },
+  { id: 'toc-buoc-cao', ten: 'Buộc cao', nhom: 'toc', luoi: ['toc_buoc_cao'], mau: [], doi: [{ vat: 'toc', kieu: 'thay' }], them: true, tep: 'toc-them' },
+  { id: 'toc-tet', ten: 'Tết lệch vai', nhom: 'toc', luoi: ['toc_tet'], mau: [], doi: [{ vat: 'toc', kieu: 'thay' }], them: true, tep: 'toc-them' },
   {
     id: 'giay-bup-be',
     ten: 'Giày búp bê',
@@ -109,6 +110,11 @@ export const boDo3: MonMac3[] = [
   { id: 'pl-tay', ten: 'Vòng tay pha lê', nhom: 'phu-kien', luoi: [], mau: pl, sang: true, cho: 'tay' },
   { id: 'pl-nhan', ten: 'Nhẫn pha lê', nhom: 'phu-kien', luoi: [], mau: pl, sang: true, cho: 'nhan' },
 ];
+/** Tên tệp chứa một món nạp thêm; rỗng là nằm sẵn trong tệp nhân vật. */
+export const tepMac = (id?: string) => {
+  const m = boDo3.find((b) => b.id === id);
+  return m?.them ? (m.tep ?? 'tu-do-them') : '';
+};
 export const mauToc3 = ['#c4764f', '#a8593e', '#8a5a44', '#e0a071', '#c98079', '#6f5a52'];
 export const mauDa3 = ['#ffffff', '#fff0e4', '#f6dcc6', '#e6bd9c', '#c99a78'];
 export const nhom3: [NhomMac3 | 'trang-suc' | 'da' | 'bo', string][] = [

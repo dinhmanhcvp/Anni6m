@@ -233,8 +233,6 @@ function docNhanVat(v: unknown, goc: NhanVat): NhanVat {
   };
 }
 
-/** Hai kiểu tóc đang làm lại theo dáng đầu mới: bản lưu cũ có thì tạm đưa về tóc dài, giữ màu. */
-const tocCo = (m: Mac | undefined): Mac | undefined => (m && /^toc-(buoc-cao|tet)$/.test(m.id) ? { ...m, id: 'toc-dai' } : m);
 function docMac3(v: unknown): NguoiMac {
   const g = mac3MacDinh();
   if (!laObj(v)) return g;
@@ -245,7 +243,7 @@ function docMac3(v: unknown): NguoiMac {
   const kh = mac(v.khoac);
   return {
     da: hex(v.da, g.da),
-    toc: tocCo(mac(v.toc)) ?? g.toc,
+    toc: mac(v.toc) ?? g.toc,
     vay: mac(v.vay) ?? g.vay,
     giay: mac(v.giay) ?? g.giay,
     ...(kh ? { khoac: kh } : {}),

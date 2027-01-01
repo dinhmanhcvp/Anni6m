@@ -13,6 +13,9 @@ export const gocGon = (a: number) => {
   return (a < 0 ? a + Math.PI * 2 : a) - Math.PI;
 };
 
+/** Giới hạn đuôi tóc buộc cao: ra trước ít vì có gáy, ra sau và sang hai bên nhiều hơn. */
+const DUOI_LUI: [number, number] = [-0.05, 0.34],
+  DUOI_NGANG: [number, number] = [-0.3, 0.3];
 /** Lò xo tính đúng nghiệm, bước dài hay ngắn đều ra cùng kết quả. */
 export class LoXo {
   x = 0;
@@ -161,6 +164,8 @@ export class ChuyenDong {
   private coSan = false;
   /** Đang mặc áo dài: tà sau bay ra thêm lúc đi và chạy để gót không chạm vải. */
   taDai = false;
+  /** Tóc buộc cao: đuôi tóc treo xa lưng nên được đưa rộng hơn. */
+  duoiNgua = false;
   /** Độ cao hông khi ngồi. */
   hong = 0.4;
 
@@ -556,6 +561,9 @@ export class ChuyenDong {
         giam = toc_ ? 1 : 1 - 0.85 * Math.max(ng, this.lam?.ten === 'ngoi' ? 1 : 0),
         dL = (this.aLoc.y * 0.017 + lz * 0.02 * s0 + gio * (0.4 + 0.6 * s0) + xoc) * m,
         dN = (-this.aLoc.x * 0.017 - lx * 0.03 * s0 - n.quay * 0.034 + gio * 0.6) * m;
+      const dn = this.duoiNgua && c.dot[0].name === 'toc_B1',
+        gL = dn ? DUOI_LUI : c.gLui,
+        gN = dn ? DUOI_NGANG : c.gNgang;
       const ta = this.taDai && c.dot[0].name.startsWith('vay_B') ? di * (0.05 + 0.17 * chay) * (1 - ng) : 0;
       let tL = 0,
         tN = 0;
@@ -564,8 +572,8 @@ export class ChuyenDong {
         const l = c.lui[i].toi(dL * (1 + i * 0.3), dt),
           q = c.ngang[i].toi(dN * (1 + i * 0.3), dt),
           f = i ? 1.35 : 1,
-          L = chan(l, c.gLui[0] * f, c.gLui[1] * f) * giam + ta * (i ? 1.5 : 1),
-          N = chan(q, c.gNgang[0] * f, c.gNgang[1] * f) * giam;
+          L = chan(l * (dn ? 2.6 : 1), gL[0] * f, gL[1] * f) * giam + ta * (i ? 1.5 : 1),
+          N = chan(q * (dn ? 2.2 : 1), gN[0] * f, gN[1] * f) * giam;
         this.xoay(x, X, L - tL * 0.5);
         this.xoay(x, Z, N - tN * 0.5);
         tL = L;

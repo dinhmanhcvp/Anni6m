@@ -7,7 +7,7 @@ import { minPhapTuyen, netVien, sacNguoi } from './sac-nguoi';
 import { ChuyenDong, type NhipDi } from './chuyen-dong';
 import { phanCuoi } from './phan-cuoi';
 import { TrangSuc } from './trang-suc';
-import { boDo3, type MonMac3 } from '../du-lieu/tu-do-3d';
+import { boDo3, type MonMac3, tepMac } from '../du-lieu/tu-do-3d';
 
 const kep = T.MathUtils.clamp;
 export type NetMat = 'mo' | 'nham' | 'cuoi';
@@ -38,6 +38,7 @@ const VIEN: [RegExp, string, number][] = [
   [/giay_bup_be_mui/, '#431522', 0.0018],
 ];
 
+const NO_TRANG = new T.Color('#fff6ee');
 /** Đổi sắc phần vải có màu, giữ nguyên hoa văn trắng và độ sáng tối. */
 function doiSac(goc: CanvasImageSource & { width: number; height: number }, dich: string, nguon: string): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -227,7 +228,10 @@ export class NguoiMoi {
   static async nap(n: NguoiMac): Promise<NguoiMoi> {
     // bộ đang mặc nằm ở tệp khác thì tải cùng lúc, khỏi đợi hai lượt
     const can: string[] = [];
-    if ([n.vay.id, n.khoac?.id, ...n.phuKien.map((p) => p.id)].some((i) => boDo3.find((b) => b.id === i)?.them)) can.push('tu-do-them');
+    for (const i of [n.vay.id, n.khoac?.id, n.toc.id, ...n.phuKien.map((p) => p.id)]) {
+      const t = tepMac(i);
+      if (t && !can.includes(t)) can.push(t);
+    }
     if (n.vay.id === 'vay-cuoi') can.push('vay-cuoi');
     const sanTep = can.map((t) => [t, taiGlb(t)] as const);
     for (const [, p] of sanTep) p.catch(() => {});
@@ -525,8 +529,17 @@ export class NguoiMoi {
     this.nac = n;
     // bộ vừa chọn nằm ở tệp chưa nạp (mở nhà từ mã, bộ đã lưu): gọi nạp, xong thì themTep tự mặc lại
     if (n.vay.id === 'vay-cuoi' && !this.luoi.has('cuoi_than_ren')) void this.themTep('vay-cuoi');
-    if ([n.vay.id, n.khoac?.id, ...n.phuKien.map((p) => p.id)].some((i) => boDo3.find((b) => b.id === i && b.them && !b.luoi.every((l) => this.luoi.has(l)))))
-      void this.themTep('tu-do-them');
+    const du = (i?: string) => !!boDo3.find((b) => b.id === i)?.luoi.every((l) => this.luoi.has(l));
+    for (const i of [n.vay.id, n.khoac?.id, n.toc.id, ...n.phuKien.map((p) => p.id)]) if (tepMac(i) && !du(i)) void this.themTep(tepMac(i));
+    // tóc chưa về kịp, hay khăn voan đội trên đỉnh đầu vướng đuôi tóc buộc: dùng tóc dài, giữ màu
+    if (!du(n.toc.id) || (n.vay.id === 'vay-cuoi' && n.cuoi?.khan && n.toc.id === 'toc-buoc-cao')) n = { ...n, toc: { ...n.toc, id: 'toc-dai' } };
+    // hai kiểu buộc và tết có nơ riêng: chọn Nơ trắng thì nơ ấy đổi sang trắng, không đeo thêm chiếc nơ sau gáy
+    const noTrang = tepMac(n.toc.id) === 'toc-them' && n.phuKien.some((p) => p.id === 'no-toc');
+    if (noTrang) n = { ...n, phuKien: n.phuKien.filter((p) => p.id !== 'no-toc') };
+    this.luoi.get(n.toc.id.replace(/-/g, '_'))?.traverse((o) => {
+      const m = o instanceof T.Mesh ? (o.material as T.MeshStandardMaterial) : null;
+      if (m?.name === 'no_toc_hong') m.color.copy(noTrang ? NO_TRANG : this.mauGoc.get(m)!);
+    });
     const cuoi = n.vay.id === 'vay-cuoi' && n.cuoi && this.luoi.has(n.cuoi.than) ? n.cuoi : null;
     if (cuoi)
       n = {
@@ -549,7 +562,10 @@ export class NguoiMoi {
         }
       }
     };
-    if (this.dong) this.dong.taDai = n.vay.id === 'ao-dai';
+    if (this.dong) {
+      this.dong.taDai = n.vay.id === 'ao-dai';
+      this.dong.duoiNgua = n.toc.id === 'toc-buoc-cao';
+    }
     if (!cuoi) lay(n.vay.id, n.vay.mau);
     if (n.khoac) lay(n.khoac.id, n.khoac.mau);
     lay(n.toc.id, n.toc.mau);
