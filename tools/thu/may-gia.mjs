@@ -82,6 +82,8 @@ export async function moGame({ dist, query = 'thu&cam', kho: khoDau = {}, w = 39
   Object.defineProperty(win.HTMLElement.prototype, 'clientWidth', { get: () => W });
   Object.defineProperty(win.HTMLElement.prototype, 'clientHeight', { get: () => H });
   win.Element.prototype.scrollIntoView = () => {};
+  // Vite chờ tệp css của phần tải sau: ở đây coi như tới ngay
+  { const dau = win.document.head, g = dau.appendChild.bind(dau); dau.appendChild = (e) => { const r = g(e); if (e.tagName === 'LINK') queueMicrotask(() => e.dispatchEvent(new win.Event('load'))); return r; }; }
   const taiLai = { so: 0 };
   G.location = { search: win.location.search, href: win.location.href, origin: win.location.origin, hash: '', reload: () => { taiLai.so++; } };
   // ---------- Khung vẽ 2D và máy vẽ ----------

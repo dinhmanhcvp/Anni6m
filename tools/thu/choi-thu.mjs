@@ -132,6 +132,27 @@ const PHAN = {
     if (kiem('hòm thư có nút Mở hòm thư', m.bam('Mở hòm thư'), { nut: nutViec(m), vt: t.vt })) { await m.chay(20); kiem('lá thư mở ra, đủ đoạn', m.doc.querySelectorAll('.giay-thu p').length >= 3); await m.chay(200); m.bam('Gấp thư lại'); await m.chay(20); kiem('gấp thư, trời sang đêm', !m.doc.querySelector('.la-thu') && t.kn.docThu); }
     m.bam('6/6'); await m.chay(4); kiem('hộp kỷ niệm mở được cả sáu', m.doc.querySelectorAll('.o-kn.co').length === 6); m.doc.querySelectorAll('.o-kn.co')[2].click(); await m.chay(4); kiem('xem lại thẻ thứ ba', m.chu('.the-kn').includes('Đêm treo đèn')); m.bam('Cất lại'); await m.chay(4); m.bam('Đọc lại lá thư'); await m.chay(4); kiem('đọc lại được thư', !!m.doc.querySelector('.la-thu')); m.bam('Gấp thư lại'); await m.chay(4);
   } },
+  // Sau lá thư: trời tối, người đợi ở cổng, đứng cạnh nhau chụp ảnh, rồi vẫn chơi tiếp như thường; đọc lại thư thì cảnh diễn lại.
+  'doan-ket': { q: 'thu&cam&buoi=ngay', async f(m) {
+    const t = m.thu(), du = () => JSON.stringify([t.tt().nha3, t.tt().vuon, t.tt().mac3]), truoc = du();
+    const doi = async () => { await m.toi(() => t.ket(), 900); await m.toi(() => !m.doc.querySelector('.phu-toi'), 200); return !!t.ket(); };
+    if (!t.tt().kyNiem.includes(201)) { if (!t.ket()) { await di(m, 1.9, 13.5); m.bam('Mở hòm thư') || m.bam('Đọc lại lá thư'); await m.tai(600); m.bam('Gấp thư lại'); } }
+    if (!kiem('có người đợi ở cổng', await doi(), m.lois.slice(0, 2))) return;
+    const k = t.ket(); kiem('đứng quanh cổng vườn', Math.abs(k.x) < 1 && k.z > 9 && k.z < 12.6, [k.x, k.z]);
+    await di(m, k.x - 0.1, k.z > 12 ? k.z - 1.3 : k.z + 1.5); await m.chay(20);
+    kiem('lại gần thì gặp nhau', k.pha === 'gap' && t.tt().kyNiem.includes(201), { pha: k.pha, vt: t.vt });
+    if (kiem('có nút Đứng cạnh nhau', m.bam('Đứng cạnh nhau'), nutViec(m))) {
+      await m.toi(() => m.nut('Chụp'), 200); await m.chay(30); kiem('vào chỗ chụp', k.pha === 'chup' && !!m.doc.querySelector('.ket-chup'));
+      m.bam(m.nut(/^Chụp$/)); await m.toi(() => m.doc.querySelector('.anh-ket'), 200); kiem('có tấm ảnh chung', !!m.doc.querySelector('.anh-ket'));
+      m.bam('Chụp lại'); await m.chay(4); m.bam(m.nut(/^Chụp$/)); await m.toi(() => m.doc.querySelector('.anh-ket'), 200);
+      m.bam(m.nut(/^Xong$/)); await m.toi(() => !m.doc.querySelector('.phu-toi') && k.pha === 'gap', 200); kiem('trả lại nút chơi', k.pha === 'gap' && !m.doc.querySelector('.anh-ket') && !m.doc.querySelector('.mo-khay'));
+    }
+    const cu = t.vt.clone(); await di(m, 2.6, 8.2); kiem('xong cảnh vẫn đi lại được', cu.distanceTo(t.vt) > 1, t.vt);
+    await di(m, 0, 1.2); await m.chay(60); kiem('vào nhà thì cảnh khép lại', !t.ket());
+    kiem('mở được khay bày đồ', m.bam('Bày đồ')); await m.chay(6); m.bam('Đóng') || m.bam('Xong'); await m.chay(6);
+    kiem('nhà, vườn, quần áo không đổi', du() === truoc);
+    m.bam('6/6'); await m.chay(4); m.bam('Đọc lại lá thư'); await m.tai(600); m.bam('Gấp thư lại'); kiem('đọc lại thư thì cảnh diễn lại', await doi());
+  } },
   cuoi: { q: 'thu&cam', async f(m) {
     const t = m.thu(); kiem('mở lại: đủ sáu kỷ niệm và đã đọc thư', t.kn.xong === 6 && t.kn.docThu && m.chu('.chip-kn') === '6/6'); const truoc = structuredClone(t.tt().mac3);
     await toiTang(m, 1); await di(m, 5.9, 1.0); await m.chay(12); if (!kiem('có nút Phối váy cưới', nutViec(m).includes('Phối váy cưới'), { nut: nutViec(m), vt: t.vt })) return;

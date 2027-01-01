@@ -1,4 +1,4 @@
-// Người đứng đợi ở cuối thảm trên sân khấu cưới: mô hình riêng, ba động tác có sẵn, chớp mắt và cười bằng ba ảnh mặt.
+// Người đứng đợi ở cuối thảm trên sân khấu cưới và ở cổng vườn lúc đoạn kết: mô hình riêng, ba động tác có sẵn, chớp mắt và cười bằng ba ảnh mặt.
 import * as T from 'three';
 import { napHoat } from './kho-glb';
 import { netVien, sacNguoi } from './sac-nguoi';
@@ -9,6 +9,14 @@ const kep = T.MathUtils.clamp,
 const ANH = import.meta.glob('../anh-man/*.webp', { query: '?inline', import: 'default', eager: true }) as Record<string, string>;
 type Net = 'mo' | 'nham' | 'cuoi';
 const NHIN = { co: 0.42, dau: 0.5, xa: 1.15 };
+const gon = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+/** Chỗ bó hoa khi ôm trước ngực, tính từ xương ngực theo hướng người đang đứng. */
+const OM = { y: -0.135, z: 0.17, hoaY: -0.1, hoaZ: 0.03, co: 0.5 };
+const s1 = new T.Vector3(),
+  s2 = new T.Vector3(),
+  q1 = new T.Quaternion(),
+  q2 = new T.Quaternion(),
+  q3 = new T.Quaternion();
 
 export class NguoiDoi {
   readonly goc = new T.Group();
@@ -28,6 +36,14 @@ export class NguoiDoi {
   private ngang = 0;
   private doc = 0;
   private huong = 0;
+  /** Hướng đứng gốc; 0 là quay ra phía +z như trên sân khấu. */
+  nen = 0;
+  /** Người kia đi vòng ra sau thì xoay cả người theo. */
+  theo = false;
+  /** Vẫy tay khi người kia tới gần hơn mức này. */
+  tamVay = Infinity;
+  private hoa: T.Object3D | null = null;
+  private xuong = new Map<string, T.Object3D>();
   private constructor() {}
 
   static async mo(): Promise<NguoiDoi> {
@@ -91,6 +107,66 @@ export class NguoiDoi {
     return o;
   }
 
+  /** Ôm một bó hoa trước ngực; lúc vẫy thì tay phải buông ra, tay trái vẫn giữ. */
+  omHoa(bo: T.Object3D) {
+    this.hoa = bo;
+    bo.scale.setScalar(OM.co);
+    bo.rotation.set(0.32, 0, 0);
+    this.goc.add(bo);
+    for (const k of ['chest', 'arm_L', 'arm_R', 'forearm_L', 'forearm_R', 'hand_L', 'hand_R']) this.xuong.set(k, this.goc.getObjectByName(k)!);
+  }
+  /** Đặt đứng vào chỗ mới, bỏ mọi đà quay cũ. */
+  dung(x: number, y: number, z: number, huong: number) {
+    this.goc.position.set(x, y, z);
+    this.nen = huong;
+    this.huong = this.ngang = this.doc = 0;
+    this.goc.rotation.y = huong;
+  }
+  private cho(ten: string, r: T.Vector3) {
+    return this.goc.worldToLocal(this.xuong.get(ten)!.getWorldPosition(r));
+  }
+  /** Xoay một xương để hướng `tu` trùng hướng `toi` (tính theo người), hoà với động tác đang có theo `k`. */
+  private quay(ten: string, tu: T.Vector3, toi: T.Vector3, k: number) {
+    const o = this.xuong.get(ten)!;
+    this.goc.getWorldQuaternion(q1).invert();
+    o.parent!.getWorldQuaternion(q2).premultiply(q1).invert();
+    o.getWorldQuaternion(q3).premultiply(q1);
+    q3.premultiply(q1.setFromUnitVectors(tu.normalize(), toi.normalize())).premultiply(q2);
+    o.quaternion.slerp(q3, k);
+    o.updateWorldMatrix(false, true);
+  }
+  private omTay() {
+    this.goc.updateWorldMatrix(true, true);
+    const ng = this.cho('chest', new T.Vector3());
+    ng.y += OM.y;
+    ng.z += OM.z;
+    for (const [c, d] of [
+      ['L', 1],
+      ['R', -1],
+    ] as const) {
+      const k = c === 'R' ? 1 - this.vay.weight : 1;
+      if (k < 0.01) continue;
+      const S = this.cho('arm_' + c, new T.Vector3()),
+        kh = this.cho('forearm_' + c, new T.Vector3()),
+        l1 = S.distanceTo(kh),
+        l2 = kh.distanceTo(this.cho('hand_' + c, s1)),
+        D = new T.Vector3(ng.x + d * 0.035, ng.y + d * 0.02, ng.z).sub(S),
+        l = Math.min(D.length(), l1 + l2 - 0.002);
+      D.normalize();
+      // khuỷu hạ xuống và hơi mở ra ngoài
+      const a = (l1 * l1 - l2 * l2 + l * l) / (2 * l),
+        cuc = new T.Vector3(d * 0.55, -1, 0);
+      cuc.addScaledVector(D, -cuc.dot(D)).normalize();
+      const E = S.clone()
+        .addScaledVector(D, a)
+        .addScaledVector(cuc, Math.sqrt(Math.max(0, l1 * l1 - a * a)));
+      this.quay('arm_' + c, s1.copy(kh).sub(S), s2.copy(E).sub(S), k);
+      this.cho('forearm_' + c, kh);
+      this.quay('forearm_' + c, this.cho('hand_' + c, s1).sub(kh), s2.copy(S).addScaledVector(D, l).sub(kh), k);
+    }
+    this.hoa!.position.set(ng.x, ng.y + OM.hoaY, ng.z + OM.hoaZ);
+  }
+
   vayTay(giay = 3.1) {
     this.conVay = giay;
     this.vay.time = 0;
@@ -108,16 +184,18 @@ export class NguoiDoi {
     // còn đứng trong bóng tối thì chỉ thấy dáng
     const toi = T.MathUtils.lerp(0.3, 1, Math.max(T.MathUtils.smoothstep(sang, 0.05, 0.7), 1 - T.MathUtils.smoothstep(xa, 1.5, 3.4)));
     for (const [m, c] of this.vl) m.color.copy(c).multiplyScalar(toi);
-    if (!this.daVay && sang > 0.55) {
+    if (!this.daVay && sang > 0.55 && xa < this.tamVay) {
       this.daVay = true;
       this.vayTay();
     }
     // tới gần thì cười, và xoay cả người về phía nhân vật chính một chút
     if (xa < 2.6) this.vui = Math.max(this.vui, 0.4);
-    const goc = Math.atan2(dx, dz),
+    const huongToi = Math.atan2(dx, dz);
+    if (this.theo && xa > 0.3 && xa < 7 && Math.abs(gon(huongToi - this.nen)) > 0.7) this.nen += gon(huongToi - this.nen) * dan(1.5, dt);
+    const goc = gon(huongToi - this.nen),
       nguoi = Math.abs(goc) > 2.2 ? 0 : kep(goc, -1.1, 1.1) * (1 - T.MathUtils.smoothstep(xa, 1.2, 3)) * 0.4;
     this.huong += (nguoi - this.huong) * dan(2.2, dt);
-    this.goc.rotation.y = this.huong;
+    this.goc.rotation.y = this.nen + this.huong;
     this.conVay = Math.max(0, this.conVay - dt);
     const w = this.vay.weight + ((this.conVay > 0.35 ? 1 : 0) - this.vay.weight) * dan(6, dt);
     this.vay.weight = w;
@@ -133,6 +211,7 @@ export class NguoiDoi {
       this.dau.rotation.y += this.ngang * NHIN.dau;
       this.dau.rotation.x += this.doc;
     }
+    if (this.hoa) this.omTay();
     this.vui = Math.max(0, this.vui - dt);
     this.chop -= dt;
     if (this.chop < -0.12) this.chop = 2.8 + Math.random() * 2.4;
