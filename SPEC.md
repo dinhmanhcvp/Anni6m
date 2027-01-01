@@ -102,7 +102,7 @@ Một bộ xương 24 khớp cho tất cả. Mỗi món đồ là một lưới 
 | NV-01 | Thân, tay, chân | Có đủ ngón tay, khớp gập không gãy | P1 | vào game 28/12: bản C6, cổ theo mức người đặt game chọn, lưng thẳng, khớp và động tác làm lại | B1 |
 | NV-02 | Khuôn mặt nhiều lớp | Mắt mở, nhắm, cười; miệng cười, há, chữ o; lông mày; má; mỗi lớp là ảnh trong suốt 1024 px | P1 | vào game (mô hình `.glb`), dáng mặt bản A (27/12); góc nghiêng và tóc cạnh tai chờ người đặt game xem | B1 |
 | NV-03 | Trang điểm | Phấn mắt, má, son đổi màu và độ đậm được, 3 điểm nhấn | P1 | vào game (mô hình `.glb`) | B1 |
-| NV-04 | Tóc: dài gợn sóng, buộc cao, tết hai bên | Đổi màu được, đuôi tóc đung đưa | P1 | vào game: tóc dài; buộc cao và tết tạm ẩn, chờ làm lại theo dáng đầu mới | B1 |
+| NV-04 | Tóc: dài gợn sóng, buộc cao, tết hai bên | Đổi màu được, đuôi tóc đung đưa | P1 | vào game: tóc dài; buộc cao và tết lệch vai từ 1/1 | B1 |
 | NV-05 | Váy hoa nhí | Cổ trắng, nơ, ren gấu, nơ lưng | P1 | vào game (mô hình `.glb`) | B1 |
 | NV-06 | Váy trắng tay phồng | Vải thêu chìm, ren | P1 | vào game (mô hình `.glb`); 28/12 có thêm váy may lại đúng ảnh, chờ chép vào game | B1 |
 | NV-07 | Váy đen chấm bi | | P1 | vào game (mô hình `.glb`); 28/12 có thêm váy may lại đúng ảnh, chờ chép vào game | B1 |
@@ -286,7 +286,7 @@ Trong game từ 29/12, theo thứ tự này: bó hoa ở hiên, ly dưa hấu tr
 | TN-11 | Scrapbook | Dán ảnh, viết, sticker, băng giấy, về trang ban đầu | P1 | vào game: chưa thử với ảnh thật | B7 |
 | TN-12 | Phòng hoa | Chạm bó hiện ảnh, ngày, một câu; đổi chỗ được | P1 | vào game: xem từng bó, xoay được; ngày và lời là chữ tạm | B4 |
 | TN-13 | Tiệm hoa: mua hoa, tự bó (đề xuất) | | P2 | đang: vào được tiệm, ngửi hoa; mua và tự bó chưa duyệt | B8 |
-| TN-14 | Các cảnh kỷ niệm và đoạn kết | Theo mục 12 | P1 | vào game 29/12: sáu cảnh mở lần lượt, hộp kỷ niệm, lá thư ở hòm thư, chữ và ảnh tạm; hạt hoa hiếm chưa; đoạn kết có hình mẫu 31/12, chờ duyệt | B9 |
+| TN-14 | Các cảnh kỷ niệm và đoạn kết | Theo mục 12 | P1 | vào game 29/12: sáu cảnh mở lần lượt, hộp kỷ niệm, lá thư ở hòm thư, chữ và ảnh tạm; hạt hoa hiếm chưa; đoạn kết ở cổng vườn từ 1/1 | B9 |
 | TN-15 | Tự lưu, mã lưu, file sao lưu | Tải lại trang vẫn nguyên | P1 | vào game: mã lưu có ở cả hai bản | B1 |
 | TN-16 | Phong bì mật khẩu, mã hoá ảnh và thư | Không có mật khẩu thì không đọc được gì trong repo | P1 | vào game 29/12: phong bì mở đầu, câu mật khẩu, công cụ mã hoá `tools/rieng/`; đã thử với nội dung bịa, chờ nội dung thật | B9 |
 | TN-17 | Buổi sáng, chiều, tối | Đèn và trời đổi mềm | P1 | vào game: chuyển mềm | B6 |

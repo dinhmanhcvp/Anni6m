@@ -155,6 +155,9 @@ const PHAN = {
       m.bam(m.nut(/^Xong$/)); await m.toi(() => !m.doc.querySelector('.phu-toi') && k.pha === 'gap', 200); kiem('trả lại nút chơi', k.pha === 'gap' && !m.doc.querySelector('.anh-ket') && !m.doc.querySelector('.mo-khay'));
     }
     const cu = t.vt.clone(); await di(m, 2.6, 8.2); kiem('xong cảnh vẫn đi lại được', cu.distanceTo(t.vt) > 1, t.vt);
+    t.moThu(); await m.tai(600); m.bam('Gấp thư lại'); await m.toi(() => t.ket()?.pha === 'doi', 300); await m.toi(() => !m.doc.querySelector('.phu-toi'), 200);
+    kiem('đọc lại thư ngay ngoài vườn thì người ấy lại đợi', t.ket()?.pha === 'doi' && t.buoi?.() !== 'chieu', { pha: t.ket()?.pha });
+    await di(m, t.ket().x + 0.3, t.ket().z > 12 ? t.ket().z - 1.3 : t.ket().z + 1.5); await m.chay(20); kiem('gặp lại lần nữa', t.ket()?.pha === 'gap', { pha: t.ket()?.pha, vt: t.vt });
     await di(m, 0, 1.2); await m.chay(60); kiem('vào nhà thì cảnh khép lại', !t.ket());
     kiem('mở được khay bày đồ', m.bam('Bày đồ')); await m.chay(6); m.bam('Đóng') || m.bam('Xong'); await m.chay(6);
     kiem('nhà, vườn, quần áo không đổi', du() === truoc);

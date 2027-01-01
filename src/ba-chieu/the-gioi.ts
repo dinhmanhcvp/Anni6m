@@ -2711,11 +2711,8 @@ async function batDau() {
   };
   /** Cho người đợi ra cổng. Trả về false nếu chưa tải được. */
   const raKet = async (coMan: boolean): Promise<boolean> => {
-    if (ket2) {
-      if (coMan) bao('Có ai đang đợi ở cổng vườn kìa.', 6000);
-      return true;
-    }
-    if (dangKet || sk) return true;
+    // đọc lại lá thư lúc người đợi còn ở ngoài vườn: cảnh diễn lại từ đầu, trời cũng về đêm
+    if (dangKet || sk || (ket2 && !coMan)) return true;
     dangKet = true;
     let duoc = true;
     const xep = async () => {
