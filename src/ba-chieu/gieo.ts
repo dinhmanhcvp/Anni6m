@@ -1,11 +1,14 @@
 // Luống hoa trong vườn 3D: gieo, tưới, hoa lớn qua bốn chặng, dời và hái. Dùng chung dữ liệu vườn với bản 2D.
 import * as T from 'three';
 import type { Cay, TienTrinh } from '../luu';
-import { loaiHoa, PHUT_TU_LON, timHoa } from '../du-lieu/vuon';
+import { hoaHiem, loaiHoa, PHUT_TU_LON, timHoa } from '../du-lieu/vuon';
+import { canhKyNiem } from '../du-lieu/ky-niem-3d';
 import { amThanh } from '../am-thanh';
 import { cacTab, h, hangMau, nut } from '../giao-dien/chung';
 import { hoaNho } from './do';
 import { haiMat, layGio, vienMem } from './chat-lieu';
+import { hinhHiem, laHiem, mauQuang, tamHiem, tuSang } from './hoa-hiem';
+import type { Quang } from './quang';
 import { Khoi, ngau, phien, tron, type V3 } from './khoi';
 import { LUONG } from './dat';
 
@@ -200,13 +203,25 @@ const TAN: Record<string, (k: Khoi, m: string, no: number, r: () => number) => v
         // đài hoa
         for (let j = 0; j < 5; j++)
           k.nhom({ xoay: [0, (j / 5) * 6.283, 0] }, () =>
-            k.them(phien(0.038, 0.024, 0.3, 0.3, { nu: 2, nv: 3 }), { at: [0, -0.012, 0.006], xoay: [nu ? 0.35 : 1.5, 0, 0], mau: '#7aa35c', mauTren: LA2, vl: 'la' }),
+            k.them(phien(0.038, 0.024, 0.3, 0.3, { nu: 2, nv: 3 }), {
+              at: [0, -0.012, 0.006],
+              xoay: [nu ? 0.35 : 1.5, 0, 0],
+              mau: '#7aa35c',
+              mauTren: LA2,
+              vl: 'la',
+            }),
           );
         if (nu) {
           k.cau(0.027, { at: [0, 0.014, 0], co: [1, 0.95, 1], mau: tron(m, LA2, 0.45), mauTren: tron(m, '#fff4e4', 0.1), vl: 'la', seg: 9 });
           for (let j = 0; j < 7; j++)
             k.nhom({ xoay: [0, (j / 7) * 6.283, 0] }, () =>
-              k.them(phien(0.05, 0.03, -0.55, 0.5, { nu: 2, nv: 3, bung: 0.5 }), { at: [0, 0, 0.017], xoay: [0.22, 0, 0], mau: tron(m, LA2, 0.35), mauTren: m, vl: 'la' }),
+              k.them(phien(0.05, 0.03, -0.55, 0.5, { nu: 2, nv: 3, bung: 0.5 }), {
+                at: [0, 0, 0.017],
+                xoay: [0.22, 0, 0],
+                mau: tron(m, LA2, 0.35),
+                mauTren: m,
+                vl: 'la',
+              }),
             );
           return;
         }
@@ -270,6 +285,7 @@ const TAN: Record<string, (k: Khoi, m: string, no: number, r: () => number) => v
 };
 /** Hình của một cây ở chặng 0 hạt, 1 mầm, 2 nụ, 3 nở. */
 function hinhCay(loai: string, mau: string, chang: number): T.BufferGeometry {
+  if (chang > 1 && laHiem(loai)) return hinhHiem(loai, chang);
   const k = new Khoi(),
     r = ngau(loai.length * 7 + 3);
   if (chang === 0) {
@@ -304,6 +320,12 @@ const CAT: Record<string, [number, number]> = {
   'cam-tu-cau': [0.6, 0.06],
   'pang-xe': [0.95, 0.05],
   'thuoc-duoc': [0.56, 0.06],
+  'sao-dem': [0.56, 0.06],
+  'trang-non': [0.6, 0.06],
+  'den-long': [0.56, 0.06],
+  'tim-ru': [0.56, 0.08],
+  'lan-buom': [0.56, 0.06],
+  'sen-pha-le': [0.62, 0.06],
 };
 const khoCat = new Map<string, T.BufferGeometry>();
 /** Nhành hoa đã hái: khóm hoa đang nở, bỏ lá sát gốc cho vừa miệng lọ. */
@@ -324,7 +346,7 @@ export function hoaCat(loai: string, mau: string): T.BufferGeometry {
       y = Math.min(y, p.getY(i + j) * co + sau);
       r = Math.max(r, Math.hypot(p.getX(i + j), p.getZ(i + j)) * co);
     }
-    if (y > mieng + 0.012 || r < 0.032) giu.push(i, i + 1, i + 2);
+    if (y > mieng + 0.012 || r < (laHiem(loai) ? 0.07 : 0.032)) giu.push(i, i + 1, i + 2);
   }
   for (const ten of ['position', 'normal', 'color'] as const) {
     const a = s.getAttribute(ten),
@@ -345,6 +367,8 @@ export function hoaCat(loai: string, mau: string): T.BufferGeometry {
       }
     g.setAttribute(ten, new T.BufferAttribute(m, 3));
   }
+  const sang = s.getAttribute('aSang');
+  if (sang) g.setAttribute('aSang', new T.BufferAttribute(Float32Array.from(giu, (q) => sang.getX(q)), 1));
   khoCat.set(kh, g);
   return g;
 }
@@ -367,6 +391,10 @@ export class LuongHoa {
   private vl = haiMat(
     layGio(vienMem(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.75 }), 0.3), 0.16, NEN),
   ) as unknown as T.Material;
+  private vlHiem = tuSang(
+    haiMat(layGio(vienMem(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.5 }), 0.3), 0.16, NEN)),
+  ) as unknown as T.Material;
+  /** Quầng sáng của hoa hiếm đang nở, xếp lại mỗi khi luống đổi. */ private dsQuang: Quang[] = [];
   private giot: T.InstancedMesh;
   private g: { x: number; y: number; z: number; v: number; vx: number; vz: number; s: number; sao: boolean }[] = [];
   private m4 = new T.Matrix4();
@@ -460,7 +488,7 @@ export class LuongHoa {
             l.dispose();
           }
           const [loai, mau, ch] = k.split('|');
-          l = new T.InstancedMesh(this.hinh(loai, mau, +ch), this.vl, Math.min(400, n + 12));
+          l = new T.InstancedMesh(this.hinh(loai, mau, +ch), +ch > 1 && laHiem(loai) ? this.vlHiem : this.vl, laHiem(loai) ? 1 : Math.min(400, n + 12));
           l.castShadow = bong;
           l.receiveShadow = true;
           l.frustumCulled = false;
@@ -468,6 +496,7 @@ export class LuongHoa {
           this.nhom.add(l);
         }
       }
+      this.dsQuang = [];
       for (const c of v) {
         const k = this.khoa(c),
           l = this.luoi.get(k)!,
@@ -477,9 +506,14 @@ export class LuongHoa {
           t = (nay - (this.moc.get(c.i) ?? -1e9)) / 750,
           s = t < 1 ? 1 - Math.pow(1 - t, 3) * Math.cos(t * 9) : 1,
           r = ngau(c.i + 5);
-        this.q.setFromAxisAngle(this.up, c.loai === 'huong-duong' ? (r() - 0.5) * 0.9 : r() * 6.283);
+        this.q.setFromAxisAngle(this.up, c.loai === 'huong-duong' || laHiem(c.loai) ? (r() - 0.5) * 0.9 : r() * 6.283);
         const S = 0.9 + r() * 0.22;
         l.setMatrixAt(i, this.m4.compose(new T.Vector3(p.x, NEN, p.z), this.q, new T.Vector3(S * (2 - s) ** 0.5, S * Math.max(0.05, s), S * (2 - s) ** 0.5)));
+        if (c.chang === 3 && laHiem(c.loai))
+          for (const q of tamHiem(c.loai)) {
+            const e = new T.Vector3(...q).applyMatrix4(this.m4);
+            this.dsQuang.push({ x: e.x, y: e.y, z: e.z, r: 0.27, mau: mauQuang.get(c.loai)!, k: Math.min(0.5, 1.3 / tamHiem(c.loai).length) });
+          }
       }
       for (const [k, l] of this.luoi) {
         l.count = dem.get(k) ?? 0;
@@ -507,6 +541,9 @@ export class LuongHoa {
       if (this.giot.instanceColor) this.giot.instanceColor.needsUpdate = true;
     }
   }
+  quang() {
+    return this.dsQuang;
+  }
   private khoa(c: Cay) {
     const l = timHoa.get(c.loai) ?? loaiHoa[0];
     return `${l.id}|${l.mau[c.mau % l.mau.length]}|${c.chang}`;
@@ -532,7 +569,13 @@ export class ChamVuon {
     new T.MeshBasicMaterial({ color: '#fff6de', transparent: true, opacity: 0.9, side: T.DoubleSide, depthWrite: false }),
   );
   constructor(
-    private noi: NoiVuon3 & { luong: LuongHoa; dong(): void; tuoi(x: number, z: number): void; /** Vừa gieo hay vừa hái một khóm: để diễn túi hạt, kéo. */ lam?(viec: 'gieo' | 'hai', c: Cay, mau: string, cao: number): void; chup(khoa: string, dung: () => T.Object3D): HTMLCanvasElement },
+    private noi: NoiVuon3 & {
+      luong: LuongHoa;
+      dong(): void;
+      tuoi(x: number, z: number): void;
+      /** Vừa gieo hay vừa hái một khóm: để diễn túi hạt, kéo. */ lam?(viec: 'gieo' | 'hai', c: Cay, mau: string, cao: number): void;
+      chup(khoa: string, dung: () => T.Object3D): HTMLCanvasElement;
+    },
   ) {
     this.vong.rotation.x = -Math.PI / 2;
     this.vong.visible = false;
@@ -589,7 +632,18 @@ export class ChamVuon {
     }
     return t;
   }
+  private coRoi(loai: string) {
+    return this.noi.tt().vuon.some((c) => c.loai === loai);
+  }
+  /** Hạt hiếm đã được tặng, theo các kỷ niệm đã mở. */
+  private hatHiem() {
+    return hoaHiem.filter((_, i) => this.noi.tt().kyNiem.includes(100 + i));
+  }
   private gieo(p: T.Vector3): boolean {
+    if (laHiem(this.loai) && this.coRoi(this.loai)) {
+      this.noi.bao(`Khóm ${timHoa.get(this.loai)!.ten} đang ở trong luống rồi. Muốn đổi chỗ thì dùng Dời nhé`);
+      return false;
+    }
     const v = this.noi.tt().vuon,
       o = nguoc(p.x, p.z),
       q = choCay(o),
@@ -694,21 +748,23 @@ export class ChamVuon {
   private daNhac = false;
   private so = h('span', { class: 'dem-hoa' });
   private dem() {
-    const v = this.noi.tt().vuon;
-    this.so.textContent = v.length
-      ? `${v.filter((c) => c.chang === 3).length} trên ${v.length} khóm đã nở${this.noi.tt().gio.length ? `, ${this.noi.tt().gio.length} trong giỏ` : ''}`
-      : 'Luống còn trống, gieo khóm đầu tiên nhé';
+    const v = this.noi.tt().vuon,
+      cho = this.hatHiem().filter((l) => !this.coRoi(l.id)).length;
+    this.so.textContent =
+      (v.length
+        ? `${v.filter((c) => c.chang === 3).length} trên ${v.length} khóm đã nở${this.noi.tt().gio.length ? `, ${this.noi.tt().gio.length} trong giỏ` : ''}`
+        : 'Luống còn trống, gieo khóm đầu tiên nhé') + (cho ? `. Còn ${cho} hạt hiếm chờ gieo` : '');
   }
   private ve() {
     const l = timHoa.get(this.loai)!;
     let duoi: HTMLElement[];
     if (this.dung === 'gieo') {
       const day = h('div', { class: 'day' });
-      for (const f of loaiHoa) {
+      for (const f of [...this.hatHiem(), ...loaiHoa]) {
         const mau = f.id === this.loai ? f.mau[this.mau] : f.mau[0],
           o = h(
             'button',
-            { type: 'button', class: 'o', 'aria-pressed': String(f.id === this.loai) },
+            { type: 'button', class: laHiem(f.id) ? 'o hiem' : 'o', 'aria-pressed': String(f.id === this.loai) },
             h(
               'span',
               { class: 'o-hinh' },
@@ -729,10 +785,16 @@ export class ChamVuon {
         day.append(o);
       }
       duoi = [
-        hangMau(l.mau, l.mau[this.mau], (c) => {
-          this.mau = Math.max(0, l.mau.indexOf(c));
-          this.ve();
-        }),
+        laHiem(l.id)
+          ? h(
+              'p',
+              { class: 'loi-vuon hat-hiem' },
+              `Hạt tặng từ kỷ niệm ${canhKyNiem[hoaHiem.indexOf(l)].ten.toLowerCase()}. Chỉ có một khóm, đêm xuống hoa tự sáng.`,
+            )
+          : hangMau(l.mau, l.mau[this.mau], (c) => {
+              this.mau = Math.max(0, l.mau.indexOf(c));
+              this.ve();
+            }),
         day,
       ];
     } else {

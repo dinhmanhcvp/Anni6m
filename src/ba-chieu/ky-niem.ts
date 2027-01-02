@@ -383,7 +383,7 @@ export class KyNiem {
     });
   }
   // ---------- Giấy tờ ----------
-  the(i: number, moi: boolean, dong: () => void): HTMLElement {
+  the(i: number, moi: boolean, dong: () => void, hat: HTMLElement | string = ''): HTMLElement {
     const c = this.noiDung(i);
     return h(
       'div',
@@ -392,6 +392,7 @@ export class KyNiem {
       h('div', { class: 'ten-tay' }, c.tieuDe),
       c.ngay ? h('div', { class: 'ngay' }, c.ngay) : '',
       h('div', { class: 'loi' }, c.loi),
+      hat,
       h(
         'button',
         {
@@ -486,6 +487,9 @@ export class KyNiem {
     );
   }
 }
+/** Dòng hạt hoa hiếm trên thẻ kỷ niệm. */
+export const dongHat = (ten: string, hinh: HTMLElement) =>
+  h('div', { class: 'kn-hat' }, h('span', {}, hinh), h('p', {}, h('b', {}, `Tặng một hạt ${ten}`), 'Gieo ở luống hoa ngoài vườn'));
 /** Hỏi câu mật khẩu của hai đứa trước khi mở phong bì; để sau cũng được, game vẫn chạy với chữ tạm. */
 export function hoiCau(goiY: string, xong: () => void): HTMLElement {
   const o = h('input', {

@@ -65,6 +65,8 @@ const PHAN = {
     m.bam('Chăm luống hoa'); await m.chay(90); kiem('màn vườn mở', !!t.bay());
     const [X, Y, Z] = t.bay().khu; let n = 0;
     for (const loai of [...m.doc.querySelectorAll('.vuon3 button.o')].map((b) => b.querySelector('.o-ten').textContent)) { o(m, loai); await m.chay(2); await cham(m, X - 1.6 + (n % 5) * 0.75, Y, Z - 0.8 + ((n / 5) | 0) * 0.7); n++; }
+    kiem('hạt hiếm của kỷ niệm đầu có trong khay', m.doc.querySelectorAll('.vuon3 button.o.hiem').length === 1 && t.tt().vuon.filter((c) => c.loai === 'sao-dem').length === 1);
+    o(m, 'Sao đêm'); await m.chay(2); await cham(m, X + 1.4, Y, Z + 1.1); kiem('hoa hiếm chỉ một khóm', t.tt().vuon.length === n && m.chu('.nhac').includes('Sao đêm'), m.chu('.nhac'));
     kiem(`gieo ${n} loại hoa`, t.tt().vuon.length === n, `${t.tt().vuon.length}/${n}`);
     tab(m, 'Tưới'); for (let i = 0; i < 3; i++) { m.bam('Tưới cả luống'); await m.chay(120); }
     kiem('tưới ba lần thì nở hết', t.tt().vuon.every((c) => c.chang === 3), t.tt().vuon.map((c) => c.chang));

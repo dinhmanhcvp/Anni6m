@@ -4,6 +4,7 @@ import { gomBong, gonMon } from './nhe';
 import type { HoaCat, Mon3, TienTrinh } from '../luu';
 import { timHoa } from '../du-lieu/vuon';
 import { hoaCat } from './gieo';
+import { laHiem, tuSang } from './hoa-hiem';
 import { PHONG_TAM, phong3, phongTren, phongTai, theoKieu, timDo3, type LoaiDo3 } from '../du-lieu/nha-3d';
 import { dungDo, nanTruoc } from './do';
 import { coGlb, napGlb, saoGlb } from './kho-glb';
@@ -159,16 +160,18 @@ const napTep = (tep: string): Promise<void> => {
 };
 const coTepDang = (m: { id: string; kieu?: number }) => (canKhach(m) ? coKhach(m) : coDang());
 export const canDang = (m: Mon3) => !!DANG_GLB[`${m.id}#${m.kieu ?? 0}`];
-let vlCat: T.Material | null = null;
+let vlCat: T.Material | null = null,
+  vlCatHiem: T.Material | null = null;
 /** Lọ cắm hoa hái ngoài vườn: thân lọ như cũ, nhành hoa xoè ra từ miệng lọ. */
 function loCam(mau: string, hoa: HoaCat[]): T.Group {
   const g = dungDo('lo-hoa#trong', mau, 0);
   g.name = 'lo-hoa';
   vlCat ??= vienMem(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.75 }), 0.3);
+  if (hoa.some((c) => laHiem(c.loai))) vlCatHiem ??= tuSang(vienMem(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.5 }), 0.3));
   hoa.forEach((c, i) => {
     const l = timHoa.get(c.loai);
     if (!l) return;
-    const m = new T.Mesh(hoaCat(l.id, l.mau[c.mau % l.mau.length]), vlCat!),
+    const m = new T.Mesh(hoaCat(l.id, l.mau[c.mau % l.mau.length]), laHiem(l.id) ? vlCatHiem! : vlCat!),
       a = i * 2.1 + 0.5,
       n = hoa.length > 1 ? 0.24 : 0;
     m.position.set(Math.cos(a) * n * -0.13, 0, Math.sin(a) * n * -0.13);

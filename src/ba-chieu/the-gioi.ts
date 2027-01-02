@@ -17,9 +17,10 @@ import { dungThangNoc } from './nha-moi';
 import { cuoiMacDinh, luu, moBanLuu, moi, veDoThuong, type Mon3, type TienTrinh } from '../luu';
 import { amThanh, type NoiNghe } from '../am-thanh';
 import { h, hinhNho, nut } from '../giao-dien/chung';
+import { hoaHiem } from '../du-lieu/vuon';
 import { denTrang, moSo } from '../giao-dien/so';
 import { caiDat, moTam, phongBi } from '../giao-dien/tam';
-import { CAY_THONG, KyNiem, hoiCau } from './ky-niem';
+import { dongHat, CAY_THONG, KyNiem, hoiCau } from './ky-niem';
 import { DomDom } from './dom-dom';
 import { canhKyNiem } from '../du-lieu/ky-niem-3d';
 import { goiRieng, moLai, napVo } from '../rieng';
@@ -63,6 +64,7 @@ import { DoSong } from './do-song';
 import { BienNha, moBienNha } from './bien-nha';
 import { khiCoAnh, moKhungTranh, quenThieu } from './khung-tranh';
 import { QuangDen } from './quang';
+import { uHiem } from './hoa-hiem';
 import { dan, gocGon, LoXo } from './chuyen-dong';
 import { manNen, nangNguoi } from './sac-nguoi';
 import { canhLuong, ChamVuon, LuongHoa } from './gieo';
@@ -2718,6 +2720,21 @@ async function batDau() {
     quayYaw = yaw + gocGon(chon - yaw);
     yawCho = troiYaw = 0;
   };
+  /** Hạt hoa hiếm kèm theo kỷ niệm thứ i: hình nhỏ và một dòng chữ trên thẻ. */
+  const theHat = (i: number) => {
+    const l = hoaHiem[i];
+    return dongHat(
+      l.ten,
+      mayChup.chup(
+        'hoa:' + l.id + l.mau[0],
+        () => {
+          const g = new T.Mesh(luong.hinh(l.id, l.mau[0], 3), new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.6 }));
+          return { vat: g, hop: new T.Box3().setFromObject(g), xong: () => {} };
+        },
+        0,
+      ),
+    );
+  };
   const hienThe = (i: number, moi: boolean) => {
     const xong = () => {
       dongPhu();
@@ -2734,7 +2751,7 @@ async function batDau() {
       const n = kn.xong;
       setTimeout(() => bao(n >= canhKyNiem.length ? 'Đủ sáu kỷ niệm rồi. Ngoài cổng, hòm thư vừa có thư.' : kn.goiY(n), 6000), 500);
     };
-    lopPhu.replaceChildren(moTam(kn.the(i, moi, xong), true, xong));
+    lopPhu.replaceChildren(moTam(kn.the(i, moi, xong, theHat(i)), true, xong));
   };
   const moKN = (i: number) => {
     if (dangKN) return;
@@ -3743,6 +3760,7 @@ async function batDau() {
     gio.value = 0.8 + 0.35 * Math.sin(t * 0.23) + 0.2 * Math.sin(t * 0.61);
     troiDan(Math.min(1, dt * 1.6));
     luong.cap(dt, true);
+    uHiem.value = 0.22 + 0.63 * T.MathUtils.clamp(troi.den, 0, 1);
     if (binh) {
       binh.visible = tuoiCon > 0;
       if (tuoiCon > 0) {
@@ -4259,7 +4277,11 @@ async function batDau() {
                   ...trangTri.quang(),
                   ...(o
                     ? []
-                    : [...kn.quang(troi.den), ...[...denVuon3, ...tiem.den].map(([x, z, y]) => ({ x, y, z, r: 0.95, mau: trangTri.quangVuon, k: 0.62 }))]),
+                    : [
+                        ...kn.quang(troi.den),
+                        ...luong.quang(),
+                        ...[...denVuon3, ...tiem.den].map(([x, z, y]) => ({ x, y, z, r: 0.95, mau: trangTri.quangVuon, k: 0.62 })),
+                      ]),
                   ...(o || MOI
                     ? []
                     : [
@@ -4663,7 +4685,7 @@ async function batDau() {
     }
     if (oSo && dem % 30 === 0) {
       const q = nhipDo.so();
-const k = nhipDo.khung10();
+      const k = nhipDo.khung10();
       oSo.textContent = `Trung bình ${q.fps} hình/giây, màn ${q.ky} Hz\n${k.lan ? `10 giây qua khựng ${k.lan} lần\nlâu nhất ${Math.round(k.ms)} ms, game tính ${Math.round(k.tinh)} ms` : '10 giây qua không khựng'}\nGame tính ${Math.round(tinhTruoc)} ms mỗi khung, nét ${diem.toFixed(2)}, mức ${muc}\n${ve.info.render.calls} lượt, ${Math.round(ve.info.render.triangles / 1000)} nghìn\nchỗ ${vt.x.toFixed(1)}, ${vt.z.toFixed(1)}${tang ? ' trên' : ''}`;
     }
     tinhTruoc = performance.now() - batTinh;

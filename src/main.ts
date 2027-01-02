@@ -8,7 +8,7 @@ import './giao-dien/kieu.css';
 import { ganPhongCach, tenBuoi, type Buoi } from './phong-cach';
 import { chaoTheoGio, loi } from './du-lieu/loi';
 import type { LoaiDo } from './du-lieu/do-dac';
-import { loaiHoa } from './du-lieu/vuon';
+import { loaiHoa, timHoa } from './du-lieu/vuon';
 import { giayVe } from './hinh';
 import { luu, moBanLuu, moi, ngheTabKhac, phongDang, xinLuuLau, type Mon, type TienTrinh } from './luu';
 import { SanKhau, type Diem } from './san-khau';
@@ -154,7 +154,7 @@ async function batDau() {
       nghiGi(ngoaiVuon, loi.nghiNgoaiVuon[cauNghi++ % loi.nghiNgoaiVuon.length]);
     },
     chamHoa: (c) => {
-      const l = loaiHoa.find((x) => x.id === c.loai);
+      const l = timHoa.get(c.loai);
       amThanh.phat('cham');
       if (l) bao(c.chang === 3 ? l.ten : `${l.ten} đang lớn, tưới một chút nhé`);
     },

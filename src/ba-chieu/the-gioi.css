@@ -142,3 +142,8 @@
 .phu-toi { background: radial-gradient(120% 90% at 50% 62%, #8a5a62, #3d3354 72%); transition-duration: .55s; pointer-events: auto; }
 .ket-chup { position: absolute; inset: 0; z-index: 8; display: grid; align-items: end; justify-items: center; padding: 0 20px calc(var(--duoi, 0px) + 26px); }
 .anh-ket { height: min(56vh, 520px); height: min(56dvh, 520px); max-width: 86vw; width: auto; object-fit: contain; border: 12px solid #fffdf8; border-bottom-width: 44px; border-radius: 5px; box-sizing: border-box; background: #fffdf8; box-shadow: 0 22px 50px rgba(70, 40, 30, .38), 0 2px 5px rgba(70, 40, 30, .2); animation: the .7s cubic-bezier(.3, 1.2, .5, 1) both; rotate: -1.2deg; }
+/* Hạt hoa hiếm kèm theo kỷ niệm */
+.kn-hat { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 14px 8px 8px; border-radius: 18px; background: var(--giay-dam); box-shadow: inset 0 0 0 1px var(--vien); text-align: left; }
+.kn-hat span { flex: none; width: 54px; height: 54px; border-radius: 15px; background: radial-gradient(90% 90% at 40% 25%, #fffdf9, #f3e6ee); } .kn-hat canvas { width: 100%; height: 100%; }
+.kn-hat p { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--muc-nhat); } .kn-hat b { display: block; font-size: 15px; font-weight: 600; color: var(--muc); }
+.o.hiem .o-hinh { background: radial-gradient(90% 90% at 40% 25%, #fffdf9, #efe2f3); } .hat-hiem { min-height: 44px; }

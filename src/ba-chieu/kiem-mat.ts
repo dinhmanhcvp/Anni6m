@@ -93,7 +93,11 @@ export async function kiemKhay(goc: HTMLElement) {
       p = kk.get('phong') ?? 'ngu',
       ngoai = kk.has('san');
     let kieu = 'moi';
-    const nen = h('div', { style: 'position:absolute;inset:0 0 42% 0;display:grid;place-items:center;background:#f7e6d2;color:#9a7566;font:500 15px Mali' }, 'Phòng hiện ở đây, khay không cao quá nét này'),
+    const nen = h(
+        'div',
+        { style: 'position:absolute;inset:0 0 42% 0;display:grid;place-items:center;background:#f7e6d2;color:#9a7566;font:500 15px Mali' },
+        'Phòng hiện ở đây, khay không cao quá nét này',
+      ),
       b2 = new BayDo({
         tt: () => ({ nha3 }),
         doNha,
@@ -113,12 +117,16 @@ export async function kiemKhay(goc: HTMLElement) {
       } as unknown as ConstructorParameters<typeof BayDo>[0]);
     goc.replaceChildren(nen, b2.goc);
     if (kk.get('kiem-khay') === 'bay' || kk.has('mon')) b2.chonMon(nha3.mon.find((m) => m.id === kk.get('mon'))?.i ?? giuong.i);
-    else if (kk.has('the')) b2.moPhan(kk.get('the') as Parameters<typeof b2.moPhan>[0], kk.get('phan') ?? (kk.get('the') === 'phong' ? 'tuong' : kk.get('the') === 'bo' ? 'phong' : kk.get('the') === 'ngoai' ? 'tuong-ngoai' : 'co'));
+    else if (kk.has('the'))
+      b2.moPhan(
+        kk.get('the') as Parameters<typeof b2.moPhan>[0],
+        kk.get('phan') ?? (kk.get('the') === 'phong' ? 'tuong' : kk.get('the') === 'bo' ? 'phong' : kk.get('the') === 'ngoai' ? 'tuong-ngoai' : 'co'),
+      );
     return;
   }
   const k = new URLSearchParams(location.search).get('kiem-khay');
   if (k && /^kn-/.test(k)) {
-    const { KyNiem, hoiCau } = await import('./ky-niem'),
+    const { dongHat, KyNiem, hoiCau } = await import('./ky-niem'),
       { phongBi } = await import('../giao-dien/tam'),
       { moi } = await import('../luu'),
       T = await import('three'),
@@ -130,7 +138,19 @@ export async function kiemKhay(goc: HTMLElement) {
       { moTam } = await import('../giao-dien/tam');
     goc.replaceChildren(
       k === 'kn-the'
-        ? moTam(q.the(0, true, z), true, z)
+        ? moTam(
+            q.the(
+              0,
+              true,
+              z,
+              dongHat(
+                'Sao đêm',
+                hinh(),
+              ),
+            ),
+            true,
+            z,
+          )
         : k === 'kn-hop'
           ? moTam(q.hop({ dong: z, xem: z, thu: z }), false, z)
           : k === 'kn-thu'
@@ -138,6 +158,17 @@ export async function kiemKhay(goc: HTMLElement) {
             : k === 'kn-cau'
               ? hoiCau('', z)
               : phongBi(z),
+    );
+    return;
+  }
+  if (k === 'vuon') {
+    const { ChamVuon, LuongHoa } = await import('./gieo'),
+      { moi } = await import('../luu'),
+      t = moi(),
+      n = { tt: () => t, mua: () => false, maMoi: () => 9, daDoi() {}, bao() {} };
+    t.kyNiem.push(100, 101, 102);
+    goc.replaceChildren(
+      new ChamVuon({ ...n, luong: new LuongHoa(n), dong() {}, tuoi() {}, chup: hinh } as unknown as ConstructorParameters<typeof ChamVuon>[0]).goc,
     );
     return;
   }
