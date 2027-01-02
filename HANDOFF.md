@@ -72,7 +72,7 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 
 Xong chiều 2/1 (vườn còn khựng trên iPhone):
 
-- Nguyên nhân tìm được: `BongNguoi` gom bóng nắng của cả người theo danh sách mảnh đang hiện, mà mỗi lần chớp mắt `mi_mo` và `mi_nham` thay nhau, nên cứ chớp mắt là vứt lưới bóng rồi gom lại và gửi 374 KB mới cho máy vẽ. Nay `mi_*` không đổ bóng. Đo lại khi có lỗi kiểu này: đếm `bufferData` lớn trong lúc đi, đừng chỉ đếm lượt vẽ.
+- Nghi nhất, chờ iPhone xác nhận (trên máy tính nhịp này chỉ vài ms; đi một phút từ 18 đến 21 lần gửi trên 200 KB còn 2): `BongNguoi` gom bóng nắng của cả người theo danh sách mảnh đang hiện, mà mỗi lần chớp mắt `mi_mo` và `mi_nham` thay nhau, nên cứ chớp mắt là vứt lưới bóng rồi gom lại và gửi 374 KB mới cho máy vẽ. Nay `mi_*` không đổ bóng. Đo lại khi có lỗi kiểu này: đếm `bufferData` lớn trong lúc đi, đừng chỉ đếm lượt vẽ.
 - Hạ nét giữa lúc đi không đổi cỡ ảnh bóng ngay nữa, đợi đứng yên (`doiBong`).
 - Bảng số đo tách trung bình với lần khựng lâu nhất trong 10 giây, kèm phần game tự tính (`Nhip.khung10`): khựng lâu mà game tính ít thì lỗi ở máy vẽ.
 - Đã thử mà không giữ: ghi độ sâu lá trước khi tô, rẽ nhánh bỏ đèn tắt, lọc khung hình rộng hơn. Trên máy vẽ mềm đều không nhanh hơn. Bỏ hẳn bốn đèn đang tắt ban ngày bớt được khoảng 10% công tô, chưa làm vì lúc trời tối phải dịch lại cách tô.
