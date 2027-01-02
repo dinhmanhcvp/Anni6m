@@ -77,6 +77,7 @@ Xong tối 2/1 (người đặt game báo vườn đã mượt trên iPhone, đ�
 - Xem bố cục không cần WebGL: `?kiem-khay=vuon` (khay vườn), `?kiem-khay=kn-the` (thẻ kỷ niệm có hạt).
 - Áo khoác: `keoToi` (`sac-nguoi.ts`) để áo khoác luôn vẽ trước váy bên trong; `nanNep` (`khan-voan.ts`) nối lại ống nẹp bị thắt của hai cardigan; `giauTay` bỏ hẳn bèo và ren của hai bộ trễ vai khi khoác áo, riêng áo voan giữ kín thân áo bên trong.
 - Tulip trong luống: cánh uốn theo chén tròn (`canh` trong `TAN.tulip`, `gieo.ts`), trước đó trông như quả bóng sọc; păng xê tươi màu hơn. Lá hồng leo (`leoHong`) đúng dáng lá.
+- Phong bì mở đầu, tờ thư, hộp kỷ niệm vẽ sẵn: `giay-hoa.ts` (`phongBiVe`, `veThu`, `veHop`), ảnh ở `public/giay/` (520 KB, mặt phong bì 100 KB tải sẵn lúc vạch đợi chạy bằng `napBi`, còn lại tải khi gần dùng). Ảnh hỏng thì về dáng cũ. Đã xem bằng trình duyệt thật ở 390x844 và 390x664 qua `?kiem-khay=kn-bi`, `kn-hop&n=3`, `kn-hop&n=6`, `kn-thu`; chưa thử trên iPhone. Xem lại phong bì trên máy đã chơi: thêm `?phong-bi`.
 - Đã soi 17 bộ lúc ngồi sofa: tà váy phủ gối, không lòi chân.
 
 Xong chiều 2/1 (vườn còn khựng trên iPhone):
@@ -120,7 +121,7 @@ Các việc cũ:
 1. Nhận xét của người đặt game, nhất là còn khựng trên iPhone không (Cài đặt, Hiện số đo khung hình). Sửa trước.
 2. Nội dung thật cho kỷ niệm và lá thư, đóng gói như mục dưới.
 3. Bậc thềm và dáng mái cho các kiểu nhà.
-4. Phong bì mở đầu, tờ thư, hộp kỷ niệm đẹp hơn: đã duyệt tối 2/1, bên thiết kế đang dựng lớp hình, ghép vào `phongBi` (`giao-dien/tam.ts`), `.la-thu`, `.hop-kn` buổi 3/1. Sau đó là vườn bí mật.
+4. Vườn bí mật.
 5. Vercel.
 
 Mốc: mọi nơi xong trước 6/1, 6 đến 8/1 chỉ thử và sửa, tặng 9/1/2027.

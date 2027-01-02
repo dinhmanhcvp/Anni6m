@@ -288,7 +288,7 @@ Trong game từ 29/12, theo thứ tự này: bó hoa ở hiên, ly dưa hấu tr
 | TN-13 | Tiệm hoa: mua hoa, tự bó (đề xuất) | | P2 | đang: vào được tiệm, ngửi hoa; mua và tự bó chưa duyệt | B8 |
 | TN-14 | Các cảnh kỷ niệm và đoạn kết | Theo mục 12 | P1 | vào game 29/12: sáu cảnh mở lần lượt, hộp kỷ niệm, lá thư ở hòm thư, chữ và ảnh tạm; mỗi thẻ tặng một hạt hoa hiếm từ 2/1; đoạn kết ở cổng vườn từ 1/1 | B9 |
 | TN-15 | Tự lưu, mã lưu, file sao lưu | Tải lại trang vẫn nguyên | P1 | vào game: mã lưu có ở cả hai bản | B1 |
-| TN-16 | Phong bì mật khẩu, mã hoá ảnh và thư | Không có mật khẩu thì không đọc được gì trong repo | P1 | vào game 29/12: phong bì mở đầu, câu mật khẩu, công cụ mã hoá `tools/rieng/`; đã thử với nội dung bịa, chờ nội dung thật; 2/1 duyệt hình mẫu mới cho phong bì, tờ thư và hộp kỷ niệm, ghép vào game từ 3/1 | B9 |
+| TN-16 | Phong bì mật khẩu, mã hoá ảnh và thư | Không có mật khẩu thì không đọc được gì trong repo | P1 | vào game 29/12: phong bì mở đầu, câu mật khẩu, công cụ mã hoá `tools/rieng/`; đã thử với nội dung bịa, chờ nội dung thật; phong bì, tờ thư và hộp kỷ niệm vẽ sẵn vào game tối 2/1, chờ thử trên iPhone | B9 |
 | TN-17 | Buổi sáng, chiều, tối | Đèn và trời đổi mềm | P1 | vào game: chuyển mềm | B6 |
 | TN-18 | Mưa | | P2 | vào game | B10 |
 | TN-19 | Nhạc nền, tiếng động | Tắt được, bật sau cú chạm đầu | P1 | vào game: có nút chỉnh ở cả hai bản | B9 |

@@ -20,7 +20,7 @@ import { h, hinhNho, nut } from '../giao-dien/chung';
 import { hoaHiem } from '../du-lieu/vuon';
 import { denTrang, moSo } from '../giao-dien/so';
 import { caiDat, moTam } from '../giao-dien/tam';
-import { phongBiVe } from './giay-hoa';
+import { napBi, phongBiVe } from './giay-hoa';
 import { dongHat, CAY_THONG, KyNiem, hoiCau } from './ky-niem';
 import { DomDom } from './dom-dom';
 import { canhKyNiem } from '../du-lieu/ky-niem-3d';
@@ -1415,6 +1415,7 @@ async function batDau() {
     }, ms);
   };
   let choBi = thamSo.has('phong-bi') || (!tt.daMoThu && !thamSo.has('thu') && !thamSo.has('xem') && !thamSo.has('kiem-mat') && !thamSo.has('kiem-khay'));
+  if (choBi) void napBi().catch(() => {});
   const lopPhu = h('div', {}),
     dongPhu = () => lopPhu.replaceChildren();
   const maMoi = () => tt.dem++;

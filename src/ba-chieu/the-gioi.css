@@ -167,6 +167,8 @@
 .la-thu.ve .giay-thu { position: relative; box-sizing: border-box; width: min(100%, 480px); margin: 0 auto; padding: calc(222 * var(--u)) calc(76 * var(--u)) 0 calc(90 * var(--u)); border-radius: 0; box-shadow: none; display: block; animation: hien .9s;
   background: url(/giay/thu-dau.webp) 0 0 / 100% calc(440 * var(--u) + .5px) no-repeat, url(/giay/thu-chan.webp) 0 100% / 100% calc(560 * var(--u)) no-repeat, url(/giay/thu-than.webp) 0 calc(440 * var(--u)) / 100% var(--than) repeat-y; }
 .la-thu.ve .giay-thu p { margin: 0 0 22px; font-size: 18px; line-height: 32px; }
+/* thư chưa có dòng Gửi thì câu đầu lùi xuống dưới chùm hoa ở góc */
+.la-thu.ve .giay-thu p:first-child:not(.ten-tay) { padding-top: calc(52 * var(--u)); }
 .la-thu.ve .giay-thu .ten-tay { font-size: 24px; margin: 0 0 calc(50 * var(--u)); max-width: 56%; transform: translateY(-50%); }
 .la-thu.ve .giay-thu .ky-ten { font-size: 23px; margin: 6px 0 0; }
 .la-thu.ve .giay-thu .nut-dai { position: absolute; right: calc(92 * var(--u)); bottom: calc(52 * var(--u)); min-width: 148px; background: #fff9f0; box-shadow: 0 5px 14px rgba(120, 70, 50, .2), inset 0 0 0 1px #e7cdb8; }

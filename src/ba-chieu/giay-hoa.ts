@@ -39,6 +39,8 @@ const PB = {
   giayNap: 0.95,
   giayThiep: 0.95,
 };
+/** Tải sẵn mặt phong bì ngay từ lúc vạch đợi chạy, để vừa vào là thấy. */
+export const napBi = () => anh('phong-bi.webp');
 /** Chạm lần đầu: nắp mở, thiệp trồi lên. Chạm lần nữa: vào nhà. */
 export function phongBiVe(vao: () => void, ten?: string): HTMLElement {
   const [x0, y0, x1, y1] = PB.khung,
