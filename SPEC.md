@@ -104,14 +104,14 @@ Một bộ xương 24 khớp cho tất cả. Mỗi món đồ là một lưới 
 | NV-03 | Trang điểm | Phấn mắt, má, son đổi màu và độ đậm được, 3 điểm nhấn | P1 | vào game (mô hình `.glb`) | B1 |
 | NV-04 | Tóc: dài gợn sóng, buộc cao, tết hai bên | Đổi màu được, đuôi tóc đung đưa | P1 | vào game: tóc dài; buộc cao và tết lệch vai từ 1/1 | B1 |
 | NV-05 | Váy hoa nhí | Cổ trắng, nơ, ren gấu, nơ lưng | P1 | vào game (mô hình `.glb`) | B1 |
-| NV-06 | Váy trắng tay phồng | Vải thêu chìm, ren | P1 | vào game (mô hình `.glb`); 28/12 có thêm váy may lại đúng ảnh, chờ chép vào game | B1 |
-| NV-07 | Váy đen chấm bi | | P1 | vào game (mô hình `.glb`); 28/12 có thêm váy may lại đúng ảnh, chờ chép vào game | B1 |
+| NV-06 | Váy trắng tay phồng | Vải thêu chìm, ren | P1 | vào game (mô hình `.glb`); váy may lại theo ảnh đã vào game, đối chiếu lại với ảnh 2/1: khớp | B1 |
+| NV-07 | Váy đen chấm bi | | P1 | vào game (mô hình `.glb`); váy may lại theo ảnh đã vào game, đối chiếu lại với ảnh 2/1: khớp | B1 |
 | NV-08 | Áo dài trắng | Tà trước sau tách rời, quần lụa, thêu cành hoa | P1 | vào game (mô hình `.glb`); 28/12 ngồi được, tà bay khi chạy | B1 |
 | NV-09 | Áo khoác lông be, áo len trắng | Mặc ngoài váy, tay váy tự ẩn | P2 | vào game (mô hình `.glb`) | B1 |
 | NV-10 | Giày búp bê, sneaker | Kèm tất | P1 | vào game (mô hình `.glb`) | B1 |
 | NV-11 | Phụ kiện: kẹp hoa, dây chuyền, vòng tay | | P1 | vào game (mô hình `.glb`) | B1 |
 | NV-12 | Động tác | Đứng yên, đi, chạy, ngồi, vẫy tay, tưới hoa, ôm hoa. Vòng lặp không giật | P1 | vào game: đi, đứng, ngồi, vẫy tay, tưới hoa; ôm hoa dùng khi phối váy cưới | B1 |
-| NV-13 | Nhân vật thứ hai (người tặng) | Tóc ngắn đen, áo thun trắng, quần tối màu; đứng, đi, vẫy, ôm hoa. Xuất hiện ở đoạn kết | P1 | vào game 30/12 ở sân khấu cưới: mặc vest, đứng đợi, vẫy tay, chớp mắt, cười, đứng cạnh nhau; đoạn kết chưa | B8 |
+| NV-13 | Nhân vật thứ hai (người tặng) | Tóc ngắn đen, áo thun trắng, quần tối màu; đứng, đi, vẫy, ôm hoa. Xuất hiện ở đoạn kết | P1 | vào game 30/12 ở sân khấu cưới: mặc vest, đứng đợi, vẫy tay, chớp mắt, cười, đứng cạnh nhau; đoạn kết từ 1/1 | B8 |
 | NV-14 | Mèo | Ngủ, ngồi, đi, vuốt được; dẫn tới kỷ niệm | P1 | vào game 28/12: mèo con vằn xám tự đi lại, ngồi, về nệm ngủ, lên xuống tầng theo, vuốt được; tên trên vòng cổ đang chờ; 2/1 có nhà vải, mèo chui vào ngủ qua cửa; 29/12 vuốt xong thì dẫn tới món kỷ niệm đang chờ và ngồi đợi | B8 |
 | NV-15 | Bộ trang điểm nhiều kiểu | Phấn mắt, má, son, cọ, gương; hộp chạm hoa nổi, hoa văn và tên tự nghĩ, không sao mẫu hãng nào | P2 | xong mô hình 29/12: ba bộ (hồng, sương, đêm); vào game 29/12: mục Bộ trang điểm, bộ đang chọn bày trên bàn trang điểm | từ 29/12 |
 | NV-16 | Trang sức hoa pha lê | Hoa tai, vòng cổ, vòng tay, nhẫn, cài tóc; lấp lánh nhẹ khi xoay | P2 | xong mô hình 29/12: năm món, ba màu, đã thử đeo; vào game 29/12: mục Trang sức trong tủ đồ, năm món, ba màu; vòng cổ tự ẩn khi áo kín cổ | từ 29/12 |
@@ -175,7 +175,7 @@ Thứ tự dựng từ trên xuống, món người chơi thấy trước và g�
 | DO-20 | Dây đèn | Sáng tắt | P1 | vào game (nặn bằng mã, `src/ba-chieu`), bật tắt được | B3 |
 | DO-21 | Giỏ len | Cuộn len, que đan | P2 | vào game (nặn bằng mã, `src/ba-chieu`) | B10 |
 | DO-22 | Chồng sách, kính | | P2 | vào game 30/12 | B10 |
-| DO-23 | Lọ hoa | Cắm được hoa hái từ vườn | P1 | vào game (nặn bằng mã, `src/ba-chieu`); cắm hoa vườn chưa | B3 |
+| DO-23 | Lọ hoa | Cắm được hoa hái từ vườn | P1 | vào game (nặn bằng mã, `src/ba-chieu`); cắm được hoa vườn, cả hoa hiếm | B3 |
 | DO-24 | Quả cầu kính có thuyền (đề xuất) | Lắc thì tuyết bay, dùng cho cảnh K6 | P1 | dựng xong | B3 |
 | DO-25 | Bếp nhỏ: ấm nước, tủ, cốc treo | | P2 | vào game 31/12, liền tủ bếp kem | B10 |
 | DO-26 | Bàn ăn, hai ghế | | P2 | vào game 31/12: bàn tròn, ba ghế, đèn thả | B10 |
@@ -217,7 +217,7 @@ Mười bốn bó, mã A tới N như trong `danh-muc.json`; bó F (ly, cẩm ch
 | VU-11 | Hoa hướng dương | như trên | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B6 |
 | VU-12 | Hoa cẩm tú cầu | như trên | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B6 |
 | VU-13 | Hoa thược dược | như trên | P1 | vào game 30/12: bốn chặng, năm màu | B6 |
-| VU-14 | Sáu hoa hiếm | Mỗi bông một dáng, có phát sáng nhẹ | P1 | 29/12 có hình mẫu mới (sao, trăng, đèn lồng, tim, bướm, pha lê), chờ duyệt, chưa vào game | B6 |
+| VU-14 | Sáu hoa hiếm | Mỗi bông một dáng, có phát sáng nhẹ | P1 | 29/12 có hình mẫu mới (sao, trăng, đèn lồng, tim, bướm, pha lê), duyệt và vào game tối 2/1: mỗi kỷ niệm tặng một hạt, mỗi loài một khóm, đêm tự sáng, cắm lọ và ép scrapbook được; chờ thử trên iPhone | B6 |
 | VU-15 | Cây hoa anh đào | Cánh rơi | P1 | vào game (nặn bằng mã, `src/ba-chieu`); 28/12 hoa năm cánh tròn, tán đưa theo gió | B5 |
 | VU-16 | Cây tròn, cây thông, bụi | | P1 | vào game (nặn bằng mã, `src/ba-chieu`) | B5 |; 28/12 tán lá thật, thông mềm hơn
 | VU-17 | Xích đu gỗ đôi | Đu được | P1 | vào game (mô hình `.glb`), ngồi đung đưa được | B6 |
@@ -286,14 +286,14 @@ Trong game từ 29/12, theo thứ tự này: bó hoa ở hiên, ly dưa hấu tr
 | TN-11 | Scrapbook | Dán ảnh, viết, sticker, băng giấy, về trang ban đầu | P1 | vào game: chưa thử với ảnh thật | B7 |
 | TN-12 | Phòng hoa | Chạm bó hiện ảnh, ngày, một câu; đổi chỗ được | P1 | vào game: xem từng bó, xoay được; ngày và lời là chữ tạm | B4 |
 | TN-13 | Tiệm hoa: mua hoa, tự bó (đề xuất) | | P2 | đang: vào được tiệm, ngửi hoa; mua và tự bó chưa duyệt | B8 |
-| TN-14 | Các cảnh kỷ niệm và đoạn kết | Theo mục 12 | P1 | vào game 29/12: sáu cảnh mở lần lượt, hộp kỷ niệm, lá thư ở hòm thư, chữ và ảnh tạm; hạt hoa hiếm chưa; đoạn kết ở cổng vườn từ 1/1 | B9 |
+| TN-14 | Các cảnh kỷ niệm và đoạn kết | Theo mục 12 | P1 | vào game 29/12: sáu cảnh mở lần lượt, hộp kỷ niệm, lá thư ở hòm thư, chữ và ảnh tạm; mỗi thẻ tặng một hạt hoa hiếm từ 2/1; đoạn kết ở cổng vườn từ 1/1 | B9 |
 | TN-15 | Tự lưu, mã lưu, file sao lưu | Tải lại trang vẫn nguyên | P1 | vào game: mã lưu có ở cả hai bản | B1 |
-| TN-16 | Phong bì mật khẩu, mã hoá ảnh và thư | Không có mật khẩu thì không đọc được gì trong repo | P1 | vào game 29/12: phong bì mở đầu, câu mật khẩu, công cụ mã hoá `tools/rieng/`; đã thử với nội dung bịa, chờ nội dung thật | B9 |
+| TN-16 | Phong bì mật khẩu, mã hoá ảnh và thư | Không có mật khẩu thì không đọc được gì trong repo | P1 | vào game 29/12: phong bì mở đầu, câu mật khẩu, công cụ mã hoá `tools/rieng/`; đã thử với nội dung bịa, chờ nội dung thật; 2/1 có hình mẫu mới cho phong bì, tờ thư và hộp kỷ niệm, chờ duyệt | B9 |
 | TN-17 | Buổi sáng, chiều, tối | Đèn và trời đổi mềm | P1 | vào game: chuyển mềm | B6 |
 | TN-18 | Mưa | | P2 | vào game | B10 |
 | TN-19 | Nhạc nền, tiếng động | Tắt được, bật sau cú chạm đầu | P1 | vào game: có nút chỉnh ở cả hai bản | B9 |
 | TN-20 | Mèo dẫn đường | | P2 | vào game 29/12 | B10 |
-| TN-21 | Chạy mượt trên điện thoại | Từ 30 khung hình mỗi giây trên máy tầm trung | P1 | đang: 30/12 gộp đồ, số lượt vẽ giảm từ một phần tư tới một nửa; chờ thử trên iPhone | B11 |
+| TN-21 | Chạy mượt trên điện thoại | Từ 30 khung hình mỗi giây trên máy tầm trung | P1 | đang: 30/12 gộp đồ, số lượt vẽ giảm từ một phần tư tới một nửa; vườn mượt trên iPhone của người đặt game 2/1; các nơi khác chờ thử | B11 |
 | TN-22 | Đưa lên Vercel | Mở được bằng link, có noindex | P1 | chưa | B12 |
 | TN-23 | Phối váy cưới tại bục | Chọn từng phần, mặc thử hoặc trưng trên giá | P1 | vào game 28/12 |  |
 | TN-24 | Đổi kiểu dáng từng món đồ | Hàng Kiểu trong khay bày đồ, giữ chỗ và góc quay | P1 | vào game 28/12: ba thẻ Kiểu, Màu, Chất liệu; giữ chỗ, hướng, màu gần nhất, đồ đặt bên trên |  |

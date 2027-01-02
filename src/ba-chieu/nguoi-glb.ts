@@ -3,9 +3,9 @@ import * as T from 'three';
 import { LOP_BONG, LOP_GUONG, chungXuong, itTinh } from './nhe';
 import { taiGlb } from './kho-glb';
 import { khoaDinh } from './khoi';
-import { luiSuon, cheNach, luiVai, neKhan } from './khan-voan';
+import { luiSuon, cheNach, luiVai, neKhan, nanNep } from './khan-voan';
 import type { NguoiMac } from '../luu';
-import { minPhapTuyen, netVien, sacNguoi } from './sac-nguoi';
+import { keoToi, minPhapTuyen, netVien, sacNguoi } from './sac-nguoi';
 import { ChuyenDong, type NhipDi } from './chuyen-dong';
 import { phanCuoi } from './phan-cuoi';
 import { TrangSuc } from './trang-suc';
@@ -406,6 +406,8 @@ export class NguoiMoi {
           else if (m.name === 'toc') sacNguoi(m, 'toc');
           else if (!/^(vang|bac|da_hong)$/.test(m.name)) sacNguoi(m, 'vai');
           if (m.name === 'khan_voan') vaiVoan(m);
+          if (/^(len_vien|den_vien2)$/.test(m.name)) nanNep(x.geometry);
+          if (/^khoac_/.test(x.name || x.parent?.name || '') || /^khoac_/.test(x.parent?.name ?? '')) if (m.name !== 'ren_den') keoToi(m);
           // ren mỏng: vẽ một lượt hai mặt, khỏi phải tính lại cách tô hai lần mỗi khung
           if (m.name === 'ren') m.forceSinglePass = true;
         }
@@ -581,7 +583,7 @@ export class NguoiMoi {
     for (const p of n.phuKien) lay(p.id, p.mau);
     if (cuoi) for (const l of phanCuoi(cuoi)) hien.add(l);
     this.giauDui(cuoi?.chan === 'cuoi_chan_suong');
-    this.giauTay(n.khoac && !cuoi ? (boDo3.find((b) => b.id === n.vay.id)?.luoi ?? []) : []);
+    this.giauTay(n.khoac && !cuoi ? (boDo3.find((b) => b.id === n.vay.id)?.luoi ?? []) : [], n.khoac?.id === 'khoac-voan');
     this.toCuoi(n.cuoi?.mau ?? '#ffffff');
     this.luoi.forEach((o, k) => {
       o.visible = hien.has(k);
@@ -703,29 +705,35 @@ export class NguoiMoi {
   private khanDang = '';
   private dangGon: string[] = [];
   /** Mặc áo khoác: bỏ tay áo của bộ bên trong, không thì tay phồng, bèo tay đâm xuyên áo khoác. Bộ có lưới `__tay` riêng thì đã ẩn sẵn. */
-  private giauTay(ds: string[]) {
+  private giauTay(ds: string[], mong = false) {
     ds = ds.filter((l) => !this.luoi.has(l + '__tay'));
     for (const [l, gon] of [...this.dangGon.map((l) => [l, false] as const), ...ds.map((l) => [l, true] as const)])
       this.luoi.get(l)?.traverse((o) => {
         if (!(o instanceof T.SkinnedMesh) || (o.material as T.Material).name === 'da' || !o.geometry.index) return;
         const g = o.geometry,
-          kho = g.userData as { du?: T.BufferAttribute; gon?: T.BufferAttribute };
-        if (!kho.du || !kho.gon) {
+          kho = g.userData as { du?: T.BufferAttribute; gon?: T.BufferAttribute; gonMong?: T.BufferAttribute },
+          cho = mong ? 'gonMong' : 'gon';
+        if (!kho.du || !kho[cho]) {
           const w = g.getAttribute('skinWeight'),
             j = g.getAttribute('skinIndex'),
             // bèo ở vai trần may theo cả xương vai, nên hai bộ này bỏ thêm phần vai
-            khop = /^ao_(be_vai|ren_trang)$/.test(l)
-              ? /^(den_satin|kem_vien)$/.test((o.material as T.Material).name)
-                ? /^(chest|(vai|arm|nua_vai|nua_khuyu|forearm|hand)_)/
-                : /^(vai|arm|nua_vai|nua_khuyu|forearm|hand)_/
-              : /^(arm|nua_vai|nua_khuyu|forearm|hand)_/,
+            tran = /^ao_(be_vai|ren_trang)$/.test(l),
+            vl = (o.material as T.Material).name,
+            khop = !tran
+              ? /^(arm|nua_vai|nua_khuyu|forearm|hand)_/
+              : vl === 'ren'
+                ? /^(chest|spine|(vai|arm|nua_vai|nua_khuyu|forearm|hand)_)/
+                : /^(den_satin|kem_vien)$/.test(vl)
+                  ? /^(chest|(vai|arm|nua_vai|nua_khuyu|forearm|hand)_)/
+                  : /^(vai|arm|nua_vai|nua_khuyu|forearm|hand)_/,
             tay = new Set(o.skeleton.bones.map((b, i) => (khop.test(b.name) ? i : -1))),
             la = (v: number) => {
               let t = 0;
               for (let k = 0; k < 4; k++) if (tay.has(j.getComponent(v, k))) t += w.getComponent(v, k);
-              return t > 0.4;
+              // áo voan nhìn xuyên được nên chỉ bỏ phần bèo, giữ kín thân áo bên trong
+              return t > (!tran ? 0.4 : !mong || /^(den_satin|kem_vien|ren)$/.test(vl) ? 0.25 : 0.75);
             },
-            x = g.index!,
+            x = (kho.du ?? g.index)!,
             ra: number[] = [];
           for (let i = 0; i < x.count; i += 3) {
             const a = x.getX(i),
@@ -734,9 +742,9 @@ export class NguoiMoi {
             if (!(la(a) || la(b) || la(c))) ra.push(a, b, c);
           }
           kho.du = x;
-          kho.gon = new T.Uint16BufferAttribute(ra, 1);
+          kho[cho] = new T.Uint16BufferAttribute(ra, 1);
         }
-        g.setIndex(gon ? kho.gon : kho.du);
+        g.setIndex(gon ? kho[cho]! : kho.du);
       });
     this.dangGon = ds;
   }

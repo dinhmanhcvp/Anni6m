@@ -106,7 +106,9 @@ export function luiVai(l: T.SkinnedMesh, goc: T.BufferAttribute, vai: T.Vector3[
       const k = 0.013 * T.MathUtils.smoothstep(p.y - q.y, -0.03, 0.002) * (1 - T.MathUtils.smoothstep(xa, 0.05, 0.085));
       if (k < 1e-4) break;
       d.fromBufferAttribute(n, i).applyMatrix3(e.getNormalMatrix(m4)).normalize();
-      p.addScaledVector(d, -k).applyMatrix4(m4.invert()).toArray(moi, i * 3);
+      p.addScaledVector(d, -k)
+        .applyMatrix4(m4.invert())
+        .toArray(moi, i * 3);
       break;
     }
   }
@@ -130,10 +132,16 @@ export function luiSuon(l: T.SkinnedMesh, goc: T.BufferAttribute, vai: T.Vector3
     if (!q) continue;
     let w = 0;
     for (let k = 0; k < 4; k++) if (tay[gi.getComponent(i, k)]) w += gw.getComponent(i, k);
-    const k = sau * (1 - T.MathUtils.smoothstep(w, 0.35, 0.75)) * (1 - T.MathUtils.smoothstep(p.distanceTo(q), 0.1, 0.15)) * T.MathUtils.smoothstep(q.y - p.y, 0.022, 0.05);
+    const k =
+      sau *
+      (1 - T.MathUtils.smoothstep(w, 0.35, 0.75)) *
+      (1 - T.MathUtils.smoothstep(p.distanceTo(q), 0.1, 0.15)) *
+      T.MathUtils.smoothstep(q.y - p.y, 0.022, 0.05);
     if (k < 1e-4) continue;
     d.fromBufferAttribute(n, i).applyMatrix3(e.getNormalMatrix(m4)).normalize();
-    p.addScaledVector(d, -k).applyMatrix4(m4.invert()).toArray(moi, i * 3);
+    p.addScaledVector(d, -k)
+      .applyMatrix4(m4.invert())
+      .toArray(moi, i * 3);
   }
   return new T.BufferAttribute(moi, 3);
 }
@@ -278,7 +286,12 @@ export function cheNach(da: T.SkinnedMesh, vai: T.SkinnedMesh[], xaNach = 0.045)
       if (n >= ds.size * 0.7) ra[x] = t / n;
     }
   // qua khỏi nách, ra tới bắp tay thì không bao giờ bỏ: tay áo cộc phủ lên tay, nhấc tay là thấy
-  const doc = ['L', 'R'].map((b, k) => cho('forearm_' + b).multiplyScalar(co).sub(khop[k]).normalize());
+  const doc = ['L', 'R'].map((b, k) =>
+    cho('forearm_' + b)
+      .multiplyScalar(co)
+      .sub(khop[k])
+      .normalize(),
+  );
   for (const x of ke.keys()) {
     if (ra[x] <= 0) continue;
     p.fromBufferAttribute(a, x).applyMatrix4(md(x)).multiplyScalar(co);
@@ -299,4 +312,61 @@ export function cheNach(da: T.SkinnedMesh, vai: T.SkinnedMesh[], xaNach = 0.045)
   for (const x of ke.keys()) ra[x] = ra[x] ? LUI_TOI * T.MathUtils.smoothstep(ra[x], -0.008, 0.004) : 0;
   for (let i = 0; i < a.count; i++) ra[i] = ra[chung[i]];
   return new T.BufferAttribute(ra, 1);
+}
+
+/** Nẹp trước của cardigan len: các vòng đỉnh nối lệch nhau nên ống nẹp bị thắt ở hai chỗ. Nối lại từng cặp vòng theo đỉnh gần nhất. */
+export function nanNep(g: T.BufferGeometry) {
+  const p = g.getAttribute('position'),
+    n = g.getAttribute('normal'),
+    ix = g.index;
+  if (!ix) return;
+  let ra = [...ix.array];
+  const d = [0, 1, 2].map(() => new T.Vector3()),
+    nn = new T.Vector3();
+  for (const ben of [-1, 1]) {
+    const ds: number[] = [];
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) * ben;
+      if (x > 0.05 && x < 0.24 && p.getY(i) > -0.28 && p.getY(i) < 0.13 && p.getZ(i) > 0.25) ds.push(i);
+    }
+    ds.sort((a, b) => p.getY(a) - p.getY(b));
+    const vong: number[][] = [];
+    for (const i of ds)
+      if (vong.length && p.getY(i) - p.getY(vong[vong.length - 1][0]) < 0.03) vong[vong.length - 1].push(i);
+      else vong.push([i]);
+    const so = vong[vong.length >> 1]?.length;
+    while (vong.length && vong[0].length !== so) vong.shift();
+    if (vong.length < 2 || so < 5 || vong.some((v) => v.length !== so)) continue;
+    for (const v of vong) {
+      const cx = v.reduce((s, i) => s + p.getX(i), 0) / so,
+        cz = v.reduce((s, i) => s + p.getZ(i), 0) / so,
+        goc = (i: number) => Math.atan2(p.getZ(i) - cz, p.getX(i) - cx);
+      v.sort((a, b) => goc(a) - goc(b));
+    }
+    const co = new Set(vong.flat()),
+      cu = ra;
+    ra = [];
+    for (let i = 0; i < cu.length; i += 3) if (!(co.has(cu[i]) && co.has(cu[i + 1]) && co.has(cu[i + 2]))) ra.push(cu[i], cu[i + 1], cu[i + 2]);
+    const mat = (...t: number[]) => {
+      t.forEach((i, k) => d[k].fromBufferAttribute(p, i));
+      nn.fromBufferAttribute(n, t[0]);
+      const ngoai = d[1].sub(d[0]).cross(d[2].sub(d[0])).dot(nn) > 0;
+      ra.push(t[0], ngoai ? t[1] : t[2], ngoai ? t[2] : t[1]);
+    };
+    for (let q = 0; q + 1 < vong.length; q++) {
+      const [a, b] = [vong[q], vong[q + 1]];
+      let lech = 0,
+        tot = 1e9;
+      for (let k = 0; k < so; k++) {
+        const s = a.reduce((t, i, j) => t + (p.getX(i) - p.getX(b[(j + k) % so])) ** 2 + (p.getZ(i) - p.getZ(b[(j + k) % so])) ** 2, 0);
+        if (s < tot) [tot, lech] = [s, k];
+      }
+      for (let j = 0; j < so; j++) {
+        const j2 = (j + 1) % so;
+        mat(a[j], a[j2], b[(j + lech) % so]);
+        mat(a[j2], b[(j2 + lech) % so], b[(j + lech) % so]);
+      }
+    }
+  }
+  g.setIndex(ra);
 }

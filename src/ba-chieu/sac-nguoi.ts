@@ -58,7 +58,12 @@ export function sacNguoi(m: T.MeshStandardMaterial, loai: Loai) {
     );
     let f = s.fragmentShader;
     // da đang nằm dưới vải thì lùi ra sau theo tia nhìn (chỗ trên màn hình giữ nguyên), nên vải luôn thắng, xem `cheNach`
-    if (loai === 'da') s.vertexShader = vat(vat(s.vertexShader, '#include <common>', '#include <common>\nattribute float anDa;'), '#include <project_vertex>', '#include <project_vertex>\n' + LUI_DA);
+    if (loai === 'da')
+      s.vertexShader = vat(
+        vat(s.vertexShader, '#include <common>', '#include <common>\nattribute float anDa;'),
+        '#include <project_vertex>',
+        '#include <project_vertex>\n' + LUI_DA,
+      );
     f = vat(f, '#include <common>', '#include <common>\nuniform vec3 uNH; uniform vec3 uNM; uniform float uNS;');
     f = vat(f, '#include <lights_physical_pars_fragment>', vat(PARS, 'vec3 irradiance = dotNL * directLight.color;', RAMP[loai]));
     f = vat(
@@ -160,6 +165,20 @@ export function minPhapTuyen(o: T.SkinnedMesh, tam: T.Vector3 | null = null, k =
     a.toArray(ra, i * 3);
   }
   g.setAttribute('normal', new T.BufferAttribute(ra, 3));
+}
+
+/** Áo khoác luôn vẽ trước áo váy bên trong: nhích về phía máy quay một chút, chỗ ngực và eo váy không lòi qua mép áo. */
+export function keoToi(m: T.Material, bao = 0.014) {
+  const cu = m.onBeforeCompile,
+    ck = m.customProgramCacheKey?.() ?? '';
+  m.onBeforeCompile = (s, r) => {
+    cu.call(m, s, r);
+    s.vertexShader = s.vertexShader.replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>\n { vec4 mvK = mvPosition; mvK.xyz *= 1. - ${bao.toFixed(3)} / max( .3, - mvK.z ); gl_Position = projectionMatrix * mvK; }`,
+    );
+  };
+  m.customProgramCacheKey = () => ck + 'keo' + bao;
 }
 
 /** Nét viền mảnh: bản sao lật mặt, phồng theo pháp tuyến, sẫm hơn màu gốc. */

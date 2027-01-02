@@ -30,7 +30,7 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `trang-suc.ts` | Trang sức hoa pha lê gắn vào xương (`TrangSuc`), lấp lánh trong shader, thử nghiệm chỗ đeo theo từng áo; `kinCo` là áo kín cổ thì ẩn vòng cổ; `napBoTrangDiem` cho bộ bày trên bàn (`TD_CHO` trong `the-gioi.ts`) | |
 | `san-khau.ts` | Sân khấu cưới, một `Scene` riêng chỉ nạp khi bấm "Ra sân khấu" ở phòng váy cưới và bỏ hết (`huy()`) khi về. Rèm, dải lụa, bục, hoa voan nặn bằng mã; thảm lụa, đèn chùm, chim giấy, đồi hoa lấy từ `mo-hinh/san-khau/`, chỗ đặt ở `du-lieu/san-khau.ts`. Tối hay sáng là sóng sáng trong shader (`uSang`, `phuToi`), bật khi z < 4. Trong `the-gioi.ts`: `sangSK(len)` để vào ra, `khungSK` vẽ mỗi khung thay cho nhà, biến `sk`. Toạ độ đặt xa nhà (`SK_Z` = 400). Số loại đèn giữ bằng cảnh nhà để nhân vật không phải dịch lại shader | nhân vật thứ hai đứng ở `CHO_DUNG.man`, chờ duyệt mặt |
 | `doan-ket.ts` | Đoạn kết: người đợi ở cổng sau lá thư, gặp nhau ghi 201 vào `tt.kyNiem`, chụp chung, dán sổ hoặc tải về |
-| `ky-niem.ts` | Sáu cảnh kỷ niệm: đặt vật theo chỗ đồ đang đứng (`tim`), ánh sao dẫn chỗ, thẻ ảnh, hộp kỷ niệm, lá thư, câu mật khẩu. Chữ tạm ở `du-lieu/ky-niem-3d.ts`; tiến trình là `tt.kyNiem` = 100 đến 105, 200 là đã đọc thư | hạt hoa hiếm, nhân vật thứ hai ở đoạn kết |
+| `ky-niem.ts` | Sáu cảnh kỷ niệm: đặt vật theo chỗ đồ đang đứng (`tim`), ánh sao dẫn chỗ, thẻ ảnh, hộp kỷ niệm, lá thư, câu mật khẩu. Chữ tạm ở `du-lieu/ky-niem-3d.ts`; tiến trình là `tt.kyNiem` = 100 đến 105, 200 là đã đọc thư | chữ và ảnh thật |
 | `dom-dom.ts` | Đom đóm, một lượt vẽ, chỉ hiện khi trời tối ở ngoài | |
 | `bay.ts` | Màn bày đồ: chọn, kéo, xoay, cỡ, màu, hoàn tác, tường, sàn | kéo nhiều món cùng lúc chưa có |
 | `guong.ts` | Tủ đồ và trang điểm trên nhân vật 3D | thêm món: `src/du-lieu/tu-do-3d.ts` |
@@ -53,7 +53,7 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `quang.ts` | Quầng sáng quanh bóng đèn, một lượt vẽ cho mọi đèn; độ sáng theo giờ | |
 | `chuyen-dong.ts` | Chuyển động: hoà động tác (tổng trọng số bằng 1), nhịp bước theo tốc độ đo từ động tác, ghim bàn chân xuống đất bằng hai khớp, lò xo tóc và váy (tự tìm chuỗi xương theo tên), thở, chớp mắt, ngoái nhìn, đổi chân trụ, ngồi xuống và đứng lên. Mọi phép mượt tính theo thời gian | mắt chưa đưa theo hướng nhìn vì vẽ liền trên ảnh mặt |
 | `sac-nguoi.ts` | Cách nhân vật bắt sáng: da ấm ở ranh giới sáng tối, quầng sáng mềm trên tóc, tính lại pháp tuyến (file `.glb` chỉ có 8 bit nên bị gãy bậc), màn sáng sau lưng lúc thay đồ | mô hình mới vẫn dùng được nếu giữ tên vật liệu `da`, `mat_mat`, `toc` |
-| `gieo.ts` | Luống hoa: `LuongHoa` vẽ và cho lớn, `ChamVuon` là màn chăm vườn; dùng chung `tt.vuon` với bản 2D. Hái khóm đã nở vào `tt.gio`, cắm vào lọ thành `mon.hoa` (`hoaCat`, `loCam` trong `do-dat.ts`) | hoa hiếm |
+| `gieo.ts` | Luống hoa: `LuongHoa` vẽ và cho lớn, `ChamVuon` là màn chăm vườn; dùng chung `tt.vuon` với bản 2D. Hái khóm đã nở vào `tt.gio`, cắm vào lọ thành `mon.hoa` (`hoaCat`, `loCam` trong `do-dat.ts`) | |
 | `phong-bo-hoa.ts` | Phòng hoa: 14 bó, lọ chờ, màn ngắm từng bó. Kiểu cũ hai kệ và bệ; kiểu kem (`datKem`) đặt bó vào hốc vòm và kệ treo theo `du-lieu/cho-hoa-kem.ts` (chỗ, góc xoay, máy ngắm, hộp bấm), bó ẩn cùng tường ở `userData.treo`. Danh sách ở `boHoa3` | ngày và lời là chữ tạm |
 | `tiem-hoa.ts` | Tiệm hoa từ `mo-hinh/pho/`; lưng tiệm nặn bằng mã (`lungTiem`), kính sáng đèn buổi tối; tự tách mặt tiền, trần, vách để ẩn khi vào trong | mua hoa, tự bó, người bán |
 | `phong-thay-do.ts`, `phan-cuoi.ts` | Phòng thay đồ (`datKem` đổi bục, vòng đèn, khung gương sang kiểu kem; gỡ hẳn khỏi nhóm chứ không ẩn, vì `GopTinh` nhận lô theo gốc): bục, đèn, gương (`Reflector`, chỉ soi khi đứng trong phòng, máy chậm thì tắt), giá treo, màn phối váy cưới (`moPhoiVay`). Phần váy ở `public/mo-hinh/vay-cuoi.glb`, danh sách ở `du-lieu/vay-cuoi.ts`, bộ đang phối ở `mac3.cuoi` | mép khăn voan |
@@ -70,6 +70,14 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 
 ## Việc tiếp theo, theo thứ tự
 
+Xong tối 2/1 (người đặt game báo vườn đã mượt trên iPhone, đừng bỏ đèn, cỏ hay hoa vì tốc độ nữa):
+
+- Giơ tay cao không còn răng cưa ở nách: `cheNach` (`khan-voan.ts`) tính cho mỗi đỉnh da dưới vải một mức lùi, `LUI_DA` (`sac-nguoi.ts`) đẩy da lùi theo tia nhìn để vải luôn thắng; `cheDa` trong `nguoi-glb.ts` nhớ theo từng bộ. Không cắt da, nên không có lỗ.
+- Sáu hoa hiếm: `hoa-hiem.ts` (hình, nụ, độ tự sáng `uHiem`), danh sách `hoaHiem` ở `du-lieu/vuon.ts` theo đúng thứ tự sáu kỷ niệm. Hạt có sẵn khi `tt.kyNiem` chứa 100 + i, không lưu gì thêm; mỗi loài một khóm. `sanHiem` dựng và dịch cách tô trước lúc thẻ kỷ niệm đang mở. Hình 2D và sticker: `public/hinh/hoa/hoa_<loài>_{nu,no}_duoi.webp`, chụp từ mô hình 3D. Đủ sáu khóm thêm khoảng 15 nghìn tam giác, không gửi thêm dữ liệu mỗi khung.
+- Xem bố cục không cần WebGL: `?kiem-khay=vuon` (khay vườn), `?kiem-khay=kn-the` (thẻ kỷ niệm có hạt).
+- Áo khoác: `keoToi` (`sac-nguoi.ts`) để áo khoác luôn vẽ trước váy bên trong; `nanNep` (`khan-voan.ts`) nối lại ống nẹp bị thắt của hai cardigan; `giauTay` bỏ hẳn bèo và ren của hai bộ trễ vai khi khoác áo, riêng áo voan giữ kín thân áo bên trong.
+- Đã soi 17 bộ lúc ngồi sofa: tà váy phủ gối, không lòi chân.
+
 Xong chiều 2/1 (vườn còn khựng trên iPhone):
 
 - Nghi nhất, chờ iPhone xác nhận (trên máy tính nhịp này chỉ vài ms; đi một phút từ 18 đến 21 lần gửi trên 200 KB còn 2): `BongNguoi` gom bóng nắng của cả người theo danh sách mảnh đang hiện, mà mỗi lần chớp mắt `mi_mo` và `mi_nham` thay nhau, nên cứ chớp mắt là vứt lưới bóng rồi gom lại và gửi 374 KB mới cho máy vẽ. Nay `mi_*` không đổ bóng. Đo lại khi có lỗi kiểu này: đếm `bufferData` lớn trong lúc đi, đừng chỉ đếm lượt vẽ.
@@ -83,7 +91,7 @@ Xong trưa 2/1:
 - Đồ của phòng đang đứng gộp trước, mỗi khung làm nhiều lưới (`dan` trong `gop-tinh.ts`): phòng ngủ sau 400 khung từ 326 xuống 238 lượt vẽ. Ở tầng trên chỉ vẽ tường tầng dưới quay về máy quay, riêng góc đọc vẽ đủ vì nhìn được xuống bếp.
 - `rut` nhanh hơn khoảng 40%, `minPhapTuyen` và `latDung` dùng khoá số (`khoaDinh`), bóng tiệm hoa gom từng lưới (`gomBongDan`).
 - Rèm mặt nam cho góc đọc và phòng thay đồ (`REM_DOC`, `REM_THAY`); bản lưu cũ được treo thêm một lần (`nha3.remNam`).
-- Khăn voan nới ra ngoài gốc bím tóc tết (`khan-voan.ts`). Váy hai dây, váy quây giữ dáng vai gốc (`kieuVai`, `luiSuon`, `luiVai`), trước đó cánh tay bị đứt ở nách. Còn thấy: giơ tay cao thì đường da gặp vải dưới nách hơi gãy khúc khi soi thật gần.
+- Khăn voan nới ra ngoài gốc bím tóc tết (`khan-voan.ts`). Váy hai dây, váy quây giữ dáng vai gốc (`kieuVai`, `luiSuon`, `luiVai`), trước đó cánh tay bị đứt ở nách.
 - Mỗi khung nhẹ hơn khoảng 15% (đo bằng máy thử trên máy tính): quần áo đang cất (`itTinh`) và đồ đạc, tầng nhà đang ẩn (`itTinhDo` trong `nhe.ts`) thôi tính lại chỗ mỗi khung. Chỗ nào đọc thẳng `matrixWorld` của vật đang ẩn thì gọi `updateWorldMatrix(true, false)` trước. Bước chân chỉ tính lại xương (`chan` trong `chuyen-dong.ts`). `timDuong` và `chep` bỏ được các nhịp 10 tới 14 ms.
 - Chỗ đứng lúc mở game dời vào giữa lối đá (1, 7) để thấy cả đôi giày.
 - Nhà vải cho mèo: món `meo` kiểu 2, mèo chui vào ra qua cửa (`cua` trong `Nem`).
@@ -111,7 +119,7 @@ Các việc cũ:
 1. Nhận xét của người đặt game, nhất là còn khựng trên iPhone không (Cài đặt, Hiện số đo khung hình). Sửa trước.
 2. Nội dung thật cho kỷ niệm và lá thư, đóng gói như mục dưới.
 3. Bậc thềm và dáng mái cho các kiểu nhà.
-4. Vườn: sáu hoa hiếm (mỗi kỷ niệm tặng một hạt): hình mẫu đang chờ duyệt, mã mẫu nằm ngoài repo; vườn bí mật.
+4. Vườn bí mật. Phong bì, tờ thư, hộp kỷ niệm đẹp hơn: hình mẫu chờ duyệt, chưa dựng.
 5. Vercel.
 
 Mốc: mọi nơi xong trước 6/1, 6 đến 8/1 chỉ thử và sửa, tặng 9/1/2027.
