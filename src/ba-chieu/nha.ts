@@ -1027,16 +1027,16 @@ export function leoHong(k: Khoi, ds: V3[], hat: number, day = 1) {
     L = c.getLength(),
     r = ngau(hat);
   k.ong(ds, (t) => 0.018 - 0.011 * t, { mau: '#8f7350', vl: 'go', seg: 7, doan: Math.round(L * 10) });
-  const n = Math.round(L * 44 * day);
+  const n = Math.round(L * 36 * day);
   for (let i = 0; i < n; i++) {
     const t = r(),
       p = c.getPointAt(t),
-      R = 0.018 + r() * 0.072,
+      R = 0.012 + r() * 0.06,
       a = r() * 7,
       x = p.x + Math.cos(a) * R,
       y = p.y + Math.sin(a) * R,
       z = p.z + (r() - 0.35) * 0.09 * (Math.sign(ds[0][2]) || 1);
-    k.them(phien(0.082 + r() * 0.045, 0.06, 0.5, 0.2, { nu: 2, nv: 2 }), {
+    k.them(phien(0.096 + r() * 0.045, 0.062, 0.6, 0.35, { nu: 2, nv: 4, bung: 0.4, mui: 1.2 }), {
       at: [x, y, z],
       xoay: [0.5 + r() * 0.8, Math.sign(p.z) >= 0 ? (r() - 0.5) * 2 : Math.PI + (r() - 0.5) * 2, (r() - 0.5) * 4],
       mau: tron('#4f8455', '#a5c884', r()),
