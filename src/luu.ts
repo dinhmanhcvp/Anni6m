@@ -234,6 +234,13 @@ function docNhanVat(v: unknown, goc: NhanVat): NhanVat {
   };
 }
 
+/** Cất váy cưới, mặc lại bộ đồ trước đó. Kiểu váy đã phối vẫn giữ ở `cuoi`. */
+export function veDoThuong(tt: { mac3: NguoiMac; truocCuoi?: NguoiMac }) {
+  if (tt.mac3.vay.id !== 'vay-cuoi') return;
+  const c = tt.truocCuoi;
+  tt.mac3.vay = c && c.vay.id !== 'vay-cuoi' ? { ...c.vay } : mac3MacDinh().vay;
+  if (c?.khoac) tt.mac3.khoac = { ...c.khoac };
+}
 function docMac3(v: unknown): NguoiMac {
   const g = mac3MacDinh();
   if (!laObj(v)) return g;
@@ -529,6 +536,8 @@ export function doc(v: unknown): TienTrinh | null {
     ...Object.values(t.so.sua).flatMap((p) => p.manh.map((m) => m.i)),
   );
   if (t.dem <= lonNhat) t.dem = lonNhat + 1;
+  // mở game lúc nào cũng là bộ đồ thường ngày; váy cưới đã phối còn nguyên trên giá
+  veDoThuong(t);
   return t;
 }
 

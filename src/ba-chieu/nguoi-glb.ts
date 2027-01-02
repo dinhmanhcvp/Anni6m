@@ -3,6 +3,7 @@ import * as T from 'three';
 import { LOP_BONG, LOP_GUONG, chungXuong } from './nhe';
 import { taiGlb } from './kho-glb';
 import { khoaDinh } from './khoi';
+import { neKhan } from './khan-voan';
 import type { NguoiMac } from '../luu';
 import { minPhapTuyen, netVien, sacNguoi } from './sac-nguoi';
 import { ChuyenDong, type NhipDi } from './chuyen-dong';
@@ -579,6 +580,10 @@ export class NguoiMoi {
     this.luoi.forEach((o, k) => {
       o.visible = hien.has(k);
     });
+    const khan = cuoi?.khan ? this.luoi.get(cuoi.khan) : undefined,
+      cap = khan ? cuoi!.khan + n.toc.id : '';
+    if (khan && cap !== this.khanDang) neKhan(khan, n.toc.id === 'toc-tet' ? this.luoi.get('toc_tet') : undefined, this.xuong.get('head')!);
+    if (khan) this.khanDang = cap;
     this.suc.thay(n);
     this.doiMi();
     this.vatMat.color.set(n.da).multiply(new T.Color(1, 1, 1));
@@ -625,6 +630,7 @@ export class NguoiMoi {
             }
           });
   }
+  private khanDang = '';
   private dangGon: string[] = [];
   /** Mặc áo khoác: bỏ tay áo của bộ bên trong, không thì tay phồng, bèo tay đâm xuyên áo khoác. Bộ có lưới `__tay` riêng thì đã ẩn sẵn. */
   private giauTay(ds: string[]) {

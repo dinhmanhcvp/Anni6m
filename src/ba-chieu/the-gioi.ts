@@ -14,7 +14,7 @@ import { LocNhin, chiaKhuc, nhapCay, thuaLa } from './loc-nhin';
 import { GanXa, LOP_BONG, LOP_GUONG, Nhip, batBong, chiaCum, chiaO, dungYen, gomBong, gonMon, rut, tachChat, tron as tronCay, vaoGuong } from './nhe';
 import { ganPhongCach, tenBuoi, type Buoi } from '../phong-cach';
 import { dungThangNoc } from './nha-moi';
-import { cuoiMacDinh, luu, moBanLuu, moi, type Mon3, type TienTrinh } from '../luu';
+import { cuoiMacDinh, luu, moBanLuu, moi, veDoThuong, type Mon3, type TienTrinh } from '../luu';
 import { amThanh, type NoiNghe } from '../am-thanh';
 import { h, hinhNho, nut } from '../giao-dien/chung';
 import { denTrang, moSo } from '../giao-dien/so';
@@ -1825,9 +1825,7 @@ async function batDau() {
             xoayToi = yaw;
             nguoi.cuoi(2.6);
           } else {
-            const c = tt.truocCuoi;
-            tt.mac3.vay = c?.vay && c.vay.id !== 'vay-cuoi' ? c.vay : { id: 'vay-hoa-nhi', mau: '#d8606c' };
-            if (c?.khoac) tt.mac3.khoac = c.khoac;
+            veDoThuong(tt);
             {
               const [x, z] = canhBuc(1, 1.02);
               vt.set(x, SAN2, z);
@@ -1892,6 +1890,7 @@ async function batDau() {
     }
   };
   /** Ra sân khấu cưới: kéo rèm che, tải và dựng xong mới mở; về thì bỏ hết những gì vừa dựng. */
+  let macSK = false;
   const sangSK = async (len: boolean) => {
     if (dangNoc || leo || nb || !!sk === len) return;
     dungDay();
@@ -1930,6 +1929,7 @@ async function batDau() {
           tt.truocCuoi = structuredClone(tt.mac3);
           tt.mac3.vay = { id: 'vay-cuoi', mau: '#ffffff' };
           delete tt.mac3.khoac;
+          macSK = true;
           boCuoi();
           doiCuoi();
         }
@@ -1954,6 +1954,13 @@ async function batDau() {
         if (boTay) canh.add(boTay);
         s.huy();
         goc.classList.remove('o-san-khau');
+        // váy mặc lên chỉ để ra sân khấu thì về phòng lại thay ra; tự phối và mặc từ trước thì để nguyên
+        if (macSK) {
+          veDoThuong(tt);
+          ghi();
+          nguoi.thay(tt.mac3, false);
+        }
+        macSK = false;
         dat(canhBuc(0, 1.22)[0], SAN2, canhBuc(0, 1.22)[1], 0);
         pitch = 0.36;
         xaThat = 4.4;
