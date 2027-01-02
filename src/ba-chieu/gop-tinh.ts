@@ -164,7 +164,7 @@ export class GopTinh {
   private tatTruoc = false;
   constructor(
     private nen: ViecNen,
-    private ham: (g: T.Object3D) => void,
+    private ham: (g: T.Object3D, gap: boolean) => void,
     /** Kê mọi món đứng yên: gọi `them` cho từng gốc với tên lô của nó. */
     private ke: (them: (g: T.Object3D, khoa: string, rieng?: boolean) => void) => void,
     private loc: LocNhin,
@@ -247,7 +247,20 @@ export class GopTinh {
     l.bat = true;
     for (const q of l.nghi) q.m.layers.mask = (q.m.layers.mask & ~q.bit) | BIT_NGHI;
   }
-  private async gop(l: Lo) {
+  /** Làm dần từng lưới, mỗi khung chừng 2,5 ms. Trả lời sai khi lô đã đổi giữa chừng. */
+  private async dan(ds: T.Mesh[], gap: boolean, f: (m: T.Mesh) => void, con: () => boolean) {
+    for (let i = 0; i < ds.length; ) {
+      await this.nen.viec(() => {
+        const t = performance.now();
+        do f(ds[i++]);
+        while (i < ds.length && performance.now() - t < 2.5);
+      }, gap);
+      if (!con()) return false;
+    }
+    return true;
+  }
+  /** `gap`: phòng đang đứng, chen lên trước các việc nền khác. */
+  private async gop(l: Lo, gap: boolean) {
     const dot = l.dot,
       nen = this.nen,
       ve = new Map<string, T.Mesh[]>(),
@@ -305,14 +318,17 @@ export class GopTinh {
         const a: Khoi[] = [],
           b: Khoi[] = [];
         let cc = 3;
-        for (const m of ds) {
-          await nen.viec(() => {
+        const du = await this.dan(
+          ds,
+          gap,
+          (m) => {
             const g = (m.userData.cao ?? m.geometry) as T.BufferGeometry,
               rg = l.rieng ? nha.get(m) : undefined;
             cc = g.getAttribute('color')?.itemSize ?? 3;
             const k = chep(g, m.matrixWorld);
             k.g = rg;
             a.push(k);
+            nghi.set(m, (nghi.get(m) ?? 0) | (m.layers.mask & BIT_VE));
             const s = m.matrixWorld.getMaxScaleOnAxis();
             if (!l.rieng && soTG(g) > 300) {
               const t = rut(g, 0.02 / s, true);
@@ -322,10 +338,10 @@ export class GopTinh {
               }
             }
             b.push(k);
-          });
-          if (!con()) return;
-          nghi.set(m, (nghi.get(m) ?? 0) | (m.layers.mask & BIT_VE));
-        }
+          },
+          con,
+        );
+        if (!du) return;
         await nen.viec(() => {
           const cao = noi(a, cc),
             thap = b.some((k, i) => k !== a[i]) ? noi(b, cc) : cao,
@@ -336,21 +352,24 @@ export class GopTinh {
           x.layers.mask = q.layers.mask & BIT_VE;
           x.raycast = () => {};
           ra.push({ m: x, cao, thap });
-        });
+        }, gap);
       }
       if (bong.length > 1) {
         const p: number[] = [],
           ix: number[] = [],
           kh: Khuc[] = [];
-        for (const m of bong) {
-          await nen.viec(() => {
+        const du = await this.dan(
+          bong,
+          gap,
+          (m) => {
             const a = ix.length;
             themBong(m, l.rieng ? 0.01 : 0.045, p, ix);
             kh.push({ a, n: ix.length - a, x: 0, y: 0, z: 0, r: 99, g: nha.get(m) });
-          });
-          if (!con()) return;
-          nghi.set(m, (nghi.get(m) ?? 0) | BIT_BONG);
-        }
+            nghi.set(m, (nghi.get(m) ?? 0) | BIT_BONG);
+          },
+          con,
+        );
+        if (!du) return;
         if (ix.length)
           await nen.viec(() => {
             const g = new T.BufferGeometry();
@@ -363,7 +382,7 @@ export class GopTinh {
             sBong.castShadow = true;
             sBong.layers.set(LOP_BONG);
             sBong.raycast = () => {};
-          });
+          }, gap);
       }
       if (!con()) return;
       const t = new T.Group();
@@ -374,8 +393,10 @@ export class GopTinh {
       }
       // đưa lên máy vẽ trước, rải ra nhiều khung, rồi mới đổi
       this.nhom.add(t);
-      this.ham(t);
-      await nen.viec(() => {});
+      // chen đầu hàng thì vào sau đứng trước, nên mốc đợi phải xếp trước phần hâm
+      const xong = gap ? nen.viec(() => {}, true) : null;
+      this.ham(t, gap);
+      await (xong ?? nen.viec(() => {}));
       this.nhom.remove(t);
       if (!con()) return;
       l.ve = ra;
@@ -423,10 +444,11 @@ export class GopTinh {
         l.yen = 0;
       } else l.yen++;
     }
-    if (dem % 4 === 0 && dem > 60 && !tat && !this.dangLam && this.nen.con < 6) {
+    const vang = this.nen.con < 6;
+    if (dem % 4 === 0 && dem > 60 && !tat && !this.dangLam && (vang || dem > 240)) {
       // lô ở gần chỗ đứng và đang hiện thì gộp trước
       let r: Lo | null = null,
-        gan = dem > 1200 ? 1e9 : 30;
+        gan = !vang ? 6 : dem > 1200 ? 1e9 : 30;
       for (const l of this.ds) {
         if (l.tt || l.yen < 3 || !l.goc.length) continue;
         const g = l.goc[0],
@@ -439,7 +461,7 @@ export class GopTinh {
       if (r) {
         r.goc = [...r.goc];
         r.yen = -8;
-        void this.gop(r).catch(() => {});
+        void this.gop(r, gan < 6).catch(() => {});
       }
     }
     for (const l of this.ds) {

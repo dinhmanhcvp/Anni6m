@@ -3206,7 +3206,7 @@ async function batDau() {
   // đồ đứng yên trong từng phòng gộp lại cho đỡ lượt vẽ; bóng nhân vật dùng lưới thô
   const gop = new GopTinh(
       nen,
-      (g) => ham.xep(g),
+      (g, gap) => ham.xep(g, null, gap),
       (them) => {
         for (const g of doNha.nhom.values()) them(g, `do${g.userData.tang}${g.userData.phong}${g.userData.tuong ? g.userData.tuong.nhom.id : ''}`);
         for (const g of phongBo.nhom.children) them(g, 'phong-hoa' + (g.userData.treo ?? ''));
@@ -4060,7 +4060,8 @@ async function batDau() {
       cacRem.cap(dt, ph0(), (1 - uTroi.sao.value) * (buoi() === 'mua' ? 0.45 : 1));
       meo.cap(dt, { x: vt.x, z: vt.z, tang, trongNha: !!o && !leo, hien: !!o, nem: nemMeo(meo.tang) });
       for (const u of nha.tuong)
-        u.nhom.visible = !!tang ? !u.trong : !(!o && u.trong && tuongAn > 0.9) && !(o && (u.ra[0] * hx + u.ra[2] * hz > 0.12 || che[u.phong]));
+        // ở tầng trên chỉ thấy khung cửa của mặt quay về máy quay; riêng góc đọc còn nhìn xuống bếp qua lòng cầu thang
+        u.nhom.visible = !!tang ? !u.trong && (!MOI || !!leo || ph?.id === 'doc' || u.ra[0] * hx + u.ra[2] * hz > -0.1) : !(!o && u.trong && tuongAn > 0.9) && !(o && (u.ra[0] * hx + u.ra[2] * hz > 0.12 || che[u.phong]));
       cayTo.visible = ph?.id !== 'hoa';
       phongBo.nhom.visible = tang ? false : o ? !che.hoa : Math.hypot(vt.x - 6, vt.z) < 8;
       phongBo.cap(dt, t, false);
@@ -4083,7 +4084,7 @@ async function batDau() {
           (!g.userData.tuong || g.userData.tuong.nhom.visible) &&
           !(!o && Math.hypot(g.position.x - vt.x, g.position.z - vt.z) > (g.userData.nho ? 4.5 : 8.5));
       });
-      nha.canhCua.visible = nha.tuong[1].nhom.visible;
+      nha.canhCua.visible = !!tang || nha.tuong[1].nhom.visible;
       capAm(troi.den);
       thuAm?.cap();
       VoKhach.dangO = phongTai(vt.x, vt.z, tang)?.id ?? '';
