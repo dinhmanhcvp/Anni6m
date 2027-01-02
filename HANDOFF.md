@@ -76,7 +76,7 @@ Xong trưa 2/1:
 - Đồ của phòng đang đứng gộp trước, mỗi khung làm nhiều lưới (`dan` trong `gop-tinh.ts`): phòng ngủ sau 400 khung từ 326 xuống 238 lượt vẽ. Ở tầng trên chỉ vẽ tường tầng dưới quay về máy quay, riêng góc đọc vẽ đủ vì nhìn được xuống bếp.
 - `rut` nhanh hơn khoảng 40%, `minPhapTuyen` và `latDung` dùng khoá số (`khoaDinh`), bóng tiệm hoa gom từng lưới (`gomBongDan`).
 - Rèm mặt nam cho góc đọc và phòng thay đồ (`REM_DOC`, `REM_THAY`); bản lưu cũ được treo thêm một lần (`nha3.remNam`).
-- Khăn voan nới ra ngoài gốc bím tóc tết (`khan-voan.ts`). Váy hai dây, váy quây giữ dáng vai gốc (`kieuVai`), trước đó cánh tay bị đứt ở nách.
+- Khăn voan nới ra ngoài gốc bím tóc tết (`khan-voan.ts`). Váy hai dây, váy quây giữ dáng vai gốc (`kieuVai`, `luiSuon`, `luiVai`), trước đó cánh tay bị đứt ở nách. Còn thấy: giơ tay cao thì đường da gặp vải dưới nách hơi gãy khúc khi soi thật gần.
 - Nhà vải cho mèo: món `meo` kiểu 2, mèo chui vào ra qua cửa (`cua` trong `Nem`).
 
 Xong tối 1/1:

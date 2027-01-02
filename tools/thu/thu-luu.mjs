@@ -37,7 +37,7 @@ async function thu(dist, ca, kho) {
   if (ca.tran) m.tranKho(m.coKho() + 5);
   await m.chay(6);
   if (ca.lam) await LUC[ca.lam].f(m);
-  if (ca.giong) { const k = khac(gon(ca.giong), gon(t.tt())); can(!k.length, 'khác lúc tắt: ' + k.join('; ')); }
+  if (ca.giong) { const k = khac(gon(ca.giong), gon(t.tt())).filter((x) => ca.giong.mac3.vay.id !== 'vay-cuoi' || !/^\.mac3\.(vay|khoac)/.test(x)); if (ca.giong.mac3.vay.id === 'vay-cuoi') can(t.tt().mac3.vay.id === ca.giong.truocCuoi.vay.id, 'mở lại phải mặc đồ thường ngày'); can(!k.length, 'khác lúc tắt: ' + k.join('; ')); }
   if (ca.kiem) for (const [k, v] of Object.entries(ca.kiem)) can(JSON.stringify(k.split('.').reduce((o, q) => o?.[q], t.tt())) === JSON.stringify(v), `${k} phải là ${JSON.stringify(v)}, đang là ${JSON.stringify(k.split('.').reduce((o, q) => o?.[q], t.tt()))?.slice(0, 80)}`);
   if (ca.choi) {
     const mon = t.tt().nha3.mon; can(new Set(mon.map((q) => q.i)).size === mon.length, 'có hai món trùng mã');

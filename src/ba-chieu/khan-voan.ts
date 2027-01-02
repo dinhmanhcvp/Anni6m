@@ -112,3 +112,28 @@ export function luiVai(l: T.SkinnedMesh, goc: T.BufferAttribute, vai: T.Vector3[
   }
   return new T.BufferAttribute(moi, 3);
 }
+
+/** Váy hở vai: phần sườn sát nách (theo xương ngực nhiều hơn xương tay) lùi vào trong váy, giơ tay không phồng ra ngoài vải. Cánh tay giữ nguyên. */
+export function luiSuon(l: T.SkinnedMesh, goc: T.BufferAttribute, vai: T.Vector3[], sau = 0.045) {
+  const n = l.geometry.getAttribute('normal'),
+    gi = l.geometry.getAttribute('skinIndex'),
+    gw = l.geometry.getAttribute('skinWeight'),
+    tay = l.skeleton.bones.map((b) => /^(fore)?arm_/.test(b.name)),
+    moi = new Float32Array(goc.count * 3),
+    d = new T.Vector3(),
+    e = new T.Matrix3();
+  for (let i = 0; i < goc.count; i++) {
+    p.fromBufferAttribute(goc, i).toArray(moi, i * 3);
+    maTran(l, i, m4);
+    p.applyMatrix4(m4);
+    const q = vai.find((v) => p.distanceTo(v) < 0.15 && p.y < v.y + 0.01);
+    if (!q) continue;
+    let w = 0;
+    for (let k = 0; k < 4; k++) if (tay[gi.getComponent(i, k)]) w += gw.getComponent(i, k);
+    const k = sau * (1 - T.MathUtils.smoothstep(w, 0.35, 0.75)) * (1 - T.MathUtils.smoothstep(p.distanceTo(q), 0.1, 0.15)) * T.MathUtils.smoothstep(q.y - p.y, 0.022, 0.05);
+    if (k < 1e-4) continue;
+    d.fromBufferAttribute(n, i).applyMatrix3(e.getNormalMatrix(m4)).normalize();
+    p.addScaledVector(d, -k).applyMatrix4(m4.invert()).toArray(moi, i * 3);
+  }
+  return new T.BufferAttribute(moi, 3);
+}

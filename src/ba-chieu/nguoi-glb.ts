@@ -3,7 +3,7 @@ import * as T from 'three';
 import { LOP_BONG, LOP_GUONG, chungXuong } from './nhe';
 import { taiGlb } from './kho-glb';
 import { khoaDinh } from './khoi';
-import { luiVai, neKhan } from './khan-voan';
+import { luiSuon, luiVai, neKhan } from './khan-voan';
 import type { NguoiMac } from '../luu';
 import { minPhapTuyen, netVien, sacNguoi } from './sac-nguoi';
 import { ChuyenDong, type NhipDi } from './chuyen-dong';
@@ -590,13 +590,19 @@ export class NguoiMoi {
     if (khan && cap !== this.khanDang) neKhan(khan, n.toc.id === 'toc-tet' ? this.luoi.get('toc_tet') : undefined, this.xuong.get('head')!);
     if (khan) this.khanDang = cap;
     const kin = !n.khoac && !cuoi?.tay ? ['vay_nhung', 'cuoi_than_v'].find((k) => hien.has(k)) : undefined;
-    this.kieuVai(kin ? 'kin' : !n.khoac && !hien.has('cuoi_tay_ren') && [...hien].some((k) => this.coDaVai(k)) ? 'du' : 'thu');
-    if (kin)
-      this.luoi.get(kin)?.traverse((o) => {
-        if (!(o instanceof T.SkinnedMesh) || (o.material as T.Material).name !== 'da' || o.geometry.userData.lui) return;
-        o.geometry.userData.lui = true;
-        o.geometry.setAttribute('position', luiVai(o, o.geometry.getAttribute('position') as T.BufferAttribute, ['L', 'R'].map((q) => this.xuong.get('arm_' + q)!.getWorldPosition(new T.Vector3()))));
-      });
+    const ho = !n.khoac && !hien.has('cuoi_tay_ren') && [...hien].some((k) => this.coDaVai(k));
+    this.kieuVai(kin ? 'kin' : ho ? 'du' : 'thu');
+    // phần da may liền với váy cũng lùi theo, mỗi lưới một lần
+    const vai = ['L', 'R'].map((q) => this.xuong.get('arm_' + q)!.getWorldPosition(new T.Vector3()));
+    if (kin || ho)
+      for (const k of hien)
+        if (this.coDaVai(k))
+          this.luoi.get(k)?.traverse((o) => {
+            if (!(o instanceof T.SkinnedMesh) || (o.material as T.Material).name !== 'da' || o.geometry.userData.lui) return;
+            o.geometry.userData.lui = true;
+            const a = luiSuon(o, o.geometry.getAttribute('position') as T.BufferAttribute, vai);
+            o.geometry.setAttribute('position', kin === k ? luiVai(o, a, vai) : a);
+          });
     this.suc.thay(n);
     this.doiMi();
     this.vatMat.color.set(n.da).multiply(new T.Color(1, 1, 1));
@@ -648,9 +654,9 @@ export class NguoiMoi {
     const vai = ['L', 'R'].map((q) => this.xuong.get('arm_' + q)!.getWorldPosition(new T.Vector3()));
     this.luoi.get('than')?.traverse((o) => {
       if (!(o instanceof T.SkinnedMesh)) return;
-      const k = o.geometry.userData as { vaiDu?: T.BufferAttribute; vaiThu?: T.BufferAttribute; vaiKin?: T.BufferAttribute };
+      const k = o.geometry.userData as { vaiDu?: T.BufferAttribute; vaiThu?: T.BufferAttribute; vaiKin?: T.BufferAttribute; vaiHo?: T.BufferAttribute };
       if (!k.vaiDu || !k.vaiThu) return;
-      o.geometry.setAttribute('position', kieu === 'thu' ? k.vaiThu : kieu === 'du' ? k.vaiDu : (k.vaiKin ??= luiVai(o, k.vaiDu, vai)));
+      o.geometry.setAttribute('position', kieu === 'thu' ? k.vaiThu : kieu === 'du' ? (k.vaiHo ??= luiSuon(o, k.vaiDu, vai)) : (k.vaiKin ??= luiVai(o, luiSuon(o, k.vaiDu, vai), vai)));
     });
   }
   private daVai = new Map<string, boolean>();
