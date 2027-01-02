@@ -1,7 +1,7 @@
 // Cuốn scrapbook: lật trang, dán ảnh, viết chữ, sticker, băng giấy, bút màu.
 import { cacKhung, cacNen, cacSticker, hoaVanBang, mauBang, mauMuc, trangSan, type Manh, type PhongChu, type Trang } from '../du-lieu/so';
 import { bang } from '../phong-cach';
-import { loaiHoa } from '../du-lieu/vuon';
+import { hoaHiem, loaiHoa } from '../du-lieu/vuon';
 import { ghep, taiHinh } from '../hinh';
 import { khoAnh, type TienTrinh } from '../luu';
 import { hinhHoa } from '../vuon';
@@ -722,7 +722,7 @@ export function moSo(noi: NoiSo): HTMLElement {
         ),
       );
     if (dc === 'hoa') {
-      const no = loaiHoa.filter((l) => noi.tt().vuon.some((c) => c.loai === l.id && c.chang === 3));
+      const no = [...hoaHiem, ...loaiHoa].filter((l) => noi.tt().vuon.some((c) => c.loai === l.id && c.chang === 3));
       than.push(
         no.length
           ? hang(

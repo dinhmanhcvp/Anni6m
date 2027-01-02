@@ -72,7 +72,7 @@ export class Vuon implements Canh {
       khoa = c.loai + mau;
     if (!this.hoa.has(khoa)) {
       this.hoa.set(khoa, null);
-      void Promise.all([hinhHoa(l.thay ?? c.loai, mau, 'nu'), hinhHoa(l.thay ?? c.loai, mau, 'no')]).then(([nu, no]) => this.hoa.set(khoa, { nu, no }));
+      void Promise.all([hinhHoa(c.loai, mau, 'nu'), hinhHoa(c.loai, mau, 'no')]).then(([nu, no]) => this.hoa.set(khoa, { nu, no }));
     }
     return this.hoa.get(khoa) ?? null;
   }

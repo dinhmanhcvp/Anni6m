@@ -3,7 +3,6 @@ export interface LoaiHoa {
   ten: string;
   mau: string[];
   co: number;
-  /** Bản 2D chưa có hình riêng thì mượn hình loài này. */ thay?: string;
 }
 export const loaiHoa: LoaiHoa[] = [
   { id: 'cuc-hoa-mi', ten: 'Cúc hoạ mi', mau: ['#ffffff', '#fbe3a8', '#f7cfd2'], co: 1 },
@@ -16,12 +15,12 @@ export const loaiHoa: LoaiHoa[] = [
 ];
 /** Sáu hoa hiếm: mở kỷ niệm thứ mấy thì có hạt thứ ấy. Mỗi loài chỉ một khóm trong luống. Màu là màu quầng sáng. */
 export const hoaHiem: LoaiHoa[] = [
-  { id: 'sao-dem', ten: 'Sao đêm', mau: ['#8fb4ff'], co: 1.3, thay: 'cuc-hoa-mi' },
-  { id: 'trang-non', ten: 'Trăng non', mau: ['#ffeebc'], co: 1.3, thay: 'tulip' },
-  { id: 'den-long', ten: 'Đèn lồng', mau: ['#ffb26a'], co: 1.3, thay: 'tulip' },
-  { id: 'tim-ru', ten: 'Tim rủ', mau: ['#ff8fa8'], co: 1.3, thay: 'tulip' },
-  { id: 'lan-buom', ten: 'Lan bướm', mau: ['#c79bff'], co: 1.3, thay: 'pang-xe' },
-  { id: 'sen-pha-le', ten: 'Sen pha lê', mau: ['#9ff0ea'], co: 1.3, thay: 'thuoc-duoc' },
+  { id: 'sao-dem', ten: 'Sao đêm', mau: ['#8fb4ff'], co: 1.3 },
+  { id: 'trang-non', ten: 'Trăng non', mau: ['#ffeebc'], co: 1.3 },
+  { id: 'den-long', ten: 'Đèn lồng', mau: ['#ffb26a'], co: 1.3 },
+  { id: 'tim-ru', ten: 'Tim rủ', mau: ['#ff8fa8'], co: 1.3 },
+  { id: 'lan-buom', ten: 'Lan bướm', mau: ['#c79bff'], co: 1.3 },
+  { id: 'sen-pha-le', ten: 'Sen pha lê', mau: ['#9ff0ea'], co: 1.3 },
 ];
 export const timHoa = new Map([...loaiHoa, ...hoaHiem].map((h) => [h.id, h]));
 export const PHUT_TU_LON = 8; // không tưới thì mỗi chặng tự lớn sau chừng này phút, kể cả khi đã tắt game

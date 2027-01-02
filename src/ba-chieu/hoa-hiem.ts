@@ -7,7 +7,7 @@ const TAU = Math.PI * 2,
   LA = '#5f9468',
   LA2 = '#8fc08a';
 type Ve = (k: Khoi, s: Khoi) => V3[];
-const cuong = (k: Khoi, ds: V3[], r = 0.011, mau = LA, tren = LA2) => k.ong(ds, (u) => r * (1 - 0.45 * u), { mau, mauTren: tren, vl: 'la', seg: 5, doan: 8 });
+const cuong = (k: Khoi, ds: V3[], r = 0.011, mau = LA, tren = LA2) => k.ong(ds, (u) => r * (1 - 0.45 * u), { mau, mauTren: tren, vl: 'la', seg: 6, doan: 13 });
 const la = (k: Khoi, y: number, a: number, dai: number, rong: number, nga = 0.8, mau = LA, tren = LA2) =>
   k.nhom({ at: [0, y, 0], xoay: [0, a, 0] }, () =>
     k.them(phien(dai, rong, 0.9, 0.35, { nu: 2, nv: 6, bung: 0.4 }), { xoay: [nga, 0, 0], mau, mauTren: tren, vl: 'la' }),
