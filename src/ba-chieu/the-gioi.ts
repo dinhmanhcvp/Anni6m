@@ -3197,15 +3197,17 @@ async function batDau() {
     nhin = new T.Vector3(),
     p3 = new T.Vector3();
   // ---------- Làm nhẹ cảnh ----------
+  /** Cấp lại ảnh bóng làm máy khựng một nhịp, nên để tới lúc đứng yên mới đổi. */
+  const doiBong = () => {
+    if (nang.shadow.mapSize.x === MUC[muc][2]) return;
+    nang.shadow.mapSize.setScalar(MUC[muc][2]);
+    nang.shadow.map?.dispose();
+    nang.shadow.map = null;
+  };
   const datMuc = (m: number) => {
     muc = m;
     diem = Math.min(DPR, MUC[m][0]);
     ganXa.heSo = loc.heSo = MUC[m][1];
-    if (nang.shadow.mapSize.x !== MUC[m][2]) {
-      nang.shadow.mapSize.setScalar(MUC[m][2]);
-      nang.shadow.map?.dispose();
-      nang.shadow.map = null;
-    }
     if (m >= 4 && !boNet) {
       boNet = true;
       nguoi.nhe();
@@ -3716,9 +3718,11 @@ async function batDau() {
     che: Record<string, boolean> = {};
   let dsDen: DenGan[] = [],
     dsDenO = '';
+  let tinhTruoc = 0;
   const khung = (nay: number) => {
     const that = nay - truoc,
-      dt = nhipDo.buoc(that);
+      dt = nhipDo.buoc(that, tinhTruoc),
+      batTinh = performance.now();
     truoc = nay;
     if (canCo) {
       canCo = false;
@@ -4649,6 +4653,7 @@ async function batDau() {
     if (dem % 3 === 0 && hangKhay.length && !nen.con) mayChup.am(hangKhay.shift()!);
     mayChup.lam();
     ranh = ng.size || ml || dich || ban || leo ? 0 : ranh + dt;
+    if (ranh > 0.8) doiBong();
     dem++;
     // máy vẽ không kịp thì hạ nét từng nấc; hạ hai nấc mà nhịp vẫn đứng yên thì máy đang tự giữ nhịp thấp, trả lại nét
     if (dem % 45 === 0 && dem > 120 && !dong2 && !xem && CAM && !document.hidden && !thamSo.has('muc')) {
@@ -4658,8 +4663,10 @@ async function batDau() {
     }
     if (oSo && dem % 30 === 0) {
       const q = nhipDo.so();
-      oSo.textContent = `${q.fps} hình/giây, chậm nhất ${Math.round(q.xau)} ms\nnét ${diem.toFixed(2)}, mức ${muc}, màn ${q.ky} Hz\n${ve.info.render.calls} lượt, ${Math.round(ve.info.render.triangles / 1000)} nghìn\nchỗ ${vt.x.toFixed(1)}, ${vt.z.toFixed(1)}${tang ? ' trên' : ''}`;
+const k = nhipDo.khung10();
+      oSo.textContent = `Trung bình ${q.fps} hình/giây, màn ${q.ky} Hz\n${k.lan ? `10 giây qua khựng ${k.lan} lần\nlâu nhất ${Math.round(k.ms)} ms, game tính ${Math.round(k.tinh)} ms` : '10 giây qua không khựng'}\nGame tính ${Math.round(tinhTruoc)} ms mỗi khung, nét ${diem.toFixed(2)}, mức ${muc}\n${ve.info.render.calls} lượt, ${Math.round(ve.info.render.triangles / 1000)} nghìn\nchỗ ${vt.x.toFixed(1)}, ${vt.z.toFixed(1)}${tang ? ' trên' : ''}`;
     }
+    tinhTruoc = performance.now() - batTinh;
     if (!dong2 || dem < 4) requestAnimationFrame(khung);
     // đã đọc thư mà chưa gặp nhau ở cổng (đóng game giữa chừng): người ấy vẫn đợi
     if (dem === 40 && kn.docThu && !tt.kyNiem.includes(201) && !xem && !sk && !nb) void raKet(false);

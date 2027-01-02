@@ -409,8 +409,20 @@ export class Nhip {
   private du = 0;
   private xep = new Float64Array(120);
   private luot = 0;
+  private giat: { t: number; ms: number; tinh: number }[] = [];
+  private gio = 0;
+  /** Mười giây qua: lần khựng lâu nhất, trong đó game tự tính hết bao nhiêu (phần còn lại là máy vẽ), và số lần khựng trên 40 ms. */
+  khung10() {
+    while (this.giat.length && this.gio - this.giat[0].t > 10000) this.giat.shift();
+    let n = { ms: 0, tinh: 0 };
+    for (const q of this.giat) if (q.ms > n.ms) n = q;
+    return { ms: n.ms, tinh: n.tinh, lan: this.giat.length };
+  }
   /** `that` tính bằng mili giây; trả về bước thời gian (giây) để tính chuyển động. */
-  buoc(that: number) {
+  buoc(that: number, tinh = 0) {
+    this.gio += that;
+    if (that > 40 && that < 3000) this.giat.push({ t: this.gio, ms: that, tinh });
+    if (this.giat.length > 400) this.giat.shift();
     const g = Math.min(0.1, Math.max(0.001, that / 1000));
     if (this.gan.length < 120) this.gan.push(that);
     else this.gan[this.luot % 120] = that;

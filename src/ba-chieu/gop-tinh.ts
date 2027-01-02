@@ -530,8 +530,13 @@ export class BongNguoi {
     private o = 0.024,
   ) {}
   private ds: T.SkinnedMesh[] = [];
+  /** Hai đôi mi thay nhau mỗi lần chớp mắt: không cho chúng đổ bóng, nếu không thì cứ chớp mắt là gom lại bóng cả người và khựng một nhịp. */
   private tim(o: T.Object3D) {
     const m = o as T.SkinnedMesh;
+    if (/^mi_/.test(o.name)) {
+      o.traverse((x) => x.layers.disable(LOP_BONG));
+      return;
+    }
     if (m.isSkinnedMesh && m !== this.luoi && m.castShadow && (m.layers.mask & BIT_BONG || this.nghi.includes(m)) && !([m.material].flat()[0] as T.Material).alphaTest) this.ds.push(m);
     for (let k = 0; k < o.children.length; k++) if (o.children[k].visible) this.tim(o.children[k]);
   }
