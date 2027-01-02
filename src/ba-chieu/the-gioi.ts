@@ -760,7 +760,7 @@ async function batDau() {
   const nguoi = await napNguoi;
   toiCho(0.6);
   canh.add(nguoi.goc);
-  const vt = new T.Vector3(1.3, 0, 7.6),
+  const vt = new T.Vector3(1, 0, 7),
     v = new T.Vector3(),
     muonDi = new T.Vector2();
   let gocNguoi = Math.PI,
