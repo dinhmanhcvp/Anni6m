@@ -117,6 +117,7 @@ export interface Nha3 {
   /** Kiểu mặt ngoài. */ kieu?: string;
   /** Đã xét chỗ kê góc chụp ảnh. */ gocAnh?: 1;
   /** Đã bày đồ phòng tắm một lần. */ tam?: 1;
+  /** Đã treo thêm rèm mặt nam một lần. */ remNam?: 1;
   mon: Mon3[];
   vo: Record<string, { tuong: string; san: string }>;
   /** Trang trí từng phần: mã phòng hoặc 'ngoai' → mã khe → mã lựa chọn, danh mục ở du-lieu/trang-tri.ts. Chỉ ghi khe khác mặc định. */
@@ -370,6 +371,7 @@ function docNha3(v: unknown): Nha3 {
     for (const m of r.mon) if (m.id === 'meo' && m.mau === '#ffffff') m.mau = '#f3c3bd';
     if (v.gocAnh) r.gocAnh = 1;
     if (v.tam) r.tam = 1;
+    if (v.remNam) r.remNam = 1;
     themGocAnh(r);
     return themDoTam(themPhongTam(r));
   }

@@ -54,6 +54,13 @@ export const BO_TAM_KEM: BoPhong = {
     { id: 'nen-doi', x: -0.08, z: -5.225, a: 0, y: 1.075 },
   ],
 };
+/** Rèm của cửa sổ mặt nam ở góc đọc và phòng thay đồ, thêm ngày 2/1. */
+const REM_DOC = [{ id: 'rem-xep', mau: '#f0e3cf', x: -6.41, z: 1.795, a: Math.PI, y: 1.98, co: 0.86 }],
+  REM_THAY = [
+    { id: 'rem-voan', kieu: 1, mau: '#ddbe9e', x: 3.92, z: 1.77, a: Math.PI, y: 0 },
+    { id: 'rem-voan', kieu: 2, mau: '#fbf4e8', x: 6.38, z: 1.77, a: Math.PI, y: 0 },
+    { id: 'rem-voan', kieu: 2, mau: '#fbf4e8', x: 8.1, z: 1.77, a: Math.PI, y: 0 },
+  ];
 export const BO_DOC_KEM: BoPhong = {
   ten: 'Góc đọc kem gỗ sồi',
   phong: 'doc',
@@ -76,6 +83,7 @@ export const BO_DOC_KEM: BoPhong = {
     { id: 'chau-nho', kieu: 4, mau: '#ffffff', x: -3.694, z: 0.2, a: -N, y: 1.968 },
     { id: 'den-nam', kieu: 4, mau: '#f6ebd8', x: -7.16, z: 1.65, a: 0, y: 0.62 },
     { id: 'den-tuong', x: -7.94, z: -1.72, a: N, y: 1.16 },
+    ...REM_DOC,
   ],
 };
 export const BO_THAY_KEM: BoPhong = {
@@ -95,6 +103,7 @@ export const BO_THAY_KEM: BoPhong = {
     { id: 'rem-voan', kieu: 1, mau: '#ddbe9e', x: 3.96, z: -2.57, a: 0, y: 0 },
     { id: 'rem-voan', kieu: 2, mau: '#fbf4e8', x: 7.635, z: -2.57, a: 0, y: 0 },
     { id: 'cay-la', kieu: 8, mau: '#ffffff', x: 7.54, z: -2.28, a: 0, y: 0 },
+    ...REM_THAY,
   ],
 };
 export const BO_HOA_KEM: BoPhong = {
@@ -149,8 +158,20 @@ const maMoi = (n: Nha3) => {
   let i = Math.max(5000, ...[n.mon, n.cat?.mon ?? [], ...Object.values(n.catPhong ?? {}).map((c) => c.mon)].flat().map((m) => m.i));
   return () => ++i;
 };
+/** Bản lưu đã bày góc đọc hay phòng thay đồ kem từ trước: treo thêm rèm mặt nam một lần, người chơi gỡ đi thì thôi. */
+function themRemNam(n: Nha3) {
+  if (n.remNam) return;
+  n.remNam = 1;
+  const ma = maMoi(n);
+  for (const [p, ds] of [
+    ['doc', REM_DOC],
+    ['thay', REM_THAY],
+  ] as const)
+    if (laKem(n, p)) for (const b of ds) n.mon.push({ i: ma(), co: 1, tang: 1, ...b });
+}
 /** Phòng tắm mới xây xong: bản lưu nào chưa có thì bày sẵn đồ một lần, người chơi dọn đi thì thôi. */
 export function themDoTam(n: Nha3): Nha3 {
+  themRemNam(n);
   if (n.tam) return n;
   n.tam = 1;
   if (!laKem(n, 'tam')) {
