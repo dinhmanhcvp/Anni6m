@@ -456,7 +456,7 @@ export function bong(r: number, hat: number, lom = 0.22, chiTiet = 3, det = 1): 
   const g = new T.IcosahedronGeometry(1, chiTiet),
     p = g.getAttribute('position'),
     c: number[] = [];
-  const gop = new Map<string, V3>();
+  const gop = new Map<number, V3>();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
       y = p.getY(i),
@@ -469,7 +469,7 @@ export function bong(r: number, hat: number, lom = 0.22, chiTiet = 3, det = 1): 
   g.computeVertexNormals();
   const n = g.getAttribute('normal');
   for (let i = 0; i < p.count; i++) {
-    const kh = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`,
+    const kh = khoaDinh(p, i),
       v = gop.get(kh) ?? [0, 0, 0];
     v[0] += n.getX(i);
     v[1] += n.getY(i);
@@ -477,10 +477,14 @@ export function bong(r: number, hat: number, lom = 0.22, chiTiet = 3, det = 1): 
     gop.set(kh, v);
   }
   for (let i = 0; i < p.count; i++) {
-    const v = gop.get(`${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`)!,
+    const v = gop.get(khoaDinh(p, i))!,
       l = Math.hypot(...v) || 1;
     n.setXYZ(i, v[0] / l, v[1] / l, v[2] / l);
   }
   g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
   return g;
 }
+
+const so4 = (x: number) => Math.round(x * 1e4) + 65536;
+/** Khoá chỗ đứng của một đỉnh, làm tròn 0,1 mm, dùng trong khoảng 6 m quanh gốc. Là số nên nhanh hơn ghép chuỗi nhiều lần. */
+export const khoaDinh = (p: T.BufferAttribute | T.InterleavedBufferAttribute, i: number) => (so4(p.getX(i)) * 131072 + so4(p.getY(i))) * 131072 + so4(p.getZ(i));

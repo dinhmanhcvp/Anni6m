@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { LOP_BONG, LOP_GUONG, chungXuong } from './nhe';
 import { taiGlb } from './kho-glb';
+import { khoaDinh } from './khoi';
 import type { NguoiMac } from '../luu';
 import { minPhapTuyen, netVien, sacNguoi } from './sac-nguoi';
 import { ChuyenDong, type NhipDi } from './chuyen-dong';
@@ -83,13 +84,13 @@ function latDung(g: T.BufferGeometry) {
   if (!ix || !n || g.userData.dung) return;
   g.userData.dung = true;
   const cha = new Int32Array(p.count),
-    gop = new Map<string, number>();
+    gop = new Map<number, number>();
   const goc = (i: number): number => {
     while (cha[i] !== i) i = cha[i] = cha[cha[i]];
     return i;
   };
   for (let i = 0; i < p.count; i++) {
-    const k = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`,
+    const k = khoaDinh(p, i),
       c = gop.get(k);
     if (c === undefined) gop.set(k, i);
     cha[i] = c ?? i;

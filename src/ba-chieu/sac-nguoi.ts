@@ -1,5 +1,6 @@
 // Cách bắt sáng riêng cho nhân vật: da ửng ấm ở ranh giới sáng tối, tóc có dải bóng, vải mềm, mặt không bị tóc đổ bóng lốm đốm.
 import * as T from 'three';
+import { khoaDinh } from './khoi';
 
 /** Hướng tới mặt trời và độ sáng chung, cập nhật mỗi khung. */
 export const nangNguoi = { huong: { value: new T.Vector3(0, 1, 0) }, mau: { value: new T.Color('#fff') }, sang: { value: 1 } };
@@ -99,7 +100,7 @@ export function minPhapTuyen(o: T.SkinnedMesh, tam: T.Vector3 | null = null, k =
     ix = g.index!,
     cu = g.getAttribute('normal'),
     goc = new Int32Array(p.count),
-    gop = new Map<string, number>(),
+    gop = new Map<number, number>(),
     n = new Float32Array(p.count * 3),
     a = new T.Vector3(),
     b = new T.Vector3(),
@@ -108,8 +109,7 @@ export function minPhapTuyen(o: T.SkinnedMesh, tam: T.Vector3 | null = null, k =
     f = new T.Vector3();
   // gộp đỉnh trùng chỗ, trừ khi hai pháp tuyến cũ quay ngược nhau (mép gấp)
   for (let i = 0; i < p.count; i++) {
-    a.fromBufferAttribute(p, i);
-    const kh = `${a.x.toFixed(4)},${a.y.toFixed(4)},${a.z.toFixed(4)}`;
+    const kh = khoaDinh(p, i);
     const q = gop.get(kh);
     b.fromBufferAttribute(cu, i);
     if (q !== undefined && b.dot(c.fromBufferAttribute(cu, q)) > 0.3) goc[i] = q;
@@ -118,19 +118,20 @@ export function minPhapTuyen(o: T.SkinnedMesh, tam: T.Vector3 | null = null, k =
       if (q === undefined) gop.set(kh, i);
     }
   }
+  const P = [new T.Vector3(), new T.Vector3(), new T.Vector3()],
+    N = new T.Vector3();
   for (let i = 0; i < ix.count; i += 3) {
-    const v = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)],
-      P = v.map((q) => new T.Vector3().fromBufferAttribute(p, q));
+    for (let q = 0; q < 3; q++) P[q].fromBufferAttribute(p, ix.getX(i + q));
     e.subVectors(P[1], P[0]);
     f.subVectors(P[2], P[0]);
-    const N = e.clone().cross(f);
+    N.crossVectors(e, f);
     if (N.lengthSq() < 1e-14) continue;
     N.normalize();
     for (let q = 0; q < 3; q++) {
       e.subVectors(P[(q + 1) % 3], P[q]).normalize();
       f.subVectors(P[(q + 2) % 3], P[q]).normalize();
       const w = Math.acos(T.MathUtils.clamp(e.dot(f), -1, 1)),
-        r = goc[v[q]] * 3;
+        r = goc[ix.getX(i + q)] * 3;
       n[r] += N.x * w;
       n[r + 1] += N.y * w;
       n[r + 2] += N.z * w;

@@ -5,7 +5,7 @@ import { nanBonHoa, leoHong } from './nha';
 import { chauHoa, hoaHong, hoaNho } from './do';
 import { TIEM } from './dat';
 import { napGlb, saoGlb } from './kho-glb';
-import { gomBong } from './nhe';
+import { gomBongDan } from './nhe';
 import type { Vat } from './do-dat';
 
 const SX = TIEM.x,
@@ -450,7 +450,17 @@ export class TiemHoa {
   private async nheBot() {
     const k = [...this.phan.map((p) => p.o), this.quanh, ...(this.cua ? [this.cua] : [])];
     for (const g of k) g.userData.bongRieng = true;
-    for (const g of [...k, this.nhom]) await this.lam(() => gomBong(g, 0.05));
+    for (const g of [...k, this.nhom]) {
+      const gom = gomBongDan(g, 0.05);
+      while (
+        !(await this.lam(() => {
+          const a = performance.now();
+          let b = gom.next();
+          while (!b.done && performance.now() - a < 2.5) b = gom.next();
+          return b.done;
+        }))
+      );
+    }
     for (const g of [...this.nhom.children.filter((c) => c !== this.quanh), ...this.quanh.children]) {
       // từng lưới một: cả căn tiệm một lượt thì khựng thấy rõ
       const ds: T.Mesh[] = [];

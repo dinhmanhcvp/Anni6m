@@ -14,36 +14,63 @@ export function rut(g: T.BufferGeometry, o: number, giu: boolean, m?: T.Matrix4)
     n = giu ? g.getAttribute('normal') : null,
     ix = g.index,
     dem = ix ? ix.count : p.count;
-  const moi = new Int32Array(p.count).fill(-1),
-    kho = new Map<number, number>(),
-    goc: number[] = [],
-    vt: number[] = [],
-    nt: number[] = [],
-    sl: number[] = [];
+  // bảng băm phẳng thay cho Map: khoá vượt 31 bit nên Map chậm gấp mấy lần
+  const so = p.count;
+  let to = 16;
+  while (to < so * 2) to *= 2;
+  const moi = new Int32Array(so).fill(-1),
+    khoa = new Float64Array(to).fill(-1),
+    o2 = new Int32Array(to),
+    goc = new Int32Array(so),
+    vt = new Float64Array(so * 3),
+    nt = new Float64Array(n ? so * 3 : 0),
+    sl = new Int32Array(so),
+    ia = ix?.array,
+    e = m?.elements,
+    thang = (p as T.BufferAttribute).isBufferAttribute && !p.normalized ? p.array : null,
+    buoc = p.itemSize;
+  let co = 0,
+    nr = 0;
   const lay = (i: number) => {
     if (moi[i] >= 0) return moi[i];
-    v.fromBufferAttribute(p, i);
-    if (m) v.applyMatrix4(m);
-    let k = ((Math.round(v.x / o) + 4096) * 8192 + Math.round(v.y / o) + 4096) * 8192 + Math.round(v.z / o) + 4096;
+    let x = thang ? thang[i * buoc] : p.getX(i),
+      y = thang ? thang[i * buoc + 1] : p.getY(i),
+      z = thang ? thang[i * buoc + 2] : p.getZ(i);
+    if (e) {
+      const w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]),
+        x1 = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w,
+        y1 = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w;
+      z = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
+      x = x1;
+      y = y1;
+    }
+    const a1 = Math.round(x / o) + 4096,
+      a2 = Math.round(y / o) + 4096,
+      a3 = Math.round(z / o) + 4096;
+    let k = (a1 * 8192 + a2) * 8192 + a3,
+      h = Math.imul(a1, 73856093) ^ Math.imul(a2, 19349663) ^ Math.imul(a3, 83492791);
     if (n) {
       n3.fromBufferAttribute(n, i);
       const a = Math.abs(n3.x),
         b = Math.abs(n3.y),
-        c = Math.abs(n3.z);
-      k = k * 6 + (a >= b && a >= c ? (n3.x > 0 ? 0 : 1) : b >= c ? (n3.y > 0 ? 2 : 3) : n3.z > 0 ? 4 : 5);
+        c = Math.abs(n3.z),
+        d = a >= b && a >= c ? (n3.x > 0 ? 0 : 1) : b >= c ? (n3.y > 0 ? 2 : 3) : n3.z > 0 ? 4 : 5;
+      k = k * 6 + d;
+      h ^= Math.imul(d + 1, 50331653);
     }
-    let j = kho.get(k);
-    if (j === undefined) {
-      j = goc.length;
-      kho.set(k, j);
-      goc.push(i);
-      vt.push(0, 0, 0);
-      nt.push(0, 0, 0);
-      sl.push(0);
+    h = (h ^ (h >>> 15)) & (to - 1);
+    while (khoa[h] !== k && khoa[h] !== -1) h = (h + 1) & (to - 1);
+    let j: number;
+    if (khoa[h] === k) j = o2[h];
+    else {
+      j = co++;
+      khoa[h] = k;
+      o2[h] = j;
+      goc[j] = i;
     }
-    vt[j * 3] += v.x;
-    vt[j * 3 + 1] += v.y;
-    vt[j * 3 + 2] += v.z;
+    vt[j * 3] += x;
+    vt[j * 3 + 1] += y;
+    vt[j * 3 + 2] += z;
     sl[j]++;
     if (n) {
       nt[j * 3] += n3.x;
@@ -52,41 +79,45 @@ export function rut(g: T.BufferGeometry, o: number, giu: boolean, m?: T.Matrix4)
     }
     return (moi[i] = j);
   };
-  const ra: number[] = [];
+  const ra = new Uint32Array(dem);
   for (let i = 0; i < dem; i += 3) {
-    const a = lay(ix ? ix.getX(i) : i),
-      b = lay(ix ? ix.getX(i + 1) : i + 1),
-      c = lay(ix ? ix.getX(i + 2) : i + 2);
-    if (a !== b && b !== c && a !== c) ra.push(a, b, c);
+    const a = lay(ia ? ia[i] : i),
+      b = lay(ia ? ia[i + 1] : i + 1),
+      c = lay(ia ? ia[i + 2] : i + 2);
+    if (a !== b && b !== c && a !== c) {
+      ra[nr++] = a;
+      ra[nr++] = b;
+      ra[nr++] = c;
+    }
   }
-  for (let j = 0; j < sl.length; j++) {
+  for (let j = 0; j < co; j++) {
     vt[j * 3] /= sl[j];
     vt[j * 3 + 1] /= sl[j];
     vt[j * 3 + 2] /= sl[j];
   }
   const q = new T.BufferGeometry();
-  q.setAttribute('position', new T.Float32BufferAttribute(vt, 3));
+  q.setAttribute('position', new T.BufferAttribute(new Float32Array(vt.subarray(0, co * 3)), 3));
   if (n) {
-    for (let j = 0; j < sl.length; j++) {
+    for (let j = 0; j < co; j++) {
       const l = Math.hypot(nt[j * 3], nt[j * 3 + 1], nt[j * 3 + 2]) || 1;
       nt[j * 3] /= l;
       nt[j * 3 + 1] /= l;
       nt[j * 3 + 2] /= l;
     }
-    q.setAttribute('normal', new T.Float32BufferAttribute(nt, 3));
+    q.setAttribute('normal', new T.BufferAttribute(new Float32Array(nt.subarray(0, co * 3)), 3));
     for (const [ten, a] of Object.entries(g.attributes)) {
       if (ten === 'position' || ten === 'normal') continue;
       const s = a.itemSize,
-        r = new Float32Array(goc.length * s);
-      goc.forEach((i, j) => {
-        for (let k = 0; k < s; k++) r[j * s + k] = a.getComponent(i, k);
-      });
+        r = new Float32Array(co * s),
+        th = (a as T.BufferAttribute).isBufferAttribute && !a.normalized ? a.array : null;
+      for (let j = 0; j < co; j++) for (let k = 0; k < s; k++) r[j * s + k] = th ? th[goc[j] * s + k] : a.getComponent(goc[j], k);
       q.setAttribute(ten, new T.BufferAttribute(r, s));
     }
   }
-  q.setIndex(vt.length / 3 > 65535 ? new T.Uint32BufferAttribute(ra, 1) : new T.Uint16BufferAttribute(ra, 1));
+  const cs = ra.subarray(0, nr);
+  q.setIndex(new T.BufferAttribute(co > 65535 ? new Uint32Array(cs) : new Uint16Array(cs), 1));
   q.computeBoundingSphere();
-  q.userData.goc = goc;
+  q.userData.goc = goc.slice(0, co);
   return q;
 }
 
@@ -94,6 +125,10 @@ const vlBong = new T.MeshBasicMaterial({ color: '#000000' }),
   tamGiac = (g: T.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3;
 /** Gom mọi thứ đổ bóng trong nhóm thành một lưới bóng thô duy nhất, gắn vào chính nhóm đó nên ẩn hiện theo nhóm. */
 export function gomBong(goc: T.Object3D, o: number, bo?: (m: T.Mesh) => boolean): void {
+  for (const _ of gomBongDan(goc, o, bo));
+}
+/** Như trên, dừng sau mỗi lưới để rải ra nhiều khung. Bóng cũ tắt dần, bóng mới hiện ở chặng cuối. */
+export function* gomBongDan(goc: T.Object3D, o: number, bo?: (m: T.Mesh) => boolean): Generator<undefined, void> {
   goc.updateWorldMatrix(true, true);
   const nguoc = goc.matrixWorld.clone().invert(),
     m4 = new T.Matrix4(),
@@ -137,6 +172,7 @@ export function gomBong(goc: T.Object3D, o: number, bo?: (m: T.Mesh) => boolean)
       ix.push(b, c, d);
       if (hai) ix.push(b, d, c);
     }
+    yield;
   }
   if (!ix.length) return;
   const g = new T.BufferGeometry();
