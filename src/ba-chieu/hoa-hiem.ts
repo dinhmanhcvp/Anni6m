@@ -411,3 +411,19 @@ export function tuSang(m: T.Material) {
   m.customProgramCacheKey = () => ck + 'hiem';
   return m;
 }
+
+/** Cánh hoa mỏng nên nắng lọt qua: ban ngày mọi khóm trong luống sáng thêm một chút theo đúng màu cánh, khỏi bị xỉn khi quay lưng về phía nắng. */
+export const uXuyen = { value: 0.18 };
+export function nangXuyen(m: T.Material) {
+  const cu = m.onBeforeCompile,
+    ck = m.customProgramCacheKey?.() ?? '';
+  m.onBeforeCompile = (s, r) => {
+    cu.call(m, s, r);
+    s.uniforms.uXuyen = uXuyen;
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uXuyen;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * uXuyen;');
+  };
+  m.customProgramCacheKey = () => ck + 'xuyen';
+  return m;
+}

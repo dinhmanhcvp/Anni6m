@@ -64,7 +64,7 @@ import { DoSong } from './do-song';
 import { BienNha, moBienNha } from './bien-nha';
 import { khiCoAnh, moKhungTranh, quenThieu } from './khung-tranh';
 import { QuangDen } from './quang';
-import { uHiem } from './hoa-hiem';
+import { uHiem, uXuyen } from './hoa-hiem';
 import { dan, gocGon, LoXo } from './chuyen-dong';
 import { manNen, nangNguoi } from './sac-nguoi';
 import { canhLuong, ChamVuon, LuongHoa } from './gieo';
@@ -3763,6 +3763,7 @@ async function batDau() {
     troiDan(Math.min(1, dt * 1.6));
     luong.cap(dt, true);
     uHiem.value = 0.22 + 0.63 * T.MathUtils.clamp(troi.den, 0, 1);
+    uXuyen.value = 0.2 * (1 - T.MathUtils.clamp(troi.den, 0, 1)) + 0.02;
     if (binh) {
       binh.visible = tuoiCon > 0;
       if (tuoiCon > 0) {

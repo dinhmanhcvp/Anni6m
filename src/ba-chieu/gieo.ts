@@ -7,7 +7,7 @@ import { amThanh } from '../am-thanh';
 import { cacTab, h, hangMau, nut } from '../giao-dien/chung';
 import { hoaNho } from './do';
 import { haiMat, layGio, vienMem } from './chat-lieu';
-import { hinhHiem, laHiem, mauQuang, tamHiem, tuSang } from './hoa-hiem';
+import { hinhHiem, laHiem, mauQuang, nangXuyen, tamHiem, tuSang } from './hoa-hiem';
 import type { Quang } from './quang';
 import { Khoi, matCong, ngau, phien, tron, type V3 } from './khoi';
 import { LUONG } from './dat';
@@ -151,7 +151,7 @@ const TAN: Record<string, (k: Khoi, m: string, no: number, r: () => number) => v
               k.them(phien(l, 0.058, 0.35, 0.3, { nu: 3, nv: 5, bung: 0.5 }), {
                 at: [0, y, R],
                 xoay: [cc, 0, 0],
-                mau: tron(m, '#d98324', 0.28),
+                mau: tron(m, '#e8912c', 0.2),
                 mauTren: tron(m, '#fff3bd', 0.25),
                 vl: 'la',
               }),
@@ -412,8 +412,8 @@ export class LuongHoa {
   private moc = new Map<number, number>();
   private dong = 1;
   private hen = 0;
-  private vl = haiMat(
-    layGio(vienMem(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.75 }), 0.3), 0.16, NEN),
+  private vl = nangXuyen(
+    haiMat(layGio(vienMem(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.75 }), 0.3), 0.16, NEN)),
   ) as unknown as T.Material;
   private vlHiem = tuSang(
     haiMat(layGio(vienMem(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.5 }), 0.3), 0.16, NEN)),
