@@ -9,7 +9,7 @@
 .phu-mo.giua { place-items: start center; overflow-y: auto; }
 .phu-mo.giua > * { margin-block: auto; }
 .the-kn .anh { max-height: 46vh; width: 100%; }
-@media (max-height: 700px) { .the-kn { gap: 9px; padding-bottom: 16px; } }
+@media (max-height: 700px) { .the-kn { gap: 9px; padding-bottom: 16px; } .the-kn .anh { max-height: 39vh; } }
 /* Điện thoại xoay ngang: dùng hết màn, khay đồ nằm bên phải để còn thấy Ngọc Anh */
 @media (orientation: landscape) and (max-height: 500px) {
   #khung { width: 100vw; min-width: 0; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
