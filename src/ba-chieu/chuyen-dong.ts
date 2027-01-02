@@ -590,7 +590,8 @@ export class ChuyenDong {
   }
 
   private chan(dt: number, n: NhipDi, ng: number, tru: number, hong: T.Object3D) {
-    this.goc.updateMatrixWorld(true);
+    // chỉ cần chỗ của xương, quần áo để lúc vẽ tính một lần
+    hong.updateWorldMatrix(true, true);
     const C = ['L', 'R'].map((b) => ({ d: this.xuong.get('leg_' + b)!, g: this.xuong.get('shin_' + b)!, c: this.xuong.get('foot_' + b)! })),
       P = C.map((q) => q.c.getWorldPosition(new T.Vector3())),
       nen = this.goc.position.y;
@@ -668,7 +669,7 @@ export class ChuyenDong {
       dx = tru * 0.019;
     hong.position.x += dx;
     hong.position.y += ha - Math.abs(dx) * 0.12;
-    this.goc.updateMatrixWorld(true);
+    hong.updateWorldMatrix(true, true);
     C.forEach((q, i) => {
       _d.copy(P[i]);
       _d.y += l[i];

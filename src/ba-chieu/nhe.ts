@@ -517,3 +517,53 @@ export function vaoGuong(g: T.Object3D) {
     if (o.name !== 'bong-tho') o.layers.enable(LOP_GUONG);
   });
 }
+
+/** Phần mỗi vật tự tính cho mình, như bản gốc của three.js. */
+function tinhMinh(o: T.Object3D, ep?: boolean) {
+  if (o.matrixAutoUpdate) o.updateMatrix();
+  if (!o.matrixWorldNeedsUpdate && !ep) return ep;
+  if (o.matrixWorldAutoUpdate) {
+    if (o.parent) o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix);
+    else o.matrixWorld.copy(o.matrix);
+  }
+  o.matrixWorldNeedsUpdate = false;
+  return true;
+}
+/**
+ * Con nào đang ẩn thì thôi tính lại chỗ đứng mỗi khung: chỉ ghi dấu, lúc hiện ra mới tính, nên lúc nào cũng đúng chỗ.
+ * Dùng cho tủ quần áo trên người (người đi lại suốt nên phải ghi dấu). Đồ đạc và nhà cửa dùng `itTinhDo`.
+ * Chỗ nào cần vị trí của con đang ẩn thì hỏi getWorldPosition hay updateWorldMatrix, hai hàm đó tự tính.
+ */
+export function itTinh(cha: T.Object3D) {
+  cha.updateMatrixWorld = function (this: T.Object3D, ep?: boolean) {
+    ep = tinhMinh(this, ep);
+    for (const c of this.children)
+      if (c.visible) c.updateMatrixWorld(ep);
+      else if (ep) c.matrixWorldNeedsUpdate = true;
+  };
+}
+
+/**
+ * Nhánh đứng yên (đồ đạc, hai tầng nhà, tiệm hoa): con đang ẩn mà chưa dời chỗ thì cứ 24 khung mới tính lại một lần.
+ * Con ẩn vừa thêm hay vừa dời thì tính ngay, vì việc gộp đồ đọc thẳng chỗ đứng của cả món đang ẩn.
+ */
+export function itTinhDo(cha: T.Object3D) {
+  const cho = new WeakMap<T.Object3D, number>();
+  let n = 0;
+  cha.updateMatrixWorld = function (this: T.Object3D, ep?: boolean) {
+    ep = tinhMinh(this, ep);
+    n++;
+    for (let i = 0; i < this.children.length; i++) {
+      const c = this.children[i];
+      if (!c.visible || !this.visible) {
+        const p = c.position,
+          q = c.quaternion,
+          s = c.scale,
+          k = p.x + p.y * 3.1 + p.z * 7.3 + q.x * 11.7 + q.y * 13.9 + q.z * 17.3 + q.w * 19.1 + s.x * 23.3 + s.y * 29.9 + s.z * 31.7;
+        if ((n + i) % 24 && cho.get(c) === k) continue;
+        cho.set(c, k);
+      }
+      c.updateMatrixWorld(ep);
+    }
+  };
+}

@@ -1,6 +1,6 @@
 // Nhân vật từ file mô hình (public/mo-hinh/nhan-vat.glb): động tác có sẵn, thay váy áo, tóc, giày, trang điểm vẽ lên ảnh mặt.
 import * as T from 'three';
-import { LOP_BONG, LOP_GUONG, chungXuong } from './nhe';
+import { LOP_BONG, LOP_GUONG, chungXuong, itTinh } from './nhe';
 import { taiGlb } from './kho-glb';
 import { khoaDinh } from './khoi';
 import { luiSuon, luiVai, neKhan } from './khan-voan';
@@ -435,6 +435,7 @@ export class NguoiMoi {
         if (t === 'toc') o.toc.push(x);
       }
     }
+    if (g.children[0]?.name === 'xuong') itTinh(g.children[0]);
     for (const x of g.children[0]?.name === 'xuong' ? g.children[0].children : g.children) if (!(x as T.Bone).isBone) o.luoi.set(x.name, x);
     g.traverse((x) => {
       if (x instanceof T.SkinnedMesh || (x.type === 'Group' && x !== g)) {
@@ -656,7 +657,10 @@ export class NguoiMoi {
       if (!(o instanceof T.SkinnedMesh)) return;
       const k = o.geometry.userData as { vaiDu?: T.BufferAttribute; vaiThu?: T.BufferAttribute; vaiKin?: T.BufferAttribute; vaiHo?: T.BufferAttribute };
       if (!k.vaiDu || !k.vaiThu) return;
-      o.geometry.setAttribute('position', kieu === 'thu' ? k.vaiThu : kieu === 'du' ? (k.vaiHo ??= luiSuon(o, k.vaiDu, vai)) : (k.vaiKin ??= luiVai(o, luiSuon(o, k.vaiDu, vai), vai)));
+      o.geometry.setAttribute(
+        'position',
+        kieu === 'thu' ? k.vaiThu : kieu === 'du' ? (k.vaiHo ??= luiSuon(o, k.vaiDu, vai)) : (k.vaiKin ??= luiVai(o, luiSuon(o, k.vaiDu, vai), vai)),
+      );
     });
   }
   private daVai = new Map<string, boolean>();
@@ -665,7 +669,8 @@ export class NguoiMoi {
     if (c === undefined) {
       c = false;
       // bộ có tay phồng, tay dài thì vẫn thu, không thì giơ tay là da lòi qua vải
-      if (/^(vay_|dam_|ao_|cuoi_than)/.test(k) && !/^(vay_den_beo|vay_trang_phong|ao_be_vai)$/.test(k)) this.luoi.get(k)?.traverse((o) => (c ||= o instanceof T.Mesh && (o.material as T.Material).name === 'da'));
+      if (/^(vay_|dam_|ao_|cuoi_than)/.test(k) && !/^(vay_den_beo|vay_trang_phong|ao_be_vai)$/.test(k))
+        this.luoi.get(k)?.traverse((o) => (c ||= o instanceof T.Mesh && (o.material as T.Material).name === 'da'));
       this.daVai.set(k, c);
     }
     return c;

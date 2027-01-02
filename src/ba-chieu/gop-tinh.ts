@@ -20,6 +20,8 @@ const vlBong = new T.MeshBasicMaterial({ color: '#000000' }),
 
 type Khoi = { p: Float32Array; n: Float32Array; u: Float32Array | null; c: Float32Array | null; i: Uint32Array; g?: T.Object3D };
 const mang = (a: T.BufferAttribute | T.InterleavedBufferAttribute, k: number) => {
+  // mảng số thực liền nhau thì chép thẳng
+  if (a instanceof T.BufferAttribute && a.itemSize === k && a.array instanceof Float32Array) return a.array.slice(0, a.count * k);
   const r = new Float32Array(a.count * k);
   for (let i = 0; i < a.count; i++) for (let j = 0; j < k; j++) r[i * k + j] = a.getComponent(i, j);
   return r;
@@ -32,16 +34,35 @@ function chep(g: T.BufferGeometry, m: T.Matrix4): Khoi {
     gc = g.getAttribute('color'),
     sl = p.length / 3;
   n3.getNormalMatrix(m);
-  for (let i = 0; i < sl; i++) {
-    v.fromArray(p, i * 3).applyMatrix4(m).toArray(p, i * 3);
-    v.fromArray(n, i * 3).applyMatrix3(n3).normalize().toArray(n, i * 3);
+  const e = m.elements,
+    f = n3.elements;
+  for (let i = 0; i < p.length; i += 3) {
+    const x = p[i],
+      y = p[i + 1],
+      z = p[i + 2],
+      a = n[i],
+      b = n[i + 1],
+      c = n[i + 2];
+    p[i] = e[0] * x + e[4] * y + e[8] * z + e[12];
+    p[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+    p[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+    const q = f[0] * a + f[3] * b + f[6] * c,
+      r = f[1] * a + f[4] * b + f[7] * c,
+      s = f[2] * a + f[5] * b + f[8] * c,
+      l = Math.sqrt(q * q + r * r + s * s) || 1;
+    n[i] = q / l;
+    n[i + 1] = r / l;
+    n[i + 2] = s / l;
   }
   const ix = new Uint32Array(g.index ? g.index.count : sl),
-    lat = m.determinant() < 0;
-  for (let i = 0; i < ix.length; i++) {
-    const j = lat ? i - (i % 3) + [0, 2, 1][i % 3] : i;
-    ix[i] = g.index ? g.index.getX(j) : j;
-  }
+    ic = g.index?.array;
+  for (let i = 0; i < ix.length; i++) ix[i] = ic ? ic[i] : i;
+  if (m.determinant() < 0)
+    for (let i = 0; i < ix.length; i += 3) {
+      const t = ix[i + 1];
+      ix[i + 1] = ix[i + 2];
+      ix[i + 2] = t;
+    }
   return { p, n, u: gu ? mang(gu, 2) : null, c: gc ? mang(gc, gc.itemSize) : null, i: ix };
 }
 function noi(ds: Khoi[], cc: number): T.BufferGeometry {
@@ -85,6 +106,7 @@ const soTG = (g: T.BufferGeometry) => (g.index ? g.index.count : g.getAttribute(
 
 /** Gom phần đổ bóng của một lưới (kể cả lưới có xương đang đứng yên) vào một đống đỉnh thô. */
 function themBong(m: T.Mesh, o: number, p: number[], ix: number[]) {
+  m.updateWorldMatrix(true, false);
   let g = m.geometry as T.BufferGeometry;
   if (m instanceof T.SkinnedMesh) {
     const a = g.getAttribute('position'),
@@ -325,6 +347,7 @@ export class GopTinh {
             const g = (m.userData.cao ?? m.geometry) as T.BufferGeometry,
               rg = l.rieng ? nha.get(m) : undefined;
             cc = g.getAttribute('color')?.itemSize ?? 3;
+            m.updateWorldMatrix(true, false); // món đang ẩn có thể chưa được tính lại chỗ
             const k = chep(g, m.matrixWorld);
             k.g = rg;
             a.push(k);
