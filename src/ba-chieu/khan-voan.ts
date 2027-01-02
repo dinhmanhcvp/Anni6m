@@ -137,3 +137,166 @@ export function luiSuon(l: T.SkinnedMesh, goc: T.BufferAttribute, vai: T.Vector3
   }
   return new T.BufferAttribute(moi, 3);
 }
+
+/** Da dưới vải lùi ra sau tối đa bao nhiêu mét. */
+const LUI_TOI = 0.06;
+/**
+ * Giơ tay thì phần da sườn đang nằm dưới vải bị kéo phồng ra, cắt vào vải thành răng cưa. Tính sẵn cho mỗi đỉnh da quanh vai
+ * khoảng cách tới mép vải: phần nằm dưới vải thì lúc vẽ lùi ra sau vải (`anDa` trong `sac-nguoi.ts`),
+ * nên da luôn dừng đúng ở mép váy mà không để lại lỗ. Tính ở tư thế gốc (tay dang) nên không phụ thuộc dáng đang đứng.
+ */
+export function cheNach(da: T.SkinnedMesh, vai: T.SkinnedMesh[], xaNach = 0.045): T.BufferAttribute {
+  // mỗi tệp có cỡ riêng nằm trong boneInverses: đưa hết về tư thế gốc của thân, rồi về mét
+  const X = new Map(da.skeleton.bones.map((x, i) => [x.name, da.skeleton.boneInverses[i].clone().invert()])),
+    cho = (t: string) => new T.Vector3().setFromMatrixPosition(X.get(t)!),
+    that = (t: string) => da.skeleton.bones.find((x) => x.name === t)!.getWorldPosition(new T.Vector3()),
+    co = that('hips').distanceTo(that('chest')) / cho('hips').distanceTo(cho('chest')),
+    khop = [cho('arm_L').multiplyScalar(co), cho('arm_R').multiplyScalar(co)],
+    dat = (l: T.SkinnedMesh) => {
+      const g = l.geometry,
+        gi = g.getAttribute('skinIndex'),
+        gw = g.getAttribute('skinWeight'),
+        ds = l.skeleton.bones.map((x, i) => (X.get(x.name) ?? new T.Matrix4()).clone().multiply(l.skeleton.boneInverses[i]).multiply(l.bindMatrix));
+      return (i: number) => {
+        const e = m4.elements.fill(0);
+        for (let k = 0; k < 4; k++) {
+          const w = gw.getComponent(i, k);
+          if (!w) continue;
+          const f = ds[gi.getComponent(i, k)].elements;
+          for (let j = 0; j < 16; j++) e[j] += f[j] * w;
+        }
+        return m4;
+      };
+    };
+  const a = da.geometry.getAttribute('position'),
+    ra = new Float32Array(a.count),
+    V: number[] = [],
+    N: number[] = [],
+    M: number[] = [],
+    G: number[] = [],
+    hoMep = new Set<number>(),
+    q = new T.Vector3(),
+    nm = new T.Matrix3(),
+    gan = (v: T.Vector3) => khop.some((k) => v.distanceTo(k) < 0.13);
+  for (const l of vai) {
+    const g = l.geometry,
+      b = g.getAttribute('position'),
+      n = g.getAttribute('normal'),
+      ix = g.index!.array,
+      kh = new Map<string, number>(),
+      goc = new Int32Array(b.count),
+      canh = new Map<number, number>(),
+      mt = dat(l);
+    for (let i = 0; i < b.count; i++) {
+      const k = b.getX(i).toFixed(4) + ',' + b.getY(i).toFixed(4) + ',' + b.getZ(i).toFixed(4);
+      if (!kh.has(k)) kh.set(k, i);
+      goc[i] = kh.get(k)!;
+      p.fromBufferAttribute(b, i).applyMatrix4(mt(i)).multiplyScalar(co);
+      if (!gan(p)) continue;
+      q.fromBufferAttribute(n, i).applyMatrix3(nm.getNormalMatrix(m4)).normalize();
+      V.push(p.x, p.y, p.z);
+      N.push(q.x, q.y, q.z);
+      G.push(goc[i] + 1e6 * vai.indexOf(l));
+    }
+    for (let i = 0; i < ix.length; i += 3)
+      for (let j = 0; j < 3; j++) {
+        const x = goc[ix[i + j]],
+          y = goc[ix[i + ((j + 1) % 3)]];
+        if (x === y) continue;
+        const k = Math.min(x, y) * 65536 + Math.max(x, y);
+        canh.set(k, (canh.get(k) ?? 0) + 1);
+      }
+    // mép hở của vải, thêm điểm giữa mỗi cạnh cho đều
+    for (const [k, c] of canh) {
+      if (c !== 1) continue;
+      const x = Math.floor(k / 65536),
+        y = k % 65536;
+      hoMep.add(x + 1e6 * vai.indexOf(l)).add(y + 1e6 * vai.indexOf(l));
+      p.fromBufferAttribute(b, x).applyMatrix4(mt(x)).multiplyScalar(co);
+      q.fromBufferAttribute(b, y).applyMatrix4(mt(y)).multiplyScalar(co);
+      if (gan(p)) M.push(p.x, p.y, p.z, (p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2);
+    }
+  }
+  if (!M.length) return new T.BufferAttribute(ra, 1);
+  const md = dat(da);
+  for (let i = 0; i < a.count; i++) {
+    p.fromBufferAttribute(a, i).applyMatrix4(md(i)).multiplyScalar(co);
+    if (!gan(p)) continue;
+    let d = 1e9,
+      o = -1,
+      m = 1e9;
+    for (let k = 0; k < V.length; k += 3) {
+      const e = (V[k] - p.x) ** 2 + (V[k + 1] - p.y) ** 2 + (V[k + 2] - p.z) ** 2;
+      if (e < d) {
+        d = e;
+        o = k;
+      }
+    }
+    for (let k = 0; k < M.length; k += 3) m = Math.min(m, (M[k] - p.x) ** 2 + (M[k + 1] - p.y) ** 2 + (M[k + 2] - p.z) ** 2);
+    if (o < 0) continue;
+    let duoi = d < 0.03 * 0.03 && (V[o] - p.x) * N[o] + (V[o + 1] - p.y) * N[o + 1] + (V[o + 2] - p.z) * N[o + 2] > 0;
+    // gần nhất là đỉnh ngay mép: phải nằm về phía có vải mới là ở dưới
+    if (duoi && hoMep.has(G[o / 3])) {
+      let t = 0;
+      for (let k = 0; k < V.length; k += 3) {
+        const x = V[k] - V[o],
+          y = V[k + 1] - V[o + 1],
+          z = V[k + 2] - V[o + 2];
+        if (x * x + y * y + z * z < 0.03 * 0.03) t += x * (p.x - V[o]) + y * (p.y - V[o + 1]) + z * (p.z - V[o + 2]);
+      }
+      duoi = t > 0;
+    }
+    ra[i] = Math.min(0.06, Math.sqrt(m)) * (duoi ? 1 : -1);
+  }
+  // đỉnh lẻ tính sai mà quanh nó đều nằm dưới vải thì theo số đông
+  const ke = new Map<number, Set<number>>(),
+    ia = da.geometry.index!.array,
+    dau = new Map<string, number>(),
+    chung = new Int32Array(a.count);
+  for (let i = 0; i < a.count; i++) {
+    const k = a.getX(i) + ',' + a.getY(i) + ',' + a.getZ(i);
+    if (!dau.has(k)) dau.set(k, i);
+    chung[i] = dau.get(k)!;
+  }
+  for (let i = 0; i < ia.length; i += 3)
+    for (let j = 0; j < 3; j++) {
+      const x = chung[ia[i + j]],
+        y = chung[ia[i + ((j + 1) % 3)]];
+      (ke.get(x) ?? ke.set(x, new Set()).get(x)!).add(y);
+      (ke.get(y) ?? ke.set(y, new Set()).get(y)!).add(x);
+    }
+  for (let l = 0; l < 2; l++)
+    for (const [x, ds] of ke) {
+      if (ra[x] > 0.012) continue;
+      let n = 0,
+        t = 0;
+      for (const y of ds)
+        if (ra[y] > 0.012) {
+          n++;
+          t += ra[y];
+        }
+      if (n >= ds.size * 0.7) ra[x] = t / n;
+    }
+  // qua khỏi nách, ra tới bắp tay thì không bao giờ bỏ: tay áo cộc phủ lên tay, nhấc tay là thấy
+  const doc = ['L', 'R'].map((b, k) => cho('forearm_' + b).multiplyScalar(co).sub(khop[k]).normalize());
+  for (const x of ke.keys()) {
+    if (ra[x] <= 0) continue;
+    p.fromBufferAttribute(a, x).applyMatrix4(md(x)).multiplyScalar(co);
+    const k = p.distanceTo(khop[0]) < p.distanceTo(khop[1]) ? 0 : 1;
+    ra[x] = T.MathUtils.lerp(ra[x], -0.02, T.MathUtils.smoothstep(q.subVectors(p, khop[k]).dot(doc[k]), xaNach, xaNach + 0.02));
+  }
+  // làm mượt để đường cắt không gấp khúc theo từng mặt
+  for (let l = 0; l < 2; l++) {
+    const cu = ra.slice();
+    for (const [x, ds] of ke) {
+      if (!cu[x]) continue;
+      let t = 0;
+      for (const y of ds) t += cu[y];
+      ra[x] = cu[x] * 0.5 + (t / ds.size) * 0.5;
+    }
+  }
+  // đổi ra quãng lùi lại (mét): dưới vải thì lùi hết, sang phần da hở thì tắt dần
+  for (const x of ke.keys()) ra[x] = ra[x] ? LUI_TOI * T.MathUtils.smoothstep(ra[x], -0.008, 0.004) : 0;
+  for (let i = 0; i < a.count; i++) ra[i] = ra[chung[i]];
+  return new T.BufferAttribute(ra, 1);
+}

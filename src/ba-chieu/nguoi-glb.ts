@@ -3,7 +3,7 @@ import * as T from 'three';
 import { LOP_BONG, LOP_GUONG, chungXuong, itTinh } from './nhe';
 import { taiGlb } from './kho-glb';
 import { khoaDinh } from './khoi';
-import { luiSuon, luiVai, neKhan } from './khan-voan';
+import { luiSuon, cheNach, luiVai, neKhan } from './khan-voan';
 import type { NguoiMac } from '../luu';
 import { minPhapTuyen, netVien, sacNguoi } from './sac-nguoi';
 import { ChuyenDong, type NhipDi } from './chuyen-dong';
@@ -604,6 +604,7 @@ export class NguoiMoi {
             const a = luiSuon(o, o.geometry.getAttribute('position') as T.BufferAttribute, vai);
             o.geometry.setAttribute('position', kin === k ? luiVai(o, a, vai) : a);
           });
+    this.cheDa(ho || kin ? [...hien].filter((k) => this.coDaVai(k)) : []);
     this.suc.thay(n);
     this.doiMi();
     this.vatMat.color.set(n.da).multiply(new T.Color(1, 1, 1));
@@ -661,6 +662,30 @@ export class NguoiMoi {
         'position',
         kieu === 'thu' ? k.vaiThu : kieu === 'du' ? (k.vaiHo ??= luiSuon(o, k.vaiDu, vai)) : (k.vaiKin ??= luiVai(o, luiSuon(o, k.vaiDu, vai), vai)),
       );
+    });
+  }
+  private kheDa = new Map<string, T.BufferAttribute[]>();
+  /** Bỏ phần da nằm sâu dưới mép vải của các bộ hở vai (`cheNach`), mỗi bộ tính một lần. */
+  private cheDa(bo: string[]) {
+    const da: T.SkinnedMesh[] = [];
+    this.luoi.get('than')?.traverse((o) => {
+      if (o instanceof T.SkinnedMesh && (o.material as T.Material).name === 'da') da.push(o);
+    });
+    const k = bo.join();
+    let c = this.kheDa.get(k);
+    if (!c && k) {
+      const vai: T.SkinnedMesh[] = [];
+      // thân váy thôi, bỏ dây, viền và lớp lót
+      for (const t of bo)
+        this.luoi.get(t)?.traverse((o) => {
+          if (o instanceof T.SkinnedMesh && o.geometry.index && !/^(da|)$|satin|vien|lot/.test((o.material as T.Material).name)) vai.push(o);
+        });
+      c = da.map((d) => cheNach(d, vai, /vay_nhung|cuoi_than_v/.test(k) ? -0.03 : 0.06));
+      this.kheDa.set(k, c);
+    }
+    da.forEach((d, i) => {
+      if (c) d.geometry.setAttribute('anDa', c[i]);
+      else d.geometry.deleteAttribute('anDa');
     });
   }
   private daVai = new Map<string, boolean>();

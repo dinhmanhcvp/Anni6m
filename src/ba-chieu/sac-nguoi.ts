@@ -38,6 +38,7 @@ export function manNen(): T.Mesh<T.PlaneGeometry, T.ShaderMaterial> {
   m.frustumCulled = false;
   return m;
 }
+const LUI_DA = 'if ( anDa > 0. ) { vec4 mvDa = mvPosition; mvDa.xyz *= 1. + anDa / max( .3, - mvDa.z ); gl_Position = projectionMatrix * mvDa; }';
 export function sacNguoi(m: T.MeshStandardMaterial, loai: Loai) {
   const cu = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
@@ -56,6 +57,8 @@ export function sacNguoi(m: T.MeshStandardMaterial, loai: Loai) {
       ),
     );
     let f = s.fragmentShader;
+    // da đang nằm dưới vải thì lùi ra sau theo tia nhìn (chỗ trên màn hình giữ nguyên), nên vải luôn thắng, xem `cheNach`
+    if (loai === 'da') s.vertexShader = vat(vat(s.vertexShader, '#include <common>', '#include <common>\nattribute float anDa;'), '#include <project_vertex>', '#include <project_vertex>\n' + LUI_DA);
     f = vat(f, '#include <common>', '#include <common>\nuniform vec3 uNH; uniform vec3 uNM; uniform float uNS;');
     f = vat(f, '#include <lights_physical_pars_fragment>', vat(PARS, 'vec3 irradiance = dotNL * directLight.color;', RAMP[loai]));
     f = vat(
@@ -163,10 +166,11 @@ export function minPhapTuyen(o: T.SkinnedMesh, tam: T.Vector3 | null = null, k =
 export function netVien(x: T.Mesh, mau: string, day = 0.0021, lui = 0.014) {
   const m = new T.MeshBasicMaterial({ color: mau, side: T.BackSide });
   m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float anDa;');
     s.vertexShader = s.vertexShader
       .replace(
         '#include <project_vertex>',
-        `vec3 nV = normalize( normalMatrix * NV ); vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 ); mvPosition.xyz += nV * ${day.toFixed(5)} * clamp( -mvPosition.z * .42, .55, 3. ); mvPosition.xyz *= 1. + ${lui.toFixed(3)} / max( .3, -mvPosition.z ); gl_Position = projectionMatrix * mvPosition;`,
+        `vec3 nV = normalize( normalMatrix * NV ); vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 ); mvPosition.xyz += nV * ${day.toFixed(5)} * clamp( -mvPosition.z * .42, .55, 3. ); mvPosition.xyz *= 1. + ${lui.toFixed(3)} / max( .3, -mvPosition.z ); gl_Position = projectionMatrix * mvPosition; ${LUI_DA}`,
       )
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 NV = normal;')
       .replace(
