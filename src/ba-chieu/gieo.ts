@@ -301,7 +301,7 @@ const TAN: Record<string, (k: Khoi, m: string, no: number, r: () => number) => v
   },
 };
 /** Hình của một cây ở chặng 0 hạt, 1 mầm, 2 nụ, 3 nở. */
-function hinhCay(loai: string, mau: string, chang: number): T.BufferGeometry {
+export function hinhCay(loai: string, mau: string, chang: number): T.BufferGeometry {
   if (chang > 1 && laHiem(loai)) return hinhHiem(loai, chang);
   const k = new Khoi(),
     r = ngau(loai.length * 7 + 3);

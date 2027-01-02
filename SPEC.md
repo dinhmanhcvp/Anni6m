@@ -43,8 +43,8 @@ Ba điều quan trọng nhất, theo thứ tự:
 ## 4. Bản đồ của bản tặng
 
 ```
-            [Vườn bí mật]
-                 |
+[Vườn bí mật]
+      | cửa nhỏ ở rào phía tây
  [Vườn hoa] - [CĂN NHÀ] - [Góc xích đu]
                  |
               [Cổng]
@@ -130,7 +130,7 @@ Nhân vật là hình minh hoạ gốc, không mô phỏng khuôn mặt người
 | NH-06 | Ống khói, máng, biển số nhà | Biển để trống chỗ số | P2 | vào game 30/12: ống khói, máng, biển số tự viết | B2 |
 | NH-07 | Phòng khách: tường, ốp gỗ, sàn | Giấy hoa, đổi 5 kiểu tường, 3 kiểu sàn | P1 | vào game: 5 giấy tường, 3 kiểu sàn, đổi được; 28/12 giấy hoa dày hoa hơn, góc tường và chân đồ có bóng mềm | B2 |
 | NH-08 | Phòng ngủ: tường, sàn | Như trên | P1 | vào game: phòng ngủ bên trái, đủ đồ; 28/12 thêm kệ treo, pouf, sách | B2 |
-| NH-09 | Cánh cửa buộc nơ vào phòng hoa | Nơ tuột ra được | P1 | dựng xong | B2 |
+| NH-09 | Cánh cửa buộc nơ vào phòng hoa | Nơ tuột ra được | P1 | dựng xong, chưa vào game: mô hình là cửa chữ nhật gỗ hồng, không khớp lỗ cửa vòm của nhà kem gỗ sồi; cần vẽ lại cửa vòm và cho xem mẫu trước | B2 |
 | NH-10 | Phòng thay đồ váy cưới | Bục tròn ở giữa, váy trên giá, vòng đèn, ba gương viền bóng; xem HANDOFF-3d | P1 | vào game 28/12: bục, vòng đèn, ba gương soi được, giá treo, bàn trang điểm; chưa thử trên máy thật | 28/12 |
 | NH-11 | Tầng hai và cầu thang | Cùng khung với tầng dưới; chạm thang thì tự bước lên | P1 | vào game 28/12: 14 bậc, tự bước lên xuống, tủ nhỏ dưới gầm thang | sau NH-10 |
 | NH-12 | Phòng ngủ to | 6,4 × 5,2 m, trên phòng khách | P1 | vào game 28/12: giường giữa hai cửa sổ, sofa, bàn trang điểm; giường màn rủ chưa | sau NH-11 |
@@ -176,14 +176,14 @@ Thứ tự dựng từ trên xuống, món người chơi thấy trước và g�
 | DO-21 | Giỏ len | Cuộn len, que đan | P2 | vào game (nặn bằng mã, `src/ba-chieu`) | B10 |
 | DO-22 | Chồng sách, kính | | P2 | vào game 30/12 | B10 |
 | DO-23 | Lọ hoa | Cắm được hoa hái từ vườn | P1 | vào game (nặn bằng mã, `src/ba-chieu`); cắm được hoa vườn, cả hoa hiếm | B3 |
-| DO-24 | Quả cầu kính có thuyền (đề xuất) | Lắc thì tuyết bay, dùng cho cảnh K6 | P1 | dựng xong | B3 |
+| DO-24 | Quả cầu kính có thuyền (đề xuất) | Lắc thì tuyết bay, dùng cho cảnh K6 | P1 | vào game 29/12, trên sân thượng | B3 |
 | DO-25 | Bếp nhỏ: ấm nước, tủ, cốc treo | | P2 | vào game 31/12, liền tủ bếp kem | B10 |
 | DO-26 | Bàn ăn, hai ghế | | P2 | vào game 31/12: bàn tròn, ba ghế, đèn thả | B10 |
 | DO-27 | Lò sưởi | Lửa bập bùng | P2 | vào game (nặn bằng mã, `src/ba-chieu`), có lửa, bật tắt được | B10 |
 | DO-28 | Rèm vải | Kéo được | P1 | vào game 30/12: kéo được, đổi vải và màu; kính mặt nam có rèm ở mọi phòng từ 2/1 | B3 |
 | DO-29 | Bánh kem hoa lan | Nến thổi tắt được, dùng cho cảnh mở đầu | P1 | vào game 30/12: thổi nến được | B3 |
 | DO-30 | Ghế băng hiên, chuông gió | | P2 | vào game 31/12, bày trong nhà; ngoài hiên chưa | B10 |
-| DO-31 | Ly nước dưa hấu, gương tay có nơ | Pha được, lau gương được, dùng cho cảnh K2 | P1 | dựng xong | B9 |
+| DO-31 | Ly nước dưa hấu, gương tay có nơ | Pha được, lau gương được, dùng cho cảnh K2 | P1 | ly nước vào game 29/12; gương tay mới dựng xong | B9 |
 | DO-32 | Góc chụp ảnh: rèm đổi 5 phông, máy in dải ảnh | Dùng cho cảnh K4 | P1 | vào game 30/12: phòng ngủ góc đông bắc, năm phông, dải bốn ảnh | B9 |
 | DO-33 | Ba kiểu mỗi món cho phòng ngủ, phòng thay đồ | Giường, tủ quần áo, bàn trang điểm, tủ đầu giường, ghế đôn, đèn, gương đứng, bục; đổi kiểu, màu, chất liệu | P1 | vào game 28/12: đủ tám loại, mỗi loại ba dáng, đổi màu và chất liệu | |
 | DO-34 | Hai kiểu mỗi món cho phòng khách | Sofa, bàn trà, kệ sách, thảm, ghế; kiểu thứ ba sau bản tặng | P1 | vào game 28/12: sofa, bàn trà, thảm ba dáng; kệ sách, ghế bành hai dáng; thêm tủ thấp, đèn ngủ, tranh, gương, lọ hoa, cây, chậu nhỏ, thú bông, kệ treo | |
@@ -223,7 +223,7 @@ Mười bốn bó, mã A tới N như trong `danh-muc.json`; bó F (ly, cẩm ch
 | VU-17 | Xích đu gỗ đôi | Đu được | P1 | vào game (mô hình `.glb`), ngồi đung đưa được | B6 |
 | VU-18 | Bình tưới, túi hạt, kéo | | P1 | vào game 30/12: bình tưới, túi hạt, kéo | B6 |
 | VU-19 | Đèn đất, đèn lồng, đom đóm | | P2 | vào game: đèn vườn, đèn hiên, sáng ban đêm; 29/12 có đom đóm buổi tối | B10 |
-| VU-20 | Vườn bí mật: cửa thấp phủ dây leo, sáu luống, ghế đôi | | P1 | dựng xong | B6 |
+| VU-20 | Vườn bí mật: cửa thấp phủ dây leo, sáu luống, ghế đôi | Mỗi kỷ niệm đã mở thì một luống nở hoa hiếm của kỷ niệm ấy; ngồi ghế đôi được | P1 | vào game 3/1: cửa ở hàng rào phía tây, cạnh luống hoa; vườn là một nơi riêng, lúc nào cũng chạng vạng; chưa thử trên iPhone | B6 |
 
 Hai cây con ở cổng lớn dần theo từng kỷ niệm (đề xuất).
 
@@ -245,7 +245,7 @@ Hai cây con ở cổng lớn dần theo từng kỷ niệm (đề xuất).
 | PH-12 | Quán nhỏ: mặt tiền, 2 bàn ngoài hiên (đề xuất) | | P3 | chưa | nếu dư |
 | PH-13 | Quán nhỏ: ghế xanh, ly nước dưa hấu, gương nơ (đề xuất) | Dùng cho cảnh K2 | P3 | chưa | nếu dư |
 | PH-14 | Tiệm sách, tiệm bánh, chỉ mặt tiền (đề xuất) | | P3 | chưa | nếu dư |
-| PH-15 | Cây thông có đèn và quả bông trắng | Dùng cho cảnh K3 | P1 | dựng xong | B9 |
+| PH-15 | Cây thông có đèn và quả bông trắng | Dùng cho cảnh K3 | P1 | vào game 29/12, đứng trong vườn | B9 |
 | PH-16 | Người bán hoa | Đứng, vẫy, cười | P2 | chưa | B8 |
 | PH-17 | Cổng chào đầu phố | | P3 | chưa | nếu dư |
 | PH-18 | Chim sẻ, bướm | | P3 | chưa | nếu dư |

@@ -165,6 +165,24 @@ const PHAN = {
     kiem('nhà, vườn, quần áo không đổi', du() === truoc);
     m.bam('6/6'); await m.chay(4); m.bam('Đọc lại lá thư'); await m.tai(600); m.bam('Gấp thư lại'); kiem('đọc lại thư thì cảnh diễn lại', await doi());
   } },
+  'vuon-kin': { q: 'thu&cam&buoi=ngay', async f(m) {
+    const t = m.thu(), du = () => JSON.stringify([t.tt().nha3, t.tt().vuon, { ...t.tt().mac3, cuoi: 0 }]), n = t.kn.xong; let Z = -400;
+    await di(m, -8.9, 9.35); const truoc = du(); await m.chay(12); kiem('cạnh luống hoa có cánh cửa nhỏ', nutViec(m).includes('Mở cửa nhỏ'), { nut: nutViec(m), vt: t.vt });
+    m.bam('Mở cửa nhỏ'); await m.toi(() => t.vk(), 3000); await m.toi(() => !m.doc.querySelector('.man-noc'), 400); await m.chay(160);
+    if (!kiem('vào được vườn bí mật', !!t.vk(), m.lois.slice(0, 2))) return;
+    kiem('bước vào rồi đứng lại trên lối đá', Math.abs(t.vt.x) < 0.3 && t.vt.z > Z + 1 && t.vt.z < Z + 3, t.vt);
+    const L = [-126, -80, -33, 33, 80, 126].map((d) => [Math.sin(d * Math.PI / 180) * 4.25, -Math.cos(d * Math.PI / 180) * 4.25]); let du6 = 0, nut6 = [], cam = 0;
+    for (const [x, z] of L) { await di(m, x * 0.68, Z + z * 0.68); await m.chay(8); const b = nutViec(m); nut6.push(b[0]); if (b.includes('Ngắm hoa') || b.includes('Xem mầm')) du6++; await di(m, x, Z + z); if (Math.hypot(t.vt.x - x, t.vt.z - Z - z) < 1.1) cam++; const p = t.may.position; if (!(p.y > 0.2 && p.y < 9 && Math.hypot(p.x, p.z - Z) < 9)) cam++; }
+    kiem('tới được cả sáu luống', du6 === 6, nut6); kiem('số luống nở đúng bằng số kỷ niệm đã mở', nut6.filter((b) => b === 'Ngắm hoa').length === n, [n, nut6]); kiem('không giẫm lên luống, máy quay ở trong vườn', !cam, cam);
+    m.bam(nut6[5]); await m.chay(4); kiem('bấm xem luống thì có lời', /kỷ niệm/.test(m.chu('.nhac')), m.chu('.nhac'));
+    for (const [x, z] of [[9, 0], [0, 9], [-9, 0], [0, -9]]) { await di(m, x, Z + z); if (Math.hypot(t.vt.x, t.vt.z - Z) > 5.35) cam++; } kiem('không đi lọt qua bờ giậu', !cam, t.vt);
+    await di(m, 0.4, Z - 3.6); await m.chay(8); kiem('có nút Ngồi ghế đôi', m.bam('Ngồi ghế đôi'), nutViec(m)); await m.toi(() => nutViec(m).includes('Đứng dậy'), 400); await m.chay(120);
+    const g = t.nguoi.goc.position; kiem('ngồi trên ghế', Math.abs(g.z - (Z - 4.75)) < 0.3 && g.y > 0.02, g); m.bam('Đứng dậy'); await m.chay(120); kiem('đứng dậy được', !nutViec(m).includes('Đứng dậy'), nutViec(m));
+    m.bam('Về vườn nhà'); await m.toi(() => !t.vk(), 600); await m.toi(() => !m.doc.querySelector('.man-noc'), 300); await m.chay(20);
+    kiem('về đúng trước cánh cửa', !t.vk() && Math.hypot(t.vt.x + 9.2, t.vt.z - 9.35) < 0.5, t.vt); const cu = t.vt.clone(); await di(m, -7.5, 11.4); kiem('đi lại bình thường', cu.distanceTo(t.vt) > 1, t.vt);
+    await di(m, -8.9, 9.35); await m.chay(12); m.bam('Mở cửa nhỏ'); await m.toi(() => t.vk(), 3000); await m.toi(() => !m.doc.querySelector('.man-noc'), 400); kiem('vào lần hai được', !!t.vk()); m.bam('Về vườn nhà'); await m.toi(() => !t.vk(), 600); await m.chay(40);
+    kiem('không đụng gì vào đồ đạc, vườn, quần áo', du() === truoc, khac(JSON.parse(truoc), JSON.parse(du()))); nhoLai(m);
+  } },
   'ninh-binh': { q: 'thu&cam&buoi=ngay', async f(m) {
     const t = m.thu(), du = () => JSON.stringify([t.tt().nha3, t.tt().vuon, t.tt().mac3]), truoc = du(); let cho;
     kiem('ở nhà thì không thấy nút ra bến', !m.nut('Ra bến thuyền'));

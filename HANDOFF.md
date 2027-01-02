@@ -1,6 +1,6 @@
 # Bàn giao
 
-Cập nhật: 2/1/2027. Đọc file này trước, rồi `README.md` (cách chạy bản 2D) và `SPEC.md` (nội dung game, khi có).
+Cập nhật: 3/1/2027. Đọc file này trước, rồi `README.md` (cách chạy bản 2D) và `SPEC.md` (nội dung game, khi có).
 
 ## Đang ở đâu
 
@@ -24,6 +24,7 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 | `meo-con.ts` | Mèo con: tự chọn đi, ngồi, về nệm ngủ (món `meo` nay là nệm), tìm đường trên lưới `chan`, theo người chơi lên xuống tầng sau 7 giây, `vuot()`. Ba tệp ở `mo-hinh/meo/`, mỗi tệp có động tác riêng (`di`, `dung`, `ngoi`, `vuot`, `ngu`) và một bộ chạy; đầu quay theo nhân vật | tên trên bảng cổ |
 | `canh-xa.ts` | Sông, thuyền nan, sen nhìn từ ban công | |
 | `ninh-binh.ts`, `song-nuoc.ts`, `thuyen.ts`, `chuyen-thuyen.ts`, `bien-ben.ts` | Chuyến thuyền sông núi, một nơi riêng tải khi bấm "Ra bến thuyền" ở biển gỗ ngoài cổng (-0.3, 16.7). Trong `the-gioi.ts`: `nb`, `sangNB`, `khungNB`. Bốn khoảnh khắc hai người tự diễn khai báo ở `KHOANH`. Không dùng phim thật. Vào thẳng: `?ninh-binh` | chưa thử trên iPhone, chưa ai nghe nhạc |
+| `cua-kin.ts`, `vuon-kin.ts` | Vườn bí mật. Cánh cửa nhỏ đứng ở rào phía tây (`CUA_KIN`, -10.18, 9.35), vòm đá trong vườn nhà là bản thưa (`rut`). Vườn là một `Scene` riêng, tải khi bấm "Mở cửa nhỏ", bỏ hết (`huy()`) khi về. Trong `the-gioi.ts`: `vk`, `sangVK`, `khungVK`, `duongKin`. Luống thứ i nở hoa hiếm thứ i khi `tt.kyNiem` có 100 + i, chưa mở thì là mầm. Vào thẳng: `?vuon-kin` | chưa thử trên iPhone; nặng thì hạ 15 và 6.5 trong `giau()`, 2200 trong `co()` |
 | `nui-xa.ts` | Núi xa (ảnh `mo-hinh/nha/nui_xa.webp`, hai dải cong bán kính 130 m, 1 lượt vẽ) và chín đám mây trôi (`may_troi.webp`, 1 lượt vẽ); màu theo `uTroi`; ảnh lỗi thì bỏ qua, game vẫn mở | |
 | `nhe.ts` | Làm nhẹ cảnh: `rut` gộp đỉnh theo ô, `gomBong` lưới bóng thô, `chiaO` và `chiaCum` chia ô để bỏ phần ngoài khung hình, `GanXa` gần đẹp xa thưa, `Nhip` đo nhịp và làm đều bước thời gian | |
 | `nha-moi.ts` | Hai nhà cùng khung: `kem` (kem và gỗ sồi, mặc định từ 30/12, `nha_kem_go.glb` cùng sân `san_kem_go*.glb`, `napSanKem`, đổi màu bằng `mauKem`) và `moi` (hiện đại ấm cúng, bản 29/12): vỏ nhà, kính vẽ sẵn, cây sân từ `mo-hinh/nha/`; `LO_MOI` là lỗ cửa cho tường trong; `dungThangNoc` là thang nhỏ ở góc đọc sách | |
@@ -112,7 +113,7 @@ Xong 1/1, trước 21:00: đoạn kết ở cổng vườn (`doan-ket.ts`, tải
 Xong tối 31/12: bếp, phòng tắm, góc đọc, phòng thay đồ, phòng hoa kem gỗ sồi; một chạm bày cả nhà; lá hoa quanh nhà vẽ lại; trong nhà buổi tối ấm; 16 kiểu đồ hồng và đồ treo. Khuya 31/12: đi thử lại ba phòng cuối (`canhBuc` tìm chỗ đứng trống cạnh bục váy cưới, ghế đôn ẩn tạm khi phối váy), vỏ phòng dựng lần lượt từng phòng qua `nen.viec`, tiệm hoa chia nhỏ việc dựng, túi xám liền dây. Từ 1/1, làm trước các việc cũ bên dưới:
 
 1. Đo trên iPhone: còn khựng thì nhìn "Hiện số đo khung hình". Góc đọc nặng nhất trong nhà (khoảng 230 lượt vẽ khi đã gộp).
-2. Thử đoạn kết (`doan-ket.ts`), hai kiểu tóc (`toc-them.glb`) và chuyến thuyền trên iPhone. Nếu chuyến thuyền khựng: hạ `GAN` (400) trong `nuiNon` và 1500 ở `boSong`.
+2. Thử đoạn kết (`doan-ket.ts`), hai kiểu tóc (`toc-them.glb`), chuyến thuyền và vườn bí mật trên iPhone. Đo ngày 3/1 trên máy giả: trong chuyến thuyền và đoạn kết không có lần dịch cách tô hay nạp lưới lớn nào giữa cảnh, việc nặng đều nằm lúc màn đang che. Nếu chuyến thuyền khựng: hạ `GAN` (400) trong `nuiNon` và 1500 ở `boSong`.
 3. Trần giật cấp (`*_tran`) chưa dùng vì máy quay ở trên.
 4. Lúc mới vào, việc nền nặng nhất còn lại là lưới gần xa của tiệm hoa (`tiem.khiXong`) và soạn tủ đồ tải sau (`soan` trong `nguoi-glb.ts`), khoảng 30 đến 40 ms một mẩu trên máy tính.
 
@@ -121,7 +122,7 @@ Các việc cũ:
 1. Nhận xét của người đặt game, nhất là còn khựng trên iPhone không (Cài đặt, Hiện số đo khung hình). Sửa trước.
 2. Nội dung thật cho kỷ niệm và lá thư, đóng gói như mục dưới.
 3. Bậc thềm và dáng mái cho các kiểu nhà.
-4. Vườn bí mật.
+4. Cửa vòm buộc nơ vào phòng hoa (NH-09): vẽ mẫu mới hợp nhà kem gỗ sồi, cho xem trước rồi mới đưa vào.
 5. Vercel.
 
 Mốc: mọi nơi xong trước 6/1, 6 đến 8/1 chỉ thử và sửa, tặng 9/1/2027.
