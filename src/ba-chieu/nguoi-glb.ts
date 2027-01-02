@@ -3,7 +3,7 @@ import * as T from 'three';
 import { LOP_BONG, LOP_GUONG, chungXuong } from './nhe';
 import { taiGlb } from './kho-glb';
 import { khoaDinh } from './khoi';
-import { neKhan } from './khan-voan';
+import { luiVai, neKhan } from './khan-voan';
 import type { NguoiMac } from '../luu';
 import { minPhapTuyen, netVien, sacNguoi } from './sac-nguoi';
 import { ChuyenDong, type NhipDi } from './chuyen-dong';
@@ -149,6 +149,10 @@ function thuNach(x: T.SkinnedMesh, vai: T.Vector3[]) {
     nm = new T.Matrix3().getNormalMatrix(x.matrixWorld),
     nghich = x.matrixWorld.clone().invert();
   if (!n) return;
+  // giữ dáng vai gốc cho các bộ hở vai (`hoVai`)
+  const du = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).toArray(du, i * 3);
+  g.userData.vaiDu = new T.BufferAttribute(du, 3);
   for (let i = 0; i < p.count; i++) {
     x.getVertexPosition(i, v);
     v.applyMatrix4(x.matrixWorld);
@@ -163,6 +167,7 @@ function thuNach(x: T.SkinnedMesh, vai: T.Vector3[]) {
     }
   }
   p.needsUpdate = true;
+  g.userData.vaiThu = p;
 }
 
 /** Voan: nhìn thẳng thì trong, nhìn nghiêng thì đục và sáng dần, nên khăn hiện rõ dáng mà không phủ xám lên tóc. */
@@ -584,6 +589,14 @@ export class NguoiMoi {
       cap = khan ? cuoi!.khan + n.toc.id : '';
     if (khan && cap !== this.khanDang) neKhan(khan, n.toc.id === 'toc-tet' ? this.luoi.get('toc_tet') : undefined, this.xuong.get('head')!);
     if (khan) this.khanDang = cap;
+    const kin = !n.khoac && !cuoi?.tay ? ['vay_nhung', 'cuoi_than_v'].find((k) => hien.has(k)) : undefined;
+    this.kieuVai(kin ? 'kin' : !n.khoac && !hien.has('cuoi_tay_ren') && [...hien].some((k) => this.coDaVai(k)) ? 'du' : 'thu');
+    if (kin)
+      this.luoi.get(kin)?.traverse((o) => {
+        if (!(o instanceof T.SkinnedMesh) || (o.material as T.Material).name !== 'da' || o.geometry.userData.lui) return;
+        o.geometry.userData.lui = true;
+        o.geometry.setAttribute('position', luiVai(o, o.geometry.getAttribute('position') as T.BufferAttribute, ['L', 'R'].map((q) => this.xuong.get('arm_' + q)!.getWorldPosition(new T.Vector3()))));
+      });
     this.suc.thay(n);
     this.doiMi();
     this.vatMat.color.set(n.da).multiply(new T.Color(1, 1, 1));
@@ -629,6 +642,27 @@ export class NguoiMoi {
               v.map = a;
             }
           });
+  }
+  /** 'thu': da nách lùi vào trong tay áo. 'du': váy hai dây, quây tự mang phần da vai, cánh tay giữ dáng gốc mới liền với vai. 'kin': áo sát nách phủ kín vai, chỉ lùi đỉnh vai. */
+  private kieuVai(kieu: 'thu' | 'du' | 'kin') {
+    const vai = ['L', 'R'].map((q) => this.xuong.get('arm_' + q)!.getWorldPosition(new T.Vector3()));
+    this.luoi.get('than')?.traverse((o) => {
+      if (!(o instanceof T.SkinnedMesh)) return;
+      const k = o.geometry.userData as { vaiDu?: T.BufferAttribute; vaiThu?: T.BufferAttribute; vaiKin?: T.BufferAttribute };
+      if (!k.vaiDu || !k.vaiThu) return;
+      o.geometry.setAttribute('position', kieu === 'thu' ? k.vaiThu : kieu === 'du' ? k.vaiDu : (k.vaiKin ??= luiVai(o, k.vaiDu, vai)));
+    });
+  }
+  private daVai = new Map<string, boolean>();
+  private coDaVai(k: string) {
+    let c = this.daVai.get(k);
+    if (c === undefined) {
+      c = false;
+      // bộ có tay phồng, tay dài thì vẫn thu, không thì giơ tay là da lòi qua vải
+      if (/^(vay_|dam_|ao_|cuoi_than)/.test(k) && !/^(vay_den_beo|vay_trang_phong|ao_be_vai)$/.test(k)) this.luoi.get(k)?.traverse((o) => (c ||= o instanceof T.Mesh && (o.material as T.Material).name === 'da'));
+      this.daVai.set(k, c);
+    }
+    return c;
   }
   private khanDang = '';
   private dangGon: string[] = [];

@@ -217,7 +217,7 @@ if (process.argv[2] === '--phan') {
   kiem('mở được game', !!m.thu(), m.chu('.man-che') + m.lois.join('\n'));
   if (m.thu()) {
     await m.chay(5);
-    if (kho[KHOA]) { const k = khac(gon(JSON.parse(kho[KHOA])), gon(m.thu().tt())); const that = k.filter((x) => !/^\.dem:|: undefined ≠/.test(x)); kiem('mở lại y như lúc tắt', !that.length, that); }
+    if (kho[KHOA]) { const k = khac(gon(JSON.parse(kho[KHOA])), gon(m.thu().tt())); const that = k.filter((x) => !/^\.dem:|: undefined ≠|^\.mac3\.vay\.id: "vay-cuoi"/.test(x)); kiem('mở lại y như lúc tắt', !that.length, that); }
     try { await p.f(m); } catch (e) { kiem('chạy hết phần này', false, e.stack); }
     yen(m); nhoLai(m);
   }

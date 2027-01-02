@@ -89,3 +89,26 @@ export function neKhan(khan: T.Object3D, toc: T.Object3D | undefined, dau: T.Obj
     if (doi) g.setAttribute('position', new T.BufferAttribute(moi, 3));
   }
 }
+
+/** Áo sát nách phủ kín vai: lùi phần da ở đỉnh vai vào trong vải, để tay thò ra theo một đường gọn chứ không lốm đốm. Trả về chỗ đứng mới của các đỉnh. */
+export function luiVai(l: T.SkinnedMesh, goc: T.BufferAttribute, vai: T.Vector3[]) {
+  const n = l.geometry.getAttribute('normal'),
+    moi = new Float32Array(goc.count * 3),
+    d = new T.Vector3(),
+    e = new T.Matrix3();
+  for (let i = 0; i < goc.count; i++) {
+    p.fromBufferAttribute(goc, i).toArray(moi, i * 3);
+    maTran(l, i, m4);
+    p.applyMatrix4(m4);
+    for (const q of vai) {
+      const xa = p.distanceTo(q);
+      if (xa > 0.085) continue;
+      const k = 0.013 * T.MathUtils.smoothstep(p.y - q.y, -0.03, 0.002) * (1 - T.MathUtils.smoothstep(xa, 0.05, 0.085));
+      if (k < 1e-4) break;
+      d.fromBufferAttribute(n, i).applyMatrix3(e.getNormalMatrix(m4)).normalize();
+      p.addScaledVector(d, -k).applyMatrix4(m4.invert()).toArray(moi, i * 3);
+      break;
+    }
+  }
+  return new T.BufferAttribute(moi, 3);
+}
