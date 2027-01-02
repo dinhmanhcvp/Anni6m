@@ -112,7 +112,7 @@ Một bộ xương 24 khớp cho tất cả. Mỗi món đồ là một lưới 
 | NV-11 | Phụ kiện: kẹp hoa, dây chuyền, vòng tay | | P1 | vào game (mô hình `.glb`) | B1 |
 | NV-12 | Động tác | Đứng yên, đi, chạy, ngồi, vẫy tay, tưới hoa, ôm hoa. Vòng lặp không giật | P1 | vào game: đi, đứng, ngồi, vẫy tay, tưới hoa; ôm hoa dùng khi phối váy cưới | B1 |
 | NV-13 | Nhân vật thứ hai (người tặng) | Tóc ngắn đen, áo thun trắng, quần tối màu; đứng, đi, vẫy, ôm hoa. Xuất hiện ở đoạn kết | P1 | vào game 30/12 ở sân khấu cưới: mặc vest, đứng đợi, vẫy tay, chớp mắt, cười, đứng cạnh nhau; đoạn kết chưa | B8 |
-| NV-14 | Mèo | Ngủ, ngồi, đi, vuốt được; dẫn tới kỷ niệm | P1 | vào game 28/12: mèo con vằn xám tự đi lại, ngồi, về nệm ngủ, lên xuống tầng theo, vuốt được; tên trên vòng cổ đang chờ; 29/12 vuốt xong thì dẫn tới món kỷ niệm đang chờ và ngồi đợi | B8 |
+| NV-14 | Mèo | Ngủ, ngồi, đi, vuốt được; dẫn tới kỷ niệm | P1 | vào game 28/12: mèo con vằn xám tự đi lại, ngồi, về nệm ngủ, lên xuống tầng theo, vuốt được; tên trên vòng cổ đang chờ; 2/1 có nhà vải, mèo chui vào ngủ qua cửa; 29/12 vuốt xong thì dẫn tới món kỷ niệm đang chờ và ngồi đợi | B8 |
 | NV-15 | Bộ trang điểm nhiều kiểu | Phấn mắt, má, son, cọ, gương; hộp chạm hoa nổi, hoa văn và tên tự nghĩ, không sao mẫu hãng nào | P2 | xong mô hình 29/12: ba bộ (hồng, sương, đêm); vào game 29/12: mục Bộ trang điểm, bộ đang chọn bày trên bàn trang điểm | từ 29/12 |
 | NV-16 | Trang sức hoa pha lê | Hoa tai, vòng cổ, vòng tay, nhẫn, cài tóc; lấp lánh nhẹ khi xoay | P2 | xong mô hình 29/12: năm món, ba màu, đã thử đeo; vào game 29/12: mục Trang sức trong tủ đồ, năm món, ba màu; vòng cổ tự ẩn khi áo kín cổ | từ 29/12 |
 
@@ -180,7 +180,7 @@ Thứ tự dựng từ trên xuống, món người chơi thấy trước và g�
 | DO-25 | Bếp nhỏ: ấm nước, tủ, cốc treo | | P2 | vào game 31/12, liền tủ bếp kem | B10 |
 | DO-26 | Bàn ăn, hai ghế | | P2 | vào game 31/12: bàn tròn, ba ghế, đèn thả | B10 |
 | DO-27 | Lò sưởi | Lửa bập bùng | P2 | vào game (nặn bằng mã, `src/ba-chieu`), có lửa, bật tắt được | B10 |
-| DO-28 | Rèm vải | Kéo được | P1 | vào game 30/12: kéo được, đổi vải và màu; kính lớn mặt nam chưa có rèm | B3 |
+| DO-28 | Rèm vải | Kéo được | P1 | vào game 30/12: kéo được, đổi vải và màu; kính mặt nam có rèm ở mọi phòng từ 2/1 | B3 |
 | DO-29 | Bánh kem hoa lan | Nến thổi tắt được, dùng cho cảnh mở đầu | P1 | vào game 30/12: thổi nến được | B3 |
 | DO-30 | Ghế băng hiên, chuông gió | | P2 | vào game 31/12, bày trong nhà; ngoài hiên chưa | B10 |
 | DO-31 | Ly nước dưa hấu, gương tay có nơ | Pha được, lau gương được, dùng cho cảnh K2 | P1 | dựng xong | B9 |
@@ -279,7 +279,7 @@ Trong game từ 29/12, theo thứ tự này: bó hoa ở hiên, ly dưa hấu tr
 | TN-04 | Tải từng nơi khi tới gần | Không khựng quá nửa giây | P1 | xong phần mã 30/12, chờ thử trên iPhone | B2 |
 | TN-05 | Chạm để dùng đồ | Ngồi, bật đèn, mở tủ, vuốt mèo | P1 | vào game: sổ, mèo, máy hát, đèn, lò sưởi, ngồi, tủ đồ, bàn trang điểm | B2 |
 | TN-06 | Bày đồ trong nhà 3D | Kéo, xoay, đổi màu, cất, hoàn tác | P1 | vào game: kéo, xoay, cỡ, màu, nhân đôi, cất, hoàn tác, tường và sàn; thử bằng bản giả lập, chưa thử trên máy thật | B3 |
-| TN-07 | Thay đồ | Mọi món NV, đổi màu, lưu 4 bộ | P1 | vào game: 17 bộ váy áo, 6 áo khoác, giày, phụ kiện; hai kiểu tóc chờ mô hình | B3 |
+| TN-07 | Thay đồ | Mọi món NV, đổi màu, lưu 4 bộ | P1 | vào game: 17 bộ váy áo, 6 áo khoác, giày, phụ kiện, ba kiểu tóc; 2/1 mở game luôn mặc đồ thường ngày, váy cưới chỉ mặc khi phối hoặc ra sân khấu | B3 |
 | TN-08 | Trang điểm | Mọi lớp NV-02, NV-03; thấy ngay trên mặt | P1 | vào game: má, mắt, môi, điểm nhấn hiện trên mặt 3D | B3 |
 | TN-09 | Trồng, tưới, hoa lớn dần | Hoa lớn cả khi tắt game, không héo | P1 | vào game | B5 |
 | TN-10 | Hái hoa, cắm lọ | | P2 | vào game 29/12: hái khóm đã nở, cắm tới ba nhành vào lọ trong nhà | B10 |

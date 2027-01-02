@@ -127,6 +127,7 @@ export const DANG_GLB: Record<string, DangGlb> = {
   'day-den#1': Y('day_den_sao'),
   'day-den#2': Y('day_den_hoa'),
   'meo#1': Y('nem_meo_gio'),
+  'meo#2': { ...Y('nem_meo_nha'), co: 1.22 },
   'cay-tha#0': Y('cay_treo_macrame'),
   'cay-tha#1': Y('cay_treo_may'),
   'cay-tha#2': Y('cay_treo_gom'),

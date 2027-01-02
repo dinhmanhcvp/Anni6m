@@ -1,6 +1,6 @@
 # Bàn giao
 
-Cập nhật: 1/1/2027. Đọc file này trước, rồi `README.md` (cách chạy bản 2D) và `SPEC.md` (nội dung game, khi có).
+Cập nhật: 2/1/2027. Đọc file này trước, rồi `README.md` (cách chạy bản 2D) và `SPEC.md` (nội dung game, khi có).
 
 ## Đang ở đâu
 
@@ -70,6 +70,15 @@ Tiến độ từng mục nằm ở cột Trạng thái trong `SPEC.md`.
 
 ## Việc tiếp theo, theo thứ tự
 
+Xong trưa 2/1:
+
+- Mở game lúc nào cũng mặc đồ thường ngày (`veDoThuong` trong `luu.ts`, gọi ở cuối `doc()`): bản lưu đang mặc váy cưới thì trả về bộ trước đó, kiểu váy đã phối vẫn còn ở `mac3.cuoi`. Ra sân khấu tự mặc váy thì về phòng thay lại (`macSK`).
+- Đồ của phòng đang đứng gộp trước, mỗi khung làm nhiều lưới (`dan` trong `gop-tinh.ts`): phòng ngủ sau 400 khung từ 326 xuống 238 lượt vẽ. Ở tầng trên chỉ vẽ tường tầng dưới quay về máy quay, riêng góc đọc vẽ đủ vì nhìn được xuống bếp.
+- `rut` nhanh hơn khoảng 40%, `minPhapTuyen` và `latDung` dùng khoá số (`khoaDinh`), bóng tiệm hoa gom từng lưới (`gomBongDan`).
+- Rèm mặt nam cho góc đọc và phòng thay đồ (`REM_DOC`, `REM_THAY`); bản lưu cũ được treo thêm một lần (`nha3.remNam`).
+- Khăn voan nới ra ngoài gốc bím tóc tết (`khan-voan.ts`). Váy hai dây, váy quây giữ dáng vai gốc (`kieuVai`), trước đó cánh tay bị đứt ở nách.
+- Nhà vải cho mèo: món `meo` kiểu 2, mèo chui vào ra qua cửa (`cua` trong `Nem`).
+
 Xong tối 1/1:
 
 - Chuyến thuyền sông núi đã nối vào game (bảng file ở trên).
@@ -85,16 +94,14 @@ Xong tối 31/12: bếp, phòng tắm, góc đọc, phòng thay đồ, phòng ho
 
 1. Đo trên iPhone: còn khựng thì nhìn "Hiện số đo khung hình". Góc đọc nặng nhất trong nhà (khoảng 230 lượt vẽ khi đã gộp).
 2. Thử đoạn kết (`doan-ket.ts`), hai kiểu tóc (`toc-them.glb`) và chuyến thuyền trên iPhone. Nếu chuyến thuyền khựng: hạ `GAN` (400) trong `nuiNon` và 1500 ở `boSong`.
-3. Phòng ngủ khoảng 330 lượt vẽ trong lúc đồ chưa gộp xong; lúc ở tầng trên vẫn vẽ vỏ tầng dưới.
-4. Cửa sổ lớn mặt nam chưa có rèm; trần giật cấp (`*_tran`) chưa dùng vì máy quay ở trên.
-5. Lúc mới vào, việc nền nặng nhất còn lại là gom bóng căn tiệm hoa (`gomBong`, `rut` trong `nhe.ts`).
-6. Nhà vải cho mèo (`nem_meo_nha` trong `do/treo_nho.glb`) chưa vào danh mục: cần chỗ nằm bên trong cho mèo.
+3. Trần giật cấp (`*_tran`) chưa dùng vì máy quay ở trên.
+4. Lúc mới vào, việc nền nặng nhất còn lại là lưới gần xa của tiệm hoa (`tiem.khiXong`) và soạn tủ đồ tải sau (`soan` trong `nguoi-glb.ts`), khoảng 30 đến 40 ms một mẩu trên máy tính.
 
 Các việc cũ:
 
 1. Nhận xét của người đặt game, nhất là còn khựng trên iPhone không (Cài đặt, Hiện số đo khung hình). Sửa trước.
 2. Nội dung thật cho kỷ niệm và lá thư, đóng gói như mục dưới.
-3. Gốc bím tóc tết chọc nhẹ qua khăn voan dài khi nhìn từ sau; khe nhỏ dưới nách váy đen cổ V; bậc thềm và dáng mái cho các kiểu nhà.
+3. Bậc thềm và dáng mái cho các kiểu nhà.
 4. Vườn: sáu hoa hiếm (mỗi kỷ niệm tặng một hạt): hình mẫu đang chờ duyệt, mã mẫu nằm ngoài repo; vườn bí mật.
 5. Vercel.
 

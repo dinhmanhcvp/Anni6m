@@ -2560,7 +2560,7 @@ async function batDau() {
   canh.add(meo.goc);
   const nemMeo = (g: number): Nem | null => {
     const m = tt.nha3.mon.find((q) => q.id === 'meo' && (q.tang ?? 0) === g);
-    return m ? { x: m.x, y: m.y + (m.kieu ? 0.1 : 0.045) * m.co, z: m.z, tang: g, a: m.a } : null;
+    return m ? { x: m.x, y: m.y + [0.045, 0.1, 0.13][m.kieu ?? 0] * m.co, z: m.z, tang: g, a: m.a, ...(m.kieu === 2 ? { cua: 0.62 * m.co } : {}) } : null;
   };
   const meoNap = new Promise<void>((r) => {
     setTimeout(

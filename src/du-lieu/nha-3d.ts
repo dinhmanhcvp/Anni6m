@@ -532,7 +532,7 @@ export const do3: LoaiDo3[] = [
     d: 0.3,
     kieu: [{ ten: 'Giỏ mây hoa trắng', mau: ['#e9a9a4', '#f0cd92', '#a9bfd3', '#a9c9b6'], w: 0.4, d: 0.2 }, { ten: 'Kệ góc cây rủ', mau: goKem, w: 0.42, d: 0.43, yTreo: 1.78, cao: 0.21 }],
   },
-  { id: 'meo', ten: 'Nệm mèo', nhom: 'nho', be: 'nho', mau: ['#f3c3bd', '#b9d2c2', '#b9cde2', '#f3dba6', '#d8c6ea'], w: 0.45, d: 0.42, tenKieu: 'Nệm tròn', kieu: [{ ten: 'Giỏ mây', mau: [], w: 0.46, d: 0.42 }] },
+  { id: 'meo', ten: 'Nệm mèo', nhom: 'nho', be: 'nho', mau: ['#f3c3bd', '#b9d2c2', '#b9cde2', '#f3dba6', '#d8c6ea'], w: 0.45, d: 0.42, tenKieu: 'Nệm tròn', kieu: [{ ten: 'Giỏ mây', mau: [], w: 0.46, d: 0.42 }, { ten: 'Nhà vải', mau: [], w: 0.61, d: 0.56 }] },
   { id: 'cay-tha', ten: 'Cây treo trần', nhom: 'cay', be: 'tran', mau: [], w: 0.3, d: 0.3, tron: 1, yTreo: 2.66, tenKieu: 'Dây tết', kieu: [{ ten: 'Giỏ mây', mau: [], w: 0.5, d: 0.5 }, { ten: 'Chậu gốm', mau: [], w: 0.44, d: 0.26 }] },
   { id: 'chuong-gio', ten: 'Chuông gió hoa', nhom: 'nho', be: 'tran', mau: [], w: 0.18, d: 0.18, tron: 1, yTreo: 2.6 },
   { id: 'kinh-doc', ten: 'Kính đọc sách', nhom: 'nho', be: 'nho', mau: [], w: 0.15, d: 0.07 },

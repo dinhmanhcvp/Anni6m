@@ -22,6 +22,7 @@ export interface Nem {
   z: number;
   tang: number;
   a: number;
+  /** Nhà có mái: chỉ ra vào được qua cửa, cửa cách tâm chừng này về phía trước. */ cua?: number;
 }
 const TEN: Record<DangMeo, RegExp> = { di: /^(di|walk)/i, dung: /^(dung|idle|stand)/i, ngoi: /^(ngoi|sit)/i, ngu: /^(ngu|sleep)/i, vuot: /^(vuot|pet)/i };
 const TOC = 0.38,
@@ -261,6 +262,7 @@ export class MeoCon {
       this.tang = n.tang;
       this.p.set(n.x, this.noi.cao(n.tang) + n.y, n.z);
       this.a = n.a;
+      this.loi = n.cua ?? 0;
       this.datDang('ngu');
       this.cho = 14;
     } else {
@@ -270,13 +272,14 @@ export class MeoCon {
       this.cho = 5;
     }
   }
+  /** Đang nằm trong nhà có mái: khoảng từ chỗ nằm ra cửa, không thì 0. */ private loi = 0;
   private dungLen() {
     const y = this.noi.cao(this.tang);
     if (this.p.y > y + 0.05) {
       let den: T.Vector3 | null = null;
       const { chan, NX, O, X0, Z0 } = this.noi;
-      for (let d = 0.35; d < 1.2 && !den; d += 0.15)
-        for (let i = 0; i < 12; i++) {
+      for (let d = this.loi ? this.loi : 0.35; d < 1.2 && !den; d += 0.15)
+        for (let i = 0; i < (this.loi ? 1 : 12); i++) {
           const a = this.a + i * 0.5236,
             x = this.p.x + Math.sin(a) * d,
             z = this.p.z + Math.cos(a) * d,
@@ -288,7 +291,7 @@ export class MeoCon {
         }
       if (den) {
         this.nhay = { tu: this.p.clone(), den, k: 0, sau: 'dung' };
-        this.datDang('dung');
+        this.datDang(this.loi ? 'di' : 'dung');
         return true;
       }
     }
@@ -354,9 +357,10 @@ export class MeoCon {
     }
     if (this.nhay) {
       const n = this.nhay;
-      n.k = Math.min(1, n.k + dt / 0.42);
+      n.k = Math.min(1, n.k + dt / (this.loi ? 0.95 : 0.42));
       this.p.lerpVectors(n.tu, n.den, n.k);
-      this.p.y += Math.sin(n.k * Math.PI) * 0.16;
+      // vào nhà vải thì chui qua cửa, không nhảy
+      this.p.y += Math.sin(n.k * Math.PI) * (this.loi ? 0.012 : 0.16);
       this.a = Math.atan2(n.den.x - n.tu.x, n.den.z - n.tu.z);
       if (n.k >= 1) {
         if (n.sau === 'ngu') this.a = this.aNem;
@@ -389,10 +393,12 @@ export class MeoCon {
         this.datDang('ngoi');
         this.cho = 16;
       } else if (!this.duong.length) {
-        if (this.denNem && o.nem && Math.hypot(o.nem.x - this.p.x, o.nem.z - this.p.z) < 1.3) {
+        const cu = o.nem?.cua ?? 0;
+        if (this.denNem && o.nem && Math.hypot(o.nem.x + Math.sin(o.nem.a) * cu - this.p.x, o.nem.z + Math.cos(o.nem.a) * cu - this.p.z) < (cu ? 0.3 : 1.3)) {
+          this.loi = cu;
           this.nhay = { tu: this.p.clone(), den: new T.Vector3(o.nem.x, y + o.nem.y, o.nem.z), k: 0, sau: 'ngu' };
           this.aNem = o.nem.a;
-          this.datDang('dung');
+          this.datDang(cu ? 'di' : 'dung');
         } else {
           this.datDang(this.so() < 0.7 ? 'ngoi' : 'dung');
           this.cho = this.dang === 'ngoi' ? 5 + this.so() * 8 : 2 + this.so() * 2;
@@ -406,7 +412,8 @@ export class MeoCon {
       const u = this.so();
       let den: [number, number] | null = null;
       if (o.nem && o.nem.tang === this.tang && u < 0.34 && this.luot > 3) {
-        den = [o.nem.x, o.nem.z];
+        const c = o.nem.cua ?? 0;
+        den = [o.nem.x + Math.sin(o.nem.a) * c, o.nem.z + Math.cos(o.nem.a) * c];
         this.denNem = true;
       } else if (u < 0.62) {
         const a = this.so() * 6.28;
@@ -428,7 +435,10 @@ export class MeoCon {
   private ve(dt: number, o: { x: number; z: number }) {
     this.goc.position.copy(this.p);
     this.than.rotation.y = this.a;
-    this.than.scale.setScalar(this.co);
+    // chui qua cửa nhà vải thì cúi thấp người, ra khỏi cửa mới đứng thẳng
+    const trong = this.loi && this.dang !== 'ngu' && this.nhay ? (this.nhay.sau === 'ngu' ? this.nhay.k : 1 - this.nhay.k) : 0,
+      cui = T.MathUtils.smoothstep(trong, 0.1, 0.45);
+    this.than.scale.set(this.co * (1 - 0.3 * cui), this.co * (1 - 0.46 * cui), this.co * (1 - 0.12 * cui));
     for (const [k, m] of this.tron) if (this.roi.get(k as DangMeo)?.visible) m.update(dt);
     {
       let q = 0;
