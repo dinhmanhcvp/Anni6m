@@ -120,7 +120,7 @@ Các việc cũ:
 1. Nhận xét của người đặt game, nhất là còn khựng trên iPhone không (Cài đặt, Hiện số đo khung hình). Sửa trước.
 2. Nội dung thật cho kỷ niệm và lá thư, đóng gói như mục dưới.
 3. Bậc thềm và dáng mái cho các kiểu nhà.
-4. Vườn bí mật. Phong bì, tờ thư, hộp kỷ niệm đẹp hơn: hình mẫu chờ duyệt, chưa dựng.
+4. Phong bì mở đầu, tờ thư, hộp kỷ niệm đẹp hơn: đã duyệt tối 2/1, bên thiết kế đang dựng lớp hình, ghép vào `phongBi` (`giao-dien/tam.ts`), `.la-thu`, `.hop-kn` buổi 3/1. Sau đó là vườn bí mật.
 5. Vercel.
 
 Mốc: mọi nơi xong trước 6/1, 6 đến 8/1 chỉ thử và sửa, tặng 9/1/2027.
