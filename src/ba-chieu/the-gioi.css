@@ -147,3 +147,49 @@
 .kn-hat span { flex: none; width: 54px; height: 54px; border-radius: 15px; background: radial-gradient(90% 90% at 40% 25%, #fffdf9, #f3e6ee); } .kn-hat canvas { width: 100%; height: 100%; }
 .kn-hat p { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--muc-nhat); } .kn-hat b { display: block; font-size: 15px; font-weight: 600; color: var(--muc); }
 .o.hiem .o-hinh { background: radial-gradient(90% 90% at 40% 25%, #fffdf9, #efe2f3); } .hat-hiem { min-height: 44px; }
+
+/* Giấy tờ vẽ sẵn (giay-hoa.ts). --u là một điểm của tờ thiết kế 500 x 1000, phủ kín khung. */
+.mo-dau-ve, .hop-ve { container-type: size; --u: max(.2vw, .1vh); }
+@supports (width: 1cqw) { .mo-dau-ve, .hop-ve { --u: max(.2cqw, .1cqh); } }
+.mo-dau-ve { display: block; overflow: hidden; background: #eee0d0; }
+.tam-ve { position: absolute; left: 50%; top: 50%; width: calc(500 * var(--u)); height: calc(1000 * var(--u)); transform: translate(-50%, -50%); opacity: 0; transition: opacity .7s; }
+.co > .tam-ve { opacity: 1; }
+.tam-ve img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.pb-ve { position: absolute; left: 12.4%; top: 12%; width: 75.2%; height: 45%; }
+.pb-ten { position: absolute; left: 24%; right: 24%; top: 52.9%; transform: translateY(-50%); text-align: center; font: 500 calc(24 * var(--u))/1.2 var(--tay); color: #8a4b48; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-game { position: absolute; left: 27%; right: 27%; top: 30%; transform: translateY(-50%); text-align: center; text-wrap: balance; font: 500 calc(32 * var(--u))/1.22 var(--tieu-de); color: #6b4a40; opacity: 0; transition: opacity .7s; }
+.len .pb-game { opacity: 1; }
+.mo-dau-ve .moi { position: absolute; left: 0; width: 46%; top: min(calc(50% + 372 * var(--u)), calc(100% - var(--duoi) - 62px)); min-height: 46px; display: grid; place-items: center; color: #6b4a40; }
+.mo-dau-ve .moi .nut-dai { font: 700 16px var(--chu); padding: 12px 24px; animation: hien .4s; }
+.mo-dau-ve.mo .moi { animation: none; opacity: 0; transition: opacity .3s; } .mo-dau-ve.xong .moi { opacity: 1; }
+
+.la-thu.ve { padding: 0; display: block; background: #e8dac9; }
+.la-thu.ve .giay-thu { position: relative; box-sizing: border-box; width: min(100%, 480px); margin: 0 auto; padding: calc(222 * var(--u)) calc(76 * var(--u)) 0 calc(90 * var(--u)); border-radius: 0; box-shadow: none; display: block; animation: hien .9s;
+  background: url(/giay/thu-dau.webp) 0 0 / 100% calc(440 * var(--u) + .5px) no-repeat, url(/giay/thu-chan.webp) 0 100% / 100% calc(560 * var(--u)) no-repeat, url(/giay/thu-than.webp) 0 calc(440 * var(--u)) / 100% var(--than) repeat-y; }
+.la-thu.ve .giay-thu p { margin: 0 0 22px; font-size: 18px; line-height: 32px; }
+.la-thu.ve .giay-thu .ten-tay { font-size: 24px; margin: 0 0 calc(50 * var(--u)); max-width: 56%; transform: translateY(-50%); }
+.la-thu.ve .giay-thu .ky-ten { font-size: 23px; margin: 6px 0 0; }
+.la-thu.ve .giay-thu .nut-dai { position: absolute; right: calc(92 * var(--u)); bottom: calc(52 * var(--u)); min-width: 148px; background: #fff9f0; box-shadow: 0 5px 14px rgba(120, 70, 50, .2), inset 0 0 0 1px #e7cdb8; }
+
+.hop-ve { position: absolute; inset: 0; background: #e9d6c5; animation: hien .3s; }
+.hop-ve::before { content: ''; position: absolute; left: 50%; top: 50%; width: calc(500 * var(--u)); height: calc(1000 * var(--u)); transform: translate(-50%, -50%); background: url(/giay/hop.webp) 0 0 / 100% 100% no-repeat; opacity: 0; transition: opacity .45s; }
+.hop-ve.co::before { opacity: 1; }
+.hop-ve header { position: absolute; z-index: 1; left: 0; right: 0; top: max(calc(50% - 424 * var(--u)), calc(var(--tren) + 26px)); display: grid; place-items: center; }
+.hop-ve h2 { margin: 0; transform: translateY(-50%); font: 500 26px/1.2 var(--tieu-de); color: #6b4a40; }
+.hop-ve header .nut { position: absolute; right: 12px; top: 0; transform: translateY(-50%); }
+.hop-ve .day-kn { display: block; }
+.hop-ve .o-kn { position: absolute; left: calc(50% + var(--x) * var(--u)); top: calc(50% + var(--y) * var(--u)); width: calc(var(--r) * var(--u)); height: calc(var(--c) * var(--u)); padding: 0; display: block; border-radius: calc(80 * var(--u)) calc(80 * var(--u)) 12px 12px; background: none; box-shadow: none; rotate: none !important; opacity: 0; transition: opacity .45s; }
+.hop-ve.co .o-kn { opacity: 1; }
+.hop-ve .o-kn i { position: absolute; inset: 0; width: 100%; height: 100%; background: url(/giay/hop-qua.webp) calc(var(--i) * 50%) calc(var(--j) * 33.3333%) / 300% 400% no-repeat; }
+.hop-ve .o-kn.co i { background: none; }
+.hop-ve .o-kn i svg { display: none; }
+.hop-ve .o-kn.cho::after { content: ''; position: absolute; inset: 12% 10% 20%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 231, 170, .55), rgba(255, 231, 170, 0)); mix-blend-mode: soft-light; animation: cho-kn 2.8s ease-in-out infinite; }
+@keyframes cho-kn { 50% { opacity: .15; } }
+.hop-ve .o-kn span { position: absolute; left: -6%; right: -6%; top: calc(100% - 1 * var(--u)); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 clamp(11px, calc(14.2 * var(--u)), 13.5px)/1.35 var(--chu); color: #75523a; }
+.hop-ve .o-kn.cho span { color: #a25a36; } .hop-ve .o-kn:disabled:not(.cho) span { color: #95765b; }
+.hop-ve .o-kn.co:active { transform: scale(.97); }
+.duoi-kn { display: grid; gap: 10px; }
+.hop-ve .duoi-kn { position: absolute; left: 26px; right: 26px; top: calc(50% + 336 * var(--u)); bottom: calc(var(--duoi) + 10px); align-content: center; justify-items: center; gap: 8px; }
+.hop-ve .goi-y-kn { margin: 0; text-align: center; text-wrap: balance; font: 500 15.5px/1.45 var(--tay); color: #6b4a40; }
+.hop-ve .cau-kn { min-height: 38px; padding: 6px 16px; font-size: 13.5px; }
+@media (max-height: 720px) { .hop-ve .duoi-kn { gap: 4px; bottom: calc(var(--duoi) + 6px); } .hop-ve .goi-y-kn { font-size: 14px; line-height: 1.35; } .hop-ve .nut-dai.chinh { min-height: 42px; padding: 8px 20px; } .hop-ve .duoi-kn:has(.chinh) .goi-y-kn { display: none; } .hop-ve .cau-kn { min-height: 32px; padding: 4px 14px; } }

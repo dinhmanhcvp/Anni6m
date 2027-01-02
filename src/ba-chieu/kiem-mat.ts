@@ -127,7 +127,7 @@ export async function kiemKhay(goc: HTMLElement) {
   const k = new URLSearchParams(location.search).get('kiem-khay');
   if (k && /^kn-/.test(k)) {
     const { dongHat, KyNiem, hoiCau } = await import('./ky-niem'),
-      { phongBi } = await import('../giao-dien/tam'),
+      { phongBiVe: phongBi } = await import('./giay-hoa'),
       { moi } = await import('../luu'),
       T = await import('three'),
       t = moi(),

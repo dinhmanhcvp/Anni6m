@@ -19,7 +19,8 @@ import { amThanh, type NoiNghe } from '../am-thanh';
 import { h, hinhNho, nut } from '../giao-dien/chung';
 import { hoaHiem } from '../du-lieu/vuon';
 import { denTrang, moSo } from '../giao-dien/so';
-import { caiDat, moTam, phongBi } from '../giao-dien/tam';
+import { caiDat, moTam } from '../giao-dien/tam';
+import { phongBiVe } from './giay-hoa';
 import { dongHat, CAY_THONG, KyNiem, hoiCau } from './ky-niem';
 import { DomDom } from './dom-dom';
 import { canhKyNiem } from '../du-lieu/ky-niem-3d';
@@ -4742,7 +4743,7 @@ async function batDau() {
       const vo = await napVo();
       if (vo) await moLai();
       const bi = () => {
-        const p = phongBi(() => {
+        const p = phongBiVe(() => {
           tt.daMoThu = true;
           ghi();
           choBi = false;

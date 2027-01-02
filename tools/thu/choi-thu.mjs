@@ -53,7 +53,7 @@ const PHAN = {
   'mo-dau': { q: 'thu&cam&phong-bi&buoi=ngay', async f(m) {
     await m.toi(() => m.doc.querySelector('.mo-dau'), 120);
     const bi = m.doc.querySelector('.mo-dau'); kiem('phong bì hiện lần đầu', !!bi);
-    bi.click(); bi.click(); await m.chay(60); kiem('mở nắp rồi có nút Về nhà thôi', m.chu('.mo-dau').includes('Về nhà thôi'));
+    bi.click(); bi.click(); await m.toi(() => m.chu('.mo-dau').includes('Về nhà thôi'), 200); kiem('mở nắp rồi có nút Về nhà thôi', m.chu('.mo-dau').includes('Về nhà thôi'));
     bi.click(); await m.chay(60); kiem('phong bì cất đi', !m.doc.querySelector('.mo-dau')); kiem('nhớ là đã mở thư', m.luu()?.daMoThu === true);
     await m.toi(() => m.chu('.nhac').includes('hiên'), 400); kiem('có gợi ý kỷ niệm đầu', m.chu('.nhac').includes('hiên'), m.chu('.nhac'));
     m.bam('0/6'); await m.chay(4); kiem('hộp kỷ niệm mở, sáu ô đều khoá', m.doc.querySelectorAll('.o-kn:disabled').length === 6); m.bam('Đóng', m.doc.querySelector('.hop-kn')); await m.chay(4);

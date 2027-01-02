@@ -5,6 +5,7 @@ import { canhKyNiem, thuTam } from '../du-lieu/ky-niem-3d';
 import { goiRieng, moGoi } from '../rieng';
 import { h, hinhNho, nut } from '../giao-dien/chung';
 import { amThanh } from '../am-thanh';
+import { napHop, napThu, veHop, veThu } from './giay-hoa';
 import { Khoi } from './khoi';
 import { gopGlb, napGlb, saoGlb } from './kho-glb';
 import { LOP_NGHI } from './gop-tinh';
@@ -385,6 +386,8 @@ export class KyNiem {
   // ---------- Giấy tờ ----------
   the(i: number, moi: boolean, dong: () => void, hat: HTMLElement | string = ''): HTMLElement {
     const c = this.noiDung(i);
+    // hộp và thư vẽ sẵn: tải trước lúc đang đọc thẻ
+    void (i + 1 < canhKyNiem.length ? napHop() : Promise.all([napHop(), napThu()])).catch(() => {});
     return h(
       'div',
       { class: 'the the-kn', role: 'dialog', 'aria-label': c.tieuDe },
@@ -410,50 +413,57 @@ export class KyNiem {
   /** Hộp kỷ niệm: những gì đã gặp, gợi ý cho cái tiếp theo, và lá thư. */
   hop(noi: { dong(): void; xem(i: number): void; thu(): void; /** Có gói riêng mà chưa mở khoá trên máy này. */ cau?: (() => void) | null }): HTMLElement {
     const n = this.xong,
-      du = n >= canhKyNiem.length;
-    return h(
-      'div',
-      { class: 'tam hop-kn', role: 'dialog', 'aria-label': 'Hộp kỷ niệm' },
-      h('header', {}, h('h2', {}, 'Hộp kỷ niệm'), nut('dong', 'Đóng', noi.dong)),
-      h(
+      du = n >= canhKyNiem.length,
+      nhan = h(
         'p',
-        {},
+        { class: 'goi-y-kn' },
         du ? (this.docThu ? 'Đủ sáu kỷ niệm rồi. Muốn xem lại lúc nào cũng được.' : 'Đủ sáu kỷ niệm rồi. Ngoài cổng, hòm thư vừa có thư.') : this.goiY(n),
-      ),
+      );
+    return veHop(
       h(
         'div',
-        { class: 'day-kn' },
-        ...canhKyNiem.map((_, i) => {
-          const co = i < n,
-            b = h(
-              'button',
-              { type: 'button', class: 'o-kn' + (co ? ' co' : i === n ? ' cho' : ''), disabled: !co },
-              h('i', {}, hinhNho(co ? 'tim' : i === n ? 'ngay' : 'dem')),
-              h('span', {}, co ? this.noiDung(i).tieuDe : i === n ? 'Đang chờ' : 'Chưa tới'),
-            );
-          if (co)
-            b.addEventListener('click', () => {
-              amThanh.phat('giay');
-              noi.xem(i);
-            });
-          return b;
-        }),
-      ),
-      du && this.docThu
-        ? h(
-            'button',
-            {
-              type: 'button',
-              class: 'nut-dai chinh',
-              onclick: () => {
+        { class: 'tam hop-kn', role: 'dialog', 'aria-label': 'Hộp kỷ niệm' },
+        h('header', {}, h('h2', {}, 'Hộp kỷ niệm'), nut('dong', 'Đóng', noi.dong)),
+        h(
+          'div',
+          { class: 'day-kn' },
+          ...canhKyNiem.map((_, i) => {
+            const co = i < n,
+              b = h(
+                'button',
+                { type: 'button', class: 'o-kn' + (co ? ' co' : i === n ? ' cho' : ''), disabled: !co },
+                h('i', {}, hinhNho(co ? 'tim' : i === n ? 'ngay' : 'dem')),
+                h('span', {}, co ? this.noiDung(i).tieuDe : i === n ? 'Đang chờ' : 'Chưa tới'),
+              );
+            if (co)
+              b.addEventListener('click', () => {
                 amThanh.phat('giay');
-                noi.thu();
-              },
-            },
-            'Đọc lại lá thư',
-          )
-        : '',
-      noi.cau ? h('button', { type: 'button', class: 'nut-dai phu', onclick: noi.cau }, 'Nhập câu mật khẩu để thấy ảnh và lời') : '',
+                noi.xem(i);
+              });
+            return b;
+          }),
+        ),
+        h(
+          'div',
+          { class: 'duoi-kn' },
+          nhan,
+          du && this.docThu
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'nut-dai chinh',
+                  onclick: () => {
+                    amThanh.phat('giay');
+                    noi.thu();
+                  },
+                },
+                'Đọc lại lá thư',
+              )
+            : '',
+          noi.cau ? h('button', { type: 'button', class: 'nut-dai phu cau-kn', onclick: noi.cau }, 'Nhập câu mật khẩu để thấy ảnh và lời') : '',
+        ),
+      ),
     );
   }
   thu(dong: () => void): HTMLElement {
@@ -461,27 +471,29 @@ export class KyNiem {
       ds = g?.thu?.length ? g.thu : thuTam,
       k = this.noi.tt().kyNiem;
     if (!k.includes(200)) k.push(200);
-    return h(
-      'div',
-      { class: 'la-thu', role: 'dialog', 'aria-label': 'Lá thư' },
+    return veThu(
       h(
         'div',
-        { class: 'giay-thu' },
-        ...(g?.nguoiNhan ? [h('p', { class: 'ten-tay' }, `Gửi ${g.nguoiNhan},`)] : []),
-        ...ds.map((s, i) => h('p', { style: `animation-delay:${0.6 + i * 1.5}s` }, s)),
-        ...(g?.nguoiGui ? [h('p', { class: 'ky-ten', style: `animation-delay:${0.6 + ds.length * 1.5}s` }, g.nguoiGui)] : []),
+        { class: 'la-thu', role: 'dialog', 'aria-label': 'Lá thư' },
         h(
-          'button',
-          {
-            type: 'button',
-            class: 'nut-dai phu',
-            style: `animation-delay:${1.2 + ds.length * 1.5}s`,
-            onclick: () => {
-              amThanh.phat('giay');
-              dong();
+          'div',
+          { class: 'giay-thu' },
+          ...(g?.nguoiNhan ? [h('p', { class: 'ten-tay' }, `Gửi ${g.nguoiNhan},`)] : []),
+          ...ds.map((s, i) => h('p', { style: `animation-delay:${0.6 + i * 1.5}s` }, s)),
+          ...(g?.nguoiGui ? [h('p', { class: 'ky-ten', style: `animation-delay:${0.6 + ds.length * 1.5}s` }, g.nguoiGui)] : []),
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'nut-dai phu',
+              style: `animation-delay:${1.2 + ds.length * 1.5}s`,
+              onclick: () => {
+                amThanh.phat('giay');
+                dong();
+              },
             },
-          },
-          'Gấp thư lại',
+            'Gấp thư lại',
+          ),
         ),
       ),
     );
