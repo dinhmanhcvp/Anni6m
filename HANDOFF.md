@@ -76,6 +76,7 @@ Xong tối 2/1 (người đặt game báo vườn đã mượt trên iPhone, đ�
 - Sáu hoa hiếm: `hoa-hiem.ts` (hình, nụ, độ tự sáng `uHiem`), danh sách `hoaHiem` ở `du-lieu/vuon.ts` theo đúng thứ tự sáu kỷ niệm. Hạt có sẵn khi `tt.kyNiem` chứa 100 + i, không lưu gì thêm; mỗi loài một khóm. `sanHiem` dựng và dịch cách tô trước lúc thẻ kỷ niệm đang mở. Hình 2D và sticker: `public/hinh/hoa/hoa_<loài>_{nu,no}_duoi.webp`, chụp từ mô hình 3D. Đủ sáu khóm thêm khoảng 15 nghìn tam giác, không gửi thêm dữ liệu mỗi khung.
 - Xem bố cục không cần WebGL: `?kiem-khay=vuon` (khay vườn), `?kiem-khay=kn-the` (thẻ kỷ niệm có hạt).
 - Áo khoác: `keoToi` (`sac-nguoi.ts`) để áo khoác luôn vẽ trước váy bên trong; `nanNep` (`khan-voan.ts`) nối lại ống nẹp bị thắt của hai cardigan; `giauTay` bỏ hẳn bèo và ren của hai bộ trễ vai khi khoác áo, riêng áo voan giữ kín thân áo bên trong.
+- Tulip trong luống: cánh uốn theo chén tròn (`canh` trong `TAN.tulip`, `gieo.ts`), trước đó trông như quả bóng sọc; păng xê tươi màu hơn. Lá hồng leo (`leoHong`) đúng dáng lá.
 - Đã soi 17 bộ lúc ngồi sofa: tà váy phủ gối, không lòi chân.
 
 Xong chiều 2/1 (vườn còn khựng trên iPhone):

@@ -9,7 +9,7 @@ import { hoaNho } from './do';
 import { haiMat, layGio, vienMem } from './chat-lieu';
 import { hinhHiem, laHiem, mauQuang, tamHiem, tuSang } from './hoa-hiem';
 import type { Quang } from './quang';
-import { Khoi, ngau, phien, tron, type V3 } from './khoi';
+import { Khoi, matCong, ngau, phien, tron, type V3 } from './khoi';
 import { LUONG } from './dat';
 
 const XA = 930 / 1360,
@@ -81,21 +81,33 @@ const TAN: Record<string, (k: Khoi, m: string, no: number, r: () => number) => v
       });
       than(k, { goc: [Math.cos(a) * q * 0.6, 0, Math.sin(a) * q * 0.6], dinh: d, r: 0.011 }, '#86b06c');
       k.nhom({ at: d, xoay: [Math.sin(a) * 0.16, a, -Math.cos(a) * 0.16] }, () => {
-        const mo = no ? 1 : 0.55;
-        for (const [l, R, c] of [
-          [0, 0.045, 0.2],
-          [1, 0.038, 0.1],
-        ] as const)
+        // ba cánh ngoài ôm ba cánh trong: cánh uốn theo chiếc chén tròn nên mặt trơn, miệng hé, đầu cánh hơi nhọn
+        const canh = (l: number) =>
+          matCong(
+            (u, v) => {
+              const R =
+                  (no ? 0.013 + 0.041 * Math.sin(Math.PI * (v * 0.64 + 0.06)) + 0.006 * v ** 5 : 0.007 + 0.026 * Math.sin(Math.PI * (v * 0.8 + 0.08))) *
+                  (1 - l * 0.1),
+                a = (u - 0.5) * 2.45 * Math.sin(Math.PI * v ** 0.7) ** 0.6;
+              return [Math.sin(a) * R, v * (no ? 0.145 : 0.115) * (1 - l * 0.05), Math.cos(a) * R];
+            },
+            5,
+            7,
+            false,
+            (u, v) => {
+              const s = 0.86 + 0.14 * v - 0.1 * Math.abs(u - 0.5) * 2;
+              return [s, s, s];
+            },
+          );
+        for (const l of [0, 1])
           for (let j = 0; j < 3; j++)
-            k.nhom({ xoay: [0, ((j + l * 0.5) / 3) * 6.283, 0] }, () =>
-              k.them(phien(0.15 * (no ? 1 : 0.85), 0.12 * mo, -0.62, -0.62, { nu: 5, nv: 7, bung: 0.42, mui: 0.8 }), {
-                at: [0, -0.006, R * mo * 0.34],
-                xoay: [0.42 * mo - c * 0.3, 0, 0],
-                mau: tron(m, l ? '#fff2d8' : LA2, l ? 0.12 : 0.25),
-                mauTren: tron(m, '#fff6ec', 0.22),
-                vl: 'la',
-              }),
-            );
+            k.them(canh(l), {
+              at: [0, -0.008, 0],
+              xoay: [0, ((j + l * 0.5) / 3) * 6.283, 0],
+              mau: tron(m, l ? '#fff2d8' : '#c9d8a4', l ? 0.1 : 0.3),
+              mauTren: tron(m, '#fff6ec', l ? 0.22 : 0.1),
+              vl: 'la',
+            });
         if (no) k.cau(0.014, { at: [0, 0.04, 0], mau: '#f3d673', vl: 'la', seg: 6, co: [1, 2.6, 1] });
       });
     }
@@ -273,7 +285,12 @@ const TAN: Record<string, (k: Khoi, m: string, no: number, r: () => number) => v
           ];
           for (const [b, l, c, y] of ph)
             k.nhom({ at: [0, y, 0], xoay: [0, b, 0] }, () => {
-              k.them(phien(l, l * 1.2, 0.15, 0.1, { nu: 4, nv: 4, bung: 0.62 }), { xoay: [1.42, 0, 0], mau: tron(c, '#3a2050', 0.25), mauTren: c, vl: 'la' });
+              k.them(phien(l, l * 1.2, 0.15, 0.1, { nu: 4, nv: 4, bung: 0.62 }), {
+                xoay: [1.42, 0, 0],
+                mau: tron(c, '#b0486a', 0.16),
+                mauTren: tron(c, '#ffffff', 0.06),
+                vl: 'la',
+              });
               if (Math.abs(b) < 2)
                 k.them(phien(l * 0.5, l * 0.5, 0.1, 0.1, { nu: 2, nv: 3 }), { at: [0, 0.0035, 0], xoay: [1.42, 0, 0], mau: '#4c2b58', vl: 'la' });
             });
