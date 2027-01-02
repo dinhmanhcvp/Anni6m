@@ -471,6 +471,28 @@ export class LuongHoa {
       }
     if (doi) this.noi.daDoi();
   }
+  private taoLuoi(k: string, n: number, bong: boolean) {
+    const [loai, mau, ch] = k.split('|'),
+      hiem = laHiem(loai),
+      l = new T.InstancedMesh(this.hinh(loai, mau, +ch), +ch > 1 && hiem ? this.vlHiem : this.vl, hiem ? n : Math.min(400, n + 12));
+    l.castShadow = bong;
+    l.receiveShadow = true;
+    l.frustumCulled = false;
+    this.luoi.set(k, l);
+    this.nhom.add(l);
+    return l;
+  }
+  /** Dựng trước nụ và bông của một loài hoa hiếm vừa được tặng hạt, để lúc hoa lớn lên trong vườn không khựng. */
+  sanHiem(thu: number) {
+    const l = hoaHiem[thu];
+    for (const ch of [2, 3]) {
+      const k = `${l.id}|${l.mau[0]}|${ch}`;
+      if (this.luoi.has(k)) continue;
+      const m = this.taoLuoi(k, 1, true);
+      m.count = 0;
+      m.visible = false;
+    }
+  }
   /** Gọi mỗi khung hình: tự lớn, nhún khi vừa đổi, giọt nước. */
   cap(dt: number, bong: boolean) {
     const nay = performance.now();
@@ -494,13 +516,7 @@ export class LuongHoa {
             this.nhom.remove(l);
             l.dispose();
           }
-          const [loai, mau, ch] = k.split('|');
-          l = new T.InstancedMesh(this.hinh(loai, mau, +ch), +ch > 1 && laHiem(loai) ? this.vlHiem : this.vl, laHiem(loai) ? 1 : Math.min(400, n + 12));
-          l.castShadow = bong;
-          l.receiveShadow = true;
-          l.frustumCulled = false;
-          this.luoi.set(k, l);
-          this.nhom.add(l);
+          l = this.taoLuoi(k, n, bong);
         }
       }
       this.dsQuang = [];
@@ -763,6 +779,7 @@ export class ChamVuon {
         : 'Luống còn trống, gieo khóm đầu tiên nhé') + (cho ? `. Còn ${cho} hạt hiếm chờ gieo` : '');
   }
   private ve() {
+    const cuon = this.than.querySelector('.day')?.scrollLeft ?? 0;
     const l = timHoa.get(this.loai)!;
     let duoi: HTMLElement[];
     if (this.dung === 'gieo') {
@@ -867,5 +884,8 @@ export class ChamVuon {
       ...duoi,
       this.so,
     );
+    // chọn một loài ở cuối hàng thì hàng hạt giống đứng yên, không nhảy về đầu
+    const day = this.than.querySelector('.day');
+    if (day) day.scrollLeft = cuon;
   }
 }

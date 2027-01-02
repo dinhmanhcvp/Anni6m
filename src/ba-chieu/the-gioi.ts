@@ -2752,6 +2752,7 @@ async function batDau() {
       setTimeout(() => bao(n >= canhKyNiem.length ? 'Đủ sáu kỷ niệm rồi. Ngoài cổng, hòm thư vừa có thư.' : kn.goiY(n), 6000), 500);
     };
     lopPhu.replaceChildren(moTam(kn.the(i, moi, xong, theHat(i)), true, xong));
+    if (moi) void nen.viec(() => luong.sanHiem(i)).then(() => ham.xep(luong.nhom));
   };
   const moKN = (i: number) => {
     if (dangKN) return;
@@ -3419,6 +3420,7 @@ async function batDau() {
       await meoNap;
       ham.xep(meo.goc);
     });
+    for (let i = 0; i < hoaHiem.length; i++) if (tt.kyNiem.includes(100 + i)) await nen.viec(() => luong.sanHiem(i));
     // xích đu, bình tưới và những món lẻ nạp riêng: món nào chưa hâm thì hâm nốt
     ham.xep(canh);
     raiThay();
