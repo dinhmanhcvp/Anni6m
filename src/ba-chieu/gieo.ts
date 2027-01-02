@@ -368,7 +368,14 @@ export function hoaCat(loai: string, mau: string): T.BufferGeometry {
     g.setAttribute(ten, new T.BufferAttribute(m, 3));
   }
   const sang = s.getAttribute('aSang');
-  if (sang) g.setAttribute('aSang', new T.BufferAttribute(Float32Array.from(giu, (q) => sang.getX(q)), 1));
+  if (sang)
+    g.setAttribute(
+      'aSang',
+      new T.BufferAttribute(
+        Float32Array.from(giu, (q) => sang.getX(q)),
+        1,
+      ),
+    );
   khoCat.set(kh, g);
   return g;
 }
