@@ -55,7 +55,7 @@ export const BO_TAM_KEM: BoPhong = {
   ],
 };
 /** Rèm của cửa sổ mặt nam ở góc đọc và phòng thay đồ, thêm ngày 2/1. */
-const REM_DOC = [{ id: 'rem-xep', mau: '#f0e3cf', x: -6.41, z: 1.795, a: Math.PI, y: 1.98, co: 0.86 }],
+const REM_DOC = [{ id: 'rem-xep', mau: '#f0e3cf', x: -6.41, z: 1.755, a: Math.PI, y: 1.98, co: 0.86 }],
   REM_THAY = [
     { id: 'rem-voan', kieu: 1, mau: '#ddbe9e', x: 3.92, z: 1.77, a: Math.PI, y: 0 },
     { id: 'rem-voan', kieu: 2, mau: '#fbf4e8', x: 6.38, z: 1.77, a: Math.PI, y: 0 },
